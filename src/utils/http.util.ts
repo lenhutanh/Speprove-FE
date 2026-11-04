@@ -12,7 +12,8 @@ const sendRequest = async <T>(
   payload: Payload = {},
   isRetry = false,
 ): Promise<T> => {
-  let { baseUrl, method, ignoreAuth, isUpload, headers } = apiConfig
+  let { baseUrl } = apiConfig
+  const { method, ignoreAuth, isUpload, headers } = apiConfig
   const { params = {}, pathParams = {}, body = {}, options = {} } = payload
 
   const baseHeader: Record<string, string> = {
@@ -83,7 +84,7 @@ const sendRequest = async <T>(
             )
             if (!res.ok) throw new Error('Refresh failed')
             return true
-          } catch (error) {
+          } catch {
             if (isClient()) useAuthStore.getState().logout()
             return false
           } finally {
@@ -112,6 +113,8 @@ export const http = {
   post: <T>(config: ApiConfig, payload?: Payload) =>
     sendRequest<T>(config, payload),
   put: <T>(config: ApiConfig, payload?: Payload) =>
+    sendRequest<T>(config, payload),
+  patch: <T>(config: ApiConfig, payload?: Payload) =>
     sendRequest<T>(config, payload),
   delete: <T>(config: ApiConfig, payload?: Payload) =>
     sendRequest<T>(config, payload),

@@ -153,6 +153,7 @@ declare const messages: {
       home: 'Trang chủ'
       forecast: 'Forecast'
       mock_test: 'Thi thử'
+      voice_rooms: 'Phòng luyện nói'
     }
     theme: {
       title: 'Giao diện'

@@ -2,7 +2,7 @@
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib'
 import route from '@/routes'
-import { motion } from 'framer-motion' // Import motion
+import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 
 export default function NavBar() {
@@ -13,12 +13,15 @@ export default function NavBar() {
     { name: t('home'), href: route.home },
     { name: t('forecast'), href: route.forecast },
     { name: t('mock_test'), href: route.mockTest },
+    { name: t('voice_rooms'), href: route.voiceRooms },
   ]
 
   return (
     <div className='flex items-center gap-x-8'>
       {navItems.map((item) => {
-        const isActive = pathName === item.href
+        const isActive =
+          pathName === item.href ||
+          (item.href !== route.home && pathName.startsWith(item.href))
         return (
           <Link
             key={item.name}
