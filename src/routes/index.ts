@@ -10,6 +10,7 @@ const route = defineRoute({
   forecast: '/forecast',
   payment: '/payment',
   mockTest: '/mock-test',
+  voiceRooms: '/voice-rooms',
   account: '/account',
 })
 

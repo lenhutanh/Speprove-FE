@@ -27,6 +27,7 @@ export default function MobileMenu() {
     { name: t('home'), href: route.home },
     { name: t('forecast'), href: route.forecast },
     { name: t('mock_test'), href: route.mockTest },
+    { name: t('voice_rooms'), href: route.voiceRooms },
   ]
 
   function handleNav(href: string) {
@@ -50,7 +51,8 @@ export default function MobileMenu() {
               onClick={() => handleNav(item.href)}
               className={cn(
                 'rounded-md px-3 py-2.5 text-left text-sm font-medium transition-colors',
-                pathname === item.href
+                pathname === item.href ||
+                  (item.href !== route.home && pathname.startsWith(item.href))
                   ? 'text-primary bg-primary/5'
                   : 'text-muted-foreground hover:text-foreground hover:bg-muted',
               )}

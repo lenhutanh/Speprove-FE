@@ -1,4 +1,4 @@
-import AppConstants from '@/constants/app'
+﻿import AppConstants from '@/constants/app'
 import { ApiConfigGroup } from '@/types'
 
 const baseHeader = { 'Content-Type': 'application/json' }
@@ -253,6 +253,43 @@ const apiConfig = defineApiConfig({
     getVocabAudio: {
       baseUrl: `${AppConstants.apiUrl}v1/vocabulary-suggestion/:id/audio`,
       method: 'GET',
+      headers: baseHeader,
+    },
+  },
+  voiceRoom: {
+    getActiveRooms: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room`,
+      method: 'GET',
+      headers: baseHeader,
+    },
+    createRoom: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room`,
+      method: 'POST',
+      headers: baseHeader,
+    },
+    getRoomById: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id`,
+      method: 'GET',
+      headers: baseHeader,
+    },
+    updateRoom: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id`,
+      method: 'PATCH',
+      headers: baseHeader,
+    },
+    closeRoom: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id`,
+      method: 'DELETE',
+      headers: baseHeader,
+    },
+    joinRoom: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/join`,
+      method: 'POST',
+      headers: baseHeader,
+    },
+    leaveRoom: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/leave`,
+      method: 'POST',
       headers: baseHeader,
     },
   },
