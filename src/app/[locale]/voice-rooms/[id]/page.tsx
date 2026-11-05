@@ -13,9 +13,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   HEADER_HEIGHT,
+  VOICE_ROOM_SIDEBAR_TABS,
   VOICE_ROOM_SOCKET_EVENTS,
   VOICE_ROOM_STORAGE_KEYS,
 } from '@/constants'
@@ -30,14 +30,14 @@ import {
 import route from '@/routes'
 import { useAppLoadingStore, useAuthStore } from '@/store'
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
-import { Lock, MessageSquare, Radio, Settings, Users } from 'lucide-react'
+import { Lock, MessageSquare, Radio, Settings } from 'lucide-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { JoinPinDialog } from '../_components/join-pin-dialog'
 import { HostSettingsDialog } from './_components/host-settings-dialog'
-import { MembersListTab } from './_components/members-list-tab'
-import { ChatMessage, RoomChatTab } from './_components/room-chat-tab'
+import { ChatMessage } from './_components/room-chat-tab'
+import { RoomSidebarTabs } from './_components/room-sidebar-tabs'
 import { SpeakerSeats } from './_components/speaker-seats'
 import { VoiceRoomControlBar } from './_components/voice-room-control-bar'
 
@@ -180,12 +180,22 @@ export default function VoiceRoomDetailPage() {
   const [isMutedRoomAudio, setIsMutedRoomAudio] = useState(false)
   const [isHostSettingsOpen, setIsHostSettingsOpen] = useState(false)
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('chat')
+  const [activeTab, setActiveTab] = useState<string>(
+    VOICE_ROOM_SIDEBAR_TABS.CHAT,
+  )
+  const [unreadChatCount, setUnreadChatCount] = useState(0)
 
   const [messages, setMessages] = useState<ChatMessage[]>([])
 
   const isHost =
     room?.host?.id === user?.id || (user?.id && room?.host?.id === user.id)
+
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab)
+    if (tab === VOICE_ROOM_SIDEBAR_TABS.CHAT) {
+      setUnreadChatCount(0)
+    }
+  }
 
   useEffect(() => {
     if (!socket || !roomId) return
@@ -200,6 +210,12 @@ export default function VoiceRoomDetailPage() {
 
     const handleNewMessage = (msg: ChatMessage) => {
       setMessages((prev) => [...prev, msg])
+      setActiveTab((currTab) => {
+        if (currTab !== VOICE_ROOM_SIDEBAR_TABS.CHAT) {
+          setUnreadChatCount((prev) => prev + 1)
+        }
+        return currTab
+      })
     }
 
     socket.on(VOICE_ROOM_SOCKET_EVENTS.ROOM_CLOSED, handleRoomClosed)
@@ -368,45 +384,16 @@ export default function VoiceRoomDetailPage() {
                 </div>
 
                 <div className='border-border/60 bg-card/40 hidden h-full flex-col overflow-hidden rounded-2xl border p-3 md:col-span-5 md:flex lg:col-span-4'>
-                  <Tabs
-                    value={activeTab}
-                    onValueChange={setActiveTab}
-                    className='flex h-full flex-col overflow-hidden'
-                  >
-                    <TabsList className='grid w-full shrink-0 grid-cols-2'>
-                      <TabsTrigger
-                        value='chat'
-                        className='flex items-center gap-1 text-xs'
-                      >
-                        <MessageSquare className='h-3.5 w-3.5' />
-                        <span>Trò chuyện</span>
-                      </TabsTrigger>
-                      <TabsTrigger
-                        value='members'
-                        className='flex items-center gap-1 text-xs'
-                      >
-                        <Users className='h-3.5 w-3.5' />
-                        <span>Thành viên</span>
-                      </TabsTrigger>
-                    </TabsList>
-
-                    <TabsContent
-                      value='chat'
-                      className='mt-2 min-h-0 flex-1 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col'
-                    >
-                      <RoomChatTab
-                        messages={messages}
-                        onSendMessage={handleSendMessage}
-                      />
-                    </TabsContent>
-
-                    <TabsContent
-                      value='members'
-                      className='mt-2 min-h-0 flex-1 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col'
-                    >
-                      <MembersListTab room={room} isHost={!!isHost} />
-                    </TabsContent>
-                  </Tabs>
+                  <RoomSidebarTabs
+                    activeTab={activeTab}
+                    unreadChatCount={unreadChatCount}
+                    onTabChange={handleTabChange}
+                    messages={messages}
+                    currentUserId={user?.id}
+                    onSendMessage={handleSendMessage}
+                    room={room}
+                    isHost={!!isHost}
+                  />
                 </div>
               </div>
             </Container>
@@ -422,45 +409,39 @@ export default function VoiceRoomDetailPage() {
                       <Button
                         variant='outline'
                         size='sm'
-                        className='gap-1.5 text-xs'
+                        className='relative gap-1.5 text-xs'
+                        onClick={() => {
+                          if (activeTab === VOICE_ROOM_SIDEBAR_TABS.CHAT) {
+                            setUnreadChatCount(0)
+                          }
+                        }}
                       >
                         <MessageSquare className='h-3.5 w-3.5' />
                         <span>Trò chuyện</span>
+                        {unreadChatCount > 0 && (
+                          <Badge
+                            variant='destructive'
+                            className='h-4 min-w-4 px-1 text-[10px] leading-none'
+                          >
+                            {unreadChatCount > 99 ? '99+' : unreadChatCount}
+                          </Badge>
+                        )}
                       </Button>
                     </SheetTrigger>
                     <SheetContent
                       side='bottom'
                       className='h-[80vh] rounded-t-2xl p-4'
                     >
-                      <Tabs
-                        value={activeTab}
-                        onValueChange={setActiveTab}
-                        className='flex h-full flex-col overflow-hidden'
-                      >
-                        <TabsList className='grid w-full shrink-0 grid-cols-2'>
-                          <TabsTrigger value='chat' className='text-xs'>
-                            Trò chuyện
-                          </TabsTrigger>
-                          <TabsTrigger value='members' className='text-xs'>
-                            Thành viên
-                          </TabsTrigger>
-                        </TabsList>
-                        <TabsContent
-                          value='chat'
-                          className='mt-3 min-h-0 flex-1 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col'
-                        >
-                          <RoomChatTab
-                            messages={messages}
-                            onSendMessage={handleSendMessage}
-                          />
-                        </TabsContent>
-                        <TabsContent
-                          value='members'
-                          className='mt-3 min-h-0 flex-1 overflow-hidden data-[state=active]:flex data-[state=active]:flex-col'
-                        >
-                          <MembersListTab room={room} isHost={!!isHost} />
-                        </TabsContent>
-                      </Tabs>
+                      <RoomSidebarTabs
+                        activeTab={activeTab}
+                        unreadChatCount={unreadChatCount}
+                        onTabChange={handleTabChange}
+                        messages={messages}
+                        currentUserId={user?.id}
+                        onSendMessage={handleSendMessage}
+                        room={room}
+                        isHost={!!isHost}
+                      />
                     </SheetContent>
                   </Sheet>
                 </div>
