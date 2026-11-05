@@ -51,3 +51,16 @@ export const VOICE_ROOM_SOCKET_EVENTS = {
   MEMBER_LEFT: 'voice-room:member-left',
   DETAILS_UPDATED: 'voice-room:details-updated',
 } as const
+
+export const VOICE_ROOM_CHAT_CONFIG = {
+  MAX_MESSAGE_LENGTH: 500,
+  GROUPING_INTERVAL_MS: 60 * 1000,
+} as const
+
+export const VOICE_ROOM_SIDEBAR_TABS = {
+  CHAT: 'chat',
+  MEMBERS: 'members',
+} as const
+
+export type VoiceRoomSidebarTab =
+  (typeof VOICE_ROOM_SIDEBAR_TABS)[keyof typeof VOICE_ROOM_SIDEBAR_TABS]
