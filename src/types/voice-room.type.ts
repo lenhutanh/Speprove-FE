@@ -52,7 +52,25 @@ export interface VoiceRoomItem {
   status: VoiceRoomStatus
   currentParticipants: number
   members: VoiceRoomMember[]
+  allowMemberPin?: boolean
+  pinnedQuestion?: PinnedQuestion | null
   createdAt: string
+}
+
+export interface PinnedQuestion {
+  questionId: string
+  content: string
+  part: number
+  category?: string | null
+  topicName?: string | null
+  bulletPoints?: string[]
+  parentContent?: string | null
+  pinnedBy?: string | null
+  pinnedAt?: string | null
+}
+
+export interface PinQuestionPayload {
+  questionId: string
 }
 
 export interface CreateVoiceRoomPayload {
@@ -71,6 +89,7 @@ export interface UpdateVoiceRoomPayload {
   maxParticipants?: number
   isPrivate?: boolean
   pinCode?: string | null
+  allowMemberPin?: boolean
 }
 
 export interface JoinVoiceRoomPayload {

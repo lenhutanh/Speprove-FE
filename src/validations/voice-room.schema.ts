@@ -33,6 +33,7 @@ export const createVoiceRoomFormSchema = z
     maxParticipants: z.coerce.number().int().min(2).max(10).default(2),
     isPrivate: z.boolean().default(false),
     pinCode: z.string().optional().nullable(),
+    allowMemberPin: z.boolean().default(false),
   })
   .refine(
     (data) => {

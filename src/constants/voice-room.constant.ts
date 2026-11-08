@@ -50,6 +50,8 @@ export const VOICE_ROOM_SOCKET_EVENTS = {
   MEMBER_JOINED: 'voice-room:member-joined',
   MEMBER_LEFT: 'voice-room:member-left',
   DETAILS_UPDATED: 'voice-room:details-updated',
+  QUESTION_PINNED: 'voice-room:question:pinned',
+  QUESTION_UNPINNED: 'voice-room:question:unpinned',
 } as const
 
 export const VOICE_ROOM_CHAT_CONFIG = {
@@ -60,6 +62,7 @@ export const VOICE_ROOM_CHAT_CONFIG = {
 export const VOICE_ROOM_SIDEBAR_TABS = {
   CHAT: 'chat',
   MEMBERS: 'members',
+  QUESTIONS: 'questions',
 } as const
 
 export type VoiceRoomSidebarTab =
