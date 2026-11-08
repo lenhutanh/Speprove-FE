@@ -3,6 +3,7 @@ import {
   CreateVoiceRoomPayload,
   GetVoiceRoomsQuery,
   JoinVoiceRoomPayload,
+  PinQuestionPayload,
   UpdateVoiceRoomPayload,
 } from '@/types'
 import {
@@ -61,7 +62,22 @@ export const useUpdateVoiceRoomMutation = () => {
       id: string
       payload: UpdateVoiceRoomPayload
     }) => voiceRoomApiRequest.updateRoom(id, payload),
-    onSuccess: (_, variables) => {
+    onSuccess: (res, variables) => {
+      if (res?.data) {
+        queryClient.setQueryData(
+          VOICE_ROOM_QUERY_KEYS.detail(variables.id),
+          (old: any) => {
+            if (!old) return res
+            return {
+              ...old,
+              data: {
+                ...old.data,
+                ...res.data,
+              },
+            }
+          },
+        )
+      }
       queryClient.invalidateQueries({
         queryKey: VOICE_ROOM_QUERY_KEYS.detail(variables.id),
       })
@@ -99,5 +115,35 @@ export const useJoinVoiceRoomMutation = () => {
 export const useLeaveVoiceRoomMutation = () => {
   return useMutation({
     mutationFn: (id: string) => voiceRoomApiRequest.leaveRoom(id),
+  })
+}
+
+export const usePinQuestionMutation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: PinQuestionPayload
+    }) => voiceRoomApiRequest.pinQuestion(id, payload),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.detail(variables.id),
+      })
+    },
+  })
+}
+
+export const useUnpinQuestionMutation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => voiceRoomApiRequest.unpinQuestion(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.detail(id),
+      })
+    },
   })
 }

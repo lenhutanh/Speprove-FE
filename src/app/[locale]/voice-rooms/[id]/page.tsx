@@ -26,10 +26,13 @@ import {
   useGetVoiceRoomByIdQuery,
   useJoinVoiceRoomMutation,
   useLeaveVoiceRoomMutation,
+  VOICE_ROOM_QUERY_KEYS,
 } from '@/queries/voice-room.query'
 import route from '@/routes'
 import { useAppLoadingStore, useAuthStore } from '@/store'
+import { PinnedQuestion } from '@/types'
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
+import { useQueryClient } from '@tanstack/react-query'
 import { Lock, MessageSquare, Radio, Settings } from 'lucide-react'
 import { useParams, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -48,6 +51,7 @@ export default function VoiceRoomDetailPage() {
   const pinFromUrl = searchParams.get('pin')
   const navigate = useNavigate()
   const pathname = usePathname()
+  const queryClient = useQueryClient()
   const { user, isAuthenticated, loading: isAuthLoading } = useAuthStore()
   const { withLoading, startLoading, stopLoading } = useAppLoadingStore()
   const { socket } = useSocket()
@@ -184,8 +188,20 @@ export default function VoiceRoomDetailPage() {
     VOICE_ROOM_SIDEBAR_TABS.CHAT,
   )
   const [unreadChatCount, setUnreadChatCount] = useState(0)
-
   const [messages, setMessages] = useState<ChatMessage[]>([])
+  const [socketPinnedQuestion, setSocketPinnedQuestion] = useState<
+    PinnedQuestion | null | undefined
+  >(undefined)
+  const lastLocalPinActionTimeRef = useRef(0)
+
+  const pinnedQuestion =
+    socketPinnedQuestion !== undefined
+      ? socketPinnedQuestion
+      : room?.pinnedQuestion || null
+
+  const handleLocalPinAction = () => {
+    lastLocalPinActionTimeRef.current = Date.now()
+  }
 
   const isHost =
     room?.host?.id === user?.id || (user?.id && room?.host?.id === user.id)
@@ -218,15 +234,45 @@ export default function VoiceRoomDetailPage() {
       })
     }
 
+    const handleQuestionPinned = (payload: PinnedQuestion) => {
+      setSocketPinnedQuestion(payload)
+      if (Date.now() - lastLocalPinActionTimeRef.current > 3000) {
+        toast.info('Có câu hỏi mới được ghim')
+      }
+    }
+
+    const handleQuestionUnpinned = () => {
+      setSocketPinnedQuestion(null)
+    }
+
+    const handleDetailsUpdated = () => {
+      setSocketPinnedQuestion(undefined)
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.detail(roomId),
+      })
+    }
+
     socket.on(VOICE_ROOM_SOCKET_EVENTS.ROOM_CLOSED, handleRoomClosed)
     socket.on(VOICE_ROOM_SOCKET_EVENTS.CHAT_MESSAGE, handleNewMessage)
+    socket.on(VOICE_ROOM_SOCKET_EVENTS.DETAILS_UPDATED, handleDetailsUpdated)
+    socket.on(VOICE_ROOM_SOCKET_EVENTS.QUESTION_PINNED, handleQuestionPinned)
+    socket.on(
+      VOICE_ROOM_SOCKET_EVENTS.QUESTION_UNPINNED,
+      handleQuestionUnpinned,
+    )
 
     return () => {
       socket.emit(VOICE_ROOM_SOCKET_EVENTS.ROOM_LEAVE, roomId)
       socket.off(VOICE_ROOM_SOCKET_EVENTS.ROOM_CLOSED, handleRoomClosed)
       socket.off(VOICE_ROOM_SOCKET_EVENTS.CHAT_MESSAGE, handleNewMessage)
+      socket.off(VOICE_ROOM_SOCKET_EVENTS.DETAILS_UPDATED, handleDetailsUpdated)
+      socket.off(VOICE_ROOM_SOCKET_EVENTS.QUESTION_PINNED, handleQuestionPinned)
+      socket.off(
+        VOICE_ROOM_SOCKET_EVENTS.QUESTION_UNPINNED,
+        handleQuestionUnpinned,
+      )
     }
-  }, [socket, roomId, navigate])
+  }, [socket, roomId, navigate, queryClient])
 
   const handleLeaveRoom = async () => {
     if (isLeavingRef.current) return
@@ -393,6 +439,8 @@ export default function VoiceRoomDetailPage() {
                     onSendMessage={handleSendMessage}
                     room={room}
                     isHost={!!isHost}
+                    pinnedQuestion={pinnedQuestion}
+                    onLocalPinAction={handleLocalPinAction}
                   />
                 </div>
               </div>
@@ -441,6 +489,8 @@ export default function VoiceRoomDetailPage() {
                         onSendMessage={handleSendMessage}
                         room={room}
                         isHost={!!isHost}
+                        pinnedQuestion={pinnedQuestion}
+                        onLocalPinAction={handleLocalPinAction}
                       />
                     </SheetContent>
                   </Sheet>

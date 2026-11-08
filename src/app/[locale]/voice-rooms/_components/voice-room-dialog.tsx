@@ -57,6 +57,7 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
     maxParticipants: room?.maxParticipants || 2,
     isPrivate: room?.isPrivate || false,
     pinCode: room?.pinCode || '',
+    allowMemberPin: room?.allowMemberPin || false,
   }
 
   const participantOptions = React.useMemo(() => {
@@ -97,6 +98,7 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
               maxParticipants: values.maxParticipants,
               isPrivate: values.isPrivate,
               pinCode: values.isPrivate ? values.pinCode?.trim() : null,
+              allowMemberPin: values.allowMemberPin,
             },
           }),
         )
@@ -144,7 +146,7 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
         </DialogHeader>
 
         <BaseForm<CreateVoiceRoomFormValues>
-          key={room ? `edit-${room.id}` : 'create'}
+          key={room ? `edit-${room.id}-${open}` : 'create'}
           schema={createVoiceRoomFormSchema}
           defaultValues={defaultValues}
           onSubmit={handleSubmit}
@@ -218,6 +220,28 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
                       label='Mã PIN bảo mật'
                       placeholder='VD: 123456'
                       required
+                    />
+                  )}
+
+                  {isEdit && (
+                    <FormField
+                      control={control}
+                      name='allowMemberPin'
+                      render={({ field }) => (
+                        <div className='flex items-center space-x-2 pt-1'>
+                          <Checkbox
+                            id='allowMemberPin'
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                          <label
+                            htmlFor='allowMemberPin'
+                            className='cursor-pointer text-sm leading-none font-medium'
+                          >
+                            Cho phép thành viên tự do ghim câu hỏi
+                          </label>
+                        </div>
+                      )}
                     />
                   )}
                 </div>

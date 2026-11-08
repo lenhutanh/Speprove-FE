@@ -1,4 +1,4 @@
-﻿import AppConstants from '@/constants/app'
+import AppConstants from '@/constants/app'
 import { ApiConfigGroup } from '@/types'
 
 const baseHeader = { 'Content-Type': 'application/json' }
@@ -290,6 +290,16 @@ const apiConfig = defineApiConfig({
     leaveRoom: {
       baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/leave`,
       method: 'POST',
+      headers: baseHeader,
+    },
+    pinQuestion: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/pin-question`,
+      method: 'PUT',
+      headers: baseHeader,
+    },
+    unpinQuestion: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/pin-question`,
+      method: 'DELETE',
       headers: baseHeader,
     },
   },
