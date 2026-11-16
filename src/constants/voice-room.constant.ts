@@ -33,6 +33,23 @@ export const VOICE_ROOM_PARTICIPANT_OPTIONS = [2, 3, 4, 5, 6, 7, 8, 9, 10].map(
   }),
 )
 
+export const VOICE_ROOM_POLICY = {
+  ALL: 'ALL',
+  HOST_ONLY: 'HOST_ONLY',
+} as const
+
+export type VoiceRoomPolicy =
+  (typeof VOICE_ROOM_POLICY)[keyof typeof VOICE_ROOM_POLICY]
+
+export const VOICE_ROOM_POLICY_OPTIONS = [
+  { label: 'Tất cả mọi người', value: VOICE_ROOM_POLICY.ALL },
+  { label: 'Chỉ Host', value: VOICE_ROOM_POLICY.HOST_ONLY },
+]
+
+export const VOICE_ROOM_CONFIG = {
+  MAX_WELCOME_MESSAGE_LENGTH: 300,
+} as const
+
 export const VOICE_ROOM_STORAGE_KEYS = {
   token: (roomId: string) => `voice-room-token-${roomId}`,
 } as const
@@ -52,6 +69,9 @@ export const VOICE_ROOM_SOCKET_EVENTS = {
   DETAILS_UPDATED: 'voice-room:details-updated',
   QUESTION_PINNED: 'voice-room:question:pinned',
   QUESTION_UNPINNED: 'voice-room:question:unpinned',
+  HOST_TRANSFERRED: 'voice-room:host-transferred',
+  MEMBER_MUTED: 'voice-room:member-muted',
+  MEMBER_KICKED: 'voice-room:member-kicked',
 } as const
 
 export const VOICE_ROOM_CHAT_CONFIG = {

@@ -1,6 +1,7 @@
 'use client'
 import { useRouter } from '@/i18n/navigation'
 import { useTopLoader } from 'nextjs-toploader'
+import { useCallback } from 'react'
 
 interface NavigateOptions {
   replace?: boolean
@@ -11,15 +12,18 @@ const useNavigate = (startLoader: boolean = true) => {
   const router = useRouter()
   const loading = useTopLoader()
 
-  const navigate = (path: string, options?: NavigateOptions) => {
-    if (startLoader) loading.start()
+  const navigate = useCallback(
+    (path: string, options?: NavigateOptions) => {
+      if (startLoader) loading.start()
 
-    const method = options?.replace ? 'replace' : 'push'
+      const method = options?.replace ? 'replace' : 'push'
 
-    router[method](path, {
-      scroll: options?.scroll ?? true,
-    })
-  }
+      router[method](path, {
+        scroll: options?.scroll ?? true,
+      })
+    },
+    [router, loading, startLoader],
+  )
 
   return navigate
 }

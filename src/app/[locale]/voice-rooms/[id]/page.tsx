@@ -15,6 +15,7 @@ import {
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import {
   HEADER_HEIGHT,
+  VOICE_ROOM_POLICY,
   VOICE_ROOM_SIDEBAR_TABS,
   VOICE_ROOM_SOCKET_EVENTS,
   VOICE_ROOM_STORAGE_KEYS,
@@ -30,7 +31,7 @@ import {
 } from '@/queries/voice-room.query'
 import route from '@/routes'
 import { useAppLoadingStore, useAuthStore } from '@/store'
-import { PinnedQuestion } from '@/types'
+import { PinnedQuestion, VoiceRoomItem } from '@/types'
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Lock, MessageSquare, Radio, Settings } from 'lucide-react'
@@ -38,8 +39,8 @@ import { useParams, useSearchParams } from 'next/navigation'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { JoinPinDialog } from '../_components/join-pin-dialog'
-import { HostSettingsDialog } from './_components/host-settings-dialog'
 import { ChatMessage } from './_components/room-chat-tab'
+import { RoomSettingsDialog } from './_components/room-settings-dialog'
 import { RoomSidebarTabs } from './_components/room-sidebar-tabs'
 import { SpeakerSeats } from './_components/speaker-seats'
 import { VoiceRoomControlBar } from './_components/voice-room-control-bar'
@@ -182,7 +183,7 @@ export default function VoiceRoomDetailPage() {
   }, [tokenInfo, isLiveKitConnected, startLoading, stopLoading])
 
   const [isMutedRoomAudio, setIsMutedRoomAudio] = useState(false)
-  const [isHostSettingsOpen, setIsHostSettingsOpen] = useState(false)
+  const [isRoomSettingsOpen, setIsRoomSettingsOpen] = useState(false)
   const [isCloseConfirmOpen, setIsCloseConfirmOpen] = useState(false)
   const [activeTab, setActiveTab] = useState<string>(
     VOICE_ROOM_SIDEBAR_TABS.CHAT,
@@ -206,12 +207,20 @@ export default function VoiceRoomDetailPage() {
   const isHost =
     room?.host?.id === user?.id || (user?.id && room?.host?.id === user.id)
 
+  const isMutedByHostPolicy =
+    !isHost && room?.speakingPolicy === VOICE_ROOM_POLICY.HOST_ONLY
+
   const handleTabChange = (tab: string) => {
     setActiveTab(tab)
     if (tab === VOICE_ROOM_SIDEBAR_TABS.CHAT) {
       setUnreadChatCount(0)
     }
   }
+
+  const navigateRef = useRef(navigate)
+  useEffect(() => {
+    navigateRef.current = navigate
+  }, [navigate])
 
   useEffect(() => {
     if (!socket || !roomId) return
@@ -221,7 +230,7 @@ export default function VoiceRoomDetailPage() {
     const handleRoomClosed = () => {
       toast.info('Chủ phòng đã kết thúc cuộc trò chuyện')
       sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
-      navigate(route.voiceRooms)
+      navigateRef.current(route.voiceRooms)
     }
 
     const handleNewMessage = (msg: ChatMessage) => {
@@ -245,34 +254,89 @@ export default function VoiceRoomDetailPage() {
       setSocketPinnedQuestion(null)
     }
 
-    const handleDetailsUpdated = () => {
+    const handleDetailsUpdated = (updatedRoom?: VoiceRoomItem) => {
       setSocketPinnedQuestion(undefined)
+      if (updatedRoom) {
+        queryClient.setQueryData(
+          VOICE_ROOM_QUERY_KEYS.detail(roomId),
+          (old: any) => ({ ...old, data: updatedRoom }),
+        )
+      }
       queryClient.invalidateQueries({
         queryKey: VOICE_ROOM_QUERY_KEYS.detail(roomId),
       })
     }
 
+    const handleHostTransferred = (updatedRoom: VoiceRoomItem) => {
+      if (updatedRoom) {
+        queryClient.setQueryData(
+          VOICE_ROOM_QUERY_KEYS.detail(roomId),
+          (old: any) => ({ ...old, data: updatedRoom }),
+        )
+      }
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.detail(roomId),
+      })
+      if (user?.id && updatedRoom.host?.id === user.id) {
+        toast.success('Bạn đã được chuyển giao làm chủ phòng mới!')
+      } else {
+        toast.info(
+          `Quyền chủ phòng đã được chuyển giao cho ${updatedRoom.host?.name || 'thành viên khác'}`,
+        )
+      }
+    }
+
+    const handleMemberMuted = (payload: {
+      targetUserId: string
+      canPublish?: boolean
+    }) => {
+      if (user?.id && payload?.targetUserId === user.id) {
+        if (payload?.canPublish === false) {
+          toast.warning('Chủ phòng đã khóa quyền phát biểu của bạn')
+        } else if (payload?.canPublish === true) {
+          toast.success('Chủ phòng đã cho phép bạn phát biểu')
+        }
+      }
+    }
+
+    const handleMemberKicked = (payload: { targetUserId: string }) => {
+      if (user?.id && payload?.targetUserId === user.id) {
+        toast.error('Bạn đã bị chủ phòng mời ra khỏi phòng')
+        sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+        navigateRef.current(route.voiceRooms)
+      }
+    }
+
     socket.on(VOICE_ROOM_SOCKET_EVENTS.ROOM_CLOSED, handleRoomClosed)
     socket.on(VOICE_ROOM_SOCKET_EVENTS.CHAT_MESSAGE, handleNewMessage)
     socket.on(VOICE_ROOM_SOCKET_EVENTS.DETAILS_UPDATED, handleDetailsUpdated)
+    socket.on(VOICE_ROOM_SOCKET_EVENTS.HOST_TRANSFERRED, handleHostTransferred)
     socket.on(VOICE_ROOM_SOCKET_EVENTS.QUESTION_PINNED, handleQuestionPinned)
     socket.on(
       VOICE_ROOM_SOCKET_EVENTS.QUESTION_UNPINNED,
       handleQuestionUnpinned,
     )
+    socket.on(VOICE_ROOM_SOCKET_EVENTS.MEMBER_MUTED, handleMemberMuted)
+    socket.on(VOICE_ROOM_SOCKET_EVENTS.MEMBER_KICKED, handleMemberKicked)
 
     return () => {
       socket.emit(VOICE_ROOM_SOCKET_EVENTS.ROOM_LEAVE, roomId)
       socket.off(VOICE_ROOM_SOCKET_EVENTS.ROOM_CLOSED, handleRoomClosed)
       socket.off(VOICE_ROOM_SOCKET_EVENTS.CHAT_MESSAGE, handleNewMessage)
       socket.off(VOICE_ROOM_SOCKET_EVENTS.DETAILS_UPDATED, handleDetailsUpdated)
+      socket.off(
+        VOICE_ROOM_SOCKET_EVENTS.HOST_TRANSFERRED,
+        handleHostTransferred,
+      )
       socket.off(VOICE_ROOM_SOCKET_EVENTS.QUESTION_PINNED, handleQuestionPinned)
       socket.off(
         VOICE_ROOM_SOCKET_EVENTS.QUESTION_UNPINNED,
         handleQuestionUnpinned,
       )
+      socket.off(VOICE_ROOM_SOCKET_EVENTS.MEMBER_MUTED, handleMemberMuted)
+      socket.off(VOICE_ROOM_SOCKET_EVENTS.MEMBER_KICKED, handleMemberKicked)
     }
-  }, [socket, roomId, navigate, queryClient])
+  }, [socket, roomId, queryClient, user?.id])
 
   const handleLeaveRoom = async () => {
     if (isLeavingRef.current) return
@@ -406,7 +470,7 @@ export default function VoiceRoomDetailPage() {
                 <Button
                   variant='outline'
                   size='sm'
-                  onClick={() => setIsHostSettingsOpen(true)}
+                  onClick={() => setIsRoomSettingsOpen(true)}
                   className='flex items-center gap-1.5 text-xs'
                 >
                   <Settings className='h-3.5 w-3.5' />
@@ -425,6 +489,7 @@ export default function VoiceRoomDetailPage() {
                 <div className='border-border/60 bg-card/40 flex h-full flex-col overflow-y-auto rounded-2xl border p-3 sm:p-4 md:col-span-7 lg:col-span-8'>
                   <SpeakerSeats
                     room={room}
+                    currentUserId={user?.id}
                     isMutedRoomAudio={isMutedRoomAudio}
                   />
                 </div>
@@ -501,15 +566,16 @@ export default function VoiceRoomDetailPage() {
                   onToggleRoomAudio={() => setIsMutedRoomAudio((prev) => !prev)}
                   onLeaveRoom={handlePhoneOffClick}
                   isLeaving={isLeaving}
+                  isMutedByHostPolicy={isMutedByHostPolicy}
                 />
               </Container>
             </div>
           </div>
 
           {room && (
-            <HostSettingsDialog
-              open={isHostSettingsOpen}
-              onOpenChange={setIsHostSettingsOpen}
+            <RoomSettingsDialog
+              open={isRoomSettingsOpen}
+              onOpenChange={setIsRoomSettingsOpen}
               room={room}
               currentParticipantCount={room.currentParticipants || 1}
             />

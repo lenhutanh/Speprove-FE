@@ -302,6 +302,26 @@ const apiConfig = defineApiConfig({
       method: 'DELETE',
       headers: baseHeader,
     },
+    transferHost: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/transfer-host`,
+      method: 'POST',
+      headers: baseHeader,
+    },
+    muteParticipant: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/mute-participant`,
+      method: 'POST',
+      headers: baseHeader,
+    },
+    unmuteParticipant: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/unmute-participant`,
+      method: 'POST',
+      headers: baseHeader,
+    },
+    kickParticipant: {
+      baseUrl: `${AppConstants.apiUrl}v1/voice-room/:id/kick-participant`,
+      method: 'POST',
+      headers: baseHeader,
+    },
   },
 })
 

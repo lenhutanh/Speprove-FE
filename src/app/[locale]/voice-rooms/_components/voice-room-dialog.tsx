@@ -12,7 +12,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { FormField } from '@/components/ui/form'
-import { VOICE_ROOM_LEVEL_OPTIONS, VOICE_ROOM_TOPIC_OPTIONS } from '@/constants'
+import {
+  VOICE_ROOM_LEVEL_OPTIONS,
+  VOICE_ROOM_PARTICIPANT_OPTIONS,
+  VOICE_ROOM_TOPIC_OPTIONS,
+} from '@/constants'
 import {
   useCreateVoiceRoomMutation,
   useUpdateVoiceRoomMutation,
@@ -57,19 +61,20 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
     maxParticipants: room?.maxParticipants || 2,
     isPrivate: room?.isPrivate || false,
     pinCode: room?.pinCode || '',
-    allowMemberPin: room?.allowMemberPin || false,
   }
 
   const participantOptions = React.useMemo(() => {
-    return [2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => {
+    return VOICE_ROOM_PARTICIPANT_OPTIONS.map((opt) => {
       const isDisabled = Boolean(
-        isEdit && currentParticipantCount && num < currentParticipantCount,
+        isEdit &&
+        currentParticipantCount &&
+        opt.value < currentParticipantCount,
       )
       return {
         label: isDisabled
-          ? `${num} (Tối thiểu ${currentParticipantCount})`
-          : `${num}`,
-        value: num,
+          ? `${opt.value} (Tối thiểu ${currentParticipantCount})`
+          : opt.label,
+        value: opt.value,
         disabled: isDisabled,
       }
     })
@@ -98,7 +103,6 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
               maxParticipants: values.maxParticipants,
               isPrivate: values.isPrivate,
               pinCode: values.isPrivate ? values.pinCode?.trim() : null,
-              allowMemberPin: values.allowMemberPin,
             },
           }),
         )
@@ -220,28 +224,6 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
                       label='Mã PIN bảo mật'
                       placeholder='VD: 123456'
                       required
-                    />
-                  )}
-
-                  {isEdit && (
-                    <FormField
-                      control={control}
-                      name='allowMemberPin'
-                      render={({ field }) => (
-                        <div className='flex items-center space-x-2 pt-1'>
-                          <Checkbox
-                            id='allowMemberPin'
-                            checked={field.value}
-                            onCheckedChange={field.onChange}
-                          />
-                          <label
-                            htmlFor='allowMemberPin'
-                            className='cursor-pointer text-sm leading-none font-medium'
-                          >
-                            Cho phép thành viên tự do ghim câu hỏi
-                          </label>
-                        </div>
-                      )}
                     />
                   )}
                 </div>
