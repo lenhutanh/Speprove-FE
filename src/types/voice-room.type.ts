@@ -1,3 +1,4 @@
+import { VoiceRoomPolicy } from '@/constants/voice-room.constant'
 import { PaginationMeta } from './api.type'
 
 export const VOICE_ROOM_STATUS = {
@@ -52,7 +53,9 @@ export interface VoiceRoomItem {
   status: VoiceRoomStatus
   currentParticipants: number
   members: VoiceRoomMember[]
-  allowMemberPin?: boolean
+  speakingPolicy: VoiceRoomPolicy
+  questionPinPolicy: VoiceRoomPolicy
+  welcomeMessage?: string | null
   pinnedQuestion?: PinnedQuestion | null
   createdAt: string
 }
@@ -89,8 +92,16 @@ export interface UpdateVoiceRoomPayload {
   maxParticipants?: number
   isPrivate?: boolean
   pinCode?: string | null
-  allowMemberPin?: boolean
+  speakingPolicy?: VoiceRoomPolicy
+  questionPinPolicy?: VoiceRoomPolicy
+  welcomeMessage?: string | null
 }
+
+export interface ParticipantActionPayload {
+  targetUserId: string
+}
+
+export type TransferHostPayload = ParticipantActionPayload
 
 export interface JoinVoiceRoomPayload {
   pinCode?: string

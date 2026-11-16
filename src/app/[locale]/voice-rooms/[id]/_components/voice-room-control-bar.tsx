@@ -7,15 +7,19 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { useLocalParticipant } from '@livekit/components-react'
+import {
+  useLocalParticipant,
+  useLocalParticipantPermissions,
+} from '@livekit/components-react'
 import { Mic, MicOff, PhoneOff, Volume2, VolumeX } from 'lucide-react'
-import React from 'react'
+import React, { useEffect } from 'react'
 
 interface VoiceRoomControlBarProps {
   isMutedRoomAudio: boolean
   onToggleRoomAudio: () => void
   onLeaveRoom: () => void
   isLeaving?: boolean
+  isMutedByHostPolicy?: boolean
 }
 
 export const VoiceRoomControlBar: React.FC<VoiceRoomControlBarProps> = ({
@@ -23,10 +27,21 @@ export const VoiceRoomControlBar: React.FC<VoiceRoomControlBarProps> = ({
   onToggleRoomAudio,
   onLeaveRoom,
   isLeaving = false,
+  isMutedByHostPolicy = false,
 }) => {
   const { isMicrophoneEnabled, localParticipant } = useLocalParticipant()
+  const permissions = useLocalParticipantPermissions()
+  const isSpeakingRevoked = permissions?.canPublish === false
+  const isMicBlocked = isMutedByHostPolicy || isSpeakingRevoked
+
+  useEffect(() => {
+    if (isMicBlocked && isMicrophoneEnabled && localParticipant) {
+      localParticipant.setMicrophoneEnabled(false)
+    }
+  }, [isMicBlocked, isMicrophoneEnabled, localParticipant])
 
   const handleToggleMic = async () => {
+    if (isMicBlocked) return
     if (localParticipant) {
       await localParticipant.setMicrophoneEnabled(!isMicrophoneEnabled)
     }
@@ -55,10 +70,13 @@ export const VoiceRoomControlBar: React.FC<VoiceRoomControlBarProps> = ({
               variant={isMicrophoneEnabled ? 'default' : 'secondary'}
               size='icon'
               onClick={handleToggleMic}
+              disabled={isMicBlocked}
               className={`h-11 w-11 rounded-full transition-all duration-200 ${
-                isMicrophoneEnabled
-                  ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                  : 'border border-rose-500/30 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
+                isMicBlocked
+                  ? 'border-border/40 bg-muted/50 text-muted-foreground cursor-not-allowed border opacity-50'
+                  : isMicrophoneEnabled
+                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'border border-rose-500/30 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
               }`}
             >
               {isMicrophoneEnabled ? (
@@ -70,7 +88,13 @@ export const VoiceRoomControlBar: React.FC<VoiceRoomControlBarProps> = ({
           </TooltipTrigger>
           <TooltipContent side='top'>
             <p className='text-xs'>
-              {isMicrophoneEnabled ? 'Tắt Micro' : 'Bật Micro'}
+              {isSpeakingRevoked
+                ? 'Chủ phòng đã khóa quyền phát biểu của bạn'
+                : isMutedByHostPolicy
+                  ? 'Chủ phòng đang để chế độ chỉ Host phát biểu'
+                  : isMicrophoneEnabled
+                    ? 'Tắt Micro'
+                    : 'Bật Micro'}
             </p>
           </TooltipContent>
         </Tooltip>

@@ -127,12 +127,23 @@ export const RoomChatTab: React.FC<RoomChatTabProps> = ({
             </div>
           ) : (
             messages.map((msg, index) => {
+              if (msg.senderId === 'system') {
+                return (
+                  <div key={msg.id} className='my-2.5 px-3 text-center'>
+                    <p className='text-muted-foreground text-xs leading-relaxed break-words whitespace-pre-wrap'>
+                      {msg.text}
+                    </p>
+                  </div>
+                )
+              }
+
               const myIdentity = localParticipant?.identity || currentUserId
               const isMe = !!myIdentity && msg.senderId === myIdentity
 
               const prevMsg = index > 0 ? messages[index - 1] : null
               const isSameSenderAsPrev =
                 prevMsg &&
+                prevMsg.senderId !== 'system' &&
                 prevMsg.senderId === msg.senderId &&
                 msg.timestamp - prevMsg.timestamp <
                   VOICE_ROOM_CHAT_CONFIG.GROUPING_INTERVAL_MS

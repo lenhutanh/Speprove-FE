@@ -147,3 +147,66 @@ export const useUnpinQuestionMutation = () => {
     },
   })
 }
+
+export const useTransferHostMutation = () => {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: { targetUserId: string }
+    }) => voiceRoomApiRequest.transferHost(id, payload),
+    onSuccess: (res, variables) => {
+      if (res?.data) {
+        queryClient.setQueryData(
+          VOICE_ROOM_QUERY_KEYS.detail(variables.id),
+          (old: any) => ({ ...old, data: res.data }),
+        )
+      }
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.detail(variables.id),
+      })
+      queryClient.invalidateQueries({
+        queryKey: VOICE_ROOM_QUERY_KEYS.lists(),
+      })
+    },
+  })
+}
+
+export const useMuteParticipantMutation = () => {
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: { targetUserId: string }
+    }) => voiceRoomApiRequest.muteParticipant(id, payload),
+  })
+}
+
+export const useUnmuteParticipantMutation = () => {
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: { targetUserId: string }
+    }) => voiceRoomApiRequest.unmuteParticipant(id, payload),
+  })
+}
+
+export const useKickParticipantMutation = () => {
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: { targetUserId: string }
+    }) => voiceRoomApiRequest.kickParticipant(id, payload),
+  })
+}

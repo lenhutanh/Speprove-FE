@@ -7,22 +7,22 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { VoiceRoomItem } from '@/types'
 import { getInitials } from '@/utils'
 import { useParticipants } from '@livekit/components-react'
-import { Crown, Mic, MicOff, UserMinus } from 'lucide-react'
+import { Crown, Mic, MicOff, MoreVertical } from 'lucide-react'
 import React from 'react'
+import { ParticipantActionMenu } from './participant-action-menu'
 
 interface MembersListTabProps {
   room: VoiceRoomItem
   isHost?: boolean
-  onKickMember?: (userId: string) => void
 }
 
 export const MembersListTab: React.FC<MembersListTabProps> = ({
   room,
   isHost = false,
-  onKickMember,
 }) => {
   const participants = useParticipants()
   const hostId = room.host?.id
+  const roomId = room.id || ''
 
   return (
     <div className='flex h-full min-h-0 flex-col'>
@@ -37,12 +37,11 @@ export const MembersListTab: React.FC<MembersListTabProps> = ({
         <div className='space-y-2'>
           {participants.map((p) => {
             let avatarUrl: string | null = null
-            let isUserHost = p.identity === hostId
+            const isUserHost = p.identity === hostId
 
             try {
               const meta = JSON.parse(p.metadata || '{}')
               if (meta.avatar) avatarUrl = meta.avatar
-              if (meta.isHost !== undefined) isUserHost = meta.isHost
             } catch {}
 
             return (
@@ -79,17 +78,23 @@ export const MembersListTab: React.FC<MembersListTabProps> = ({
                     <MicOff className='h-3.5 w-3.5 text-rose-500' />
                   )}
 
-                  {isHost && !isUserHost && onKickMember && (
-                    <Button
-                      type='button'
-                      variant='ghost'
-                      size='icon'
-                      onClick={() => onKickMember(p.identity)}
-                      className='text-muted-foreground h-7 w-7 hover:text-rose-500'
-                      title='Mời ra khỏi phòng'
+                  {isHost && !isUserHost && (
+                    <ParticipantActionMenu
+                      participant={p}
+                      roomId={roomId}
+                      isCurrentUserHost={isHost}
+                      isTargetHost={isUserHost}
                     >
-                      <UserMinus className='h-3.5 w-3.5' />
-                    </Button>
+                      <Button
+                        type='button'
+                        variant='ghost'
+                        size='icon'
+                        className='text-muted-foreground hover:text-foreground h-7 w-7'
+                        title='Tùy chọn thành viên'
+                      >
+                        <MoreVertical className='h-3.5 w-3.5' />
+                      </Button>
+                    </ParticipantActionMenu>
                   )}
                 </div>
               </div>

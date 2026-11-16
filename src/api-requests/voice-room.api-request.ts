@@ -5,8 +5,10 @@ import {
   GetVoiceRoomsQuery,
   JoinVoiceRoomPayload,
   JoinVoiceRoomResponse,
+  ParticipantActionPayload,
   PinQuestionPayload,
   PinnedQuestion,
+  TransferHostPayload,
   UpdateVoiceRoomPayload,
   VoiceRoomItem,
 } from '@/types'
@@ -66,6 +68,30 @@ const voiceRoomApiRequest = {
   unpinQuestion: (id: string) =>
     http.delete<ApiResponse<null>>(apiConfig.voiceRoom.unpinQuestion, {
       pathParams: { id },
+    }),
+
+  transferHost: (id: string, body: TransferHostPayload) =>
+    http.post<ApiResponse<VoiceRoomItem>>(apiConfig.voiceRoom.transferHost, {
+      pathParams: { id },
+      body,
+    }),
+
+  muteParticipant: (id: string, body: ParticipantActionPayload) =>
+    http.post<ApiResponse<null>>(apiConfig.voiceRoom.muteParticipant, {
+      pathParams: { id },
+      body,
+    }),
+
+  unmuteParticipant: (id: string, body: ParticipantActionPayload) =>
+    http.post<ApiResponse<null>>(apiConfig.voiceRoom.unmuteParticipant, {
+      pathParams: { id },
+      body,
+    }),
+
+  kickParticipant: (id: string, body: ParticipantActionPayload) =>
+    http.post<ApiResponse<null>>(apiConfig.voiceRoom.kickParticipant, {
+      pathParams: { id },
+      body,
     }),
 }
 

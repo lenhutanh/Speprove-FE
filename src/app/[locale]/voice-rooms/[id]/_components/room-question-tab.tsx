@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PART_GROUP } from '@/constants'
+import { PART_GROUP, VOICE_ROOM_POLICY } from '@/constants'
 import { useForecastListQuery } from '@/queries'
 import {
   usePinQuestionMutation,
@@ -28,7 +28,7 @@ export const RoomQuestionTab: React.FC<RoomQuestionTabProps> = ({
   pinnedQuestion,
   onLocalPinAction,
 }) => {
-  const canPin = isHost || Boolean(room.allowMemberPin)
+  const canPin = isHost || room.questionPinPolicy === VOICE_ROOM_POLICY.ALL
 
   const { mutateAsync: pinQuestionMutation, isPending: isPinning } =
     usePinQuestionMutation()
