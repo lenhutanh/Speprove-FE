@@ -138,7 +138,7 @@ Guarded by `src/proxy.ts` (Next.js middleware adapter):
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24 (see `.nvmrc`)
 - pnpm 10+
 
 ### Installation
