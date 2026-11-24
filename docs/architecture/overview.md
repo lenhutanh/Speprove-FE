@@ -4,8 +4,8 @@ An overview of the **Speprove-FE** frontend, built with Next.js and the modern R
 
 ## 🛠 Tech Stack
 
-- **Framework:** Next.js 16.1.1 (App Router)
-- **Library:** React 19.2.3 & React DOM 19.2.3
+- **Framework:** Next.js (App Router)
+- **Library:** React & React DOM
 - **Styling:** Tailwind CSS v4, `clsx`, `tailwind-merge`
 - **UI components:**
   - Radix UI (primitives)
