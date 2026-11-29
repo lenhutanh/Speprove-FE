@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { useNavigate } from '@/hooks'
+import { getSafeReturnPath } from '@/utils/safe-redirect.util'
 import { CheckCircle2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -22,7 +23,7 @@ export function SuccessDialog({
 
   const handleContinue = () => {
     onClose()
-    navigate(returnUrl)
+    navigate(getSafeReturnPath(returnUrl))
   }
 
   return (

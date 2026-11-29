@@ -16,18 +16,23 @@ import { Skeleton } from '@/components/ui/skeleton'
 import {
   VOICE_ROOM_LEVEL_FILTER_OPTIONS,
   VOICE_ROOM_SOCKET_EVENTS,
-  VOICE_ROOM_STORAGE_KEYS,
   VOICE_ROOM_TOPIC_FILTER_OPTIONS,
 } from '@/constants'
-import { useNavigate, useQueryParams, useValidatedSearchParams } from '@/hooks'
+import {
+  useAuth,
+  useNavigate,
+  useQueryParams,
+  useValidatedSearchParams,
+} from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
+import { setVoiceRoomToken } from '@/lib/voice-room-token'
 import {
   useGetVoiceRoomsQuery,
   useJoinVoiceRoomMutation,
   VOICE_ROOM_QUERY_KEYS,
 } from '@/queries/voice-room.query'
 import route from '@/routes'
-import { useAppLoadingStore, useAuthStore } from '@/store'
+import { useAppLoadingStore } from '@/store'
 import { VoiceRoomItem } from '@/types'
 import { voiceRoomListQuerySchema } from '@/validations'
 import { useQueryClient } from '@tanstack/react-query'
@@ -41,7 +46,7 @@ import { VoiceRoomDialog } from './_components/voice-room-dialog'
 export default function VoiceRoomsPage() {
   const navigate = useNavigate()
   const pathname = usePathname()
-  const { isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuth()
   const { withLoading } = useAppLoadingStore()
   const queryClient = useQueryClient()
   const { socket } = useSocket()
@@ -147,11 +152,8 @@ export default function VoiceRoomsPage() {
         }),
       )
 
-      if (typeof window !== 'undefined' && res.data) {
-        sessionStorage.setItem(
-          VOICE_ROOM_STORAGE_KEYS.token(roomId),
-          JSON.stringify(res.data),
-        )
+      if (res.data) {
+        setVoiceRoomToken(roomId, res.data)
       }
 
       setIsPinDialogOpen(false)

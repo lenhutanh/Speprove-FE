@@ -18,10 +18,14 @@ import {
   VOICE_ROOM_POLICY,
   VOICE_ROOM_SIDEBAR_TABS,
   VOICE_ROOM_SOCKET_EVENTS,
-  VOICE_ROOM_STORAGE_KEYS,
 } from '@/constants'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
+import {
+  clearVoiceRoomToken,
+  getVoiceRoomToken,
+  setVoiceRoomToken,
+} from '@/lib/voice-room-token'
 import {
   useCloseVoiceRoomMutation,
   useGetVoiceRoomByIdQuery,
@@ -30,7 +34,7 @@ import {
   VOICE_ROOM_QUERY_KEYS,
 } from '@/queries/voice-room.query'
 import route from '@/routes'
-import { useAppLoadingStore, useAuthStore } from '@/store'
+import { useAppLoadingStore } from '@/store'
 import { PinnedQuestion, VoiceRoomItem } from '@/types'
 import { LiveKitRoom, RoomAudioRenderer } from '@livekit/components-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -53,10 +57,11 @@ export default function VoiceRoomDetailPage() {
   const navigate = useNavigate()
   const pathname = usePathname()
   const queryClient = useQueryClient()
-  const { user, isAuthenticated, loading: isAuthLoading } = useAuthStore()
+  const { user, isAuthenticated, isLoading: isAuthLoading } = useAuth()
   const { withLoading, startLoading, stopLoading } = useAppLoadingStore()
   const { socket } = useSocket()
   const isLeavingRef = useRef(false)
+  const hasTriggeredAutoJoinRef = useRef(false)
   const [isLiveKitConnected, setIsLiveKitConnected] = useState(false)
 
   useEffect(() => {
@@ -68,17 +73,7 @@ export default function VoiceRoomDetailPage() {
   const [tokenInfo, setTokenInfo] = useState<{
     token: string
     serverUrl: string
-  } | null>(() => {
-    if (typeof window === 'undefined' || !roomId) return null
-    try {
-      const stored = sessionStorage.getItem(
-        VOICE_ROOM_STORAGE_KEYS.token(roomId),
-      )
-      return stored ? JSON.parse(stored) : null
-    } catch {
-      return null
-    }
-  })
+  } | null>(() => (roomId ? getVoiceRoomToken(roomId) : null))
 
   const [isPinDialogOpen, setIsPinDialogOpen] = useState(false)
 
@@ -97,8 +92,8 @@ export default function VoiceRoomDetailPage() {
 
   useEffect(() => {
     if (!isRoomLoading && (!room || room.status === 'CLOSED')) {
-      if (typeof window !== 'undefined' && roomId) {
-        sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+      if (roomId) {
+        clearVoiceRoomToken(roomId)
       }
     }
   }, [isRoomLoading, room, roomId])
@@ -115,12 +110,7 @@ export default function VoiceRoomDetailPage() {
         )
 
         if (res.data) {
-          if (typeof window !== 'undefined') {
-            sessionStorage.setItem(
-              VOICE_ROOM_STORAGE_KEYS.token(roomId),
-              JSON.stringify(res.data),
-            )
-          }
+          setVoiceRoomToken(roomId, res.data)
           setTokenInfo({
             token: res.data.token,
             serverUrl: res.data.serverUrl,
@@ -140,6 +130,7 @@ export default function VoiceRoomDetailPage() {
 
   useEffect(() => {
     if (
+      hasTriggeredAutoJoinRef.current ||
       isRoomLoading ||
       tokenInfo ||
       !room ||
@@ -150,6 +141,9 @@ export default function VoiceRoomDetailPage() {
     }
 
     const timer = setTimeout(() => {
+      if (hasTriggeredAutoJoinRef.current) return
+      hasTriggeredAutoJoinRef.current = true
+
       if (pinFromUrl) {
         doJoinFromDirectUrl(pinFromUrl)
       } else if (room.isPrivate) {
@@ -229,7 +223,7 @@ export default function VoiceRoomDetailPage() {
 
     const handleRoomClosed = () => {
       toast.info('Chủ phòng đã kết thúc cuộc trò chuyện')
-      sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+      clearVoiceRoomToken(roomId)
       navigateRef.current(route.voiceRooms)
     }
 
@@ -302,7 +296,7 @@ export default function VoiceRoomDetailPage() {
     const handleMemberKicked = (payload: { targetUserId: string }) => {
       if (user?.id && payload?.targetUserId === user.id) {
         toast.error('Bạn đã bị chủ phòng mời ra khỏi phòng')
-        sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+        clearVoiceRoomToken(roomId)
         navigateRef.current(route.voiceRooms)
       }
     }
@@ -343,10 +337,10 @@ export default function VoiceRoomDetailPage() {
     isLeavingRef.current = true
     try {
       await withLoading(leaveRoomMutation(roomId))
-      sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+      clearVoiceRoomToken(roomId)
       navigate(route.voiceRooms)
     } catch {
-      sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+      clearVoiceRoomToken(roomId)
       navigate(route.voiceRooms)
     }
   }
@@ -357,7 +351,7 @@ export default function VoiceRoomDetailPage() {
     try {
       await withLoading(closeRoomMutation(roomId))
       toast.success('Đã kết thúc phòng luyện nói')
-      sessionStorage.removeItem(VOICE_ROOM_STORAGE_KEYS.token(roomId))
+      clearVoiceRoomToken(roomId)
       navigate(route.voiceRooms)
     } catch (err: any) {
       isLeavingRef.current = false

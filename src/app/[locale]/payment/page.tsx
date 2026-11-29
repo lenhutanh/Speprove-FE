@@ -9,6 +9,7 @@ import { useCreatePaymentMutation } from '@/queries/payment.query'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { CreditPackage, PaymentResponse } from '@/types'
+import { getSafeReturnPath } from '@/utils/safe-redirect.util'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
@@ -28,7 +29,7 @@ export default function PaymentPage() {
   const { withLoading } = useAppLoadingStore()
   const packages = data?.data || []
   const searchParams = useSearchParams()
-  const returnUrl = searchParams.get('returnUrl') || route.home
+  const returnUrl = getSafeReturnPath(searchParams.get('returnUrl'), route.home)
 
   const [selectedPackage, setSelectedPackage] = useState<CreditPackage | null>(
     null,

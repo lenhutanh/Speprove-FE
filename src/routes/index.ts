@@ -7,6 +7,7 @@ const route = defineRoute({
   forgotPassword: '/forgot-password',
   verifyOtp: '/verify-otp',
   resetPassword: '/reset-password',
+  authCallback: '/auth/callback',
   forecast: '/forecast',
   payment: '/payment',
   mockTest: '/mock-test',

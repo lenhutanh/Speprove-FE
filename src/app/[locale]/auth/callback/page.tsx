@@ -3,9 +3,9 @@
 import { accountApiRequest } from '@/api-requests'
 import { FullPageLoading } from '@/components/loading'
 import { ErrorCodes } from '@/constants'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import route from '@/routes'
-import { useAuthStore } from '@/store'
+import { consumePendingReturnUrl } from '@/utils/safe-redirect.util'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
@@ -21,7 +21,7 @@ export default function AuthCallbackPage() {
   const searchParams = useSearchParams()
   const navigate = useNavigate(false)
   const hasHandled = useRef(false)
-  const { setUser, setAuthenticated, logout } = useAuthStore()
+  const { setUser, clearSession } = useAuth()
 
   useEffect(() => {
     if (hasHandled.current) return
@@ -32,7 +32,7 @@ export default function AuthCallbackPage() {
       const errorCode = searchParams.get('errorCode')
 
       if (errorCode && oauthErrorCodes.includes(errorCode)) {
-        logout()
+        clearSession()
         navigate(`${route.login}?errorCode=${encodeURIComponent(errorCode)}`, {
           replace: true,
         })
@@ -44,24 +44,23 @@ export default function AuthCallbackPage() {
 
         if (profileRes.success && profileRes.data) {
           setUser(profileRes.data)
-          setAuthenticated(true)
-          navigate(route.home, {
+          navigate(consumePendingReturnUrl(), {
             replace: true,
           })
           return
         }
       } catch {
-        // Fall through to the shared failure redirect below.
+        clearSession()
       }
 
-      logout()
+      clearSession()
       navigate(route.login, {
         replace: true,
       })
     }
 
     syncProfile()
-  }, [logout, navigate, searchParams, setAuthenticated, setUser])
+  }, [clearSession, navigate, searchParams, setUser])
 
   return <FullPageLoading show />
 }

@@ -6,13 +6,16 @@ import Button from '@/components/form/button'
 import { Separator } from '@/components/ui/separator'
 import { ErrorCodes } from '@/constants'
 import envConfig from '@/envConfig'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import { useLoginMutation, useProfileQuery } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
-import { useAuthStore } from '@/store/use-auth-store'
 import { LoginBodyType } from '@/types'
+import {
+  getSafeReturnPath,
+  storePendingReturnUrl,
+} from '@/utils/safe-redirect.util'
 import { loginSchema } from '@/validations'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
@@ -33,7 +36,7 @@ export default function LoginPage() {
   const common = useTranslations('common')
   const loginMutation = useLoginMutation()
   const profileQuery = useProfileQuery(false)
-  const { setUser, setAuthenticated } = useAuthStore()
+  const { setUser } = useAuth()
   const { withLoading } = useAppLoadingStore()
   const navigate = useNavigate()
   const replaceNavigate = useNavigate(false)
@@ -55,8 +58,7 @@ export default function LoginPage() {
           const { data: profileRes } = await profileQuery.refetch()
           if (profileRes?.data) {
             setUser(profileRes.data)
-            setAuthenticated(true)
-            navigate(returnUrl || route.home)
+            navigate(getSafeReturnPath(returnUrl))
           }
         }
 
@@ -66,6 +68,8 @@ export default function LoginPage() {
   }
 
   const handleGoogleLogin = () => {
+    storePendingReturnUrl(returnUrl)
+
     const googleLoginUrl = new URL(
       `${envConfig.NEXT_PUBLIC_API_ENDPOINT_URL}/api/v1/auth/google`,
     )

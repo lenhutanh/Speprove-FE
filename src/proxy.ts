@@ -11,45 +11,53 @@ const publicPaths = [
   route.resetPassword,
 ]
 const privatePaths = [route.account, route.payment]
+const childOnlyProtectedPrefixes = [
+  `${route.mockTest}/`,
+  `${route.voiceRooms}/`,
+]
 
 const intlMiddleware = createMiddleware(routing)
+
+const matchesRoute = (pathname: string, basePath: string): boolean =>
+  pathname === basePath || pathname.startsWith(`${basePath}/`)
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
 
-  // 1. Run next-intl middleware first to handle locale
   const response = intlMiddleware(request)
 
-  // If next-intl wants to redirect (e.g. adding/removing locale prefix), do it
   if (response.status === 307 || response.status === 308) {
     return response
   }
 
-  // 2. Custom Auth Logic
   const hasSession = request.cookies.has(storageKeys.ACCESS_TOKEN)
 
-  // Remove locale prefix from pathname for easier matching using routing.locales
   const localePattern = `^\\/(?:${routing.locales.join('|')})(?=\\/|$)`
   const pathnameWithoutLocale =
     pathname.replace(new RegExp(localePattern), '') || '/'
 
-  const isProtectedRoute = privatePaths.some((path) =>
-    pathnameWithoutLocale.startsWith(path),
-  )
+  const isProtectedRoute =
+    privatePaths.some((path) => matchesRoute(pathnameWithoutLocale, path)) ||
+    childOnlyProtectedPrefixes.some((prefix) =>
+      pathnameWithoutLocale.startsWith(prefix),
+    )
   const isAuthRoute = publicPaths.some((path) =>
-    pathnameWithoutLocale.startsWith(path),
+    matchesRoute(pathnameWithoutLocale, path),
   )
 
   const locale =
     request.cookies.get('NEXT_LOCALE')?.value || routing.defaultLocale
 
   if (isProtectedRoute && !hasSession) {
-    // If it's the default locale and prefix is 'as-needed', don't add prefix
     const prefix =
       routing.localePrefix === 'as-needed' && locale === routing.defaultLocale
         ? ''
         : `/${locale}`
     const url = new URL(`${prefix}${route.login}`, request.url)
+    url.searchParams.set(
+      'returnUrl',
+      `${pathnameWithoutLocale}${request.nextUrl.search}`,
+    )
     return NextResponse.redirect(url)
   }
 
