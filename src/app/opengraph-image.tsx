@@ -1,4 +1,6 @@
 import { ImageResponse } from 'next/og'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 
 export const size = {
   width: 1200,
@@ -6,6 +8,11 @@ export const size = {
 }
 
 export const contentType = 'image/png'
+
+const fullLogoSvgBase64 = readFileSync(
+  join(process.cwd(), 'src/assets/images/full-logo.svg'),
+).toString('base64')
+const fullLogoDataUrl = `data:image/svg+xml;base64,${fullLogoSvgBase64}`
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -16,38 +23,34 @@ export default function OpenGraphImage() {
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'center',
-        padding: '72px',
-        background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-        color: '#f8fafc',
+        padding: '72px 80px',
+        backgroundColor: '#ffffff',
+        color: '#0f172a',
       }}
     >
-      <div
-        style={{
-          fontSize: 28,
-          fontWeight: 600,
-          color: '#38bdf8',
-          marginBottom: 20,
-        }}
-      >
-        SPEPROVE
+      <div style={{ display: 'flex', marginBottom: 36 }}>
+        <img src={fullLogoDataUrl} width={292} height={56} alt='Speprove' />
       </div>
+
       <div
         style={{
           fontSize: 56,
           fontWeight: 700,
           lineHeight: 1.15,
           marginBottom: 24,
+          color: '#0f172a',
         }}
       >
         Luyện thi IELTS Speaking thông minh với AI
       </div>
+
       <div
         style={{
           fontSize: 26,
-          color: '#cbd5e1',
+          color: '#475569',
         }}
       >
-        Forecast chuẩn đề, Mock Test thực chiến & Voice Rooms cùng cộng đồng
+        Forecast chuẩn đề · Mock Test thực chiến · Voice Rooms cùng cộng đồng
       </div>
     </div>,
     { ...size },
