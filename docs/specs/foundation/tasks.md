@@ -64,14 +64,14 @@
 
 | Done | #   | Task                                                                                                                                                     | Finding, AC  | Evidence                                   |
 | :--- | :-- | :------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- | :----------------------------------------- |
-| [ ]  | 34  | Find why 16 routes are on demand: build with each candidate removed (`setRequestLocale` per page and layout, `getMessages`, `proxy.ts`); write the cause | F46          | code                                       |
-| [ ]  | 35  | `error.tsx` and `loading.tsx` per route group, `global-error.tsx`, `global-not-found.tsx`; tests that a thrown error shows the boundary                  | F5, AC4      | test                                       |
-| [ ]  | 36  | Root `metadata`, `generateMetadata` on the public pages, `robots.ts`, `sitemap.ts`, one Open Graph image                                                 | F9, AC7      | code: build output                         |
-| [ ]  | 37  | `reactStrictMode` on; fix the effects it exposes, one test each                                                                                          | F11, AC9     | test                                       |
-| [ ]  | 38  | Public pages static or cached where task 34 allows                                                                                                       | F10, F46     | code: build route table                    |
-| [ ]  | 39  | Home page: Server Component shell and small client components for the interactive parts                                                                  | F8, F13, AC8 | code: bundle analyzer against the baseline |
-| [ ]  | 40  | Classify the Vietnamese text in code and move the user text to `messages`; read the next-intl guidance on the messages a page needs; D7                  | F12, F27     | code                                       |
-| [ ]  | 41  | Documents: rendering, metadata                                                                                                                           | AC11         | code                                       |
+| [x]  | 34  | Find why 16 routes are on demand: build with each candidate removed (`setRequestLocale` per page and layout, `getMessages`, `proxy.ts`); write the cause | F46          | code                                       |
+| [x]  | 35  | `error.tsx` and `loading.tsx` per route group, `global-error.tsx`, `global-not-found.tsx`; tests that a thrown error shows the boundary                  | F5, AC4      | test                                       |
+| [x]  | 36  | Root `metadata`, `generateMetadata` on the public pages, `robots.ts`, `sitemap.ts`, one Open Graph image                                                 | F9, AC7      | code: build output                         |
+| [x]  | 37  | `reactStrictMode` on; fix the effects it exposes, one test each                                                                                          | F11, AC9     | test                                       |
+| [x]  | 38  | Public pages static or cached where task 34 allows                                                                                                       | F10, F46     | code: build route table                    |
+| [x]  | 39  | Home page: Server Component shell and small client components for the interactive parts                                                                  | F8, F13, AC8 | code: bundle analyzer against the baseline |
+| [x]  | 40  | Classify the Vietnamese text in code and move the user text to `messages`; read the next-intl guidance on the messages a page needs; D7                  | F12, F27     | code                                       |
+| [x]  | 41  | Documents: rendering, metadata                                                                                                                           | AC11         | code                                       |
 
 ## Branch 6: `fix/shared-hooks`
 

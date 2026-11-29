@@ -1,4 +1,5 @@
 import { act, render, waitFor } from '@testing-library/react'
+import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SocketProvider } from './socket-provider'
 
@@ -71,5 +72,19 @@ describe('[AC13] SocketProvider', () => {
     })
 
     expect(getTicketMock).toHaveBeenCalledTimes(2)
+  })
+
+  it('disconnects the first socket cleanly when mounted under React.StrictMode', async () => {
+    render(
+      <StrictMode>
+        <SocketProvider>
+          <div>strict</div>
+        </SocketProvider>
+      </StrictMode>,
+    )
+
+    await act(async () => {})
+
+    expect(disconnectMock).toHaveBeenCalledTimes(1)
   })
 })

@@ -6,7 +6,9 @@ import {
 import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
+import envConfig from '@/envConfig'
 import { routing } from '@/i18n/routing'
+import type { Metadata } from 'next'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
 import { getMessages, setRequestLocale } from 'next-intl/server'
 import { Geist, Geist_Mono } from 'next/font/google'
@@ -22,6 +24,23 @@ const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
 })
+
+export const metadata: Metadata = {
+  metadataBase: new URL(envConfig.NEXT_PUBLIC_URL),
+  title: {
+    default: 'Speprove — Luyện thi IELTS Speaking thông minh',
+    template: '%s | Speprove',
+  },
+  description:
+    'Nền tảng luyện thi IELTS Speaking toàn diện với Forecast, Mock Test mô phỏng phòng thi thật và Voice Rooms luyện nói trực tiếp.',
+  openGraph: {
+    type: 'website',
+    siteName: 'Speprove',
+    title: 'Speprove — Luyện thi IELTS Speaking thông minh',
+    description:
+      'Luyện tập Forecast, thi thử Mock Test và giao lưu Voice Rooms mỗi ngày.',
+  },
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }))

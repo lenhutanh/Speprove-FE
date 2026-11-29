@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import nextConfig from './next.config'
 
 describe('[AC19] next.config security headers', () => {
-  it('disables X-Powered-By and configures security headers + CSP Report-Only', async () => {
+  it('enables reactStrictMode, disables X-Powered-By, and configures security headers + CSP Report-Only', async () => {
+    expect(nextConfig.reactStrictMode).toBe(true)
     expect(nextConfig.poweredByHeader).toBe(false)
     expect(typeof nextConfig.headers).toBe('function')
 

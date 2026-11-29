@@ -485,5 +485,15 @@
         "pause": "Ngắt nghỉ"
       }
     }
+  },
+  "errors": {
+    "route_title": "Đã xảy ra lỗi",
+    "route_fallback": "Không thể tải nội dung trang lúc này.",
+    "digest_label": "Mã lỗi:",
+    "reload": "Tải lại trang",
+    "retry": "Thử lại",
+    "not_found_title": "Không tìm thấy trang",
+    "not_found_description": "Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.",
+    "back_home": "Quay về trang chủ"
   }
 }
