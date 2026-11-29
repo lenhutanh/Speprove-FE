@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Critical Development Rules
+
+All AI coding assistants operating on this repository must adhere to these constraints:
+
+- **Read-First Mandate:** Always read the relevant files, specs (`docs/specs/`), and architecture docs (`docs/layout-and-index.md`) before modifying code. Never rely on memory or assumptions.
+- **Spec-Driven & Gating:** For non-trivial changes, cross-repo contract changes, or refactors, present the spec (`requirements.md`, `design.md`, `tasks.md`) and wait for explicit owner approval before editing application code.
+- **No Unauthorized Push or Sensitive File Access:** Never run `git push`, never use `--no-verify`, never add `Co-Authored-By` trailers to commits, and never read/modify `.env` or secret key files.
+- **Documentation Standards:** Follow `docs/docs-update-guidelines.md` (strict decimal numbering `1`, `1.1`, `1.1.1`; English; no vague pseudocode; register new docs in `docs/layout-and-index.md`; update docs in the same branch when code changes).
+- **Granular Edits:** Make minimal, focused edits; preserve existing comments and docstrings unless they are obsolete or misleading.
+
 ## Commands
 
 Run commands from `speprove-fe/`.

@@ -1,0 +1,40 @@
+# Documentation Layout and Master Index
+
+## 1. Overview
+
+This document is the master directory map and index for **Speprove Frontend (`speprove-fe`)**. The layout mirrors `speprove-be/docs/` across numbered domains (`01-introduction` to `09-operations-and-performance`).
+
+Sections marked **Planned** will be written incrementally from real code as each foundation branch is implemented.
+
+```text
+speprove-fe/docs/
+├── layout-and-index.md                 # This master index
+├── docs-update-guidelines.md           # Documentation rules (numbering, precision, sync)
+├── README.md                           # Quick entry point
+├── UI_GUIDELINES.md                    # UI & styling rules (existing)
+├── architecture/
+│   └── overview.md                     # Current tech stack, folder tree, scripts (existing)
+├── assets/                             # UI reference screenshots
+├── specs/                              # Feature & refactor specs (requirements, design, tasks)
+├── 01-introduction/                    # (Planned) System overview & structure
+├── 02-getting-started/                 # (Planned) Local env, scripts
+├── 03-architecture/                    # (Planned: Branch 3, 5) Rendering, state, request layer, socket
+├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
+├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
+├── 06-security-compliance/             # (Planned: Branch 4) Session, headers, CSP, OWASP
+├── 07-testing/                         # (Planned: Branch 2) Vitest, RTL, MSW, vitest-axe
+├── 08-development-guides/              # (Planned: Branch 2, 7) Coding standards, git & commit hooks
+└── 09-operations-and-performance/      # (Planned: Branch 2, 5) CI/CD, Docker, baseline, Web Vitals
+```
+
+---
+
+## 2. Quick Find Guide
+
+| Topic                                              | Document                                                 |
+| :------------------------------------------------- | :------------------------------------------------------- |
+| **Current project overview & folder tree**         | [architecture/overview.md](./architecture/overview.md)   |
+| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                   |
+| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md) |
+| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                |
+| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                |

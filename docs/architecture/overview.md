@@ -59,7 +59,7 @@ speprove-fe/
 │   ├── validations/        # Zod schemas for form validation
 │   ├── envConfig.ts        # Env variable config and validation
 │   └── proxy.ts            # Next.js proxy: i18n middleware + auth route guard
-├── .husky/                 # Git hooks (pre-commit, pre-push)
+├── .husky/                 # Git hooks (pre-commit)
 ├── .env, .env.example      # Environment variables
 ├── package.json            # Dependencies and scripts
 ├── next.config.ts          # Next.js config
