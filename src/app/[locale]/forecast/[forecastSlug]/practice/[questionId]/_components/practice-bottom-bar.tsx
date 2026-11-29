@@ -12,11 +12,13 @@ import {
 } from '@/components/ui/tooltip'
 import {
   AUDIO_PURPOSE,
+  ErrorCodes,
   SPEAKING_SESSION_MODE,
   formatCountdown,
 } from '@/constants'
 import { useRecorder, useRecordingCountdown } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
+import { isApiError } from '@/lib/api-error'
 import { useCreateAttemptMutation } from '@/queries'
 import { useUploadAudioMutation } from '@/queries/file.query'
 import route from '@/routes'
@@ -200,16 +202,18 @@ export default function PracticeBottomBar({
         audioFileId: audioFileIdRef.current!,
       })
 
-      if (attemptRes.errorCode === 'BUS_003') {
-        setShowBalanceDialog(true)
-        return
-      }
-
       queryClient.invalidateQueries({ queryKey: ['attempt-list'] })
       queryClient.invalidateQueries({ queryKey: ['profile'] })
       onAttemptCreated?.(attemptRes.data.id)
       deleteRecording()
-    } catch {
+    } catch (error) {
+      if (
+        isApiError(error) &&
+        error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE
+      ) {
+        setShowBalanceDialog(true)
+        return
+      }
       toast.error(t('submit_failed'))
     } finally {
       setSubmitting(false)

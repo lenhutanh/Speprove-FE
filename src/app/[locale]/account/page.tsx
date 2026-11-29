@@ -3,7 +3,7 @@
 import { Container } from '@/components/layout'
 import type { AccountTabKey } from '@/constants'
 import { HEADER_HEIGHT } from '@/constants'
-import { useQueryParams, useValidatedParams } from '@/hooks'
+import { useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { useAuthStore } from '@/store'
 import {
   accountPageSchema,
@@ -20,7 +20,9 @@ export default function AccountPage() {
   const schema =
     currentTab === 'credit-log' ? creditLogPageSchema : accountPageSchema
 
-  const { tab } = useValidatedParams(schema) as { tab: AccountTabKey }
+  const {
+    params: { tab },
+  } = useValidatedSearchParams(schema) as { params: { tab: AccountTabKey } }
   const { user } = useAuthStore()
   const { setQueryParams } = useQueryParams<{
     tab: AccountTabKey

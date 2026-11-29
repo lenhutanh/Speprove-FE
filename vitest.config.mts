@@ -9,6 +9,12 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/testing/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    env: {
+      NEXT_PUBLIC_NODE_ENV: 'test',
+      NEXT_PUBLIC_API_ENDPOINT_URL: 'http://localhost:5000',
+      NEXT_PUBLIC_BACKEND_API_URL: 'http://localhost:5000',
+      NEXT_PUBLIC_URL: 'http://localhost:3000',
+    },
     coverage: {
       provider: 'v8',
       reporter: ['text', 'lcov', 'json-summary'],

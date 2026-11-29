@@ -10,6 +10,7 @@ interface SocketContextType {
   socket: Socket | null
   isConnected: boolean
 }
+
 const SocketContext = createContext<SocketContextType>({
   socket: null,
   isConnected: false,
@@ -25,65 +26,50 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const { mutateAsync: getSocketTicket } = useGenerateSocketTicketMutation()
 
   useEffect(() => {
-    let active = true
-    let socketInstance: Socket | null = null
-
-    const initSocket = async () => {
-      if (!isAuthenticated) {
-        setSocket(null)
-        setIsConnected(false)
-        return
-      }
-
-      try {
-        const data = await getSocketTicket()
-
-        if (!active) return
-
-        const ticket = data.data.ticket
-        socketInstance = io(envConfig.NEXT_PUBLIC_BACKEND_API_URL || '', {
-          auth: { ticket },
-          transports: ['websocket'],
-        })
-
-        socketInstance.on('connect', () => {
-          socketInstance?.emit('ping', {
-            time: Date.now(),
-          })
-
-          if (active) setIsConnected(true)
-        })
-
-        socketInstance.on('connect_error', (error) => {
-          console.error('Socket connection error:', error.message)
-        })
-
-        socketInstance.on('pong', (data) => {
-          console.log('Server replied', data)
-        })
-
-        socketInstance.on('disconnect', () => {
-          if (active) setIsConnected(false)
-        })
-
-        if (active) setSocket(socketInstance)
-      } catch (error) {
-        console.error('Lỗi khi lấy ticket hoặc kết nối socket:', error)
-      }
+    if (!isAuthenticated) {
+      return
     }
 
-    initSocket()
+    let active = true
+
+    const socketInstance = io(envConfig.NEXT_PUBLIC_BACKEND_API_URL, {
+      auth: (cb) => {
+        getSocketTicket()
+          .then((res) => cb({ ticket: res.data.ticket }))
+          .catch(() => cb({}))
+      },
+      transports: ['websocket'],
+    })
+
+    socketInstance.on('connect', () => {
+      if (active) setIsConnected(true)
+    })
+
+    socketInstance.on('connect_error', (error) => {
+      console.error('Socket connection error:', error.message)
+    })
+
+    socketInstance.on('disconnect', () => {
+      if (active) setIsConnected(false)
+    })
+
+    queueMicrotask(() => {
+      if (active) setSocket(socketInstance)
+    })
 
     return () => {
       active = false
-      if (socketInstance) {
-        socketInstance.disconnect()
-      }
+      socketInstance.disconnect()
     }
   }, [isAuthenticated, getSocketTicket])
 
   return (
-    <SocketContext.Provider value={{ socket, isConnected }}>
+    <SocketContext.Provider
+      value={{
+        socket: isAuthenticated ? socket : null,
+        isConnected: isAuthenticated ? isConnected : false,
+      }}
+    >
       {children}
     </SocketContext.Provider>
   )

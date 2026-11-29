@@ -37,11 +37,6 @@ const apiConfig = defineApiConfig({
       headers: baseHeader,
       method: 'POST',
     },
-    resendOtp: {
-      baseUrl: `${AppConstants.apiUrl}v1/auth/resend-otp`,
-      headers: baseHeader,
-      method: 'POST',
-    },
     logout: {
       baseUrl: `${AppConstants.apiUrl}v1/auth/logout`,
       headers: baseHeader,

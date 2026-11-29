@@ -3,7 +3,7 @@
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PART_GROUP } from '@/constants'
-import { useValidatedParams } from '@/hooks'
+import { useValidatedSearchParams } from '@/hooks'
 import { useForecastQuestionListQuery, useForecastTopicQuery } from '@/queries'
 import route from '@/routes'
 import { forecastQuestionQuerySchema } from '@/validations'
@@ -18,9 +18,9 @@ export default function TopicDetail() {
   const forecastTopicId = topicSlug.split('.')[1]
   const forecastId = forecastSlug.split('.')[1]
 
-  const { limit, page, sortOrder } = useValidatedParams(
-    forecastQuestionQuerySchema,
-  )
+  const {
+    params: { limit, page, sortOrder },
+  } = useValidatedSearchParams(forecastQuestionQuerySchema)
 
   const topicQuery = useForecastTopicQuery(forecastTopicId)
   const topic = topicQuery.data?.data

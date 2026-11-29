@@ -19,7 +19,7 @@ import {
   VOICE_ROOM_STORAGE_KEYS,
   VOICE_ROOM_TOPIC_FILTER_OPTIONS,
 } from '@/constants'
-import { useNavigate, useQueryParams, useValidatedParams } from '@/hooks'
+import { useNavigate, useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
 import {
   useGetVoiceRoomsQuery,
@@ -47,8 +47,9 @@ export default function VoiceRoomsPage() {
   const { socket } = useSocket()
   const { setQueryParams } = useQueryParams()
 
-  const { page, limit, search, topicType, level, sortBy, sortOrder } =
-    useValidatedParams(voiceRoomListQuerySchema)
+  const {
+    params: { page, limit, search, topicType, level, sortBy, sortOrder },
+  } = useValidatedSearchParams(voiceRoomListQuerySchema)
 
   const [isCreateOpen, setIsCreateOpen] = useState(false)
   const [selectedRoomToJoin, setSelectedRoomToJoin] =

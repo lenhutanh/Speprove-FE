@@ -1,0 +1,75 @@
+import { act, render, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { SocketProvider } from './socket-provider'
+
+const handlers = new Map<string, (...args: unknown[]) => void>()
+let capturedAuthFn:
+  ((cb: (data: Record<string, unknown>) => void) => void) | null = null
+const disconnectMock = vi.fn()
+
+vi.mock('socket.io-client', () => ({
+  io: vi.fn((_url: string, options: { auth: typeof capturedAuthFn }) => {
+    capturedAuthFn = options.auth
+    return {
+      on: vi.fn((event: string, cb: (...args: unknown[]) => void) => {
+        handlers.set(event, cb)
+      }),
+      disconnect: disconnectMock,
+    }
+  }),
+}))
+
+const getTicketMock = vi.fn()
+
+vi.mock('@/queries', () => ({
+  useGenerateSocketTicketMutation: () => ({
+    mutateAsync: getTicketMock,
+  }),
+}))
+
+vi.mock('@/store', () => ({
+  useAuthStore: () => ({
+    isAuthenticated: true,
+  }),
+}))
+
+describe('[AC13] SocketProvider', () => {
+  beforeEach(() => {
+    handlers.clear()
+    capturedAuthFn = null
+    disconnectMock.mockClear()
+    getTicketMock.mockReset()
+  })
+
+  it('requests a fresh ticket on every connection and reconnection', async () => {
+    getTicketMock
+      .mockResolvedValueOnce({ data: { ticket: 'ticket-1' } })
+      .mockResolvedValueOnce({ data: { ticket: 'ticket-2' } })
+
+    render(
+      <SocketProvider>
+        <div>child</div>
+      </SocketProvider>,
+    )
+
+    expect(typeof capturedAuthFn).toBe('function')
+
+    const firstCb = vi.fn()
+    capturedAuthFn?.(firstCb)
+    await waitFor(() => {
+      expect(firstCb).toHaveBeenCalledWith({ ticket: 'ticket-1' })
+    })
+
+    act(() => {
+      handlers.get('disconnect')?.()
+    })
+
+    const reconnectCb = vi.fn()
+    capturedAuthFn?.(reconnectCb)
+    await waitFor(() => {
+      expect(reconnectCb).toHaveBeenCalledWith({ ticket: 'ticket-2' })
+    })
+
+    expect(getTicketMock).toHaveBeenCalledTimes(2)
+  })
+})

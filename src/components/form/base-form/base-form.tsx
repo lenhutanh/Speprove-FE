@@ -1,65 +1,12 @@
-// 'use client'
-
-// import { Form } from '@/components/ui/form'
-// import { cn } from '@/lib'
-// import { zodResolver } from '@hookform/resolvers/zod'
-// import { useEffect } from 'react'
-// import { DefaultValues, useForm, UseFormReturn } from 'react-hook-form'
-
-// type AsyncDefaultValues<T> = (payload?: unknown) => Promise<T>
-
-// type BaseFormProps<T extends Record<string, any>> = {
-//   schema: any
-//   defaultValues: DefaultValues<T> | AsyncDefaultValues<T>
-//   onSubmit: (values: T, form: UseFormReturn<T>) => Promise<void> | void
-//   children?: (methods: UseFormReturn<T>) => React.ReactNode
-//   className?: string
-//   initialValues?: T
-//   mode?: 'onBlur' | 'onChange' | 'onSubmit' | 'onTouched' | 'all' | undefined
-//   onChange?: () => void
-// }
-
-// export default function BaseForm<T extends Record<string, any>>({
-//   schema,
-//   defaultValues,
-//   onSubmit,
-//   children,
-//   className,
-//   initialValues,
-//   mode = 'onChange',
-//   onChange,
-// }: BaseFormProps<T>) {
-//   const form = useForm<T>({
-//     resolver: zodResolver(schema),
-//     defaultValues,
-//     mode,
-//   })
-
-//   useEffect(() => {
-//     if (initialValues) {
-//       form.reset(initialValues)
-//     }
-//   }, [initialValues, form])
-
-//   return (
-//     <Form {...form}>
-//       <form
-//         className={cn('relative bg-white', className)}
-//         onSubmit={form.handleSubmit((values) => onSubmit(values, form))}
-//         onChange={onChange}
-//       >
-//         {children?.(form)}
-//       </form>
-//     </Form>
-//   )
-// }
 'use client'
 
 import { Form } from '@/components/ui/form'
+import { isApiError } from '@/lib/api-error'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
-import { DefaultValues, useForm, UseFormReturn } from 'react-hook-form'
+import { DefaultValues, Path, useForm, UseFormReturn } from 'react-hook-form'
+import { toast } from 'sonner'
 
 export type FormApiResponse = {
   success: boolean
@@ -82,7 +29,7 @@ type BaseFormProps<T extends Record<string, any>> = {
   className?: string
   initialValues?: T
   initialValuesKey?: InitialValuesKey
-  mode?: 'onBlur' | 'onChange' | 'onSubmit' | 'onTouched' | 'all' | undefined
+  mode?: 'onBlur' | 'onChange' | 'onSubmit' | 'onTouched' | 'all'
   onChange?: () => void
 }
 
@@ -94,9 +41,9 @@ export default function BaseForm<T extends Record<string, any>>({
   className,
   initialValues,
   initialValuesKey,
-  mode = 'onChange',
+  mode = 'onSubmit',
   onChange,
-}: BaseFormProps<T>) {
+}: Readonly<BaseFormProps<T>>) {
   const form = useForm<T>({
     resolver: zodResolver(schema),
     defaultValues,
@@ -128,26 +75,28 @@ export default function BaseForm<T extends Record<string, any>>({
     form.reset(initialValues)
   }, [form, initialValues, initialValuesKey])
 
-  // Hàm trung gian xử lý submit và tự động map lỗi
+  const applyFieldErrors = (errors?: Record<string, string>) => {
+    if (!errors || Object.keys(errors).length === 0) return false
+    Object.entries(errors).forEach(([key, message]) => {
+      form.setError(key as Path<T>, { type: 'server', message })
+    })
+    return true
+  }
+
   const handleFormSubmit = async (values: T) => {
     try {
-      // 1. Chờ hàm onSubmit từ component cha (ví dụ: LoginPage) thực thi
       const res = await onSubmit(values, form)
-
-      // 2. Nếu component cha có trả về kết quả API, ta bắt đầu kiểm tra
       if (res && !res.success) {
-        // Nếu có object errors từ BE, tự động map vào các input
-        if (res.errors && Object.keys(res.errors).length > 0) {
-          Object.entries(res.errors).forEach(([key, message]) => {
-            form.setError(key as any, {
-              type: 'server',
-              message: message as string,
-            })
-          })
-        }
+        applyFieldErrors(res.errors)
       }
     } catch (error) {
-      console.error('Lỗi khi submit form:', error)
+      if (isApiError(error)) {
+        if (!applyFieldErrors(error.errors)) {
+          toast.error(error.message)
+        }
+        return
+      }
+      console.error('Form submit error:', error)
     }
   }
 
@@ -155,7 +104,7 @@ export default function BaseForm<T extends Record<string, any>>({
     <Form {...form}>
       <form
         className={cn('bg-card relative', className)}
-        onSubmit={form.handleSubmit(handleFormSubmit)} // Thay đổi ở đây
+        onSubmit={form.handleSubmit(handleFormSubmit)}
         onChange={onChange}
       >
         {children?.(form)}

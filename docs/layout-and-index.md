@@ -16,7 +16,8 @@ speprove-fe/docs/
 ├── 01-introduction/
 │   └── 01-system-overview.md           # Current tech stack, folder tree, scripts (existing)
 ├── 02-getting-started/                 # (Planned) Local env, scripts
-├── 03-architecture/                    # (Planned: Branch 3, 5) Rendering, state, request layer, socket
+├── 03-architecture/
+│   └── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
 ├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
 ├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
 ├── 06-security-compliance/             # (Planned: Branch 4) Session, headers, CSP, OWASP
@@ -34,6 +35,7 @@ speprove-fe/docs/
 | Topic                                              | Document                                                                                               |
 | :------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
 | **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                       |
+| **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)     |
 | **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)         |
 | **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md) |
 | **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                 |

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/empty'
 import SearchInput from '@/components/ui/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useValidatedParams } from '@/hooks'
+import { useValidatedSearchParams } from '@/hooks'
 import { useForecastListQuery } from '@/queries'
 import { forecastListQuerySchema } from '@/validations'
 import { keepPreviousData } from '@tanstack/react-query'
@@ -21,9 +21,9 @@ import { useTranslations } from 'next-intl'
 
 export default function ForecastPage() {
   const t = useTranslations('forecast')
-  const { limit, page, quarter, year, search, sortOrder } = useValidatedParams(
-    forecastListQuerySchema,
-  )
+  const {
+    params: { limit, page, quarter, year, search, sortOrder },
+  } = useValidatedSearchParams(forecastListQuerySchema)
   const forecastListQuery = useForecastListQuery({
     params: { limit, page, quarter, year, search, sortOrder },
     enabled: true,

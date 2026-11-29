@@ -1,6 +1,7 @@
 'use client'
 
-import { AUDIO_PURPOSE, SPEAKING_SESSION_MODE } from '@/constants'
+import { AUDIO_PURPOSE, ErrorCodes, SPEAKING_SESSION_MODE } from '@/constants'
+import { isApiError } from '@/lib/api-error'
 import { useCreateAttemptMutation } from '@/queries/attempt.query'
 import { useUploadAudioMutation } from '@/queries/file.query'
 import { useGetCurrentQuestionQuery } from '@/queries/speaking-session.query'
@@ -210,24 +211,26 @@ export function useMockTestSession(
       const uploadRes = await uploadAudioMutation.mutateAsync(uploadPayload)
       const audioFileId = uploadRes.data.id
 
-      const attemptRes = await createAttemptMutation.mutateAsync({
+      await createAttemptMutation.mutateAsync({
         mode: SPEAKING_SESSION_MODE.MOCK,
         forecastQuestionId: questionData.question.id,
         audioFileId,
         speakingSessionId: sessionId,
       })
 
-      if (attemptRes.errorCode === 'BUS_003') {
-        setState('user_speaking')
-        return { success: false, errorCode: 'BUS_003' }
-      }
-
       lastSubmittedQuestionIdRef.current = questionData.question.id
 
       setState('fetching')
       await refetch()
       return { success: true }
-    } catch {
+    } catch (error) {
+      if (
+        isApiError(error) &&
+        error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE
+      ) {
+        setState('user_speaking')
+        return { success: false, errorCode: ErrorCodes.INSUFFICIENT_BALANCE }
+      }
       toast.error(t('submit_failed_toast'))
       setState('user_speaking')
       return { success: false }

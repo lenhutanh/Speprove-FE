@@ -8,7 +8,7 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useValidatedParams } from '@/hooks'
+import { useValidatedSearchParams } from '@/hooks'
 import { useForecastTopicListQuery } from '@/queries'
 import { forecastDetailQuerySchema } from '@/validations'
 import { keepPreviousData } from '@tanstack/react-query'
@@ -26,9 +26,9 @@ export default function TopicListSection({
   forecastSlug,
 }: TopicListSectionProps) {
   const t = useTranslations('forecast')
-  const { page, limit, search, sortOrder } = useValidatedParams(
-    forecastDetailQuerySchema,
-  )
+  const {
+    params: { page, limit, search, sortOrder },
+  } = useValidatedSearchParams(forecastDetailQuerySchema)
   const { data, isLoading } = useForecastTopicListQuery({
     params: {
       forecastId,
