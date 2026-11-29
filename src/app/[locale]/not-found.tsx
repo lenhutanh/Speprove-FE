@@ -1,34 +1,47 @@
-'use client'
-
-import { notFound as notFoundImg } from '@/assets'
-import { Header } from '@/components/app/header'
+import { fullLogo, fullLogoDark } from '@/assets'
 import { Container } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
-import { useTranslations } from 'next-intl'
+import { getTranslations } from 'next-intl/server'
 import Image from 'next/image'
 
-export default function NotFoundPage() {
-  const t = useTranslations('not_found')
+export default async function LocaleNotFound() {
+  const t = await getTranslations('errors')
 
   return (
-    <>
-      <Header />
-      <Container contentClassName='mx-auto flex flex-col items-center min-h-[80vh] justify-center bg-background text-center'>
+    <Container
+      className='flex min-h-dvh items-center'
+      contentClassName='flex flex-col items-center text-center'
+    >
+      <Link href={route.home} className='mb-8'>
         <Image
-          src={notFoundImg}
-          width={400}
-          height={100}
-          alt={t('title')}
-          priority
+          src={fullLogo}
+          alt='Speprove'
+          height={32}
+          width={167}
+          className='dark:hidden'
         />
-        <h1 className='mt-8 text-2xl font-bold'>{t('title')}</h1>
-        <p className='text-muted-foreground mt-2 mb-4'>{t('description')}</p>
-        <Button asChild>
-          <Link href={route.home}>{t('back_home')}</Link>
-        </Button>
-      </Container>
-    </>
+        <Image
+          src={fullLogoDark}
+          alt='Speprove'
+          height={32}
+          width={167}
+          className='hidden dark:block'
+        />
+      </Link>
+      <span className='text-primary text-8xl leading-none font-bold tracking-tight'>
+        404
+      </span>
+      <h1 className='mt-4 text-2xl font-semibold tracking-tight'>
+        {t('not_found_title')}
+      </h1>
+      <p className='text-muted-foreground mt-2 max-w-md text-sm'>
+        {t('not_found_description')}
+      </p>
+      <Button asChild size='lg' className='mt-6'>
+        <Link href={route.home}>{t('back_home')}</Link>
+      </Button>
+    </Container>
   )
 }

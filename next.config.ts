@@ -36,7 +36,7 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
-  reactStrictMode: false,
+  reactStrictMode: true,
   output: 'standalone',
   poweredByHeader: false,
   async headers() {
