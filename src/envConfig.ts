@@ -5,29 +5,54 @@ const configSchema = z.object({
     .enum(['development', 'production', 'test'])
     .default('development'),
 
-  NEXT_PUBLIC_API_ENDPOINT_URL: z.string().url().optional(),
+  NEXT_PUBLIC_API_ENDPOINT_URL: z.url(),
 
-  NEXT_PUBLIC_URL: z.string().url().optional(),
+  NEXT_PUBLIC_URL: z.url(),
 
-  NEXT_PUBLIC_BACKEND_API_URL: z.string().url().optional(),
+  NEXT_PUBLIC_BACKEND_API_URL: z.url(),
+
+  NEXT_PUBLIC_API_TIMEOUT_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15_000),
 })
 
-const configProject = configSchema.safeParse({
+export function parseEnv(raw: Record<string, string | undefined>) {
+  const result = configSchema.safeParse({
+    NEXT_PUBLIC_NODE_ENV: raw.NEXT_PUBLIC_NODE_ENV,
+    NEXT_PUBLIC_API_ENDPOINT_URL: raw.NEXT_PUBLIC_API_ENDPOINT_URL,
+    NEXT_PUBLIC_URL: raw.NEXT_PUBLIC_URL,
+    NEXT_PUBLIC_BACKEND_API_URL: raw.NEXT_PUBLIC_BACKEND_API_URL,
+    NEXT_PUBLIC_API_TIMEOUT_MS: raw.NEXT_PUBLIC_API_TIMEOUT_MS,
+  })
+
+  if (!result.success) {
+    console.error(
+      'Invalid environment variables:',
+      z.treeifyError(result.error),
+    )
+    throw new Error('Invalid environment variables')
+  }
+
+  return result.data
+}
+
+const envConfig = parseEnv({
   NEXT_PUBLIC_NODE_ENV: process.env.NEXT_PUBLIC_NODE_ENV,
   NEXT_PUBLIC_API_ENDPOINT_URL: process.env.NEXT_PUBLIC_API_ENDPOINT_URL,
   NEXT_PUBLIC_URL: process.env.NEXT_PUBLIC_URL,
   NEXT_PUBLIC_BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
+  NEXT_PUBLIC_API_TIMEOUT_MS: process.env.NEXT_PUBLIC_API_TIMEOUT_MS,
 })
-
-if (!configProject.success) {
-  console.error(
-    'Invalid environment variables:',
-    configProject.error.flatten().fieldErrors,
-  )
-  throw new Error('Các khai báo biến môi trường không hợp lệ')
-}
-
-const envConfig = configProject.data
 export default envConfig
+
+export function getApiBaseUrl(): string {
+  let baseUrl = envConfig.NEXT_PUBLIC_API_ENDPOINT_URL
+  while (baseUrl.endsWith('/')) {
+    baseUrl = baseUrl.slice(0, -1)
+  }
+  return `${baseUrl}/api`
+}
 
 export type EnvConfig = z.infer<typeof configSchema>

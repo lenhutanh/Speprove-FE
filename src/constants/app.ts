@@ -1,9 +1,7 @@
-import envConfig from '@/envConfig'
-
-const apiUrl = envConfig.NEXT_PUBLIC_API_ENDPOINT_URL
+import { getApiBaseUrl } from '@/envConfig'
 
 const AppConstants = {
-  apiUrl: `${apiUrl}/api/`,
+  apiUrl: `${getApiBaseUrl()}/`,
 }
 
 export default AppConstants

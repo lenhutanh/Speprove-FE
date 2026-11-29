@@ -13,8 +13,6 @@ export type ApiConfig = {
   baseUrl: string
   headers?: Record<string, string>
   method: HttpMethod
-  permissionCode?: string
-  isRequiredTenantId?: boolean
   ignoreAuth?: boolean
   isUpload?: boolean
 }
@@ -23,10 +21,12 @@ export type ApiConfigGroup = {
   [key: string]: ApiConfig | ApiConfigGroup | string
 }
 
+export type QueryParamValue = string | number | boolean | null | undefined
+
 export type Payload = {
-  params?: Record<string, any>
+  params?: object
   pathParams?: Record<string, string | number>
-  body?: any
+  body?: unknown
   options?: RequestInit
 }
 

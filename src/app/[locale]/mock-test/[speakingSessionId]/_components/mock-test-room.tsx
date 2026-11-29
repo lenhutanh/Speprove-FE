@@ -24,7 +24,7 @@ import {
 import { InsufficientBalanceDialog } from '@/components/ui/insufficient-balance-dialog'
 import { RecordButton } from '@/components/ui/recorder'
 import { Spinner } from '@/components/ui/spinner'
-import { SpeakingSessionType, formatCountdown } from '@/constants'
+import { ErrorCodes, SpeakingSessionType, formatCountdown } from '@/constants'
 import { useNavigate, useRecorder, useRecordingCountdown } from '@/hooks'
 import { useMockTestSession } from '@/hooks/use-mock-test-session'
 import { Link, usePathname } from '@/i18n/navigation'
@@ -98,7 +98,7 @@ export default function MockTestRoom() {
       if (!blob) return
       const res = await submitAttempt(blob)
       if (res?.success === false) {
-        if (res.errorCode === 'BUS_003') {
+        if (res.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
           setShowBalanceDialog(true)
         } else {
           setFailedAudioBlob(blob)
@@ -115,7 +115,7 @@ export default function MockTestRoom() {
     setFailedAudioBlob(null)
     const res = await submitAttempt(blob)
     if (res?.success === false) {
-      if (res.errorCode === 'BUS_003') {
+      if (res.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
         setShowBalanceDialog(true)
       } else {
         setFailedAudioBlob(blob)

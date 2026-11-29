@@ -20,13 +20,13 @@ import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
 
-const oauthErrorCodes: string[] = [
+const oauthErrorCodes = new Set<string>([
   ErrorCodes.OAUTH_STATE_INVALID,
   ErrorCodes.GOOGLE_EMAIL_NOT_VERIFIED,
   ErrorCodes.GOOGLE_ACCOUNT_CONFLICT,
   ErrorCodes.GOOGLE_ACCOUNT_MISMATCH,
   ErrorCodes.GOOGLE_TOKEN_INVALID,
-]
+])
 
 export default function LoginPage() {
   const t = useTranslations('auth.login')
@@ -58,11 +58,6 @@ export default function LoginPage() {
             setAuthenticated(true)
             navigate(returnUrl || route.home)
           }
-        } else {
-          if (res.errorCode === ErrorCodes.INVALID_CREDENTIALS) {
-            toast.error(res.message)
-            return
-          }
         }
 
         return res
@@ -79,7 +74,7 @@ export default function LoginPage() {
   }
 
   useEffect(() => {
-    if (!errorCode || !oauthErrorCodes.includes(errorCode)) return
+    if (!errorCode || !oauthErrorCodes.has(errorCode)) return
 
     toast.error(common('generic_error'))
     replaceNavigate(route.login, { replace: true })

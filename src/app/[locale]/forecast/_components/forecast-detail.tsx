@@ -5,7 +5,7 @@ import SearchInput from '@/components/ui/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PART_GROUP } from '@/constants'
-import { useQueryParams, useValidatedParams } from '@/hooks'
+import { useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { useForecastQuery } from '@/queries'
 import route from '@/routes'
 import { forecastDetailQuerySchema } from '@/validations'
@@ -21,7 +21,9 @@ export default function ForecastDetail() {
   const { forecastSlug } = useParams<{ forecastSlug: string }>()
   const id = forecastSlug.split('.')[1]
 
-  const { part } = useValidatedParams(forecastDetailQuerySchema)
+  const {
+    params: { part },
+  } = useValidatedSearchParams(forecastDetailQuerySchema)
   const { setQueryParams } = useQueryParams()
 
   const forecastQuery = useForecastQuery(id)
