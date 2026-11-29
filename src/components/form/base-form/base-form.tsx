@@ -2,6 +2,7 @@
 
 import { Form } from '@/components/ui/form'
 import { isApiError } from '@/lib/api-error'
+import { logger } from '@/lib/logger'
 import { cn } from '@/lib/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect, useRef } from 'react'
@@ -96,7 +97,7 @@ export default function BaseForm<T extends Record<string, any>>({
         }
         return
       }
-      console.error('Form submit error:', error)
+      logger.error('Form submit error:', error)
     }
   }
 

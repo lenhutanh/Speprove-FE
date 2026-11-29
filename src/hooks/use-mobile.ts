@@ -1,27 +1,24 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
 const MOBILE_BREAKPOINT = 768
+const MOBILE_QUERY = `(max-width: ${MOBILE_BREAKPOINT - 1}px)`
 
-export default function useMobile() {
-  const [isMobile, setIsMobile] = useState<boolean>(false)
+function subscribe(callback: () => void): () => void {
+  const mql = window.matchMedia(MOBILE_QUERY)
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
 
-  useEffect(() => {
-    const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`)
+function getSnapshot(): boolean {
+  return window.matchMedia(MOBILE_QUERY).matches
+}
 
-    const onChange = () => {
-      setIsMobile(mql.matches)
-    }
+function getServerSnapshot(): boolean {
+  return false
+}
 
-    onChange()
-
-    mql.addEventListener('change', onChange)
-
-    return () => {
-      mql.removeEventListener('change', onChange)
-    }
-  }, [])
-
-  return isMobile
+export default function useMobile(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }

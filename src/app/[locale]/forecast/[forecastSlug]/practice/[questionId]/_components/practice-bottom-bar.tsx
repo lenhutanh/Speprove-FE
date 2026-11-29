@@ -19,6 +19,7 @@ import {
 import { useAuth, useRecorder, useRecordingCountdown } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'
+import { logger } from '@/lib/logger'
 import { useCreateAttemptMutation } from '@/queries'
 import { useUploadAudioMutation } from '@/queries/file.query'
 import route from '@/routes'
@@ -90,7 +91,7 @@ export default function PracticeBottomBar({
       }
       setPhase('recorded')
     } catch (e) {
-      console.error(e)
+      logger.error('Failed to stop practice recording', e)
     }
   }
 

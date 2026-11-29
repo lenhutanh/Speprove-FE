@@ -1,6 +1,4 @@
-const defineRoute = <T>(routes: T): T => routes
-
-const route = defineRoute({
+const route = {
   home: '/',
   login: '/login',
   register: '/register',
@@ -13,6 +11,6 @@ const route = defineRoute({
   mockTest: '/mock-test',
   voiceRooms: '/voice-rooms',
   account: '/account',
-})
+} as const
 
 export default route

@@ -77,12 +77,12 @@
 
 | Done | #   | Task                                                                                                             | Finding, AC   | Evidence   |
 | :--- | :-- | :--------------------------------------------------------------------------------------------------------------- | :------------ | :--------- |
-| [ ]  | 42  | Tests of the current behavior of `useRecorder`, `useCountdown`, `useRecordingCountdown`, `useMobile`             | F25, F26, F30 | test       |
-| [ ]  | 43  | `useRecorder`: one recorder, release on every error path, typed ref, error kinds with translated messages        | F25, AC9      | test       |
-| [ ]  | 44  | Deadline-based counters with a shared helper; no side effect in an updater                                       | F26           | test       |
-| [ ]  | 45  | `useMobile` with `useSyncExternalStore` and a server snapshot                                                    | F30           | test       |
-| [ ]  | 46  | Remove dead code (`storage.util.ts`, `defineRoute`), fix `setLoading` of the loading store and the band `0` rule | F31           | test       |
-| [ ]  | 47  | `lib/logger.ts`; classify the 14 `console` calls                                                                 | F15           | code: lint |
+| [x]  | 42  | Tests of the current behavior of `useRecorder`, `useCountdown`, `useRecordingCountdown`, `useMobile`             | F25, F26, F30 | test       |
+| [x]  | 43  | `useRecorder`: one recorder, release on every error path, typed ref, error kinds with translated messages        | F25, AC9      | test       |
+| [x]  | 44  | Deadline-based counters with a shared helper; no side effect in an updater                                       | F26           | test       |
+| [x]  | 45  | `useMobile` with `useSyncExternalStore` and a server snapshot                                                    | F30           | test       |
+| [x]  | 46  | Remove dead code (`storage.util.ts`, `defineRoute`), fix `setLoading` of the loading store and the band `0` rule | F31           | test       |
+| [x]  | 47  | `lib/logger.ts`; classify the 14 `console` calls                                                                 | F15           | code: lint |
 
 ## Branch 7: `refactor/shared-ui`
 

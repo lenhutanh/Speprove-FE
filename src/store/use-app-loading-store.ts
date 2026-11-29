@@ -9,7 +9,7 @@ export type AppLoadingStore = {
   withLoading: <T>(promise: Promise<T>) => Promise<T>
 }
 
-export const useAppLoadingStore = create<AppLoadingStore>((set) => ({
+export const useAppLoadingStore = create<AppLoadingStore>((set, get) => ({
   loading: false,
   loadingCount: 0,
   startLoading: () =>
@@ -30,11 +30,13 @@ export const useAppLoadingStore = create<AppLoadingStore>((set) => ({
         loadingCount,
       }
     }),
-  setLoading: (loading) =>
-    set({
-      loading,
-      loadingCount: loading ? 1 : 0,
-    }),
+  setLoading: (loading) => {
+    if (loading) {
+      get().startLoading()
+    } else {
+      get().stopLoading()
+    }
+  },
   withLoading: async (promise) => {
     set((state) => ({
       loading: true,

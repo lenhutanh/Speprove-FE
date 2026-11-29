@@ -3,6 +3,7 @@ import { AudioPlayer } from '@/components/ui/audio-player'
 import { Field } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { useAuth } from '@/hooks'
+import { logger } from '@/lib/logger'
 import { cn } from '@/lib/utils'
 import { useSelectVoiceMutation, useVoiceListQuery } from '@/queries'
 import { useAppLoadingStore, useAppPreference } from '@/store'
@@ -220,7 +221,7 @@ function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
               const res = await voiceApiRequest.getSampleAudio(voice.id)
               return res.data?.audioUrl
             } catch (err) {
-              console.error(err)
+              logger.error('Failed to get sample voice audio', err)
               return undefined
             }
           }}

@@ -1,5 +1,6 @@
 'use client'
 
+import { logger } from '@/lib/logger'
 import { cn } from '@/lib/utils'
 import { Loader2, Pause, Play, Volume2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -241,7 +242,7 @@ export const AudioPlayer = ({
         nextUrl = await resolveUrl()
         if (nextUrl) setResolvedUrl(nextUrl)
       } catch (error) {
-        console.warn('Failed to resolve audio URL:', error)
+        logger.warn('Failed to resolve audio URL:', error)
       } finally {
         setIsLoading(false)
       }
@@ -286,7 +287,7 @@ export const AudioPlayer = ({
 
     if (autoPlay) {
       timerRef.current = setTimeout(() => {
-        audio?.play().catch((err) => console.warn('Autoplay blocked:', err))
+        audio?.play().catch((err) => logger.warn('Autoplay blocked:', err))
         timerRef.current = null
       }, delay)
     }

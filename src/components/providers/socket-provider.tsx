@@ -2,6 +2,7 @@
 
 import envConfig from '@/envConfig'
 import { useAuth } from '@/hooks'
+import { logger } from '@/lib/logger'
 import { useGenerateSocketTicketMutation } from '@/queries'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
@@ -46,7 +47,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     })
 
     socketInstance.on('connect_error', (error) => {
-      console.error('Socket connection error:', error.message)
+      logger.error('Socket connection error:', error.message)
     })
 
     socketInstance.on('disconnect', () => {

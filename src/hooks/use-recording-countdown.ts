@@ -1,6 +1,7 @@
 'use client'
 
 import { MIN_RECORDING_SECONDS, SPEAKING_TIME } from '@/constants'
+import { getRemainingSecondsFromDeadline } from '@/lib/countdown'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 interface UseRecordingCountdownOptions {
@@ -13,7 +14,7 @@ export function useRecordingCountdown({
   part,
   isRecording,
   onAutoStop,
-}: UseRecordingCountdownOptions) {
+}: Readonly<UseRecordingCountdownOptions>) {
   const maxTime = SPEAKING_TIME[part] ?? 30
   const [countdown, setCountdown] = useState(maxTime)
   const [canStop, setCanStop] = useState(false)
@@ -38,23 +39,27 @@ export function useRecordingCountdown({
     setCanStop(false)
     setCountdown(maxTime)
 
+    const deadlineMs = Date.now() + maxTime * 1000
+
     stopLockRef.current = setTimeout(
       () => setCanStop(true),
       MIN_RECORDING_SECONDS * 1000,
     )
 
-    countdownRef.current = setInterval(() => {
-      setCountdown((prev) => {
-        if (prev <= 1) {
-          if (countdownRef.current) clearInterval(countdownRef.current)
-          return 0
+    const intervalId = setInterval(() => {
+      const next = getRemainingSecondsFromDeadline(deadlineMs)
+      setCountdown(next)
+      if (next <= 0) {
+        clearInterval(intervalId)
+        if (countdownRef.current === intervalId) {
+          countdownRef.current = null
         }
-        return prev - 1
-      })
-    }, 1000)
+      }
+    }, 250)
+
+    countdownRef.current = intervalId
   }, [maxTime, cleanup])
 
-  // Auto-stop khi hết giờ
   useEffect(() => {
     if (isRecording && countdown <= 0 && !autoStoppedRef.current) {
       autoStoppedRef.current = true
@@ -64,7 +69,6 @@ export function useRecordingCountdown({
     }
   }, [countdown, isRecording, onAutoStop, cleanup])
 
-  // Cleanup on unmount
   useEffect(() => cleanup, [cleanup])
 
   return {

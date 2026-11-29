@@ -28,6 +28,7 @@ import { ErrorCodes, SpeakingSessionType, formatCountdown } from '@/constants'
 import { useNavigate, useRecorder, useRecordingCountdown } from '@/hooks'
 import { useMockTestSession } from '@/hooks/use-mock-test-session'
 import { Link, usePathname } from '@/i18n/navigation'
+import { logger } from '@/lib/logger'
 import route from '@/routes'
 import { AlertTriangle, Check, Eye, Headphones, Plus } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -105,7 +106,7 @@ export default function MockTestRoom() {
         }
       }
     } catch (e) {
-      console.error(e)
+      logger.error('Failed to submit mock test recording', e)
     }
   }, [stopRecording, submitAttempt])
 
