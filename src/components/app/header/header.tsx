@@ -1,3 +1,5 @@
+'use client'
+
 import { fullLogo, fullLogoDark } from '@/assets'
 import { Container } from '@/components/layout'
 import { HEADER_HEIGHT } from '@/constants'
