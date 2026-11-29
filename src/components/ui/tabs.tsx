@@ -145,7 +145,7 @@ const ScrollableTabsList = React.forwardRef<
         <div
           ref={localRef}
           onScroll={checkScroll}
-          className='scrollbar-none w-full overflow-x-auto'
+          className='w-full scrollbar-none overflow-x-auto'
         >
           <TabsList
             variant={variant}

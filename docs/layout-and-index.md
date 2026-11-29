@@ -22,17 +22,21 @@ speprove-fe/docs/
 ├── 06-security-compliance/             # (Planned: Branch 4) Session, headers, CSP, OWASP
 ├── 07-testing/                         # (Planned: Branch 2) Vitest, RTL, MSW, vitest-axe
 ├── 08-development-guides/              # (Planned: Branch 2, 7) Coding standards, git & commit hooks
-└── 09-operations-and-performance/      # (Planned: Branch 2, 5) CI/CD, Docker, baseline, Web Vitals
+└── 09-operations-and-performance/
+    ├── 01-baseline.md                  # Build & Lighthouse baseline (Branch 2)
+    └── 02-dependencies.md              # Minor updates & major upgrade decisions (Branch 2)
 ```
 
 ---
 
 ## 2. Quick Find Guide
 
-| Topic                                              | Document                                                                         |
-| :------------------------------------------------- | :------------------------------------------------------------------------------- |
-| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md) |
-| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                           |
-| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                         |
-| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                        |
-| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                        |
+| Topic                                              | Document                                                                                               |
+| :------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
+| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                       |
+| **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)         |
+| **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md) |
+| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                 |
+| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                                               |
+| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                                              |
+| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                                              |

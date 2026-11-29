@@ -1,10 +1,6 @@
 export type BandScoreLevel = 'weak' | 'developing' | 'competent' | 'good'
 export type BandScoreVariant =
-  | 'destructive'
-  | 'warning'
-  | 'caution'
-  | 'success'
-  | 'default'
+  'destructive' | 'warning' | 'caution' | 'success' | 'default'
 
 export interface BandScoreMeta {
   level: BandScoreLevel | 'unscored'

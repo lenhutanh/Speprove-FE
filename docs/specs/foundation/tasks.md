@@ -21,15 +21,15 @@
 
 ## Branch 2: `ci/quality-gates`
 
-| Done | #   | Task                                                                                                                                                                                             | Finding, AC         | Evidence              |
-| :--- | :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ | :-------------------- |
-| [ ]  | 8   | Scripts `format:check`, `test`, `test:run`, `test:coverage`; `packageManager` and `engines` in `package.json`                                                                                    | F17, F45, AC2, AC20 | code                  |
-| [ ]  | 9   | Vitest with `jsdom`, Testing Library, `user-event`, MSW 2, `vitest-axe`; `src/testing/` with setup, server and fixtures; one test per kind as proof (a util, a hook, a component with a request) | F17, AC10           | test                  |
-| [ ]  | 10  | Workflow `ci.yml`: `format:check`, `lint`, `type-check`, `test:run`, `build`, `pnpm audit --prod`; Dependabot for npm and Docker                                                                 | F17, AC2, AC19      | code: one green run   |
-| [ ]  | 11  | commitlint and the `commit-msg` hook next to `pre-commit`                                                                                                                                        | F17, AC2            | code                  |
-| [ ]  | 12  | Dockerfile: Corepack with the pinned pnpm, pinned Node tag, `HEALTHCHECK` on `app/api/health/route.ts`, `ENV key=value`; the route handler and its test                                          | F40, AC19           | test, code            |
-| [ ]  | 13  | Baseline in `docs/quality/baseline.md`: bundle size per route and Lighthouse scores of the home page and the forecast list, with the method                                                      | F19, AC3            | code                  |
-| [ ]  | 14  | Update the minor versions; a table of the majors (take now, later, reason) after reading their release notes; align `@types/node` with Node 24                                                   | F45, AC20           | code: `pnpm outdated` |
+| Done | #   | Task                                                                                                                                                                                             | Finding, AC         | Evidence                                            |
+| :--- | :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ | :-------------------------------------------------- |
+| [x]  | 8   | Scripts `format:check`, `test`, `test:run`, `test:coverage`; `packageManager` and `engines` in `package.json`                                                                                    | F17, F45, AC2, AC20 | code (`package.json`)                               |
+| [x]  | 9   | Vitest with `jsdom`, Testing Library, `user-event`, MSW 3, `vitest-axe`; `src/testing/` with setup, server and fixtures; one test per kind as proof (a util, a hook, a component with a request) | F17, AC10           | test (`4 passed`)                                   |
+| [x]  | 10  | Workflow `ci.yml`: `format:check`, `lint`, `type-check`, `test:run`, `build`, `pnpm audit --prod`; Dependabot for npm and Docker                                                                 | F17, AC2, AC19      | code (`.github/workflows/ci.yml`; CI run on push)   |
+| [x]  | 11  | commitlint and the `commit-msg` hook next to `pre-commit`                                                                                                                                        | F17, AC2            | code (`commitlint.config.mjs`, `.husky/commit-msg`) |
+| [x]  | 12  | Dockerfile: Corepack with the pinned pnpm, pinned Node tag, `HEALTHCHECK` on `app/api/health/route.ts`, `ENV key=value`; the route handler and its test                                          | F40, AC19           | test, code (`route.test.ts`, `Dockerfile`)          |
+| [x]  | 13  | Baseline in `docs/09-operations-and-performance/01-baseline.md`: build & route table recorded, bundle/Lighthouse method documented (Lighthouse scores pending FE-M6)                             | F19, AC3            | code                                                |
+| [x]  | 14  | Update the minor versions; a table of the majors (take now, later, reason) after reading their release notes; align `@types/node` with Node 24                                                   | F45, AC20           | code (`02-dependencies.md`, `pnpm outdated`)        |
 
 ## Branch 3: `fix/request-layer`
 

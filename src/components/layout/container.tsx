@@ -3,12 +3,7 @@
 import { cn } from '@/lib'
 
 export type ContainerSize =
-  | 'default'
-  | 'narrow'
-  | 'medium'
-  | 'small'
-  | 'form'
-  | 'full'
+  'default' | 'narrow' | 'medium' | 'small' | 'form' | 'full'
 
 interface ContainerProps extends React.HTMLAttributes<HTMLElement> {
   contentClassName?: string

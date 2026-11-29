@@ -2,7 +2,11 @@
 
 import { useEffect, useRef } from 'react'
 
-export function AudioVisualizer({ analyser }: { analyser: AnalyserNode | null }) {
+export function AudioVisualizer({
+  analyser,
+}: {
+  analyser: AnalyserNode | null
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const rafRef = useRef<number>(0)
 
