@@ -1,6 +1,5 @@
 'use client'
 
-import { logo } from '@/assets'
 import { Container } from '@/components/layout'
 import {
   Accordion,
@@ -9,33 +8,27 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { BAND_SCORE_TEXT_VARIANTS } from '@/constants'
 import { Link } from '@/i18n/navigation'
 import { cn, getBandScoreMeta } from '@/lib'
-import { useCreditPackageListQuery } from '@/queries'
 import route from '@/routes'
-import { motion } from 'framer-motion'
 import {
-  AlertTriangle,
   Award,
   CalendarDays,
-  Check,
   ChevronRight,
   HelpCircle,
   Layers,
-  Lightbulb,
   MessageSquare,
   Mic,
   Search,
-  Sparkles,
   TrendingUp,
   Volume2,
 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 import { useState } from 'react'
+import { HeroSection } from './hero-section'
+import { PricingSection } from './pricing-section'
 
 type FlowMode = 'forecast' | 'mock'
 type SimMode = 'fluency' | 'pronunciation' | 'lexical' | 'grammar'
@@ -50,20 +43,6 @@ export default function LandingPage() {
     setActiveFlow(flow)
     setActiveStep(0)
   }
-
-  // API query for credit packages
-  const { data: pkgData, isLoading: isPkgLoading } = useCreditPackageListQuery()
-  const packages = pkgData?.data || []
-
-  // Fallback packages if API returns empty/fails
-  const fallbackPackages = [
-    { _id: 'fallback-1', amount: 10000, points: 100, badge: '' },
-    { _id: 'fallback-2', amount: 30000, points: 350, badge: '' },
-    { _id: 'fallback-3', amount: 50000, points: 600, badge: '' },
-    { _id: 'fallback-4', amount: 100000, points: 1200, badge: '' },
-  ]
-
-  const displayPackages = packages.length > 0 ? packages : fallbackPackages
 
   // Simulator Data for Interactive Section (Mimicking AttemptDetailTabs)
   const simulatorData = {
@@ -187,227 +166,9 @@ export default function LandingPage() {
     },
   }
 
-  // Animation variants
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.08,
-      },
-    },
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 15 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
-  }
-
   return (
     <div className='bg-background text-foreground flex w-full flex-col overflow-x-hidden'>
-      {/* 1. HERO SECTION (Nền: bg-background) */}
-      <section className='bg-background relative overflow-hidden pt-6 pb-16 sm:pt-20 sm:pb-24'>
-        <Container className='pt-0'>
-          <motion.div
-            initial='hidden'
-            animate='visible'
-            variants={containerVariants}
-            className='grid grid-cols-1 items-center gap-12 lg:grid-cols-12'
-          >
-            {/* Left Content Column */}
-            <div className='space-y-6 text-center lg:col-span-7 lg:text-left'>
-              <motion.div
-                variants={itemVariants}
-                className='bg-accent text-foreground/80 border-border/60 inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold'
-              >
-                <Sparkles className='h-3.5 w-3.5 fill-blue-500/20 text-blue-500' />
-                <span>Giám Khảo AI</span>
-              </motion.div>
-
-              <motion.h1
-                variants={itemVariants}
-                className='text-foreground text-3xl leading-[1.15] font-extrabold tracking-tight sm:text-4xl lg:text-5xl'
-              >
-                {t('hero.title')}
-              </motion.h1>
-
-              <motion.p
-                variants={itemVariants}
-                className='text-muted-foreground mx-auto max-w-2xl text-base leading-relaxed font-normal sm:text-lg lg:mx-0'
-              >
-                {t('hero.subtitle')}
-              </motion.p>
-
-              <motion.div
-                variants={itemVariants}
-                className='flex flex-wrap items-center justify-center gap-4 pt-2 lg:justify-start'
-              >
-                <Button
-                  asChild
-                  size='lg'
-                  className='h-12 cursor-pointer rounded-xl px-6 text-sm font-bold shadow-sm'
-                >
-                  <Link href={route.forecast}>{t('hero.cta_practice')}</Link>
-                </Button>
-                <Button
-                  asChild
-                  variant='outline'
-                  size='lg'
-                  className='border-border/80 hover:bg-accent h-12 cursor-pointer rounded-xl px-6 text-sm font-bold'
-                >
-                  <Link href={route.mockTest}>{t('hero.cta_mock')}</Link>
-                </Button>
-              </motion.div>
-            </div>
-
-            {/* Right Visual Column (Bản Mockup AI Grading cao cấp & độc lập) */}
-            <motion.div
-              variants={itemVariants}
-              className='flex justify-center lg:col-span-5 lg:justify-end'
-            >
-              <div className='bg-card border-border/80 relative w-full max-w-[440px] space-y-5 overflow-hidden rounded-2xl border p-6 shadow-md'>
-                {/* Header Mockup */}
-                <div className='border-border/60 flex items-center justify-between border-b pb-4'>
-                  <div className='flex items-center gap-2.5'>
-                    <div className='bg-primary/10 text-primary flex h-9 w-9 items-center justify-center rounded-lg font-bold'>
-                      AI
-                    </div>
-                    <div>
-                      <div className='text-muted-foreground text-[10px] font-bold tracking-wider uppercase'>
-                        Báo cáo chi tiết
-                      </div>
-                      <div className='text-foreground text-sm font-extrabold'>
-                        Speprove AI Assessment
-                      </div>
-                    </div>
-                  </div>
-                  <div className='flex flex-col items-end'>
-                    <div className='text-muted-foreground text-[10px] font-bold uppercase'>
-                      Overall
-                    </div>
-                    <div className='flex items-baseline gap-0.5 text-emerald-600 dark:text-emerald-400'>
-                      <span className='text-3xl leading-none font-black'>
-                        7.5
-                      </span>
-                      <span className='text-xs font-semibold'>Band</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Sub criteria scores */}
-                <div className='space-y-3'>
-                  {/* Progress 1 */}
-                  <div>
-                    <div className='mb-1 flex justify-between text-xs font-semibold'>
-                      <span className='text-foreground/80'>
-                        Trôi chảy & Mạch lạc (Fluency)
-                      </span>
-                      <span className='text-foreground'>7.0 / 9.0</span>
-                    </div>
-                    <div className='bg-accent h-2 w-full overflow-hidden rounded-full'>
-                      <div
-                        className='h-full rounded-full bg-emerald-500'
-                        style={{ width: '77%' }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Progress 2 */}
-                  <div>
-                    <div className='mb-1 flex justify-between text-xs font-semibold'>
-                      <span className='text-foreground/80'>
-                        Phát âm chính xác (Pronunciation)
-                      </span>
-                      <span className='text-foreground'>8.0 / 9.0</span>
-                    </div>
-                    <div className='bg-accent h-2 w-full overflow-hidden rounded-full'>
-                      <div
-                        className='h-full rounded-full bg-emerald-500'
-                        style={{ width: '88%' }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Progress 3 */}
-                  <div>
-                    <div className='mb-1 flex justify-between text-xs font-semibold'>
-                      <span className='text-foreground/80'>
-                        Vốn từ vựng (Lexical Resource)
-                      </span>
-                      <span className='text-foreground'>7.5 / 9.0</span>
-                    </div>
-                    <div className='bg-accent h-2 w-full overflow-hidden rounded-full'>
-                      <div
-                        className='h-full rounded-full bg-emerald-500'
-                        style={{ width: '83%' }}
-                      ></div>
-                    </div>
-                  </div>
-
-                  {/* Progress 4 */}
-                  <div>
-                    <div className='mb-1 flex justify-between text-xs font-semibold'>
-                      <span className='text-foreground/80'>
-                        Ngữ pháp đa dạng (Grammar)
-                      </span>
-                      <span className='text-foreground'>7.0 / 9.0</span>
-                    </div>
-                    <div className='bg-accent h-2 w-full overflow-hidden rounded-full'>
-                      <div
-                        className='h-full rounded-full bg-emerald-500'
-                        style={{ width: '77%' }}
-                      ></div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Simulated Corrections List */}
-                <div className='border-border/40 space-y-2.5 border-t pt-3'>
-                  <div className='text-muted-foreground text-[10px] font-bold tracking-wider uppercase'>
-                    Đánh giá chi tiết của AI
-                  </div>
-
-                  {/* Correction Item 1 */}
-                  <div className='flex items-start gap-2.5 rounded-xl border border-red-500/10 bg-red-500/5 p-3 text-xs text-red-700 dark:text-red-400'>
-                    <AlertTriangle className='mt-0.5 h-4 w-4 flex-shrink-0 text-red-500' />
-                    <div>
-                      <p className='mb-0.5 font-bold'>Lỗi Ngữ pháp</p>
-                      <p className='text-muted-foreground leading-normal'>
-                        Bạn nói:{' '}
-                        <span className='text-red-500/80 line-through'>
-                          {'"he do not"'}
-                        </span>{' '}
-                        &rarr; Nên sửa:{' '}
-                        <span className='text-foreground font-semibold dark:text-red-300'>
-                          {'"he doesn\'t"'}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Correction Item 2 */}
-                  <div className='flex items-start gap-2.5 rounded-xl border border-amber-500/10 bg-amber-500/5 p-3 text-xs text-amber-700 dark:text-amber-400'>
-                    <Lightbulb className='mt-0.5 h-4 w-4 flex-shrink-0 text-amber-500' />
-                    <div>
-                      <p className='mb-0.5 font-bold'>Gợi ý từ vựng 7.0+</p>
-                      <p className='text-muted-foreground leading-normal'>
-                        Thay vì:{' '}
-                        <span className='text-amber-600/80 italic'>
-                          {'"very hard"'}
-                        </span>{' '}
-                        &rarr; Nên dùng:{' '}
-                        <span className='text-foreground font-semibold dark:text-amber-300'>
-                          {'"laborious / arduous"'}
-                        </span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        </Container>
-      </section>
+      <HeroSection />
 
       {/* 2. STATS BAND (Nền: bg-card - xen kẽ màu nền) */}
       <section className='bg-card border-border/40 border-y py-10'>
@@ -684,132 +445,88 @@ export default function LandingPage() {
                   }}
                 />
 
-                {activeFlow === 'forecast' ? (
-                  // Forecast Steps
-                  <div className='space-y-4'>
-                    {[
-                      {
-                        title: t('how_it_works.forecast.step1_title'),
-                        desc: t('how_it_works.forecast.step1_desc'),
-                        icon: Layers,
-                      },
-                      {
-                        title: t('how_it_works.forecast.step2_title'),
-                        desc: t('how_it_works.forecast.step2_desc'),
-                        icon: Search,
-                      },
-                      {
-                        title: t('how_it_works.forecast.step3_title'),
-                        desc: t('how_it_works.forecast.step3_desc'),
-                        icon: Mic,
-                      },
-                      {
-                        title: t('how_it_works.forecast.step4_title'),
-                        desc: t('how_it_works.forecast.step4_desc'),
-                        icon: Award,
-                      },
-                    ].map((step, idx) => {
-                      const StepIcon = step.icon
-                      const isActive = activeStep === idx
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => setActiveStep(idx)}
-                          className={`group relative z-10 flex w-full cursor-pointer items-start gap-4 rounded-2xl border p-4.5 text-left transition-all duration-200 ${
+                <div className='space-y-4'>
+                  {(activeFlow === 'forecast'
+                    ? [
+                        {
+                          title: t('how_it_works.forecast.step1_title'),
+                          desc: t('how_it_works.forecast.step1_desc'),
+                          icon: Layers,
+                        },
+                        {
+                          title: t('how_it_works.forecast.step2_title'),
+                          desc: t('how_it_works.forecast.step2_desc'),
+                          icon: Search,
+                        },
+                        {
+                          title: t('how_it_works.forecast.step3_title'),
+                          desc: t('how_it_works.forecast.step3_desc'),
+                          icon: Mic,
+                        },
+                        {
+                          title: t('how_it_works.forecast.step4_title'),
+                          desc: t('how_it_works.forecast.step4_desc'),
+                          icon: Award,
+                        },
+                      ]
+                    : [
+                        {
+                          title: t('how_it_works.mock.step1_title'),
+                          desc: t('how_it_works.mock.step1_desc'),
+                          icon: Layers,
+                        },
+                        {
+                          title: t('how_it_works.mock.step2_title'),
+                          desc: t('how_it_works.mock.step2_desc'),
+                          icon: MessageSquare,
+                        },
+                        {
+                          title: t('how_it_works.mock.step3_title'),
+                          desc: t('how_it_works.mock.step3_desc'),
+                          icon: Award,
+                        },
+                      ]
+                  ).map((step, idx) => {
+                    const StepIcon = step.icon
+                    const isActive = activeStep === idx
+                    return (
+                      <button
+                        key={step.title}
+                        onClick={() => setActiveStep(idx)}
+                        className={`group relative z-10 flex w-full cursor-pointer items-start gap-4 rounded-2xl border p-4.5 text-left transition-all duration-200 ${
+                          isActive
+                            ? 'bg-card border-primary/40 ring-primary/5 shadow-sm ring-1'
+                            : 'hover:bg-card/35 hover:border-border/30 border-transparent bg-transparent hover:translate-x-1'
+                        }`}
+                      >
+                        <div
+                          className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-200 sm:h-10 sm:w-10 ${
                             isActive
-                              ? 'bg-card border-primary/40 ring-primary/5 shadow-sm ring-1'
-                              : 'hover:bg-card/35 hover:border-border/30 border-transparent bg-transparent hover:translate-x-1'
+                              ? 'bg-primary border-primary text-primary-foreground shadow-primary/20 scale-105 shadow-sm'
+                              : 'bg-card border-border text-muted-foreground group-hover:border-muted group-hover:text-foreground'
                           }`}
                         >
-                          <div
-                            className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-200 sm:h-10 sm:w-10 ${
-                              isActive
-                                ? 'bg-primary border-primary text-primary-foreground shadow-primary/20 scale-105 shadow-sm'
-                                : 'bg-card border-border text-muted-foreground group-hover:border-muted group-hover:text-foreground'
-                            }`}
-                          >
-                            0{idx + 1}
+                          0{idx + 1}
+                        </div>
+                        <div className='flex-grow space-y-1 pt-0.5'>
+                          <div className='flex items-center gap-1.5'>
+                            <StepIcon
+                              className={`h-4 w-4 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
+                            />
+                            <h4
+                              className={`text-sm font-bold transition-colors ${isActive ? 'text-primary' : 'text-foreground group-hover:text-foreground'}`}
+                            >
+                              {step.title}
+                            </h4>
                           </div>
-                          <div className='flex-grow space-y-1 pt-0.5'>
-                            <div className='flex items-center gap-1.5'>
-                              <StepIcon
-                                className={`h-4 w-4 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
-                              />
-                              <h4
-                                className={`text-sm font-bold transition-colors ${isActive ? 'text-primary' : 'text-foreground group-hover:text-foreground'}`}
-                              >
-                                {step.title}
-                              </h4>
-                            </div>
-                            <p className='text-muted-foreground text-xs leading-relaxed font-normal'>
-                              {step.desc}
-                            </p>
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                ) : (
-                  // Mock Test Steps
-                  <div className='space-y-4'>
-                    {[
-                      {
-                        title: t('how_it_works.mock.step1_title'),
-                        desc: t('how_it_works.mock.step1_desc'),
-                        icon: Layers,
-                      },
-                      {
-                        title: t('how_it_works.mock.step2_title'),
-                        desc: t('how_it_works.mock.step2_desc'),
-                        icon: MessageSquare,
-                      },
-                      {
-                        title: t('how_it_works.mock.step3_title'),
-                        desc: t('how_it_works.mock.step3_desc'),
-                        icon: Award,
-                      },
-                    ].map((step, idx) => {
-                      const StepIcon = step.icon
-                      const isActive = activeStep === idx
-                      return (
-                        <button
-                          key={idx}
-                          onClick={() => setActiveStep(idx)}
-                          className={`group relative z-10 flex w-full cursor-pointer items-start gap-4 rounded-2xl border p-4.5 text-left transition-all duration-200 ${
-                            isActive
-                              ? 'bg-card border-primary/40 ring-primary/5 shadow-sm ring-1'
-                              : 'hover:bg-card/35 hover:border-border/30 border-transparent bg-transparent hover:translate-x-1'
-                          }`}
-                        >
-                          <div
-                            className={`flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold transition-all duration-200 sm:h-10 sm:w-10 ${
-                              isActive
-                                ? 'bg-primary border-primary text-primary-foreground shadow-primary/20 scale-105 shadow-sm'
-                                : 'bg-card border-border text-muted-foreground group-hover:border-muted group-hover:text-foreground'
-                            }`}
-                          >
-                            0{idx + 1}
-                          </div>
-                          <div className='flex-grow space-y-1 pt-0.5'>
-                            <div className='flex items-center gap-1.5'>
-                              <StepIcon
-                                className={`h-4 w-4 transition-colors ${isActive ? 'text-primary' : 'text-muted-foreground group-hover:text-foreground'}`}
-                              />
-                              <h4
-                                className={`text-sm font-bold transition-colors ${isActive ? 'text-primary' : 'text-foreground group-hover:text-foreground'}`}
-                              >
-                                {step.title}
-                              </h4>
-                            </div>
-                            <p className='text-muted-foreground text-xs leading-relaxed font-normal'>
-                              {step.desc}
-                            </p>
-                          </div>
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
+                          <p className='text-muted-foreground text-xs leading-relaxed font-normal'>
+                            {step.desc}
+                          </p>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             </div>
 
@@ -1101,119 +818,7 @@ export default function LandingPage() {
       </section>
 
       {/* 6. PRICING PACKAGES (Nền: bg-card - xen kẽ màu nền) */}
-      <section className='bg-card border-border/40 border-y py-20 sm:py-24'>
-        <Container>
-          <div className='mx-auto mb-16 max-w-3xl space-y-3 text-center'>
-            <h2 className='text-foreground text-3xl font-bold tracking-tight sm:text-4xl'>
-              {t('pricing.title')}
-            </h2>
-            <p className='text-muted-foreground text-sm sm:text-base'>
-              Nạp điểm linh hoạt không lo đăng ký tháng dài hạn, chỉ trả cho số
-              lượt làm bài thực tế
-            </p>
-          </div>
-
-          {isPkgLoading ? (
-            <div className='grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4'>
-              {[1, 2, 3, 4].map((i) => (
-                <div
-                  key={i}
-                  className='bg-background border-border/60 space-y-4 rounded-2xl border p-6 shadow-sm'
-                >
-                  <Skeleton className='h-6 w-20' />
-                  <Skeleton className='h-10 w-32' />
-                  <Skeleton className='h-4 w-full' />
-                  <Skeleton className='h-10 w-full' />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className='grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4'>
-              {displayPackages.map((pkg, idx) => {
-                const isHighlighted =
-                  pkg.amount === 50000 || (packages.length === 0 && idx === 2)
-                return (
-                  <div
-                    key={pkg._id}
-                    className={`bg-background relative flex flex-col rounded-2xl border p-6 shadow-sm transition-all duration-200 hover:-translate-y-1 ${
-                      isHighlighted
-                        ? 'border-primary ring-primary/20 ring-1'
-                        : 'border-border/80'
-                    }`}
-                  >
-                    {/* Badge */}
-                    {isHighlighted && (
-                      <span className='bg-primary text-primary-foreground absolute -top-3 left-6 rounded-full border-0 px-3 py-1 text-[10px] font-bold uppercase shadow-sm'>
-                        {pkg.badge || 'Được khuyên dùng'}
-                      </span>
-                    )}
-
-                    <div className='flex-grow space-y-4'>
-                      <div className='space-y-1.5'>
-                        <span className='text-muted-foreground text-xs font-semibold tracking-wider uppercase'>
-                          {idx === 0 && 'Starter'}
-                          {idx === 1 && 'Basic'}
-                          {idx === 2 && 'Standard'}
-                          {idx === 3 && 'Intensive'}
-                        </span>
-                        <div className='text-foreground flex items-baseline gap-1'>
-                          <span className='text-3xl font-black tracking-tight'>
-                            {pkg.amount.toLocaleString('vi-VN')}
-                          </span>
-                          <span className='text-sm font-semibold'>VND</span>
-                        </div>
-                      </div>
-
-                      {/* Point conversion */}
-                      <div className='bg-accent/60 border-border/40 flex items-center gap-2 rounded-xl border p-2.5'>
-                        <Image
-                          src={logo}
-                          alt='Points icon'
-                          width={16}
-                          height={16}
-                        />
-                        <span className='text-foreground text-sm font-bold'>
-                          {t('pricing.points_short', {
-                            points: pkg.points.toString(),
-                          })}
-                        </span>
-                      </div>
-
-                      <p className='text-muted-foreground text-xs leading-normal leading-relaxed font-normal'>
-                        {idx === 0 && t('pricing.pkg1')}
-                        {idx === 1 && t('pricing.pkg2')}
-                        {idx === 2 && t('pricing.pkg3')}
-                        {idx === 3 && t('pricing.pkg4')}
-                        {idx >= 4 && 'Gói nạp ưu đãi cho thành viên.'}
-                      </p>
-
-                      {/* Value features */}
-                      <ul className='border-border/40 space-y-2.5 border-t pt-4 text-xs'>
-                        <li className='flex items-center gap-2'>
-                          <Check className='h-4 w-4 flex-shrink-0 text-emerald-500' />
-                          <span>Chấm điểm đầy đủ 4 tiêu chí</span>
-                        </li>
-                        <li className='flex items-center gap-2'>
-                          <Check className='h-4 w-4 flex-shrink-0 text-emerald-500' />
-                          <span>Chỉ lỗi ngữ pháp & từ vựng</span>
-                        </li>
-                      </ul>
-                    </div>
-
-                    <Button
-                      asChild
-                      className='mt-6 h-11 w-full cursor-pointer rounded-xl text-xs font-bold'
-                      variant={isHighlighted ? 'default' : 'outline'}
-                    >
-                      <Link href={route.payment}>Nạp tiền ngay</Link>
-                    </Button>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </Container>
-      </section>
+      <PricingSection />
 
       {/* 7. FAQ SECTION (Nền: bg-background - xen kẽ màu nền) */}
       <section className='bg-background py-20 sm:py-24'>
