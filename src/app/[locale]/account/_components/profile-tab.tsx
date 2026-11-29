@@ -3,9 +3,10 @@ import { BaseForm } from '@/components/form/base-form'
 import Button from '@/components/form/button'
 import ProfileAvatarField from '@/components/form/profile-avatar-field'
 import { IMAGE_PURPOSE } from '@/constants'
+import { useAuth } from '@/hooks'
 import { useUpdateProfileMutation } from '@/queries'
 import { useUploadImageMutation } from '@/queries/file.query'
-import { useAppLoadingStore, useAuthStore } from '@/store'
+import { useAppLoadingStore } from '@/store'
 import { UpdateProfileType } from '@/types'
 import { getInitials } from '@/utils'
 import { updateProfileSchema } from '@/validations'
@@ -22,7 +23,7 @@ export default function ProfileTab() {
   const common = useTranslations('common')
   const updateProfileMutation = useUpdateProfileMutation()
   const { withLoading } = useAppLoadingStore()
-  const { user, setUser } = useAuthStore()
+  const { user, setUser } = useAuth()
   const uploadImageMutation = useUploadImageMutation()
 
   const initialValues = useMemo<UpdateProfileType>(

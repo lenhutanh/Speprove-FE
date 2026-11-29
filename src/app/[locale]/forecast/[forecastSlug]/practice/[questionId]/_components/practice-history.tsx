@@ -3,10 +3,10 @@
 import { useSocket } from '@/components/providers/socket-provider'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SOCKET_EVENTS } from '@/constants'
+import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { useAttemptListQuery } from '@/queries'
 import route from '@/routes'
-import { useAuthStore } from '@/store'
 import { AttemptUpdatedPayload } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarIcon } from 'lucide-react'
@@ -23,7 +23,7 @@ export default function PracticeHistory({
   const t = useTranslations('practice.history')
   const { questionId } = useParams<{ questionId: string }>()
   const [openAttemptId, setOpenAttemptId] = useState<string | null>(null)
-  const { isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuth()
   const queryClient = useQueryClient()
   const { socket, isConnected } = useSocket()
   const { data, isLoading } = useAttemptListQuery({

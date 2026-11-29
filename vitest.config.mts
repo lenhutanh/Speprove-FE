@@ -9,6 +9,11 @@ export default defineConfig({
     globals: true,
     setupFiles: ['./src/testing/setup.ts'],
     include: ['src/**/*.{test,spec}.{ts,tsx}'],
+    server: {
+      deps: {
+        inline: ['next-intl'],
+      },
+    },
     env: {
       NEXT_PUBLIC_NODE_ENV: 'test',
       NEXT_PUBLIC_API_ENDPOINT_URL: 'http://localhost:5000',
@@ -25,6 +30,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      'next/server': 'next/server.js',
     },
   },
 })

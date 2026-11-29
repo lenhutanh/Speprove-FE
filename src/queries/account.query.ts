@@ -1,12 +1,15 @@
 import { accountApiRequest } from '@/api-requests'
 import { SelectVoiceBodyType, UpdateProfileType } from '@/types'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { accountKeys } from './query-keys'
 
-export const useProfileQuery = (enabled: boolean) => {
+export const useProfileQuery = (enabled = true) => {
   return useQuery({
-    queryKey: ['profile'],
+    queryKey: accountKeys.profile(),
     queryFn: () => accountApiRequest.getMe(),
     enabled,
+    retry: false,
+    refetchOnWindowFocus: false,
   })
 }
 

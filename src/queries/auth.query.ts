@@ -1,6 +1,5 @@
 import { authApiRequest } from '@/api-requests'
 import route from '@/routes'
-import { useAuthStore } from '@/store'
 import {
   ChangePasswordType,
   ForgotPasswordType,
@@ -11,6 +10,7 @@ import {
   VerifyOtpBodyType,
 } from '@/types'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { accountKeys } from './query-keys'
 
 export const useRegisterMutation = () => {
   return useMutation({
@@ -47,8 +47,9 @@ export const useLogoutMutation = () => {
   return useMutation({
     mutationFn: () => authApiRequest.logout(),
     onSettled: () => {
-      useAuthStore.getState().logout()
+      void queryClient.cancelQueries()
       queryClient.clear()
+      queryClient.setQueryData(accountKeys.profile(), null)
       window.location.href = route.home
     },
   })

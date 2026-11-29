@@ -1,53 +1,21 @@
 'use client'
 
 import { FullPageLoading } from '@/components/loading'
-import { useDefaultVoiceQuery, useProfileQuery } from '@/queries'
-import { useAppLoadingStore, useAppPreference, useAuthStore } from '@/store'
+import { useAuth } from '@/hooks'
+import { useDefaultVoiceQuery } from '@/queries'
+import { useAppLoadingStore, useAppPreference } from '@/store'
 import { useEffect } from 'react'
 
 export default function AppProvider({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode
-}) {
-  const {
-    setUser,
-    setLoading,
-    setAuthenticated,
-    logout,
-    isAuthenticated,
-    user,
-    loading: authLoading,
-  } = useAuthStore()
+}>) {
+  const { isAuthenticated, user } = useAuth()
   const { loading: appLoading } = useAppLoadingStore()
   const { voiceId, setVoiceId } = useAppPreference()
 
-  const {
-    data: profileData,
-    isLoading: isProfileLoading,
-    isError: isProfileError,
-  } = useProfileQuery(isAuthenticated)
-
   const { data: defaultVoiceData } = useDefaultVoiceQuery()
-
-  useEffect(() => {
-    setLoading(isProfileLoading)
-
-    if (profileData?.data) {
-      setUser(profileData.data)
-      setAuthenticated(true)
-    } else if (!isProfileLoading && isProfileError) {
-      logout()
-    }
-  }, [
-    profileData,
-    isProfileLoading,
-    isProfileError,
-    setUser,
-    setAuthenticated,
-    logout,
-    setLoading,
-  ])
 
   useEffect(() => {
     if (isAuthenticated && user?.selectedVoiceId) {
@@ -57,15 +25,15 @@ export default function AppProvider({
       return
     }
 
-    if (!voiceId && defaultVoiceData?.data) {
-      setVoiceId(defaultVoiceData.data.id || defaultVoiceData.data.id)
+    if (!voiceId && defaultVoiceData?.data?.id) {
+      setVoiceId(defaultVoiceData.data.id)
     }
   }, [isAuthenticated, user, voiceId, defaultVoiceData, setVoiceId])
 
   return (
     <>
       {children}
-      <FullPageLoading show={authLoading || appLoading} />
+      <FullPageLoading show={appLoading} />
     </>
   )
 }

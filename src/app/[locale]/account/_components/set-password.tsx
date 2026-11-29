@@ -1,8 +1,9 @@
 import { Col, InputField, Row } from '@/components/form'
 import { BaseForm } from '@/components/form/base-form'
 import Button from '@/components/form/button'
+import { useAuth } from '@/hooks'
 import { useSetPasswordMutation } from '@/queries'
-import { useAppLoadingStore, useAuthStore } from '@/store'
+import { useAppLoadingStore } from '@/store'
 import { SetPasswordType } from '@/types'
 import { setPasswordSchema } from '@/validations'
 import { useTranslations } from 'next-intl'
@@ -13,7 +14,7 @@ export default function SetPasswordTab() {
   const common = useTranslations('common')
   const setPasswordMutation = useSetPasswordMutation()
   const { withLoading } = useAppLoadingStore()
-  const { user, setUser } = useAuthStore()
+  const { user, setUser } = useAuth()
 
   const defaultValues: SetPasswordType = {
     password: '',

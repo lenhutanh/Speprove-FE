@@ -22,11 +22,11 @@ import {
 } from '@/components/ui/select'
 import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { SpeakingSessionType } from '@/constants'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
 import { useCreateSpeakingSessionMutation, useVoiceListQuery } from '@/queries'
 import route from '@/routes'
-import { useAppLoadingStore, useAuthStore } from '@/store'
+import { useAppLoadingStore } from '@/store'
 import { VoiceType } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -108,7 +108,7 @@ export default function MockTest() {
   const { data: voiceListRes } = useVoiceListQuery()
   const voices = voiceListRes?.data || []
   const [voiceId, setVoiceId] = useState<string>(' ')
-  const { isAuthenticated, user } = useAuthStore()
+  const { isAuthenticated, user } = useAuth()
   const { withLoading } = useAppLoadingStore()
   const pathname = usePathname()
   const navigate = useNavigate()

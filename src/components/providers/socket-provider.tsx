@@ -1,8 +1,8 @@
 'use client'
 
 import envConfig from '@/envConfig'
+import { useAuth } from '@/hooks'
 import { useGenerateSocketTicketMutation } from '@/queries'
-import { useAuthStore } from '@/store'
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { io, Socket } from 'socket.io-client'
 
@@ -22,7 +22,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [socket, setSocket] = useState<Socket | null>(null)
   const [isConnected, setIsConnected] = useState(false)
 
-  const { isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuth()
   const { mutateAsync: getSocketTicket } = useGenerateSocketTicketMutation()
 
   useEffect(() => {

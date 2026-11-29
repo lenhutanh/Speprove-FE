@@ -5,17 +5,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { useLogoutMutation } from '@/queries'
 import route from '@/routes'
-import { useAuthStore } from '@/store'
 import { getInitials } from '@/utils'
 import { useTranslations } from 'next-intl'
 
 export default function AccountDropdown() {
   const common = useTranslations('common')
   const { mutate } = useLogoutMutation()
-  const { user } = useAuthStore()
+  const { user } = useAuth()
   const pathname = usePathname()
   return (
     <DropdownMenu>
