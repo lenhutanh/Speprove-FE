@@ -27,8 +27,8 @@ vi.mock('@/queries', () => ({
   }),
 }))
 
-vi.mock('@/store', () => ({
-  useAuthStore: () => ({
+vi.mock('@/hooks', () => ({
+  useAuth: () => ({
     isAuthenticated: true,
   }),
 }))

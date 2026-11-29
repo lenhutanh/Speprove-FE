@@ -1,13 +1,13 @@
 'use client'
 
 import { logo } from '@/assets'
+import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import route from '@/routes'
-import { useAuthStore } from '@/store/use-auth-store'
 import Image from 'next/image'
 
 export default function PointsBadge() {
-  const { isAuthenticated, user } = useAuthStore()
+  const { isAuthenticated, user } = useAuth()
   const pathname = usePathname()
 
   if (!isAuthenticated || user == null) return null

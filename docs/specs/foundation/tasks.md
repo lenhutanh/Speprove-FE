@@ -50,15 +50,15 @@
 
 | Done | #   | Task                                                                                                                                                                                           | Finding, AC  | Evidence                |
 | :--- | :-- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- | :---------------------- |
-| [ ]  | 25  | Tests of the current behavior: sign-in, reload, logout, a valid cookie with empty storage                                                                                                      | F1, F24      | test                    |
-| [ ]  | 26  | Profile query always on, `retry: false`; `useAuth()`; delete the persisted auth store; `AppProvider` without the copy, the overlay and the `id \|\| id`; logout clears the cache               | F1, F24, AC5 | test                    |
-| [ ]  | 27  | `getSafeReturnPath` and its use in login, payment and the success dialog; tests of `//evil.example`, `https://evil.example`, `/\evil.example`, `javascript:`, empty, a valid path with a query | F37, AC17    | test                    |
-| [ ]  | 28  | Headers and `poweredByHeader: false` in `next.config.ts`; CSP in report-only mode with the sources in use; a test that reads `headers()`                                                       | F2, AC6      | test, owner (`curl -I`) |
-| [ ]  | 29  | `proxy.ts` with the list of the owner (D5); tests of the guard                                                                                                                                 | F3           | test                    |
+| [x]  | 25  | Tests of the current behavior: sign-in, reload, logout, a valid cookie with empty storage                                                                                                      | F1, F24      | test                    |
+| [x]  | 26  | Profile query always on, `retry: false`; `useAuth()`; delete the persisted auth store; `AppProvider` without the copy, the overlay and the `id \|\| id`; logout clears the cache               | F1, F24, AC5 | test                    |
+| [x]  | 27  | `getSafeReturnPath` and its use in login, payment and the success dialog; tests of `//evil.example`, `https://evil.example`, `/\evil.example`, `javascript:`, empty, a valid path with a query | F37, AC17    | test                    |
+| [x]  | 28  | Headers and `poweredByHeader: false` in `next.config.ts`; CSP in report-only mode with the sources in use; a test that reads `headers()`                                                       | F2, AC6      | test, owner (`curl -I`) |
+| [x]  | 29  | `proxy.ts` with the list of the owner (D5); tests of the guard                                                                                                                                 | F3           | test                    |
 | [ ]  | 30  | **Check before D9:** the body size the `rewrites` accept against the largest audio upload, and the Google flow with `SameSite=Lax` on a staging system; write the result in `audit.md`         | F38, AC18    | owner                   |
 | [ ]  | 31  | D9 applied if task 30 passes: API calls through `/api`, backend `SameSite=Lax` (a task in the backend repository); otherwise the CSRF defense in the backend                                   | F38, AC18    | owner                   |
-| [ ]  | 32  | Voice-room token kept in memory; the table of checks the backend enforces (upload size and type) confirmed in the backend                                                                      | F4, F39      | code                    |
-| [ ]  | 33  | Documents: session, security, headers                                                                                                                                                          | AC11         | code                    |
+| [x]  | 32  | Voice-room token kept in memory; the table of checks the backend enforces (upload size and type) confirmed in the backend                                                                      | F4, F39      | code                    |
+| [x]  | 33  | Documents: session, security, headers                                                                                                                                                          | AC11         | code                    |
 
 ## Branch 5: `refactor/app-shell`
 

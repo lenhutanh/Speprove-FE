@@ -2,9 +2,10 @@ import { voiceApiRequest } from '@/api-requests'
 import { AudioPlayer } from '@/components/ui/audio-player'
 import { Field } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { useAuth } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { useSelectVoiceMutation, useVoiceListQuery } from '@/queries'
-import { useAppLoadingStore, useAppPreference, useAuthStore } from '@/store'
+import { useAppLoadingStore, useAppPreference } from '@/store'
 import { VoiceType } from '@/types'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -25,7 +26,7 @@ const LOCALE_LABEL: Record<string, string> = {
 export default function VoiceSettingTab() {
   const selectVoiceMutation = useSelectVoiceMutation()
   const { data, isLoading } = useVoiceListQuery()
-  const { user, setUser } = useAuthStore()
+  const { user, setUser } = useAuth()
   const { setVoiceId } = useAppPreference()
   const { withLoading } = useAppLoadingStore()
   const voices = useMemo(() => data?.data ?? [], [data?.data])

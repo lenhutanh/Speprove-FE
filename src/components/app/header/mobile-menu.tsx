@@ -3,12 +3,11 @@
 import Button from '@/components/form/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from '@/lib'
 import { useLogoutMutation } from '@/queries'
 import route from '@/routes'
-import { useAuthStore } from '@/store/use-auth-store'
 import { getInitials } from '@/utils'
 import { Menu } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -19,7 +18,7 @@ export default function MobileMenu() {
   const common = useTranslations('common')
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
-  const { isAuthenticated, user } = useAuthStore()
+  const { isAuthenticated, user } = useAuth()
   const navigate = useNavigate()
   const { mutate: logout } = useLogoutMutation()
 

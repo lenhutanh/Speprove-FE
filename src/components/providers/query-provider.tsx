@@ -2,7 +2,8 @@
 
 import { isApiError } from '@/lib/api-error'
 import { onSessionExpired } from '@/lib/auth-events'
-import { useAuthStore } from '@/store'
+import { accountKeys } from '@/queries/query-keys'
+import type { ApiResponse, UserResType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
@@ -31,8 +32,21 @@ export default function QueryProvider({
 
   useEffect(() => {
     return onSessionExpired(() => {
-      useAuthStore.getState().logout()
-      queryClient.clear()
+      const currentProfile =
+        queryClient.getQueryData<ApiResponse<UserResType> | null>(
+          accountKeys.profile(),
+        )
+
+      if (!currentProfile?.data) {
+        queryClient.setQueryData(accountKeys.profile(), null)
+        return
+      }
+
+      void queryClient.cancelQueries()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== accountKeys.profile()[0],
+      })
+      queryClient.setQueryData(accountKeys.profile(), null)
     })
   }, [queryClient])
 

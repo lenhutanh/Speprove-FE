@@ -20,7 +20,8 @@ speprove-fe/docs/
 │   └── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
 ├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
 ├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
-├── 06-security-compliance/             # (Planned: Branch 4) Session, headers, CSP, OWASP
+├── 06-security-compliance/
+│   └── 01-session-and-browser-security.md # Cookie auth, safe redirect, proxy D5, headers, CSP (Branch 4)
 ├── 07-testing/                         # (Planned: Branch 2) Vitest, RTL, MSW, vitest-axe
 ├── 08-development-guides/              # (Planned: Branch 2, 7) Coding standards, git & commit hooks
 └── 09-operations-and-performance/
@@ -32,13 +33,14 @@ speprove-fe/docs/
 
 ## 2. Quick Find Guide
 
-| Topic                                              | Document                                                                                               |
-| :------------------------------------------------- | :----------------------------------------------------------------------------------------------------- |
-| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                       |
-| **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)     |
-| **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)         |
-| **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md) |
-| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                 |
-| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                                               |
-| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                                              |
-| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                                              |
+| Topic                                              | Document                                                                                                                 |
+| :------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                                         |
+| **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)                       |
+| **Session, redirects, headers & CSP security**     | [06-security-compliance/01-session-and-browser-security.md](./06-security-compliance/01-session-and-browser-security.md) |
+| **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)                           |
+| **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md)                   |
+| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                                   |
+| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                                                                 |
+| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                                                                |
+| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                                                                |

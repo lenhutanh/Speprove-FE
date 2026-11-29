@@ -16,13 +16,12 @@ import {
   SPEAKING_SESSION_MODE,
   formatCountdown,
 } from '@/constants'
-import { useRecorder, useRecordingCountdown } from '@/hooks'
+import { useAuth, useRecorder, useRecordingCountdown } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'
 import { useCreateAttemptMutation } from '@/queries'
 import { useUploadAudioMutation } from '@/queries/file.query'
 import route from '@/routes'
-import { useAuthStore } from '@/store'
 import { UploadAudioBodyType } from '@/types'
 import { uploadAudioSchema } from '@/validations/file.schema'
 import { useQueryClient } from '@tanstack/react-query'
@@ -65,7 +64,7 @@ export default function PracticeBottomBar({
   const createAttemptMutation = useCreateAttemptMutation()
   const queryClient = useQueryClient()
 
-  const { isAuthenticated } = useAuthStore()
+  const { isAuthenticated } = useAuth()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
