@@ -10,13 +10,11 @@ Sections marked **Planned** will be written incrementally from real code as each
 speprove-fe/docs/
 ├── layout-and-index.md                 # This master index
 ├── docs-update-guidelines.md           # Documentation rules (numbering, precision, sync)
-├── README.md                           # Quick entry point
 ├── UI_GUIDELINES.md                    # UI & styling rules (existing)
-├── architecture/
-│   └── overview.md                     # Current tech stack, folder tree, scripts (existing)
 ├── assets/                             # UI reference screenshots
 ├── specs/                              # Feature & refactor specs (requirements, design, tasks)
-├── 01-introduction/                    # (Planned) System overview & structure
+├── 01-introduction/
+│   └── 01-system-overview.md           # Current tech stack, folder tree, scripts (existing)
 ├── 02-getting-started/                 # (Planned) Local env, scripts
 ├── 03-architecture/                    # (Planned: Branch 3, 5) Rendering, state, request layer, socket
 ├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
@@ -31,10 +29,10 @@ speprove-fe/docs/
 
 ## 2. Quick Find Guide
 
-| Topic                                              | Document                                                 |
-| :------------------------------------------------- | :------------------------------------------------------- |
-| **Current project overview & folder tree**         | [architecture/overview.md](./architecture/overview.md)   |
-| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                   |
-| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md) |
-| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                |
-| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                |
+| Topic                                              | Document                                                                         |
+| :------------------------------------------------- | :------------------------------------------------------------------------------- |
+| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md) |
+| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                           |
+| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                         |
+| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                        |
+| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                        |

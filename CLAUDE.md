@@ -18,7 +18,7 @@ UI rules live in @docs/UI_GUIDELINES.md.
 
 ## Docs
 
-`docs/layout-and-index.md` is the master index (`docs/README.md` is the quick entry); documentation rules live in `docs/docs-update-guidelines.md`; the architecture overview is `docs/architecture/overview.md`. Business flows (AI scoring, payments, socket events) are documented in `speprove-be/docs/04-business-logic/`. Socket event names in `src/constants/constants.ts` must match the BE's `socket.constants.ts`.
+`docs/layout-and-index.md` is the master index; documentation rules live in `docs/docs-update-guidelines.md`; the system overview is `docs/01-introduction/01-system-overview.md`. Business flows (AI scoring, payments, socket events) are documented in `speprove-be/docs/04-business-logic/`. Socket event names in `src/constants/constants.ts` must match the BE's `socket.constants.ts`.
 
 ## Workflow
 
