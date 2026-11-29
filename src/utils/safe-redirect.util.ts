@@ -13,13 +13,20 @@ const BLOCKED_AUTH_PATHS = new Set<string>([
 
 const LOCALES = new Set<string>(routing.locales)
 
+function trimTrailingSlashes(path: string): string {
+  let end = path.length
+  while (end > 1 && path.charCodeAt(end - 1) === 47) {
+    end -= 1
+  }
+  return end === path.length ? path : path.slice(0, end)
+}
+
 function stripLocalePrefix(pathname: string): string {
   const [, firstSegment, ...rest] = pathname.split('/')
   if (firstSegment && LOCALES.has(firstSegment)) {
-    const normalized = `/${rest.join('/')}`
-    return normalized.length > 1 ? normalized.replace(/\/+$/, '') : normalized
+    return trimTrailingSlashes(`/${rest.join('/')}`)
   }
-  return pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname
+  return trimTrailingSlashes(pathname)
 }
 
 function isUnsafeInput(value: string): boolean {

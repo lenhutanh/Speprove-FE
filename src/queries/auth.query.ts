@@ -48,7 +48,9 @@ export const useLogoutMutation = () => {
     mutationFn: () => authApiRequest.logout(),
     onSettled: () => {
       void queryClient.cancelQueries()
-      queryClient.clear()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== accountKeys.profile()[0],
+      })
       queryClient.setQueryData(accountKeys.profile(), null)
       window.location.href = route.home
     },

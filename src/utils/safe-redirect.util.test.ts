@@ -37,6 +37,9 @@ describe('[AC17] getSafeReturnPath', () => {
         `/${routing.defaultLocale}${route.login}?returnUrl=/account`,
       ),
     ).toBe(route.home)
+    expect(
+      getSafeReturnPath(`/${routing.defaultLocale}${route.login}///`),
+    ).toBe(route.home)
     expect(getSafeReturnPath(route.authCallback)).toBe(route.home)
   })
 

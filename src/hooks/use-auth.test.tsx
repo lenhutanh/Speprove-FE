@@ -1,8 +1,9 @@
 import QueryProvider from '@/components/providers/query-provider'
 import { ErrorCodes } from '@/constants'
+import { emitSessionExpired } from '@/lib/auth-events'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { renderHook, waitFor } from '@testing-library/react'
+import { act, renderHook, waitFor } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import React from 'react'
 import { describe, expect, it } from 'vitest'
@@ -115,5 +116,76 @@ describe('[AC5] useAuth', () => {
     expect(result.current.user).toBeNull()
     expect(meCalls).toBe(1)
     expect(refreshCalls).toBe(1)
+  })
+
+  it('updates user via setUser, clears via clearSession, and handles session expiry when signed in', async () => {
+    server.use(
+      http.get('http://localhost:5000/api/v1/account/me', () => {
+        return HttpResponse.json({
+          success: true,
+          data: { id: 'u1', email: 'user@example.com', fullName: 'Test User' },
+        })
+      }),
+    )
+
+    const { result } = renderHook(() => useAuth(), {
+      wrapper: ({ children }: { children: React.ReactNode }) => (
+        <QueryProvider>{children}</QueryProvider>
+      ),
+    })
+
+    await waitFor(() => {
+      expect(result.current.isAuthenticated).toBe(true)
+    })
+
+    act(() => {
+      result.current.setUser({
+        id: 'u2',
+        email: 'updated@example.com',
+        fullName: 'Updated User',
+      } as never)
+    })
+    await waitFor(() => {
+      expect(result.current.user?.id).toBe('u2')
+    })
+
+    server.use(
+      http.get('http://localhost:5000/api/v1/account/me', () => {
+        return HttpResponse.json(
+          {
+            success: false,
+            message: 'Session expired',
+            errorCode: ErrorCodes.SESSION_EXPIRED,
+          },
+          { status: 401 },
+        )
+      }),
+    )
+
+    act(() => {
+      emitSessionExpired()
+    })
+
+    await waitFor(() => {
+      expect(result.current.isAuthenticated).toBe(false)
+    })
+
+    act(() => {
+      result.current.setUser({
+        id: 'u3',
+        email: 'again@example.com',
+        fullName: 'Again',
+      } as never)
+    })
+    await waitFor(() => {
+      expect(result.current.isAuthenticated).toBe(true)
+    })
+
+    act(() => {
+      result.current.clearSession()
+    })
+    await waitFor(() => {
+      expect(result.current.isAuthenticated).toBe(false)
+    })
   })
 })

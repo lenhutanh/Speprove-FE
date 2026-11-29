@@ -43,7 +43,9 @@ export default function QueryProvider({
       }
 
       void queryClient.cancelQueries()
-      queryClient.clear()
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== accountKeys.profile()[0],
+      })
       queryClient.setQueryData(accountKeys.profile(), null)
     })
   }, [queryClient])
