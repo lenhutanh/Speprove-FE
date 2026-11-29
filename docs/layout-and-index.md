@@ -17,7 +17,8 @@ speprove-fe/docs/
 │   └── 01-system-overview.md           # Current tech stack, folder tree, scripts (existing)
 ├── 02-getting-started/                 # (Planned) Local env, scripts
 ├── 03-architecture/
-│   └── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
+│   ├── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
+│   └── 02-rendering-and-metadata.md    # SSG root cause, error/loading boundaries, SEO, StrictMode (Branch 5)
 ├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
 ├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
 ├── 06-security-compliance/
@@ -37,6 +38,7 @@ speprove-fe/docs/
 | :------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
 | **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                                         |
 | **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)                       |
+| **Rendering, boundaries, metadata & StrictMode**   | [03-architecture/02-rendering-and-metadata.md](./03-architecture/02-rendering-and-metadata.md)                           |
 | **Session, redirects, headers & CSP security**     | [06-security-compliance/01-session-and-browser-security.md](./06-security-compliance/01-session-and-browser-security.md) |
 | **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)                           |
 | **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md)                   |

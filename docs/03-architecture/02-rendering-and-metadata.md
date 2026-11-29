@@ -1,0 +1,24 @@
+# Rendering, App Shell & Metadata
+
+## 1. Static vs Dynamic Rendering Root Cause (F46)
+
+- **Root cause found:** `Header` ([header.tsx](../../src/components/app/header/header.tsx)) was a Server Component rendering `next-intl`'s `<Link>` inside sub-layouts (`(home)/layout.tsx`, `(auth)/layout.tsx`, `forecast/layout.tsx`, `account/layout.tsx`, `payment/layout.tsx`, `voice-rooms/layout.tsx`). Because Next.js App Router renders parent and child layouts in parallel, child layouts evaluated `<Link>` outside `LocaleLayout`'s `setRequestLocale(locale)` execution, causing `next-intl` to fall back to request headers and force 10+ routes to `ƒ (Dynamic)`.
+- **Resolution:** Marked `Header` as `'use client'` (all its interactive children `NavBar`, `PointsBadge`, `ThemeToggle`, `Actions`, `MobileMenu` were already Client Components). All static/landing routes (`/`, `/forecast`, `/mock-test`, `/voice-rooms`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-otp`, `/payment`, `/account`, `/auth/callback`) now prerender as `● (SSG)`.
+
+## 2. Error & Not-Found Boundaries (AC4)
+
+- **Shared locale error boundary:** [`src/app/[locale]/error.tsx`](../../src/app/%5Blocale%5D/error.tsx) renders the localized error UI using `useTranslations('errors')` with reload and `reset()` retry actions while preserving `LocaleLayout`.
+- **Root boundaries:** [`src/app/global-error.tsx`](../../src/app/global-error.tsx) (fatal root layout fallback) and [`src/app/[locale]/not-found.tsx`](../../src/app/%5Blocale%5D/not-found.tsx) (localized 404).
+- **Skeletons:** Dynamic data views render their own targeted skeletons during API loading instead of full-page route `loading.tsx` overrides.
+
+## 3. Metadata, SEO & Open Graph (AC7)
+
+- **Root metadata:** Defined in [`src/app/[locale]/layout.tsx`](../../src/app/%5Blocale%5D/layout.tsx) with `metadataBase` from `envConfig.NEXT_PUBLIC_URL`, `%s | Speprove` title template, and Open Graph defaults.
+- **Public route metadata:** Exported on `(home)/page.tsx`, `forecast/layout.tsx`, `mock-test/layout.tsx`, and `voice-rooms/layout.tsx`.
+- **Crawl & social assets:** [`src/app/robots.ts`](../../src/app/robots.ts), [`src/app/sitemap.ts`](../../src/app/sitemap.ts), and [`src/app/opengraph-image.tsx`](../../src/app/opengraph-image.tsx).
+
+## 4. React Strict Mode & Home Shell (AC8, AC9)
+
+- `reactStrictMode: true` is enabled in [`next.config.ts`](../../next.config.ts).
+- `(home)/page.tsx` is a Server Component shell exporting page `metadata` and rendering [`LandingPageClient`](../../src/app/%5Blocale%5D/%28home%29/_components/landing-page-client.tsx).
+- `SocketProvider` cleanup and `voice-rooms/[id]` auto-join `setTimeout` + ref guard are verified StrictMode-safe.
