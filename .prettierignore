@@ -1,3 +1,4 @@
 /node_modules
 /.next
+/coverage
 src/messages/vi.d.json.ts

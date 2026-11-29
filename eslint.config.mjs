@@ -1,6 +1,6 @@
-import { defineConfig, globalIgnores } from 'eslint/config'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
+import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
   // 1. Kế thừa cấu hình mặc định của Next.js
@@ -38,6 +38,7 @@ export default defineConfig([
     '.next/**',
     'out/**',
     'build/**',
+    'coverage/**',
     'public/**',
     'next-env.d.ts',
   ]),

@@ -38,7 +38,7 @@ export function QuestionAttemptList({ attempts }: QuestionAttemptListProps) {
       {showTabs && (
         <Tabs value={activeTab} onValueChange={setActiveTab} className='w-full'>
           <TabsList
-            className='border-border/80 scrollbar-none h-auto w-full justify-start gap-2 overflow-x-auto rounded-none border-b bg-transparent p-0 whitespace-nowrap'
+            className='border-border/80 h-auto w-full scrollbar-none justify-start gap-2 overflow-x-auto rounded-none border-b bg-transparent p-0 whitespace-nowrap'
             variant='line'
           >
             {availableParts.map((part) => (
