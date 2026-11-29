@@ -1,5 +1,15 @@
 # AGENTS.md
 
+## Critical Development Rules
+
+All AI coding assistants operating on this repository must adhere to these constraints:
+
+- **Read-First Mandate:** Always read the relevant files, specs (`docs/specs/`), and architecture docs (`docs/layout-and-index.md`) before modifying code. Never rely on memory or assumptions.
+- **Spec-Driven & Gating:** For non-trivial changes, cross-repo contract changes, or refactors, present the spec (`requirements.md`, `design.md`, `tasks.md`) and wait for explicit owner approval before editing application code.
+- **No Unauthorized Push or Sensitive File Access:** Never run `git push`, never use `--no-verify`, never add `Co-Authored-By` trailers to commits, and never read/modify `.env` or secret key files.
+- **Documentation Standards:** Follow `docs/docs-update-guidelines.md` (strict decimal numbering `1`, `1.1`, `1.1.1`; English; no vague pseudocode; register new docs in `docs/layout-and-index.md`; update docs in the same branch when code changes).
+- **Granular Edits:** Make minimal, focused edits; preserve existing comments and docstrings unless they are obsolete or misleading.
+
 ## Commands
 
 Run commands from `speprove-fe/`.
@@ -33,13 +43,13 @@ There is currently no test script configured in `package.json`.
 - Prefer existing UI/form components before creating new primitives.
 - Use `cn()` from `src/lib/utils.ts` for merging class names.
 - Follow existing formatting: no semicolons, single quotes, 2-space indentation.
-- **UI & Styling Guidelines:** Always adhere to the design rules defined in [docs/UI_GUIDELINES.md](file:///d:/IT/Speprove/speprove-fe/docs/UI_GUIDELINES.md).
+- **UI & Styling Guidelines:** Always adhere to the design rules defined in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
 
 ## UI Development Workflow
 
 When implementing or modifying any user interface elements, the AI agent **MUST** follow this sequence:
 
-1.  **Read UI Guidelines:** Open and read [docs/UI_GUIDELINES.md](file:///d:/IT/Speprove/speprove-fe/docs/UI_GUIDELINES.md) to understand layout, colors, typography, cards, and states constraints.
+1.  **Read UI Guidelines:** Open and read [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) to understand layout, colors, typography, cards, and states constraints.
 2.  **Check Existing Feature (MANDATORY):** Before creating a new screen or component, inspect similar screens already present in the codebase and follow the established visual pattern. Inspect at least one similar screen before creating a new UI. Reuse the existing interaction and visual patterns whenever possible.
 3.  **Check Local Components:** Inspect existing shared components in `src/components/ui`, `src/components/form`, and `src/components/layout`.
 4.  **Query Shadcn MCP:** Before creating custom layouts or controls, search the Shadcn MCP registry (if available) to see if a standard primitive can be reused or added.
@@ -70,7 +80,7 @@ After writing or updating UI code, when browser and execution tools are availabl
 
 If tooling is not available (such as web-only model integrations):
 
-- Carefully review code changes statically against the rules defined in [docs/UI_GUIDELINES.md](file:///d:/IT/Speprove/speprove-fe/docs/UI_GUIDELINES.md) and verify dark mode compatibility.
+- Carefully review code changes statically against the rules defined in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) and verify dark mode compatibility.
 
 ## Edit Boundaries
 
@@ -80,7 +90,7 @@ If tooling is not available (such as web-only model integrations):
 - Keep new abstractions small and only add them when they match existing patterns or remove real duplication.
 - Avoid introducing new dependencies unless the task clearly requires it.
 - Do not add business logic descriptions or large docs unless requested.
-- **Shared Component Modifications:** Strictly follow the _Shared Component Modification Policy_ in [docs/UI_GUIDELINES.md](file:///d:/IT/Speprove/speprove-fe/docs/UI_GUIDELINES.md) before modifying any files in `src/components/ui/` or `src/components/layout/`.
+- **Shared Component Modifications:** Strictly follow the _Shared Component Modification Policy_ in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md) before modifying any files in `src/components/ui/` or `src/components/layout/`.
 
 ## Validation Checklist
 
