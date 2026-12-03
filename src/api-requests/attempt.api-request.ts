@@ -1,4 +1,4 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   AttemptDetail,
@@ -10,45 +10,43 @@ import {
   GetLeaderboardQueryType,
   GetWordAudioQueryType,
 } from '@/types'
-import { http } from '@/utils'
 
 const attemptApiRequest = {
   create: (body: CreateAttemptBodyType) =>
-    http.post<ApiResponse<AttemptResponseDto>>(apiConfig.attempt.create, {
-      body,
-    }),
+    apiClient.post<ApiResponse<AttemptResponseDto>>('/v1/attempt', body),
   getDetails: (id: string) =>
-    http.get<ApiResponse<AttemptDetail>>(apiConfig.attempt.getById, {
+    apiClient.get<ApiResponse<AttemptDetail>>('/v1/attempt/:id', {
       pathParams: { id },
     }),
   getList: (params: AttemptQueryType) =>
-    http.get<ApiResponse<AttemptListItem[]>>(apiConfig.attempt.getList, {
+    apiClient.get<ApiResponse<AttemptListItem[]>>('/v1/attempt', {
       params,
     }),
   getLeaderBoard: (params: GetLeaderboardQueryType) =>
-    http.get<ApiResponse<AttemptLeaderBoardType[]>>(
-      apiConfig.attempt.getLeaderboard,
-      {
-        params,
-      },
+    apiClient.get<ApiResponse<AttemptLeaderBoardType[]>>(
+      '/v1/attempt/leaderboard',
+      { params },
     ),
   toggleShare: (id: string, isPublic: boolean) =>
-    http.put<ApiResponse<AttemptResponseDto>>(apiConfig.attempt.toggleShare, {
-      pathParams: { id },
-      body: { isPublic },
-    }),
+    apiClient.put<ApiResponse<AttemptResponseDto>>(
+      '/v1/attempt/:id/share',
+      { isPublic },
+      { pathParams: { id } },
+    ),
   getWordAudio: (id: string, params: GetWordAudioQueryType) =>
-    http.get<ApiResponse<{ audioUrl: string }>>(
-      apiConfig.attempt.getWordAudio,
+    apiClient.get<ApiResponse<{ audioUrl: string }>>(
+      '/v1/attempt/:id/word-audio',
       {
         pathParams: { id },
         params,
       },
     ),
   retry: (id: string) =>
-    http.post<ApiResponse<AttemptResponseDto>>(apiConfig.attempt.retry, {
-      pathParams: { id },
-    }),
+    apiClient.post<ApiResponse<AttemptResponseDto>>(
+      '/v1/attempt/:id/retry',
+      undefined,
+      { pathParams: { id } },
+    ),
 }
 
 export default attemptApiRequest

@@ -1,25 +1,20 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   ForecastQuestionQueryType,
   ForecastQuestionType,
 } from '@/types'
-import { http } from '@/utils'
 
 const forecastQuestionApiRequest = {
   getList: (params: ForecastQuestionQueryType) =>
-    http.get<ApiResponse<ForecastQuestionType[]>>(
-      apiConfig.forecastQuestion.getList,
-      {
-        params,
-      },
+    apiClient.get<ApiResponse<ForecastQuestionType[]>>(
+      '/v1/forecast-question',
+      { params },
     ),
   getById: (id: string) =>
-    http.get<ApiResponse<ForecastQuestionType>>(
-      apiConfig.forecastQuestion.getById,
-      {
-        pathParams: { id },
-      },
+    apiClient.get<ApiResponse<ForecastQuestionType>>(
+      '/v1/forecast-question/:id',
+      { pathParams: { id } },
     ),
 }
 

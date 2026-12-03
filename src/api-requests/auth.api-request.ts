@@ -1,4 +1,4 @@
-import apiConfig from '@/constants/api-config'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   ChangePasswordType,
@@ -9,49 +9,30 @@ import {
   SetPasswordType,
   VerifyOtpBodyType,
 } from '@/types'
-import { http } from '@/utils'
 
 const authApiRequest = {
   register: (body: RegisterBodyType) =>
-    http.post<ApiResponse<any>>(apiConfig.auth.register, {
-      body,
-    }),
+    apiClient.post<ApiResponse<any>>('/v1/auth/register', body),
   login: (body: LoginBodyType) =>
-    http.post<ApiResponse<any>>(apiConfig.auth.login, {
-      body,
-    }),
+    apiClient.post<ApiResponse<any>>('/v1/auth/login', body),
   verifyRegister: (body: VerifyOtpBodyType) =>
-    http.post<ApiResponse<any>>(apiConfig.auth.verifyRegister, {
-      body,
-    }),
-  logout: () => http.post<ApiResponse<any>>(apiConfig.auth.logout),
+    apiClient.post<ApiResponse<any>>('/v1/auth/verify-register', body),
+  logout: () => apiClient.post<ApiResponse<any>>('/v1/auth/logout'),
   forgotPassword: (body: ForgotPasswordType) =>
-    http.post<ApiResponse<any>>(apiConfig.auth.forgotPassword, {
-      body,
-    }),
+    apiClient.post<ApiResponse<any>>('/v1/auth/forgot-password', body),
   verifyForgotPassword: (body: VerifyOtpBodyType) =>
-    http.post<ApiResponse<{ resetToken: string }>>(
-      apiConfig.auth.verifyForgotPassword,
-      {
-        body,
-      },
+    apiClient.post<ApiResponse<{ resetToken: string }>>(
+      '/v1/auth/verify-forgot-password',
+      body,
     ),
   resetPassword: (body: ResetPasswordType) =>
-    http.post<ApiResponse<any>>(apiConfig.auth.resetPassword, {
-      body,
-    }),
+    apiClient.post<ApiResponse<any>>('/v1/auth/reset-password', body),
   changePassword: (body: ChangePasswordType) =>
-    http.put<ApiResponse<any>>(apiConfig.auth.changePassword, {
-      body,
-    }),
+    apiClient.put<ApiResponse<any>>('/v1/auth/change-password', body),
   setPassword: (body: SetPasswordType) =>
-    http.put<ApiResponse<any>>(apiConfig.auth.setPassword, {
-      body,
-    }),
+    apiClient.put<ApiResponse<any>>('/v1/auth/set-password', body),
   generateSocketTicket: () =>
-    http.post<ApiResponse<{ ticket: string }>>(
-      apiConfig.auth.generateSocketTicket,
-    ),
+    apiClient.post<ApiResponse<{ ticket: string }>>('/v1/auth/socket-ticket'),
 }
 
 export default authApiRequest

@@ -1,22 +1,19 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   GetVocabSuggestionQueryType,
   VocabularySuggestionResponse,
 } from '@/types'
-import { http } from '@/utils'
 
 const vocabularySuggestionApiRequest = {
   getVocabSuggestion: (params: GetVocabSuggestionQueryType) =>
-    http.get<ApiResponse<VocabularySuggestionResponse>>(
-      apiConfig.vocabularySuggestion.getVocabSuggestion,
-      {
-        params,
-      },
+    apiClient.get<ApiResponse<VocabularySuggestionResponse>>(
+      '/v1/vocabulary-suggestion/approved',
+      { params },
     ),
   getVocabularyAudio: (id: string, voiceId: string) =>
-    http.get<ApiResponse<{ audioUrl: string }>>(
-      apiConfig.vocabularySuggestion.getVocabAudio,
+    apiClient.get<ApiResponse<{ audioUrl: string }>>(
+      '/v1/vocabulary-suggestion/:id/audio',
       {
         pathParams: { id },
         params: { voiceId },

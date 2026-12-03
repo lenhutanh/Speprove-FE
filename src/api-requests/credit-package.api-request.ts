@@ -1,10 +1,9 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import { ApiResponse, CreditPackage } from '@/types'
-import { http } from '@/utils'
 
 const creditPackageApiRequest = {
   getAll: () =>
-    http.get<ApiResponse<CreditPackage[]>>(apiConfig.creditPackage.getAll),
+    apiClient.get<ApiResponse<CreditPackage[]>>('/v1/credit-package'),
 }
 
 export default creditPackageApiRequest
