@@ -16,6 +16,8 @@ const configSchema = z.object({
     .int()
     .positive()
     .default(15_000),
+
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: z.string().optional(),
 })
 
 export function parseEnv(raw: Record<string, string | undefined>) {
@@ -25,6 +27,8 @@ export function parseEnv(raw: Record<string, string | undefined>) {
     NEXT_PUBLIC_URL: raw.NEXT_PUBLIC_URL,
     NEXT_PUBLIC_BACKEND_API_URL: raw.NEXT_PUBLIC_BACKEND_API_URL,
     NEXT_PUBLIC_API_TIMEOUT_MS: raw.NEXT_PUBLIC_API_TIMEOUT_MS,
+    NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:
+      raw.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
   })
 
   if (!result.success) {
@@ -44,7 +48,11 @@ const envConfig = parseEnv({
   NEXT_PUBLIC_URL: process.env.NEXT_PUBLIC_URL,
   NEXT_PUBLIC_BACKEND_API_URL: process.env.NEXT_PUBLIC_BACKEND_API_URL,
   NEXT_PUBLIC_API_TIMEOUT_MS: process.env.NEXT_PUBLIC_API_TIMEOUT_MS,
+  NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION:
+    process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
 })
+
+export const env = envConfig
 export default envConfig
 
 export function getApiBaseUrl(): string {

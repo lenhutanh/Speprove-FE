@@ -1,12 +1,16 @@
-import envConfig from '@/envConfig'
+import { env } from '@/config/env'
 import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  metadataBase: new URL(envConfig.NEXT_PUBLIC_URL),
-  verification: {
-    google: 'drZL_vc7ErQoOh18jclBL2MBxVPqkvEV_yIaS7uZmCg',
-  },
+  metadataBase: new URL(env.NEXT_PUBLIC_URL),
+  ...(env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 }
 
 export default function RootLayout({

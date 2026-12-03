@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { parseEnv } from './envConfig'
+import { parseEnv } from './env'
 
 describe('[AC14] envConfig', () => {
   it('throws when a required environment variable is missing', () => {

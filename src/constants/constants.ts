@@ -51,15 +51,9 @@ export const ALLOWED_AUDIO_TYPES = [
   'audio/ogg',
   'audio/webm',
 ]
-export const ALLOWED_VIDEO_TYPES = [
-  'video/mp4',
-  'video/webm',
-  'video/quicktime',
-]
 
 export const LIMIT_IMAGE_SIZE = 5 * 1024 * 1024
 export const LIMIT_AUDIO_SIZE = 50 * 1024 * 1024
-export const LIMIT_VIDEO_SIZE = 200 * 1024 * 1024
 
 export const AUDIO_PURPOSE = {
   QUESTION_AUDIO: 'question-audio',

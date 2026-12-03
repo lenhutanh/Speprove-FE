@@ -10,7 +10,7 @@
     "dev": "next dev --webpack --port 3000",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint . --ext .ts,.tsx,.js,.jsx",
+    "lint": "eslint .",
     "prepare": "husky",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

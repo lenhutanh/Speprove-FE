@@ -27,7 +27,7 @@ ENV NEXT_PUBLIC_NODE_ENV=$NEXT_PUBLIC_NODE_ENV
 RUN pnpm build
 
 # Runner
-FROM base AS runner
+FROM node:24-alpine3.21 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
