@@ -5,7 +5,7 @@
 - **No persisted client auth store:** `useAuthStore` (`localStorage` key `auth-storage`) has been removed.
 - **Single source of truth:** `useAuth()` ([use-auth.ts](../../src/hooks/use-auth.ts)) reads `useProfileQuery(true)` (`accountKeys.profile()` with `retry: false`), deriving `isAuthenticated` directly from the HTTP-only session cookie validated by `GET /api/v1/account/me`.
 - **Smooth loading UI:** `AppProvider` no longer blocks the entire viewport with a full-page spinner for auth checks; `HeaderActions` renders a compact `<Skeleton />` while `isLoading` is `true`.
-- **Cache cleanup:** Both explicit logout (`useLogoutMutation` `onSettled`) and automatic session expiry (`onSessionExpired` in `QueryProvider`) remove `accountKeys.profile()` and call `queryClient.clear()`.
+- **Cache cleanup:** Explicit logout (`useLogoutMutation` `onSettled`) cancels queries, removes non-profile queries, and sets `accountKeys.profile()` to `null`; automatic session expiry (`onSessionExpired` in `QueryProvider`) runs the same cleanup without touching unauthenticated state.
 
 ## 2. Open-Redirect Prevention & OAuth `returnUrl`
 
@@ -34,7 +34,7 @@
   - `Referrer-Policy: strict-origin-when-cross-origin`
   - `X-Frame-Options: DENY`
   - `Permissions-Policy: camera=(), geolocation=(), microphone=(self)`
-  - `Content-Security-Policy-Report-Only`: restricts `default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, while allowing `https:`, `wss:`, `ws:`, `blob:`, `data:` for LiveKit, Socket.IO, R2 media, and Google OAuth.
+  - `Content-Security-Policy-Report-Only`: static policy in `next.config.ts` (chosen over per-request nonce in `proxy.ts` so public routes keep SSG `●`). Restricts `default-src 'self'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`, omits `'unsafe-eval'` and `ws:` in production, and derives exact API/backend origins for `connect-src` alongside `https:` and `wss:` for LiveKit/R2 media.
 
 ## 5. Voice-Room LiveKit Token Storage
 
@@ -46,8 +46,7 @@
 - Client-side Zod validation (`uploadAudioSchema`) is UX-only.
 - Authoritative upload validation is enforced on the backend (`speprove-be`) via `file-upload.validator.ts` and `upload-policy.ts` (magic-byte signature verification, MIME type allowlist, extension check, and per-purpose file size limits).
 
-## 7. Staging Verification Notes (D9 — Owner Tasks 30–31)
+## 7. Deployment Architecture (D9 — Nginx Reverse Proxy)
 
-- Before enabling `SameSite=Lax` + `/api` proxy rewrites in production (D9), staging verification must confirm:
-  1. Next.js `rewrites` body size limit accommodates the largest audio upload payload.
-  2. Google OAuth callback preserves the `SameSite=Lax` cookie across top-level navigation redirects.
+- Production and staging place **Nginx** in front of FE and BE on the same origin (`/api/*` and `/socket.io/*` -> BE; `/*` -> FE), enabling `SameSite=Lax` cookies without routing large audio uploads through Next.js `rewrites`.
+- Google OAuth callback verification with `SameSite=Lax` (Owner Task 30) remains a staging check before launch.

@@ -17,8 +17,9 @@
 - **Public route metadata:** Exported on `(home)/page.tsx`, `forecast/layout.tsx`, `mock-test/layout.tsx`, and `voice-rooms/layout.tsx`.
 - **Crawl & social assets:** [`src/app/robots.ts`](../../src/app/robots.ts), [`src/app/sitemap.ts`](../../src/app/sitemap.ts), and [`src/app/opengraph-image.tsx`](../../src/app/opengraph-image.tsx).
 
-## 4. React Strict Mode & Home Shell (AC8, AC9)
+## 4. React Strict Mode, Build & Home Shell (AC8, AC9)
 
 - `reactStrictMode: true` is enabled in [`next.config.ts`](../../next.config.ts).
+- `dev` and `build` scripts keep `--webpack` because Next.js 16 Turbopack fails to resolve pnpm-symlinked packages (`radix-ui`, `@livekit/components-react`, `@hookform/resolvers/zod`) on this workspace.
 - `(home)/page.tsx` is a Server Component shell exporting page `metadata` and rendering [`LandingPageClient`](../../src/app/%5Blocale%5D/%28home%29/_components/landing-page-client.tsx).
 - `SocketProvider` cleanup and `voice-rooms/[id]` auto-join `setTimeout` + ref guard are verified StrictMode-safe.
