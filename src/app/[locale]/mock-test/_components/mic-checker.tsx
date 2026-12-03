@@ -1,4 +1,4 @@
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
 import { Button } from '@/components/ui/button'
 import {
   Select,

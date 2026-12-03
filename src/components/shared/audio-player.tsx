@@ -300,8 +300,15 @@ export const AudioPlayer = ({
         audioRef.current = null
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [url, autoPlay, delay])
+  }, [
+    url,
+    autoPlay,
+    delay,
+    applyCurrentTime,
+    applyProgress,
+    initAudio,
+    stopRaf,
+  ])
 
   // ─── Render ───────────────────────────────────────────────────────────────────
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { accountApiRequest } from '@/api-requests'
-import { FullPageLoading } from '@/components/loading'
+import { FullPageLoading } from '@/components/shared/loading'
 import { ErrorCodes } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import route from '@/routes'

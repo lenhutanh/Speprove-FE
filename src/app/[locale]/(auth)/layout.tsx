@@ -1,5 +1,5 @@
-import { Header } from '@/components/app/header'
 import { Container } from '@/components/layout'
+import { Header } from '@/components/layout/header'
 
 export default function AuthLayout({
   children,

@@ -1,7 +1,7 @@
 'use client'
 
 import { logo } from '@/assets'
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { cn } from '@/lib/utils'

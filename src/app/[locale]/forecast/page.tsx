@@ -1,16 +1,16 @@
 'use client'
 
 import { Container } from '@/components/layout'
-import { AppPagination } from '@/components/pagination'
+import { AppPagination } from '@/components/shared/pagination'
 import ForecastList from './_components/forecast-list'
 
+import SearchInput from '@/components/shared/search-input'
 import {
   Empty,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import SearchInput from '@/components/ui/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useValidatedSearchParams } from '@/hooks'
 import { useForecastListQuery } from '@/queries'

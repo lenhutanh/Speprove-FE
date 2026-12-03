@@ -6,7 +6,7 @@ import { useQueryParams } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 interface SearchInputProps {
   paramKey?: string
@@ -26,35 +26,32 @@ export default function SearchInput({
   const t = useTranslations('common')
   const { paramsObj, setQueryParams } = useQueryParams()
 
-  const [value, setValue] = useState<string>(
-    (paramsObj[paramKey] as string) ?? '',
+  const urlValue = (paramsObj[paramKey] as string) ?? ''
+  const [draft, setDraft] = useState<{ base: string; text: string } | null>(
+    null,
   )
+  const value = draft && draft.base === urlValue ? draft.text : urlValue
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const finalPlaceholder = placeholder || t('search')
 
-  useEffect(() => {
-    const urlValue = (paramsObj[paramKey] as string) ?? ''
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setValue((prev) => (prev !== urlValue ? urlValue : prev))
-  }, [paramsObj, paramKey])
-
   const commit = (val: string) => {
+    setDraft(null)
     setQueryParams({ [paramKey]: val || null }, { replace: true })
     onChange?.(val)
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const val = e.target.value
-    setValue(val)
+    setDraft({ base: urlValue, text: val })
 
     if (debounceRef.current) clearTimeout(debounceRef.current)
     debounceRef.current = setTimeout(() => commit(val), debounce)
   }
 
   const handleClear = () => {
-    setValue('')
+    setDraft(null)
     if (debounceRef.current) clearTimeout(debounceRef.current)
     commit('')
   }

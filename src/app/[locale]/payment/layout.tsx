@@ -1,4 +1,4 @@
-import { Header } from '@/components/app/header'
+import { Header } from '@/components/layout/header'
 
 export default function PaymentLayout({
   children,

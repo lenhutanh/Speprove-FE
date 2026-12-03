@@ -1,6 +1,6 @@
 'use client'
 
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
 import { cn } from '@/lib/utils'
 import { useGetWordAudioQuery } from '@/queries'
 import { useAppPreference } from '@/store'

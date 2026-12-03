@@ -1,16 +1,6 @@
 'use client'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { buttonVariants } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -167,53 +157,38 @@ export const ParticipantActionMenu: React.FC<ParticipantActionMenuProps> = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog
+      <ConfirmDialog
         open={isTransferDialogOpen}
         onOpenChange={setIsTransferDialogOpen}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Chuyển quyền chủ phòng</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bạn có chắc chắn muốn chuyển quyền chủ phòng cho{' '}
-              <strong className='text-foreground'>{participantName}</strong>?
-              Sau khi chuyển, bạn sẽ trở thành thành viên thông thường.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isTransferring}>Hủy</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmTransfer}
-              disabled={isTransferring}
-            >
-              {isTransferring ? 'Đang chuyển...' : 'Xác nhận chuyển'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title='Chuyển quyền chủ phòng'
+        description={
+          <>
+            Bạn có chắc chắn muốn chuyển quyền chủ phòng cho{' '}
+            <strong className='text-foreground'>{participantName}</strong>? Sau
+            khi chuyển, bạn sẽ trở thành thành viên thông thường.
+          </>
+        }
+        confirmLabel={isTransferring ? 'Đang chuyển...' : 'Xác nhận chuyển'}
+        isLoading={isTransferring}
+        onConfirm={handleConfirmTransfer}
+      />
 
-      <AlertDialog open={isKickDialogOpen} onOpenChange={setIsKickDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Mời ra khỏi phòng</AlertDialogTitle>
-            <AlertDialogDescription>
-              Bạn có chắc chắn muốn mời{' '}
-              <strong className='text-foreground'>{participantName}</strong> rời
-              khỏi phòng không?
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isKicking}>Hủy</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmKick}
-              disabled={isKicking}
-              className={buttonVariants({ variant: 'destructive' })}
-            >
-              {isKicking ? 'Đang xử lý...' : 'Mời ra khỏi phòng'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={isKickDialogOpen}
+        onOpenChange={setIsKickDialogOpen}
+        title='Mời ra khỏi phòng'
+        description={
+          <>
+            Bạn có chắc chắn muốn mời{' '}
+            <strong className='text-foreground'>{participantName}</strong> rời
+            khỏi phòng không?
+          </>
+        }
+        confirmLabel={isKicking ? 'Đang xử lý...' : 'Mời ra khỏi phòng'}
+        variant='destructive'
+        isLoading={isKicking}
+        onConfirm={handleConfirmKick}
+      />
     </>
   )
 }

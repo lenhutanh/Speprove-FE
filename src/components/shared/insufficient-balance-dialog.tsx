@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
+import { getSafeReturnPath } from '@/utils/safe-redirect.util'
 import { WalletMinimal } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
@@ -26,6 +27,8 @@ export function InsufficientBalanceDialog({
   onClose,
 }: InsufficientBalanceDialogProps) {
   const t = useTranslations('balance')
+
+  const safeReturnUrl = getSafeReturnPath(returnUrl)
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && onClose()}>
@@ -44,7 +47,7 @@ export function InsufficientBalanceDialog({
         <DialogFooter className='flex-col gap-2 sm:flex-col'>
           <Button asChild>
             <Link
-              href={`${route.payment}?returnUrl=${encodeURIComponent(returnUrl)}`}
+              href={`${route.payment}?returnUrl=${encodeURIComponent(safeReturnUrl)}`}
               onClick={onClose}
             >
               {t('recharge_now')}

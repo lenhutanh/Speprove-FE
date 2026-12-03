@@ -1,6 +1,6 @@
 'use client'
 
-import { FullPageLoading } from '@/components/loading'
+import { FullPageLoading } from '@/components/shared/loading'
 import { useAuth } from '@/hooks'
 import { useDefaultVoiceQuery } from '@/queries'
 import { useAppLoadingStore, useAppPreference } from '@/store'

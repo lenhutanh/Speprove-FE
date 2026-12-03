@@ -1,6 +1,7 @@
 'use client'
 
-import { AppPagination } from '@/components/pagination'
+import { AppPagination } from '@/components/shared/pagination'
+import SearchInput from '@/components/shared/search-input'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -9,7 +10,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import SearchInput from '@/components/ui/search-input'
 import {
   Select,
   SelectContent,

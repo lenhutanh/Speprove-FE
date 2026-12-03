@@ -1,7 +1,7 @@
 'use client'
 
-import { Breadcrumb } from '@/components/breadcrumb'
-import SearchInput from '@/components/ui/search-input'
+import { Breadcrumb } from '@/components/layout/breadcrumb'
+import SearchInput from '@/components/shared/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PART_GROUP } from '@/constants'

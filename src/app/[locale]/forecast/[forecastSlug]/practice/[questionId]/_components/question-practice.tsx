@@ -1,7 +1,7 @@
 'use client'
 
-import { Breadcrumb } from '@/components/breadcrumb'
 import { Container } from '@/components/layout'
+import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { HEADER_HEIGHT, PART2_CATEGORY_OPTIONS } from '@/constants'

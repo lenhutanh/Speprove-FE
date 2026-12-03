@@ -1,7 +1,7 @@
 'use client'
 
 import { AttemptDetailTabs } from '@/app/[locale]/forecast/[forecastSlug]/practice/[questionId]/_components/attempt-detail-tabs'
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
 import { cn, getBandScoreMeta } from '@/lib'

@@ -1,6 +1,6 @@
 'use client'
 
-import { Breadcrumb } from '@/components/breadcrumb'
+import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PART_GROUP } from '@/constants'
 import { useValidatedSearchParams } from '@/hooks'
