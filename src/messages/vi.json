@@ -458,21 +458,6 @@
         "lexical": "Từ vựng",
         "grammar": "Ngữ pháp"
       },
-      "fluency": {
-        "speech_rate": "Tốc độ nói",
-        "long_pauses": "Ngắt nghỉ dài",
-        "repetitions": "Lặp từ",
-        "no_data": "Chưa có dữ liệu",
-        "slow": "Chậm",
-        "fast": "Nhanh",
-        "good": "Tốt",
-        "smooth": "Mượt",
-        "some_pauses": "Có vài lần ngắt",
-        "many_pauses": "Ngắt nhiều",
-        "low_repeats": "Ít lặp",
-        "some_repeats": "Có lặp",
-        "many_repeats": "Lặp nhiều"
-      },
       "transcript": "Bài nói",
       "strengths": "Điểm tốt",
       "limitations": "Điểm cần cải thiện",

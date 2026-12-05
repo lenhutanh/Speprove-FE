@@ -10,7 +10,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
-import { buttonVariants } from '@/components/ui/button'
 import type { ReactNode } from 'react'
 
 export interface ConfirmDialogProps {
@@ -52,11 +51,7 @@ export function ConfirmDialog({
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isLoading}
-            className={
-              variant === 'destructive'
-                ? buttonVariants({ variant: 'destructive' })
-                : undefined
-            }
+            variant={variant}
           >
             {confirmLabel}
           </AlertDialogAction>

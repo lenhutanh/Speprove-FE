@@ -179,13 +179,6 @@ export function AttemptDetailTabs({ detail }: { detail: AttemptDetail }) {
       </ScrollableTabsList>
 
       <div>
-        {/* {activeTab === 'fluency' && (
-          <AttemptFluencySummary
-            fluencyMetrics={detail.fluencyMetrics}
-            pauses={pauseIssues}
-          />
-        )} */}
-
         <div className='border-border border-t p-4'>
           <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
             <p className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>
