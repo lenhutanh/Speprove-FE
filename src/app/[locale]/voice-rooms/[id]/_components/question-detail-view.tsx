@@ -9,13 +9,13 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 import {
   getQuestionAudioQueryOptions,
   useGetVocabularySuggestionQuery,
 } from '@/queries'
 import { useAppPreference } from '@/store'
 import { useQueryClient } from '@tanstack/react-query'
+import { cn } from 'cn'
 import {
   ArrowLeft,
   ChevronLeft,

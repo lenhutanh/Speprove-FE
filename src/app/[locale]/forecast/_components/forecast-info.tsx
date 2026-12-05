@@ -1,8 +1,8 @@
 'use client'
 
 import { forecastThumbnail } from '@/assets'
-import { cn } from '@/lib/utils'
 import { ForecastType } from '@/types'
+import { cn } from 'cn'
 import { BookOpen, CalendarDays, Layers, TrendingUp } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import Image from 'next/image'

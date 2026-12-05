@@ -1,29 +1,25 @@
 'use client'
 
-import { Col, InputField, Row, SelectField } from '@/components/form'
-import PasswordField from '@/components/form/password-field'
+import { FormInput, FormPasswordInput, FormSelect } from '@/components/form'
 import { Switch } from '@/components/ui/switch'
 import { VOICE_ROOM_LEVEL_OPTIONS, VOICE_ROOM_TOPIC_OPTIONS } from '@/constants'
 import { RoomSettingsFormValues } from '@/validations'
 import React from 'react'
-import { Control, UseFormSetValue } from 'react-hook-form'
+import { useFormContext } from 'react-hook-form'
 
 interface GeneralSettingsTabProps {
-  control: Control<RoomSettingsFormValues>
   isPrivate: boolean
-  setValue: UseFormSetValue<RoomSettingsFormValues>
   participantOptions: { label: string; value: number; disabled: boolean }[]
 }
 
 export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
-  control,
   isPrivate,
-  setValue,
   participantOptions,
 }) => {
+  const { control, setValue } = useFormContext<RoomSettingsFormValues>()
   return (
     <div className='space-y-4'>
-      <InputField
+      <FormInput
         control={control}
         name='title'
         label='Tiêu đề phòng'
@@ -31,32 +27,29 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
         required
       />
 
-      <Row className='mb-4 gap-3'>
-        <Col span={12}>
-          <SelectField
-            control={control}
-            name='topicType'
-            label='Chủ đề'
-            options={VOICE_ROOM_TOPIC_OPTIONS}
-            required
-          />
-        </Col>
-        <Col span={12}>
-          <SelectField
-            control={control}
-            name='level'
-            label='Trình độ yêu cầu'
-            options={VOICE_ROOM_LEVEL_OPTIONS}
-            required
-          />
-        </Col>
-      </Row>
+      <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
+        <FormSelect
+          control={control}
+          name='topicType'
+          label='Chủ đề'
+          options={VOICE_ROOM_TOPIC_OPTIONS}
+          required
+        />
+        <FormSelect
+          control={control}
+          name='level'
+          label='Trình độ yêu cầu'
+          options={VOICE_ROOM_LEVEL_OPTIONS}
+          required
+        />
+      </div>
 
-      <SelectField
+      <FormSelect
         control={control}
         name='maxParticipants'
         label='Số người tối đa'
         options={participantOptions}
+        valueAsNumber
         required
       />
 
@@ -72,7 +65,7 @@ export const GeneralSettingsTab: React.FC<GeneralSettingsTabProps> = ({
         </div>
 
         {isPrivate && (
-          <PasswordField
+          <FormPasswordInput
             control={control}
             name='pinCode'
             label='Mã PIN bảo mật'

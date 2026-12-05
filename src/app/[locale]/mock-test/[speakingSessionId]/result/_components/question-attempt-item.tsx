@@ -4,9 +4,10 @@ import { AttemptDetailTabs } from '@/app/[locale]/forecast/[forecastSlug]/practi
 import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
-import { cn, getBandScoreMeta } from '@/lib'
+import { getBandScoreMeta } from '@/lib'
 import { useAttemptQuery } from '@/queries'
 import { SpeakingSessionAttempt } from '@/types'
+import { cn } from 'cn'
 import { AlertCircle, ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 

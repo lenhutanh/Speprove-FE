@@ -1,7 +1,7 @@
 import { buttonVariants } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
-import { cn } from '@/lib/utils'
 import { ForecastQuestionType } from '@/types'
+import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
 
 interface Part1QuestionCardProps {

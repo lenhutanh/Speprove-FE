@@ -1,10 +1,10 @@
 'use client'
 
 import { AudioPlayer } from '@/components/shared/audio-player'
-import { cn } from '@/lib/utils'
 import { useGetWordAudioQuery } from '@/queries'
 import { useAppPreference } from '@/store'
 import { AttemptWordAssessment } from '@/types'
+import { cn } from 'cn'
 import { ArrowRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { PauseIssue, RangeIssue } from './attempt-detail-types'

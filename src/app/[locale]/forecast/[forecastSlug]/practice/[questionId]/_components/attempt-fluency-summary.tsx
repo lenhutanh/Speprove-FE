@@ -1,5 +1,5 @@
-import { cn } from '@/lib/utils'
 import { AttemptFluencyMetrics } from '@/types'
+import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
 import { PauseIssue } from './attempt-detail-types'
 

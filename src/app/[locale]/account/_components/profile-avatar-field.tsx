@@ -10,18 +10,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import {
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from '@/components/ui/form'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { useMobile } from '@/hooks'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { Eye, Loader2, Trash2, Upload } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
-import { Control, FieldPath, FieldValues } from 'react-hook-form'
+import { useRef, useState } from 'react'
+import { Control, Controller, FieldPath, FieldValues } from 'react-hook-form'
 
 type UploadAvatarResult = {
   id: string
@@ -74,17 +68,21 @@ export default function ProfileAvatarField<T extends FieldValues>({
   const isMobile = useMobile()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const [previewUrl, setPreviewUrl] = useState<string | null>(
-    currentImageUrl ?? null,
-  )
+  const [previewOverride, setPreviewOverride] = useState<{
+    base: string | null
+    url: string | null
+  } | null>(null)
+  const baseImageUrl = currentImageUrl ?? null
+  const previewUrl =
+    previewOverride && previewOverride.base === baseImageUrl
+      ? previewOverride.url
+      : baseImageUrl
+  const setPreviewUrl = (url: string | null) =>
+    setPreviewOverride({ base: baseImageUrl, url })
+
   const [openDrawer, setOpenDrawer] = useState(false)
   const [openViewImage, setOpenViewImage] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setPreviewUrl(currentImageUrl ?? null)
-  }, [currentImageUrl])
 
   const openFilePicker = () => {
     if (disabled || isUploading) return
@@ -108,6 +106,7 @@ export default function ProfileAvatarField<T extends FieldValues>({
     <button
       type='button'
       disabled={disabled}
+      aria-label='Tùy chọn ảnh đại diện'
       className={cn(
         'group relative rounded-full outline-none',
         disabled && 'cursor-not-allowed opacity-50',
@@ -181,110 +180,113 @@ export default function ProfileAvatarField<T extends FieldValues>({
   )
 
   return (
-    <FormField
+    <Controller
       control={control}
       name={name}
-      render={({ field }) => (
-        <FormItem className={cn('space-y-3', className)}>
+      render={({ field, fieldState }) => (
+        <Field
+          data-invalid={Boolean(fieldState.error)}
+          className={cn('space-y-3', className)}
+        >
           {label && (
-            <FormLabel className='ml-1 gap-1.5'>
+            <FieldLabel className='ml-1 gap-1.5'>
               {label}
               {required && <span className='text-destructive'>*</span>}
-            </FormLabel>
+            </FieldLabel>
           )}
 
-          <FormControl>
-            <div className='flex flex-col items-start gap-3'>
-              {isMobile ? (
-                <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
-                  <DrawerTrigger asChild>{AvatarButton}</DrawerTrigger>
+          <div className='flex flex-col items-start gap-3'>
+            {isMobile ? (
+              <Drawer open={openDrawer} onOpenChange={setOpenDrawer}>
+                <DrawerTrigger asChild>{AvatarButton}</DrawerTrigger>
 
-                  <DrawerContent>
-                    <div className='space-y-2 p-4'>
-                      {renderActions(field.onChange)}
+                <DrawerContent>
+                  <div className='space-y-2 p-4'>
+                    {renderActions(field.onChange)}
 
-                      <Button
-                        type='button'
-                        variant='outline'
-                        className='mt-2 w-full'
-                        onClick={() => setOpenDrawer(false)}
-                      >
-                        Huỷ
-                      </Button>
-                    </div>
-                  </DrawerContent>
-                </Drawer>
-              ) : (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    {AvatarButton}
-                  </DropdownMenuTrigger>
-
-                  <DropdownMenuContent align='center' className='w-56'>
-                    {previewUrl && (
-                      <DropdownMenuItem
-                        disabled={!previewUrl}
-                        onClick={handleViewAvatar}
-                      >
-                        <Eye className='mr-2 h-4 w-4' />
-                        Xem ảnh đại diện
-                      </DropdownMenuItem>
-                    )}
-
-                    <DropdownMenuItem
-                      disabled={disabled || isUploading}
-                      onClick={openFilePicker}
+                    <Button
+                      type='button'
+                      variant='outline'
+                      className='mt-2 w-full'
+                      onClick={() => setOpenDrawer(false)}
                     >
-                      <Upload className='mr-2 h-4 w-4' />
-                      Chọn ảnh đại diện
+                      Huỷ
+                    </Button>
+                  </div>
+                </DrawerContent>
+              </Drawer>
+            ) : (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  {AvatarButton}
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent align='center' className='w-56'>
+                  {previewUrl && (
+                    <DropdownMenuItem
+                      disabled={!previewUrl}
+                      onClick={handleViewAvatar}
+                    >
+                      <Eye className='mr-2 h-4 w-4' />
+                      Xem ảnh đại diện
                     </DropdownMenuItem>
+                  )}
 
-                    {previewUrl && (
-                      <DropdownMenuItem
-                        disabled={disabled || !previewUrl}
-                        className='text-destructive focus:text-destructive'
-                        onClick={() => {
-                          setPreviewUrl(null)
-                          field.onChange(null)
-                          onRemoved?.()
-                        }}
-                      >
-                        <Trash2 className='text-destructive mr-2 h-4 w-4' />
-                        Xoá ảnh đại diện
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              )}
+                  <DropdownMenuItem
+                    disabled={disabled || isUploading}
+                    onClick={openFilePicker}
+                  >
+                    <Upload className='mr-2 h-4 w-4' />
+                    Chọn ảnh đại diện
+                  </DropdownMenuItem>
 
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='image/*'
-                hidden
-                disabled={disabled || isUploading}
-                onChange={async (event) => {
-                  const file = event.target.files?.[0]
-                  if (!file) return
+                  {previewUrl && (
+                    <DropdownMenuItem
+                      disabled={disabled || !previewUrl}
+                      className='text-destructive focus:text-destructive'
+                      onClick={() => {
+                        setPreviewUrl(null)
+                        field.onChange(null)
+                        onRemoved?.()
+                      }}
+                    >
+                      <Trash2 className='text-destructive mr-2 h-4 w-4' />
+                      Xoá ảnh đại diện
+                    </DropdownMenuItem>
+                  )}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
 
-                  try {
-                    setIsUploading(true)
+            <input
+              ref={fileInputRef}
+              type='file'
+              accept='image/*'
+              hidden
+              disabled={disabled || isUploading}
+              onChange={async (event) => {
+                const file = event.target.files?.[0]
+                if (!file) return
 
-                    const uploadedFile = await uploadAvatar(file)
-                    field.onChange(uploadedFile.id)
-                    setPreviewUrl(uploadedFile.url)
-                    onUploaded?.(uploadedFile)
-                  } finally {
-                    setIsUploading(false)
+                try {
+                  setIsUploading(true)
 
-                    event.target.value = ''
-                  }
-                }}
-              />
-            </div>
-          </FormControl>
+                  const uploadedFile = await uploadAvatar(file)
+                  field.onChange(uploadedFile.id)
+                  setPreviewUrl(uploadedFile.url)
+                  onUploaded?.(uploadedFile)
+                } finally {
+                  setIsUploading(false)
 
-          <FormMessage />
+                  event.target.value = ''
+                }
+              }}
+            />
+          </div>
+
+          {fieldState.error?.message && (
+            <FieldError>{String(fieldState.error.message)}</FieldError>
+          )}
 
           <Dialog open={openViewImage} onOpenChange={setOpenViewImage}>
             <DialogContent className='max-w-md' showCloseButton={false}>
@@ -297,7 +299,7 @@ export default function ProfileAvatarField<T extends FieldValues>({
               )}
             </DialogContent>
           </Dialog>
-        </FormItem>
+        </Field>
       )}
     />
   )

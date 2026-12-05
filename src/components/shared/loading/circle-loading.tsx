@@ -1,4 +1,4 @@
-import { cn } from '@/lib'
+import { cn } from 'cn'
 import { Loader2 } from 'lucide-react'
 
 export default function CircleLoading({ className }: { className?: string }) {

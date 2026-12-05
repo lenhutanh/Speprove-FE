@@ -3,7 +3,7 @@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { useQueryParams } from '@/hooks'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { Search, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useRef, useState } from 'react'

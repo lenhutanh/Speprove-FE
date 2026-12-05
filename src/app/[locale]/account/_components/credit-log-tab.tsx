@@ -19,9 +19,9 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useQueryParams } from '@/hooks'
-import { cn } from '@/lib/utils'
 import { useCreditLogListQuery } from '@/queries'
 import { CreditLogQueryParams } from '@/types'
+import { cn } from 'cn'
 import { format } from 'date-fns'
 import {
   ArrowDownRight,

@@ -1,17 +1,18 @@
 'use client'
 
-import { Col, InputField, Row } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import Button from '@/components/form/button'
+import { Form, FormPasswordInput } from '@/components/form'
+import { Button } from '@/components/ui/button'
 import { useNavigate } from '@/hooks'
 import { useResetPasswordMutation } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { ResetPasswordType } from '@/types'
 import { resetPasswordSchema } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 export default function ResetPasswordPage() {
@@ -29,11 +30,14 @@ export default function ResetPasswordPage() {
     }
   }, [resetToken])
 
-  const defaultValues: ResetPasswordType = {
-    resetToken: resetToken || '',
-    newPassword: '',
-    confirmPassword: '',
-  }
+  const form = useForm<ResetPasswordType>({
+    resolver: zodResolver(resetPasswordSchema),
+    defaultValues: {
+      resetToken: resetToken || '',
+      newPassword: '',
+      confirmPassword: '',
+    },
+  })
 
   const onSubmit = async (values: ResetPasswordType) => {
     await withLoading(
@@ -58,43 +62,25 @@ export default function ResetPasswordPage() {
           {t('description')}
         </span>
       </div>
-      <BaseForm
-        onSubmit={onSubmit}
-        defaultValues={defaultValues}
-        schema={resetPasswordSchema}
-      >
-        {(form) => (
-          <>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('new_password')}
-                  name='newPassword'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('confirm_password')}
-                  name='confirmPassword'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Button type='submit' className={'w-full'}>
-              {common('confirm')}
-            </Button>
-          </>
-        )}
-      </BaseForm>
+      <Form form={form} onSubmit={onSubmit}>
+        <FormPasswordInput
+          control={form.control}
+          label={common('new_password')}
+          name='newPassword'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <FormPasswordInput
+          control={form.control}
+          label={common('confirm_password')}
+          name='confirmPassword'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <Button type='submit' className='w-full'>
+          {common('confirm')}
+        </Button>
+      </Form>
     </>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 import { Link, usePathname } from '@/i18n/navigation'
-import { cn } from '@/lib'
 import route from '@/routes'
+import { cn } from 'cn'
 import { motion } from 'framer-motion'
 import { useTranslations } from 'next-intl'
 

@@ -8,7 +8,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useQueryParams } from '@/hooks'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 
 interface SelectOption {
   label: string

@@ -1,6 +1,6 @@
 'use client'
 
-import { cn } from '@/lib'
+import { cn } from 'cn'
 import './volume-loading.css'
 
 type VolumeLoadingProps = {

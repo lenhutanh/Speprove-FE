@@ -1,7 +1,7 @@
 # FE Foundation: Tasks
 
 > Repository: `speprove-fe`. Requirements: [requirements.md](./requirements.md). Design: [design.md](./design.md). Evidence: [audit.md](./audit.md).
-> Status: **Branch 6 (`fix/shared-hooks`) and `chore/foundation-hardening` complete; ready for Branch 7 (`refactor/shared-ui`)**. All open decisions (D1, D5, D7, D8, D9) are resolved.
+> Status: **Branch 7 (`refactor/shared-ui`) complete; ready for Branch 8 (`feat/billing`)**. All open decisions (D1, D5, D7, D8, D9) are resolved.
 > Evidence column: **test** means an automated test covers it; **code** means a command or a review proves it; **owner** means the owner checks it by hand.
 > A task is done when its evidence exists. A branch is done when its gates are green: `type-check`, `lint`, `build`, `test:run` (from branch 2 on). The order of the branches is not exchanged (design 1.2).
 
@@ -84,17 +84,17 @@
 | [x]  | 46  | Remove dead code (`storage.util.ts`, `defineRoute`), fix `setLoading` of the loading store and the band `0` rule | F31           | test       |
 | [x]  | 47  | `lib/logger.ts`; classify the 14 `console` calls                                                                 | F15           | code: lint |
 
-## Branch 7: `refactor/shared-ui`
+## Branch 7: `refactor/shared-ui` (Done)
 
 | Done | #   | Task                                                                                                                                                                                                                                                | Finding, AC    | Evidence                                         |
 | :--- | :-- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- | :----------------------------------------------- |
-| [ ]  | 48  | Try one component (`button`) with `shadcn add --dry-run --diff` and then written, to see how the CLI maps `cn`; record the CLI version                                                                                                              | F32            | code                                             |
-| [ ]  | 49  | Move custom code out of `ui/` (`ScrollableTabsList`, `audio-player`, `search-input`, `select-input`, `insufficient-balance-dialog`, `recorder/`), delete empty `components/form/flex.tsx`, clean `eslint-disable` in shared UI, and fix the imports | F33, AC15      | code                                             |
-| [ ]  | 50  | Update the components one by one from the registry, keeping the local part in its own file; unify on `radix-ui`; remove unused `combobox.tsx`, `@base-ui/react`, and the 14 `@radix-ui/react-*` packages                                            | F14, F32, AC15 | code: the diff list is empty or documented       |
-| [ ]  | 51  | Replace `Row` and `Col` by Tailwind grid or `FieldGroup` at the 41 places that exist today, and delete them; D8 for new forms                                                                                                                       | F34, F35       | code, test (snapshot of the layout of two forms) |
-| [ ]  | 52  | Accessibility: names for the 9 icon buttons, the 5 clickable elements as buttons, the `jsx-a11y` rules as errors, `vitest-axe` on the shared components                                                                                             | F43            | test                                             |
-| [ ]  | 53  | Rules as lint: `react/forbid-elements`, `max-w-` on a page without `Container`, boundary rules of design 2.4; start as `warn` when violations exist                                                                                                 | F42            | code                                             |
-| [ ]  | 54  | Documents: UI, update procedure of shadcn                                                                                                                                                                                                           | AC11           | code                                             |
+| [x]  | 48  | Try one component (`button`) with `shadcn add --dry-run --diff` and then written, to see how the CLI maps `cn`; record the CLI version                                                                                                              | F32            | code                                             |
+| [x]  | 49  | Move custom code out of `ui/` (`ScrollableTabsList`, `audio-player`, `search-input`, `select-input`, `insufficient-balance-dialog`, `recorder/`), delete empty `components/form/flex.tsx`, clean `eslint-disable` in shared UI, and fix the imports | F33, AC15      | code                                             |
+| [x]  | 50  | Update the components one by one from the registry, keeping the local part in its own file; unify on `radix-ui`; remove unused `combobox.tsx`, `@base-ui/react`, and the 14 `@radix-ui/react-*` packages                                            | F14, F32, AC15 | code: the diff list is empty or documented       |
+| [x]  | 51  | Replace `Row` and `Col` by Tailwind grid or `FieldGroup` at the 41 places that exist today, and delete them; D8 for new forms                                                                                                                       | F34, F35       | code, test (snapshot of the layout of two forms) |
+| [x]  | 52  | Accessibility: names for the 9 icon buttons, the 5 clickable elements as buttons, the `jsx-a11y` rules as errors, `vitest-axe` on the shared components                                                                                             | F43            | test                                             |
+| [x]  | 53  | Rules as lint: `react/forbid-elements`, `max-w-` on a page without `Container`, boundary rules of design 2.4; start as `warn` when violations exist                                                                                                 | F42            | code                                             |
+| [x]  | 54  | Documents: UI, update procedure of shadcn                                                                                                                                                                                                           | AC11           | code                                             |
 
 ## Branch 8: `feat/billing`
 

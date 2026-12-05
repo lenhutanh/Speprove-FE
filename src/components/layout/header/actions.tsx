@@ -1,5 +1,5 @@
 'use client'
-import Button from '@/components/form/button'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'

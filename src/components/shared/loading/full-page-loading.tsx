@@ -1,6 +1,6 @@
 'use client'
 
-import { cn } from '@/lib'
+import { cn } from 'cn'
 import { AnimatePresence, motion } from 'framer-motion'
 import VolumeLoading from './volume-loading'
 

@@ -1,7 +1,7 @@
 import { logo } from '@/assets'
 import { Badge } from '@/components/ui/badge'
-import { cn } from '@/lib/utils'
 import { CreditPackage } from '@/types'
+import { cn } from 'cn'
 import Image from 'next/image'
 
 interface PackageCardProps {

@@ -1,8 +1,11 @@
 'use client'
 
-import { Col, InputField, Row, SelectField } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import PasswordField from '@/components/form/password-field'
+import {
+  Form,
+  FormInput,
+  FormPasswordInput,
+  FormSelect,
+} from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import {
@@ -11,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { FormField } from '@/components/ui/form'
+import { Field, FieldLabel } from '@/components/ui/field'
 import {
   VOICE_ROOM_LEVEL_OPTIONS,
   VOICE_ROOM_PARTICIPANT_OPTIONS,
@@ -27,7 +30,9 @@ import {
   createVoiceRoomFormSchema,
   CreateVoiceRoomFormValues,
 } from '@/validations'
-import React from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import React, { useEffect } from 'react'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 
 export interface VoiceRoomDialogProps {
@@ -54,14 +59,32 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
 
   const isPending = isCreating || isUpdating
 
-  const defaultValues: CreateVoiceRoomFormValues = {
-    title: room?.title || '',
-    topicType: room?.topicType || VOICE_ROOM_TOPIC_TYPE.FREE_TALK,
-    level: room?.level || VOICE_ROOM_LEVEL.ALL,
-    maxParticipants: room?.maxParticipants || 2,
-    isPrivate: room?.isPrivate || false,
-    pinCode: room?.pinCode || '',
-  }
+  const form = useForm({
+    resolver: zodResolver(createVoiceRoomFormSchema),
+    defaultValues: {
+      title: room?.title || '',
+      topicType: room?.topicType || VOICE_ROOM_TOPIC_TYPE.FREE_TALK,
+      level: room?.level || VOICE_ROOM_LEVEL.ALL,
+      maxParticipants: room?.maxParticipants || 2,
+      isPrivate: room?.isPrivate || false,
+      pinCode: room?.pinCode || '',
+    },
+  })
+
+  useEffect(() => {
+    if (open) {
+      form.reset({
+        title: room?.title || '',
+        topicType: room?.topicType || VOICE_ROOM_TOPIC_TYPE.FREE_TALK,
+        level: room?.level || VOICE_ROOM_LEVEL.ALL,
+        maxParticipants: room?.maxParticipants || 2,
+        isPrivate: room?.isPrivate || false,
+        pinCode: room?.pinCode || '',
+      })
+    }
+  }, [open, room, form])
+
+  const isPrivate = useWatch({ control: form.control, name: 'isPrivate' })
 
   const participantOptions = React.useMemo(() => {
     return VOICE_ROOM_PARTICIPANT_OPTIONS.map((opt) => {
@@ -149,108 +172,92 @@ export const VoiceRoomDialog: React.FC<VoiceRoomDialogProps> = ({
           </DialogTitle>
         </DialogHeader>
 
-        <BaseForm<CreateVoiceRoomFormValues>
-          key={room ? `edit-${room.id}-${open}` : 'create'}
-          schema={createVoiceRoomFormSchema}
-          defaultValues={defaultValues}
+        <Form
+          form={form}
           onSubmit={handleSubmit}
           className='space-y-4 bg-transparent pt-1'
         >
-          {({ control, watch }) => {
-            const isPrivate = watch('isPrivate')
+          <FormInput
+            control={form.control}
+            name='title'
+            label='Tiêu đề phòng'
+            placeholder='VD: Luyện phản xạ Part 2 - Chủ đề Du lịch...'
+            required
+          />
 
-            return (
-              <>
-                <InputField
-                  control={control}
-                  name='title'
-                  label='Tiêu đề phòng'
-                  placeholder='VD: Luyện phản xạ Part 2 - Chủ đề Du lịch...'
-                  required
-                />
+          <FormSelect
+            control={form.control}
+            name='topicType'
+            label='Chủ đề thảo luận'
+            options={VOICE_ROOM_TOPIC_OPTIONS}
+          />
 
-                <SelectField
-                  control={control}
-                  name='topicType'
-                  label='Chủ đề thảo luận'
-                  options={VOICE_ROOM_TOPIC_OPTIONS}
-                />
+          <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
+            <FormSelect
+              control={form.control}
+              name='level'
+              label='Trình độ yêu cầu'
+              options={VOICE_ROOM_LEVEL_OPTIONS}
+            />
 
-                <Row className='mb-4'>
-                  <Col span={12}>
-                    <SelectField
-                      control={control}
-                      name='level'
-                      label='Trình độ yêu cầu'
-                      options={VOICE_ROOM_LEVEL_OPTIONS}
-                    />
-                  </Col>
+            <FormSelect
+              control={form.control}
+              name='maxParticipants'
+              label='Số người tối đa'
+              options={participantOptions}
+              valueAsNumber
+            />
+          </div>
 
-                  <Col span={12}>
-                    <SelectField
-                      control={control}
-                      name='maxParticipants'
-                      label='Số người tối đa'
-                      options={participantOptions}
-                    />
-                  </Col>
-                </Row>
-
-                <div className='space-y-3 pt-1'>
-                  <FormField
-                    control={control}
-                    name='isPrivate'
-                    render={({ field }) => (
-                      <div className='flex items-center space-x-2'>
-                        <Checkbox
-                          id='isPrivate'
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                        <label
-                          htmlFor='isPrivate'
-                          className='cursor-pointer text-sm leading-none font-medium'
-                        >
-                          Đặt phòng riêng tư (Yêu cầu mã PIN)
-                        </label>
-                      </div>
-                    )}
+          <div className='space-y-3 pt-1'>
+            <Controller
+              control={form.control}
+              name='isPrivate'
+              render={({ field }) => (
+                <Field orientation='horizontal' className='items-center gap-2'>
+                  <Checkbox
+                    id='isPrivate'
+                    checked={field.value}
+                    onCheckedChange={field.onChange}
                   />
+                  <FieldLabel htmlFor='isPrivate' className='cursor-pointer'>
+                    Đặt phòng riêng tư (Yêu cầu mã PIN)
+                  </FieldLabel>
+                </Field>
+              )}
+            />
 
-                  {isPrivate && (
-                    <PasswordField
-                      control={control}
-                      name='pinCode'
-                      label='Mã PIN bảo mật'
-                      placeholder='VD: 123456'
-                      required
-                    />
-                  )}
-                </div>
+            {isPrivate && (
+              <FormPasswordInput
+                control={form.control}
+                name='pinCode'
+                label='Mã PIN bảo mật'
+                placeholder='VD: 123456'
+                required
+              />
+            )}
+          </div>
 
-                <div className='flex justify-end gap-2 pt-2'>
-                  <Button
-                    type='button'
-                    variant='outline'
-                    onClick={() => onOpenChange(false)}
-                    disabled={isPending}
-                  >
-                    Hủy
-                  </Button>
-                  <Button type='submit' disabled={isPending}>
-                    {isPending
-                      ? isEdit
-                        ? 'Đang lưu...'
-                        : 'Đang tạo phòng...'
-                      : isEdit
-                        ? 'Lưu thay đổi'
-                        : 'Tạo & Vào phòng ngay'}
-                  </Button>
-                </div>
-              </>
-            )
-          }}
-        </BaseForm>
+          <div className='flex justify-end gap-2 pt-2'>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
+              Hủy
+            </Button>
+            <Button type='submit' disabled={isPending}>
+              {isPending
+                ? isEdit
+                  ? 'Đang lưu...'
+                  : 'Đang tạo phòng...'
+                : isEdit
+                  ? 'Lưu thay đổi'
+                  : 'Tạo & Vào phòng ngay'}
+            </Button>
+          </div>
+        </Form>
       </DialogContent>
     </Dialog>
   )
