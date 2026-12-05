@@ -1,14 +1,14 @@
 # FE Foundation: Requirements
 
-> Repository: `speprove-fe` (Next.js 16.4.6, React 19.3.1). Released together with the backend billing change ([billing spec](../../../../speprove-be/docs/specs/billing/tasks.md), tasks F1 to F4).
-> Evidence: [audit.md](./audit.md) (47 findings) and [review-checklist.md](./review-checklist.md) (the areas that must all be covered). This document says **what must be true**; the design says how.
-> Status: **Branch 6 (`fix/shared-hooks`) and `chore/foundation-hardening` complete; ready for Branch 7 (`refactor/shared-ui`)**.
+> Repository: `speprove-fe` (Next.js 16.4.6, React 19.3.1).
+> Evidence: [design.md](./design.md) section 10 (47 findings). This document says **what must be true**; the design says how.
+> Status: **Branches 1 to 7 implemented.** Open: tasks 30 and 31, the owner checks, and the push of the branches after PR #72.
 
 ---
 
 ## 1. Goal
 
-Bring the frontend to a state that can be released and maintained: a clean base, quality gates in CI, the practice of the Next.js production checklist for the installed version, security that follows the OWASP guidance for a browser client, accessibility at WCAG 2.2 level AA, a measured performance baseline, a request layer that agrees with the backend contract, and documents written from the real code. The billing change is the first piece of work done on this base.
+Bring the frontend to a state that can be released and maintained: a clean base, quality gates in CI, the practice of the Next.js production checklist for the installed version, security that follows the OWASP guidance for a browser client, accessibility at WCAG 2.2 level AA, a measured performance baseline, a request layer that agrees with the backend contract, and documents written from the real code. The module slices are done on this base, each with its own spec.
 
 ---
 
@@ -19,11 +19,11 @@ Bring the frontend to a state that can be released and maintained: a clean base,
 2.1.1. The branches `chore/upgrade-deps` and `docs/project-docs` have been cleaned (`Co-Authored-By` removed), updated with `AGENTS.md` rules and `docs/layout-and-index.md`, and merged into `main` (PR #58, PR #59). `src/messages/vi.d.json.ts` is gitignored and untracked.
 2.1.2. There is a Husky `pre-commit` hook (`lint-staged`) and the scripts `type-check` and `format`. There is no CI, no commit-message hook, no test runner and no `format:check` script.
 2.1.3. 301 TypeScript files, about 26,000 lines. The layers are by technical role (`api-requests`, `queries`, `types`, `validations`, `store`, `hooks`, `utils`, `constants`). The backend is organized in modules (`billing`, `account`, `content`, `practice`...).
-2.1.4. The audit read about 15 percent of the lines in full; the rest was searched by pattern. The review is not finished (audit.md, section 3).
+2.1.4. The audit read about 15 percent of the lines in full; the rest was searched by pattern. The review is not finished (design.md 10.3).
 
 ### 2.2. Problems in the Current Code
 
-Each line is a problem the requirements must remove; the evidence, the severity and the sources are in [audit.md](./audit.md).
+Each line is a problem the requirements must remove; the evidence, the severity and the sources are in [design.md](./design.md) section 10.
 
 2.2.1. **Session and security.** The user profile is kept in `localStorage`; the session of a valid cookie is lost when the storage is empty; `returnUrl` is followed without a check (open redirect); there are no security headers or CSP; the API is called from another origin with cookies set `SameSite=None` and no CSRF defense; several checks only look like controls; the image build is not pinned (F1, F2, F4, F24, F37, F38, F39, F40).
 2.2.2. **Requests and errors.** A failed request is returned as a success value, so the data layer cannot tell failure from success; the socket cannot reconnect because its ticket is single use; environment validation accepts missing values; the request client does not encode path values, has no timeout and lets an option replace all headers (F6, F20, F21, F23).
@@ -36,7 +36,7 @@ Each line is a problem the requirements must remove; the evidence, the severity 
 
 ### 2.3. Decisions Already Taken
 
-2.3.1. The base comes first and the slices follow, as in the backend refactor. 2.3.2. Billing is the first slice and is released together with the backend: nothing is pushed until the frontend has caught up and the two run together. 2.3.3. The admin CMS is a separate repository later (D6). 2.3.4. Documents are in English, a commit has no `Co-Authored-By` line, and the owner pushes.
+2.3.1. The base comes first and the slices follow, as in the backend refactor. 2.3.2. Each module slice has its own spec. 2.3.3. The admin CMS is a separate repository later (D6). 2.3.4. Documents are in English, a commit has no `Co-Authored-By` line, and the owner pushes.
 
 ---
 
@@ -56,7 +56,7 @@ Each line is a problem the requirements must remove; the evidence, the severity 
 
 | #   | Decision                                   | Resolution                                                                                                                                                                                                                                                                                       |
 | :-- | :----------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D1  | Layout                                     | **Feature slices** in `src/features/<module>/` mirroring BE modules (`billing` first, migrated slice by slice)                                                                                                                                                                                   |
+| D1  | Layout                                     | **Feature slices** in `src/features/<module>/` mirroring BE modules (migrated slice by slice)                                                                                                                                                                                                    |
 | D2  | UI primitives                              | Unify strictly on `radix-ui` as the shadcn `new-york` registry does; remove unused `components/ui/combobox.tsx` and `@base-ui/react`; `ui/` holds registry components only (F32, F33)                                                                                                            |
 | D3  | Which pages render on the server           | Public pages (home, forecast); pages of a signed-in user stay client                                                                                                                                                                                                                             |
 | D4  | Test stack                                 | Vitest and React Testing Library with MSW in this repository; end-to-end tests stay in `speprove-testing`                                                                                                                                                                                        |
@@ -70,7 +70,7 @@ Each line is a problem the requirements must remove; the evidence, the severity 
 
 ## 6. Out of Scope
 
-6.1. The admin CMS (D6). 6.2. New features. 6.3. A redesign of the screens. 6.4. A change of the i18n library.
+6.1. The admin CMS (D6). 6.2. New features. 6.3. A redesign of the screens. 6.4. A change of the i18n library. 6.5. The module slices.
 
 ---
 
@@ -87,9 +87,9 @@ Each line is a problem the requirements must remove; the evidence, the severity 
 | AC7  | The public pages have metadata; `robots` and `sitemap` exist                                                                                                             | build output                                            |
 | AC8  | The home page is a Server Component shell; client JavaScript of the home route is lower than the baseline                                                                | bundle analyzer                                         |
 | AC9  | Strict mode is on; `no-explicit-any` is an error for new code; `http.util.ts` throws a typed error                                                                       | lint, test                                              |
-| AC10 | The request client, the hooks and the form schemas have unit tests; billing has component tests                                                                          | `pnpm test:run`                                         |
+| AC10 | The request client, the hooks and the form schemas have unit tests                                                                                                       | `pnpm test:run`                                         |
 | AC11 | The documents (`docs/`) are written from the real code, numbered, and registered in an index                                                                             | review                                                  |
-| AC12 | Billing F1 to F4 are done on the new base and released with the backend                                                                                                  | owner checks M3 to M5 of the billing spec               |
+| AC12 | Not used (the number is kept so the others stay stable)                                                                                                                  |                                                         |
 | AC13 | The socket asks for a new ticket at every connection and reconnects after a network drop                                                                                 | test with a fake socket, manual check                   |
 | AC14 | A missing required environment variable stops the start; a failed request is an error for TanStack Query (`isError`, `onError`)                                          | test                                                    |
 | AC15 | Every file of `components/ui` equals the registry apart from a documented list; no custom code inside a generated file                                                   | `shadcn add <name> --dry-run --diff` for each component |
@@ -105,10 +105,10 @@ Each line is a problem the requirements must remove; the evidence, the severity 
 
 8.1. The same order as the backend refactor: **the base first, then the slices**. Each step is a requirements, design and tasks round that the owner approves.
 
-8.2. **Base review (before any fix).** Read line by line and compare with the documents, the backend contract, the official practice, security and user experience: (a) application setup (`next.config.ts`, root layout, providers, `proxy.ts`, environment, Docker); (b) the request layer (`http.util.ts`, `api-config.ts`, `api-requests`, `queries`, `types`, `validations`) with the backend contract documents and DTOs; (c) session, stores and hooks; (d) the shared UI (`components/ui` against the registry, `components/form`, `components/app`, `layout`, `loading`, `pagination`); (e) constants and i18n. This closes the gaps of sections 3.3 and 3.4 of [audit.md](./audit.md) that belong to the base.
+8.2. **Base review (before any fix).** Read line by line and compare with the documents, the backend contract, the official practice, security and user experience: (a) application setup (`next.config.ts`, root layout, providers, `proxy.ts`, environment, Docker); (b) the request layer (`http.util.ts`, `api-config.ts`, `api-requests`, `queries`, `types`, `validations`) with the backend contract documents and DTOs; (c) session, stores and hooks; (d) the shared UI (`components/ui` against the registry, `components/form`, `components/app`, `layout`, `loading`, `pagination`); (e) constants and i18n. This closes the gaps of 10.3.3 and 10.3.4 of [design.md](./design.md) that belong to the base.
 
 8.3. **Base fixes with tests**, in this order: gates (CI, test runner, hooks), request layer (F6, F20, F21, F23), session (F1, F24), security (F2, F37, F38), shared UI (F32 to F36), then the documents of the base (AC11).
 
-8.4. **Slices, one at a time, each with tests**: billing first (AC12), then authentication and account, practice, mock test, voice rooms, home. Before a slice, the pages of that slice are read line by line and compared with the documents, the backend module and the guidelines (audit.md, 3.3). The findings are added to [audit.md](./audit.md).
+8.4. **Slices, one at a time, each with tests**: each with its own spec: authentication and account, practice, mock test, voice rooms, home. Before a slice, the pages of that slice are read line by line and compared with the documents, the backend module and the guidelines (design.md 10.3). The findings are added to [design.md](./design.md) section 10.
 
 8.5. The documents (AC11) are written along the way, from the code that exists.

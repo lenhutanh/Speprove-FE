@@ -1,7 +1,7 @@
 # FE Foundation: Tasks
 
-> Repository: `speprove-fe`. Requirements: [requirements.md](./requirements.md). Design: [design.md](./design.md). Evidence: [audit.md](./audit.md).
-> Status: **Branch 7 (`refactor/shared-ui`) complete; ready for Branch 8 (`feat/billing`)**. All open decisions (D1, D5, D7, D8, D9) are resolved.
+> Repository: `speprove-fe`. Requirements: [requirements.md](./requirements.md). Design: [design.md](./design.md). Findings: design section 10.
+> Status: **Branches 1 to 7 implemented.** Open: tasks 30 and 31, the owner checks, and the push of the branches after PR #72.
 > Evidence column: **test** means an automated test covers it; **code** means a command or a review proves it; **owner** means the owner checks it by hand.
 > A task is done when its evidence exists. A branch is done when its gates are green: `type-check`, `lint`, `build`, `test:run` (from branch 2 on). The order of the branches is not exchanged (design 1.2).
 
@@ -21,15 +21,15 @@
 
 ## Branch 2: `ci/quality-gates`
 
-| Done | #   | Task                                                                                                                                                                                             | Finding, AC         | Evidence                                            |
-| :--- | :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ | :-------------------------------------------------- |
-| [x]  | 8   | Scripts `format:check`, `test`, `test:run`, `test:coverage`; `packageManager` and `engines` in `package.json`                                                                                    | F17, F45, AC2, AC20 | code (`package.json`)                               |
-| [x]  | 9   | Vitest with `jsdom`, Testing Library, `user-event`, MSW 3, `vitest-axe`; `src/testing/` with setup, server and fixtures; one test per kind as proof (a util, a hook, a component with a request) | F17, AC10           | test (`4 passed`)                                   |
-| [x]  | 10  | Workflow `ci.yml`: `format:check`, `lint`, `type-check`, `test:run`, `build`, `pnpm audit --prod`; Dependabot for npm and Docker                                                                 | F17, AC2, AC19      | code (`.github/workflows/ci.yml`; CI run on push)   |
-| [x]  | 11  | commitlint and the `commit-msg` hook next to `pre-commit`                                                                                                                                        | F17, AC2            | code (`commitlint.config.mjs`, `.husky/commit-msg`) |
-| [x]  | 12  | Dockerfile: `base` installs pinned `pnpm@12.23.0` on pinned `node:24-alpine3.21`, clean `runner` stage without `pnpm`, `HEALTHCHECK` on `app/api/health/route.ts`, `ENV key=value`               | F40, AC19           | test, code (`route.test.ts`, `Dockerfile`)          |
-| [x]  | 13  | Baseline in `docs/09-operations-and-performance/01-baseline.md`: build & route table recorded, bundle/Lighthouse method documented (Lighthouse scores pending FE-M6)                             | F19, AC3            | code                                                |
-| [x]  | 14  | Update the minor versions; a table of the majors (take now, later, reason) after reading their release notes; align `@types/node` with Node 24                                                   | F45, AC20           | code (`02-dependencies.md`, `pnpm outdated`)        |
+| Done | #   | Task                                                                                                                                                                                   | Finding, AC         | Evidence                                            |
+| :--- | :-- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------ | :-------------------------------------------------- |
+| [x]  | 8   | Scripts `format:check`, `test`, `test:run`, `test:coverage`; `packageManager` and `engines` in `package.json`                                                                          | F17, F45, AC2, AC20 | code (`package.json`)                               |
+| [x]  | 9   | Vitest with `jsdom`, Testing Library, `user-event`, MSW 3, `vitest-axe`; `src/testing/` with setup and server; one test per kind as proof (a util, a hook, a component with a request) | F17, AC10           | test (`4 passed`)                                   |
+| [x]  | 10  | Workflow `ci.yml`: `format:check`, `lint`, `type-check`, `test:run`, `build`, `pnpm audit --prod`; Dependabot for npm and Docker                                                       | F17, AC2, AC19      | code (`.github/workflows/ci.yml`; CI run on push)   |
+| [x]  | 11  | commitlint and the `commit-msg` hook next to `pre-commit`                                                                                                                              | F17, AC2            | code (`commitlint.config.mjs`, `.husky/commit-msg`) |
+| [x]  | 12  | Dockerfile: `base` installs pinned `pnpm@12.23.0` on pinned `node:24-alpine3.21`, clean `runner` stage without `pnpm`, `HEALTHCHECK` on `app/api/health/route.ts`, `ENV key=value`     | F40, AC19           | test, code (`route.test.ts`, `Dockerfile`)          |
+| [x]  | 13  | Baseline in `docs/09-operations-and-performance/01-baseline.md`: build & route table recorded, bundle/Lighthouse method documented (Lighthouse scores pending FE-M6)                   | F19, AC3            | code                                                |
+| [x]  | 14  | Update the minor versions; a table of the majors (take now, later, reason) after reading their release notes; align `@types/node` with Node 24                                         | F45, AC20           | code (`02-dependencies.md`, `pnpm outdated`)        |
 
 ## Branch 3: `fix/request-layer`
 
@@ -55,7 +55,7 @@
 | [x]  | 27  | `getSafeReturnPath` and its use in login, payment and the success dialog; tests of `//evil.example`, `https://evil.example`, `/\evil.example`, `javascript:`, empty, a valid path with a query | F37, AC17    | test                    |
 | [x]  | 28  | Headers and `poweredByHeader: false` in `next.config.ts`; CSP in report-only mode with the sources in use; a test that reads `headers()`                                                       | F2, AC6      | test, owner (`curl -I`) |
 | [x]  | 29  | `proxy.ts` with the list of the owner (D5); tests of the guard                                                                                                                                 | F3           | test                    |
-| [ ]  | 30  | **Check before launch (D9):** verify Google OAuth callback preserves `SameSite=Lax` cookie behind Nginx reverse proxy; write the result in `audit.md`                                          | F38, AC18    | owner                   |
+| [ ]  | 30  | **Check before launch (D9):** verify Google OAuth callback preserves `SameSite=Lax` cookie behind Nginx reverse proxy; write the result in design section 10                                   | F38, AC18    | owner                   |
 | [ ]  | 31  | D9 applied: backend sets `SameSite=Lax` behind Nginx same-origin proxy (task in `speprove-be`)                                                                                                 | F38, AC18    | owner                   |
 | [x]  | 32  | Voice-room token kept in memory; the table of checks the backend enforces (upload size and type) confirmed in the backend                                                                      | F4, F39      | code                    |
 | [x]  | 33  | Documents: session, security, headers                                                                                                                                                          | AC11         | code                    |
@@ -86,50 +86,36 @@
 
 ## Branch 7: `refactor/shared-ui` (Done)
 
-| Done | #   | Task                                                                                                                                                                                                                                                | Finding, AC    | Evidence                                         |
-| :--- | :-- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------- | :----------------------------------------------- |
-| [x]  | 48  | Try one component (`button`) with `shadcn add --dry-run --diff` and then written, to see how the CLI maps `cn`; record the CLI version                                                                                                              | F32            | code                                             |
-| [x]  | 49  | Move custom code out of `ui/` (`ScrollableTabsList`, `audio-player`, `search-input`, `select-input`, `insufficient-balance-dialog`, `recorder/`), delete empty `components/form/flex.tsx`, clean `eslint-disable` in shared UI, and fix the imports | F33, AC15      | code                                             |
-| [x]  | 50  | Update the components one by one from the registry, keeping the local part in its own file; unify on `radix-ui`; remove unused `combobox.tsx`, `@base-ui/react`, and the 14 `@radix-ui/react-*` packages                                            | F14, F32, AC15 | code: the diff list is empty or documented       |
-| [x]  | 51  | Replace `Row` and `Col` by Tailwind grid or `FieldGroup` at the 41 places that exist today, and delete them; D8 for new forms                                                                                                                       | F34, F35       | code, test (snapshot of the layout of two forms) |
-| [x]  | 52  | Accessibility: names for the 9 icon buttons, the 5 clickable elements as buttons, the `jsx-a11y` rules as errors, `vitest-axe` on the shared components                                                                                             | F43            | test                                             |
-| [x]  | 53  | Rules as lint: `react/forbid-elements`, `max-w-` on a page without `Container`, boundary rules of design 2.4; start as `warn` when violations exist                                                                                                 | F42            | code                                             |
-| [x]  | 54  | Documents: UI, update procedure of shadcn                                                                                                                                                                                                           | AC11           | code                                             |
+| Done | #   | Task                                                                                                                                                                                                                                                                                                                                                                                  | Finding, AC    | Evidence                                         |
+| :--- | :-- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------- | :----------------------------------------------- |
+| [x]  | 48  | Try one component (`button`) with `shadcn add --dry-run --diff` and then written, to see how the CLI maps `cn`; record the CLI version                                                                                                                                                                                                                                                | F32            | code                                             |
+| [x]  | 49  | Move custom code out of `ui/` (`ScrollableTabsList`, `audio-player`, `search-input`, `select-input`, `insufficient-balance-dialog`, `recorder/`), delete empty `components/form/flex.tsx`, clean `eslint-disable` in shared UI, and fix the imports                                                                                                                                   | F33, AC15      | code                                             |
+| [x]  | 50  | Update the components one by one from the registry, keeping the local part in its own file; unify on `radix-ui`; remove unused `combobox.tsx`, `@base-ui/react`, and the 14 `@radix-ui/react-*` packages. The first pass changed only imports; `avatar`, `switch`, `sheet`, `badge`, `alert-dialog` were updated and the unused `sidebar`, `command`, `popover` removed on 2026-12-06 | F14, F32, AC15 | code: the diff list is empty or documented       |
+| [x]  | 51  | Replace `Row` and `Col` by Tailwind grid or `FieldGroup` at the 41 places that exist today, and delete them; D8 for new forms                                                                                                                                                                                                                                                         | F34, F35       | code, test (snapshot of the layout of two forms) |
+| [x]  | 52  | Accessibility: names for the 9 icon buttons, the 5 clickable elements as buttons, the `jsx-a11y` rules as errors, `vitest-axe` on the shared components                                                                                                                                                                                                                               | F43            | test                                             |
+| [x]  | 53  | Rules as lint: `react/forbid-elements`, `max-w-` on a page without `Container`, boundary rules of design 2.4; start as `warn` when violations exist                                                                                                                                                                                                                                   | F42            | code                                             |
+| [x]  | 54  | Documents: UI, update procedure of shadcn                                                                                                                                                                                                                                                                                                                                             | AC11           | code                                             |
 
-## Branch 8: `feat/billing`
+## Slices After the Foundation
 
-| Done | #   | Task                                                                                                                                                                                                                     | Finding, AC  | Evidence |
-| :--- | :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------- | :------- |
-| [ ]  | 55  | MSW handlers and tests of the current behavior of the payment page, the package card, the modal and the credit history                                                                                                   | AC10         | test     |
-| [ ]  | 56  | Move the billing files to `features/billing/` (design 2.5), delete the old files in the same commit                                                                                                                      | D1, F16      | code     |
-| [ ]  | 57  | Types and constants: `CreditPackage` with `id`, no `label`, `badge`, `isHighlighted`; `PaymentResponse.expiresAt`; `PAYMENT_STATUS` without `failed`; delete the unused `PaymentStatus`; `SOCKET_EVENTS.PAYMENT_UPDATED` | AC12         | test     |
-| [ ]  | 58  | Credit history reads `data` and `meta`, sends `sortOrder`                                                                                                                                                                | AC12         | test     |
-| [ ]  | 59  | `usePaymentStatus`: no polling; read on open and on socket reconnect; update from `payment:updated`; refetch on focus; countdown from `expiresAt`                                                                        | AC12, AC13   | test     |
-| [ ]  | 60  | Verify countdown uses `expiresAt` cleanly (or optional `serverTime` in BE JSON payload) without relying on CORS `Date` header                                                                                            | design 3.8.4 | code     |
-| [ ]  | 61  | On `success`: invalidate `profile` and `credit-log` through the key factories; the success dialog uses the safe path                                                                                                     | AC12         | test     |
-| [ ]  | 62  | Component tests of the modal: event, late event, reconnect, expiry, error; `vitest-axe` on the page and the modal                                                                                                        | AC10         | test     |
-| [ ]  | 63  | End-to-end test of the payment in `speprove-testing` against the sandbox                                                                                                                                                 | AC12         | test     |
-| [ ]  | 64  | Documents: billing screens and events                                                                                                                                                                                    | AC11         | code     |
+Each slice has its own spec.
 
-## Slices After Branch 8
-
-| Done | #   | Task                                                                                                                                                                                                                                                               | Evidence |
-| :--- | :-- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- |
-| [ ]  | 65  | For each slice (authentication and account, practice, mock test, voice rooms, home): read its pages line by line, compare with the documents and the backend module, write the findings in `audit.md`, then a branch with the four-commit shape and the same gates | code     |
+| Done | #   | Task                                                                                                                                                                                                                                                                                      | Evidence |
+| :--- | :-- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------- |
+| [ ]  | 65  | For each slice (authentication and account, practice, mock test, voice rooms, home): write its spec, read its pages line by line, compare with the documents and the backend module, write the findings in design section 10, then a branch with the four-commit shape and the same gates | code     |
 
 ---
 
 ## Checks of the Owner
 
-| #     | Check                                                                                                                                                   | What to send back                                                          |
-| :---- | :------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------- |
-| FE-M1 | Run the application on the rewritten `chore/upgrade-deps` (task 6)                                                                                      | what works and what does not                                               |
-| FE-M2 | Switch the network off and on during a practice and during the payment modal                                                                            | whether the progress or the payment still arrives (task 20)                |
-| FE-M3 | Open `/login?returnUrl=https://evil.example` and sign in                                                                                                | where the browser goes (task 27)                                           |
-| FE-M4 | `curl -I` of the deployed home page                                                                                                                     | the response headers (task 28)                                             |
-| FE-M5 | Create a payment, pay on the sandbox, watch the modal close by itself, check the points and the history; repeat with the network off during the payment | the log lines of the backend and what the screen showed (billing M3 to M5) |
-| FE-M6 | Run Lighthouse and axe on the home page, the forecast list and the payment page after branch 5 and branch 7                                             | the scores against the baseline                                            |
-| FE-M7 | Decide D5 (list of routes), D7, D8, D9, and the ignore of `vi.d.json.ts`                                                                                | the answers                                                                |
+| #     | Check                                                                                  | What to send back                            |
+| :---- | :------------------------------------------------------------------------------------- | :------------------------------------------- |
+| FE-M1 | Run the application on the rewritten `chore/upgrade-deps` (task 6)                     | what works and what does not                 |
+| FE-M2 | Switch the network off and on during a practice                                        | whether the progress still arrives (task 20) |
+| FE-M3 | Open `/login?returnUrl=https://evil.example` and sign in                               | where the browser goes (task 27)             |
+| FE-M4 | `curl -I` of the deployed home page                                                    | the response headers (task 28)               |
+| FE-M6 | Run Lighthouse and axe on the home page, the forecast list after branch 5 and branch 7 | the scores against the baseline              |
+| FE-M7 | Decide D5 (list of routes), D7, D8, D9, and the ignore of `vi.d.json.ts`               | the answers                                  |
 
 ---
 
@@ -146,10 +132,9 @@
 | AC7  | 36                  | build output                  |
 | AC8  | 39, then the slices | bundle analyzer               |
 | AC9  | 17, 37, 43          | lint, tests                   |
-| AC10 | 9, 55, 62           | `pnpm test:run`               |
-| AC11 | 24, 33, 41, 54, 64  | review                        |
-| AC12 | 55 to 63            | tests, FE-M5                  |
-| AC13 | 20, 59              | `[AC13]` tests, FE-M2         |
+| AC10 | 9                   | `pnpm test:run`               |
+| AC11 | 24, 33, 41, 54      | review                        |
+| AC13 | 20                  | `[AC13]` tests, FE-M2         |
 | AC14 | 15, 16, 18, 21      | `[AC14]` tests                |
 | AC15 | 49, 50              | `shadcn add --dry-run --diff` |
 | AC16 | 22                  | `[AC16]` tests                |
@@ -160,6 +145,5 @@
 
 ## Notes
 
-- The tasks 30 and 31 depend on D9; tasks 29 on D5; task 40 on D7; task 51 on D8; task 56 on D1.
+- The tasks 30 and 31 depend on D9; tasks 29 on D5; task 40 on D7; task 51 on D8.
 - A task that finds a result different from the design (for example the cause of task 34) changes the design in the same branch, and the change is written in `design.md`.
-- The backend billing branch is not pushed before the tasks 55 to 63 and the checks FE-M5 are done.

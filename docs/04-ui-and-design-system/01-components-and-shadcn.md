@@ -6,13 +6,13 @@
 
 Shared UI is organized into five single-purpose directories:
 
-| Directory                   | Responsibility                                                                                                                                                                    | Rules                                                                                                                    |
-| :-------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| `src/components/ui/`        | Pure shadcn/ui primitives (`button`, `dialog`, `field`, `carousel`, `tabs`, ...)                                                                                                  | No business logic or app-specific wrappers. Unified on `radix-ui` and `cn`.                                              |
-| `src/components/form/`      | 5 thin RHF + `ui/field` form wrappers (`Form`, `FormInput`, `FormPasswordInput`, `FormTextarea`, `FormSelect`)                                                                    | See [05-forms-and-validation/01-forms-with-field-and-rhf.md](../05-forms-and-validation/01-forms-with-field-and-rhf.md). |
-| `src/components/layout/`    | Shell & navigation (`header/`, `footer/`, `container.tsx`, `breadcrumb.tsx`)                                                                                                      | Shared across route groups.                                                                                              |
-| `src/components/shared/`    | Reusable app-level UI (`ConfirmDialog`, `InsufficientBalanceDialog`, `ScrollableTabsList`, `AudioPlayer`, `SearchInput`, `SelectInput`, `AppPagination`, `recorder/`, `loading/`) | Must never import from `@/features/*` (enforced by ESLint).                                                              |
-| `src/components/providers/` | Root client providers (`AppProvider`, `QueryProvider`, `SocketProvider`, `ThemeProvider`)                                                                                         | Mounted in `[locale]/layout.tsx`.                                                                                        |
+| Directory                   | Responsibility                                                                                                                                                     | Rules                                                                                                                    |
+| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `src/components/ui/`        | Pure shadcn/ui primitives (`button`, `dialog`, `field`, `carousel`, `tabs`, ...)                                                                                   | No business logic or app-specific wrappers. Unified on `radix-ui` and `cn`.                                              |
+| `src/components/form/`      | 5 thin RHF + `ui/field` form wrappers (`Form`, `FormInput`, `FormPasswordInput`, `FormTextarea`, `FormSelect`)                                                     | See [05-forms-and-validation/01-forms-with-field-and-rhf.md](../05-forms-and-validation/01-forms-with-field-and-rhf.md). |
+| `src/components/layout/`    | Shell & navigation (`header/`, `footer/`, `container.tsx`, `breadcrumb.tsx`)                                                                                       | Shared across route groups.                                                                                              |
+| `src/components/shared/`    | Reusable app-level UI (`ConfirmDialog`, `InsufficientBalanceDialog`, `ScrollableTabsList`, `AudioPlayer`, `SearchInput`, `AppPagination`, `recorder/`, `loading/`) | Must never import from `@/features/*` (enforced by ESLint).                                                              |
+| `src/components/providers/` | Root client providers (`AppProvider`, `QueryProvider`, `SocketProvider`, `ThemeProvider`)                                                                          | Mounted in `[locale]/layout.tsx`.                                                                                        |
 
 ---
 
@@ -21,6 +21,7 @@ Shared UI is organized into five single-purpose directories:
 - **Class merging:** Uses shadcn's `cn` package (`cn@0.5.2`) directly (`import { cn } from 'cn'`), configured in `components.json` (`"utils": "cn"`). `clsx`, `tailwind-merge`, and `src/lib/utils.ts` have been removed.
 - **Radix UI:** All primitives import from the unified `radix-ui` package (`Slot.Root`, `Dialog`, `AlertDialog`, `Popover`, etc.). All legacy `@radix-ui/react-*` packages, `@base-ui/react`, and unused `combobox.tsx` / `calendar.tsx` have been removed.
 - **Updating shadcn primitives:** Run `pnpm dlx shadcn@latest add <name> --dry-run --diff` before overwriting any file in `src/components/ui/`.
+- **Local differences from the registry** (`new-york-v4`, compared on 2026-12-06; keep them when updating): `carousel` (state sync and listener cleanup), `dialog` (footer style), `pagination` (translated labels), `scroll-area` (viewport child override). Import order and class order are not differences.
 
 ---
 
