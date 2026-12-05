@@ -5,3 +5,5 @@ allowBuilds:
   '@swc/core': true
   sharp: true
   unrs-resolver: true
+overrides:
+  'engine.io-client>ws': '^8.23.0'

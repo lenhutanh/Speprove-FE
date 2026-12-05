@@ -28,3 +28,11 @@
 | `lucide-react`        | `0.562.0` | `1.82.0`  | **Take later** (Branch 7)         | 1.x may rename/drop icons; audit icon imports when updating `components/ui`                                     |
 | `react-day-picker`    | `9.14.0`  | `10.0.2`  | **Take later** (Branch 7)         | Tied to shadcn `calendar.tsx`; upgrade together with `shadcn add calendar`                                      |
 | `typescript`          | `5.9.3`   | `7.0.2`   | **Hold at 5.9.x**                 | Wait for Next.js `16.x` / `eslint-config-next` official TypeScript 7 support                                    |
+
+---
+
+## 3. Temporary Overrides
+
+| Override                  | Value     | Reason                                                                                                                                                                   | Remove when                                     |
+| :------------------------ | :-------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------- |
+| `engine.io-client` > `ws` | `^8.23.0` | [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) (high): `engine.io-client@6.6.8` pins `ws` to `~8.21.0`, which fails `pnpm audit --prod` in CI. | `engine.io-client` accepts `ws` 8.23.0 or later |
