@@ -1,4 +1,4 @@
-import envConfig from '@/envConfig'
+import envConfig from '@/config/env'
 import route from '@/routes'
 import type { MetadataRoute } from 'next'
 

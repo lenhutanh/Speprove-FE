@@ -23,8 +23,8 @@ speprove-fe/docs/
 ├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
 ├── 06-security-compliance/
 │   └── 01-session-and-browser-security.md # Cookie auth, safe redirect, proxy D5, headers, CSP (Branch 4)
-├── 07-testing/                         # (Planned: Branch 2) Vitest, RTL, MSW, vitest-axe
-├── 08-development-guides/              # (Planned: Branch 2, 7) Coding standards, git & commit hooks
+├── 07-testing/                         # (Planned) Vitest, RTL, MSW, vitest-axe
+├── 08-development-guides/              # (Planned: Branch 7) Coding standards, git & commit hooks
 └── 09-operations-and-performance/
     ├── 01-baseline.md                  # Build & Lighthouse baseline (Branch 2)
     └── 02-dependencies.md              # Minor updates & major upgrade decisions (Branch 2)

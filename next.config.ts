@@ -1,4 +1,4 @@
-import envConfig from '@/envConfig'
+import envConfig from '@/config/env'
 import type { NextConfig } from 'next'
 import createNextIntlPlugin from 'next-intl/plugin'
 
@@ -8,13 +8,33 @@ const withNextIntl = createNextIntlPlugin({
   },
 })
 
+const isDev = process.env.NODE_ENV !== 'production'
+const apiOrigin = new URL(envConfig.NEXT_PUBLIC_API_ENDPOINT_URL).origin
+const backendUrl = new URL(envConfig.NEXT_PUBLIC_BACKEND_API_URL)
+const backendOrigin = backendUrl.origin
+const backendWsOrigin = `${backendUrl.protocol === 'https:' ? 'wss:' : 'ws:'}//${backendUrl.host}`
+
+const connectSources = [
+  "'self'",
+  apiOrigin,
+  backendOrigin,
+  backendWsOrigin,
+  'https:',
+  'wss:',
+  ...(isDev ? ['ws:'] : []),
+]
+  .filter((value, index, array) => array.indexOf(value) === index)
+  .join(' ')
+
 const cspReportOnly = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  isDev
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob: https:",
-  "connect-src 'self' https: wss: ws:",
+  `connect-src ${connectSources}`,
   "font-src 'self' data: https:",
   "frame-ancestors 'none'",
   "base-uri 'self'",

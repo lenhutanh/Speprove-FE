@@ -1,11 +1,23 @@
 'use client'
 
-import envConfig from '@/envConfig'
+import envConfig from '@/config/env'
+import { HTTP_STATUS } from '@/constants'
 import { useAuth } from '@/hooks'
+import { isApiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
 import { useGenerateSocketTicketMutation } from '@/queries'
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { io, Socket } from 'socket.io-client'
+
+const SOCKET_RECONNECTION_DELAY_MS = 1_000
+const SOCKET_RECONNECTION_DELAY_MAX_MS = 15_000
+const SOCKET_RECONNECTION_ATTEMPTS = 10
 
 interface SocketContextType {
   socket: Socket | null
@@ -37,9 +49,20 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       auth: (cb) => {
         getSocketTicket()
           .then((res) => cb({ ticket: res.data.ticket }))
-          .catch(() => cb({}))
+          .catch((error: unknown) => {
+            if (
+              isApiError(error) &&
+              error.status === HTTP_STATUS.UNAUTHORIZED
+            ) {
+              socketInstance.disconnect()
+            }
+            cb({})
+          })
       },
       transports: ['websocket'],
+      reconnectionDelay: SOCKET_RECONNECTION_DELAY_MS,
+      reconnectionDelayMax: SOCKET_RECONNECTION_DELAY_MAX_MS,
+      reconnectionAttempts: SOCKET_RECONNECTION_ATTEMPTS,
     })
 
     socketInstance.on('connect', () => {
@@ -64,14 +87,15 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [isAuthenticated, getSocketTicket])
 
+  const value = useMemo(
+    () => ({
+      socket: isAuthenticated ? socket : null,
+      isConnected: isAuthenticated ? isConnected : false,
+    }),
+    [isAuthenticated, socket, isConnected],
+  )
+
   return (
-    <SocketContext.Provider
-      value={{
-        socket: isAuthenticated ? socket : null,
-        isConnected: isAuthenticated ? isConnected : false,
-      }}
-    >
-      {children}
-    </SocketContext.Provider>
+    <SocketContext.Provider value={value}>{children}</SocketContext.Provider>
   )
 }

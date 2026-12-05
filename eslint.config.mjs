@@ -1,18 +1,18 @@
+import pluginQuery from '@tanstack/eslint-plugin-query'
 import nextVitals from 'eslint-config-next/core-web-vitals'
 import nextTs from 'eslint-config-next/typescript'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  // 1. Kế thừa cấu hình mặc định của Next.js
   ...nextVitals,
   ...nextTs,
+  ...pluginQuery.configs['flat/recommended'],
 
-  // 2. Cấu hình các Rules tùy chỉnh (lấy từ Option 2 của bạn)
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
-      // Code Quality
-      'no-unused-vars': 'off', // Tắt rule gốc của JS
+      'no-unused-vars': 'off',
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_' },
@@ -20,20 +20,19 @@ export default defineConfig([
       'no-console': ['warn', { allow: ['warn', 'error'] }],
       'prefer-const': 'warn',
 
-      // React & Hooks
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
 
-      // Formatting (Nếu không dùng Prettier thì nên để ở đây)
-      'object-curly-spacing': ['warn', 'always'],
-      'comma-dangle': ['warn', 'always-multiline'],
-      'arrow-spacing': ['warn', { before: true, after: true }],
-
-      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-explicit-any': 'warn',
+    },
+  },
+  {
+    files: ['src/features/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-explicit-any': 'error',
     },
   },
 
-  // 3. Loại bỏ các file không cần lint
   globalIgnores([
     '.next/**',
     'out/**',
@@ -42,4 +41,6 @@ export default defineConfig([
     'public/**',
     'next-env.d.ts',
   ]),
+
+  eslintConfigPrettier,
 ])

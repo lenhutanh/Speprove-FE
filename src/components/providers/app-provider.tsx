@@ -15,7 +15,9 @@ export default function AppProvider({
   const { loading: appLoading } = useAppLoadingStore()
   const { voiceId, setVoiceId } = useAppPreference()
 
-  const { data: defaultVoiceData } = useDefaultVoiceQuery()
+  const { data: defaultVoiceData } = useDefaultVoiceQuery(
+    Boolean(isAuthenticated && !voiceId && !user?.selectedVoiceId),
+  )
 
   useEffect(() => {
     if (isAuthenticated && user?.selectedVoiceId) {

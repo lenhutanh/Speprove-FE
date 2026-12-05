@@ -1,18 +1,13 @@
-import apiConfig from '@/constants/api-config'
+import { apiClient } from '@/lib/api-client'
 import { ApiResponse, SelectVoiceBodyType, UpdateProfileType } from '@/types'
 import { UserResType } from '@/types/account.type'
-import { http } from '@/utils'
 
-const authApiRequest = {
-  getMe: () => http.get<ApiResponse<UserResType>>(apiConfig.account.getMe),
+const accountApiRequest = {
+  getMe: () => apiClient.get<ApiResponse<UserResType>>('/v1/account/me'),
   updateProfile: (body: UpdateProfileType) =>
-    http.put<ApiResponse<any>>(apiConfig.account.updateProfile, {
-      body,
-    }),
+    apiClient.put<ApiResponse<any>>('/v1/account/update-profile', body),
   selectVoice: (body: SelectVoiceBodyType) =>
-    http.put<ApiResponse<any>>(apiConfig.account.selectVoice, {
-      body,
-    }),
+    apiClient.put<ApiResponse<any>>('/v1/account/select-voice', body),
 }
 
-export default authApiRequest
+export default accountApiRequest

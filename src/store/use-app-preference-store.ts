@@ -1,3 +1,4 @@
+import { storageKeys } from '@/constants'
 import { create } from 'zustand'
 import { createJSONStorage, persist } from 'zustand/middleware'
 
@@ -17,7 +18,7 @@ export const useAppPreference = create<AppPreferenceStoreType>()(
       setDeviceId: (id) => set({ deviceId: id }),
     }),
     {
-      name: 'app-preference',
+      name: storageKeys.APP_PREFERENCE,
       storage: createJSONStorage(() => localStorage),
     },
   ),

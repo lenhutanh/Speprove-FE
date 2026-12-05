@@ -1,3 +1,4 @@
+import { ApiError } from '@/lib/api-error'
 import { act, render, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -86,5 +87,25 @@ describe('[AC13] SocketProvider', () => {
     await act(async () => {})
 
     expect(disconnectMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('disconnects the socket when ticket generation fails with 401', async () => {
+    getTicketMock.mockRejectedValueOnce(
+      new ApiError(401, { message: 'Unauthorized' }),
+    )
+
+    render(
+      <SocketProvider>
+        <div>child</div>
+      </SocketProvider>,
+    )
+
+    const authCb = vi.fn()
+    capturedAuthFn?.(authCb)
+
+    await waitFor(() => {
+      expect(disconnectMock).toHaveBeenCalledTimes(1)
+      expect(authCb).toHaveBeenCalledWith({})
+    })
   })
 })

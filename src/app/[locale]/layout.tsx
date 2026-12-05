@@ -6,7 +6,7 @@ import {
 import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import envConfig from '@/envConfig'
+import envConfig from '@/config/env'
 import { routing } from '@/i18n/routing'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'

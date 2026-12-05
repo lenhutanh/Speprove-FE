@@ -1,44 +1,36 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   CreateSpeakingSessionRequest,
   CurrentQuestionResponse,
   SpeakingSessionResponseDto,
 } from '@/types'
-import { http } from '@/utils'
 
 const speakingSessionApiRequest = {
   create: (body: CreateSpeakingSessionRequest) =>
-    http.post<ApiResponse<SpeakingSessionResponseDto>>(
-      apiConfig.speakingSession.create,
-      {
-        body,
-      },
+    apiClient.post<ApiResponse<SpeakingSessionResponseDto>>(
+      '/v1/speaking-session',
+      body,
     ),
   getCurrentQuestion: (id: string) =>
-    http.get<ApiResponse<CurrentQuestionResponse>>(
-      apiConfig.speakingSession.getCurrentQuestion,
-      {
-        pathParams: { id },
-      },
+    apiClient.get<ApiResponse<CurrentQuestionResponse>>(
+      '/v1/speaking-session/:id/current-question',
+      { pathParams: { id } },
     ),
   getList: () =>
-    http.get<ApiResponse<SpeakingSessionResponseDto[]>>(
-      apiConfig.speakingSession.getList,
+    apiClient.get<ApiResponse<SpeakingSessionResponseDto[]>>(
+      '/v1/speaking-session',
     ),
   getDetails: (id: string) =>
-    http.get<ApiResponse<SpeakingSessionResponseDto>>(
-      apiConfig.speakingSession.getDetails,
-      {
-        pathParams: { id },
-      },
+    apiClient.get<ApiResponse<SpeakingSessionResponseDto>>(
+      '/v1/speaking-session/:id',
+      { pathParams: { id } },
     ),
   retry: (id: string) =>
-    http.post<ApiResponse<SpeakingSessionResponseDto>>(
-      apiConfig.speakingSession.retry,
-      {
-        pathParams: { id },
-      },
+    apiClient.post<ApiResponse<SpeakingSessionResponseDto>>(
+      '/v1/speaking-session/:id/retry',
+      undefined,
+      { pathParams: { id } },
     ),
 }
 

@@ -1,14 +1,11 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import { ApiResponse, CreatePaymentType, PaymentResponse } from '@/types'
-import { http } from '@/utils'
 
 const paymentApiRequest = {
   create: (body: CreatePaymentType) =>
-    http.post<ApiResponse<PaymentResponse>>(apiConfig.payment.create, {
-      body,
-    }),
+    apiClient.post<ApiResponse<PaymentResponse>>('/v1/payment', body),
   getById: (id: string) =>
-    http.get<ApiResponse<PaymentResponse>>(apiConfig.payment.getById, {
+    apiClient.get<ApiResponse<PaymentResponse>>('/v1/payment/:id', {
       pathParams: { id },
     }),
 }

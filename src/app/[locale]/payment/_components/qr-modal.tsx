@@ -7,7 +7,7 @@ import {
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { BANK_BIN_MAP, PAYMENT_STATUS } from '@/constants'
-import { useCountDown } from '@/hooks'
+import { useCountdown } from '@/hooks'
 import { cn } from '@/lib/utils'
 import { usePaymentQuery } from '@/queries'
 import { PaymentResponse } from '@/types'
@@ -41,7 +41,7 @@ export function QRModal({
     return diff > 0 ? diff : 0
   })
 
-  const { display, isExpired } = useCountDown(open ? initialSeconds : 0)
+  const { display, isExpired } = useCountdown(open ? initialSeconds : 0)
 
   const paymentQuery = usePaymentQuery(payment?.id ?? '', {
     enabled: !!payment?.id && open && !isExpired,

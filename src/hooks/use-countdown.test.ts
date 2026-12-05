@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import useCountdown from './use-count-down'
+import useCountdown from './use-countdown'
 
 describe('useCountdown', () => {
   beforeEach(() => {

@@ -1,19 +1,16 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   CreditLogItem,
   CreditLogQueryParams,
   PaginationMeta,
 } from '@/types'
-import { http } from '@/utils'
 
 const creditLogApiRequest = {
   getList: (params?: CreditLogQueryParams) =>
-    http.get<
+    apiClient.get<
       ApiResponse<{ data: CreditLogItem[]; pagination: PaginationMeta }>
-    >(apiConfig.creditLog.getList, {
-      params,
-    }),
+    >('/v1/credit-log', { params }),
 }
 
 export default creditLogApiRequest

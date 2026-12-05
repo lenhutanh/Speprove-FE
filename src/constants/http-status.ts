@@ -1,0 +1,6 @@
+export const HTTP_STATUS = {
+  NO_CONTENT: 204,
+  RESET_CONTENT: 205,
+  UNAUTHORIZED: 401,
+  REQUEST_TIMEOUT: 408,
+} as const

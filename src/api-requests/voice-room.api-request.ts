@@ -1,4 +1,4 @@
-import { apiConfig } from '@/constants'
+import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
   CreateVoiceRoomPayload,
@@ -12,87 +12,87 @@ import {
   UpdateVoiceRoomPayload,
   VoiceRoomItem,
 } from '@/types'
-import { http } from '@/utils'
 
 const voiceRoomApiRequest = {
   getActiveRooms: (query?: GetVoiceRoomsQuery) =>
-    http.get<ApiResponse<VoiceRoomItem[]>>(apiConfig.voiceRoom.getActiveRooms, {
+    apiClient.get<ApiResponse<VoiceRoomItem[]>>('/v1/voice-room', {
       params: query,
     }),
 
   getRoomById: (id: string) =>
-    http.get<ApiResponse<VoiceRoomItem>>(apiConfig.voiceRoom.getRoomById, {
+    apiClient.get<ApiResponse<VoiceRoomItem>>('/v1/voice-room/:id', {
       pathParams: { id },
     }),
 
   createRoom: (body: CreateVoiceRoomPayload) =>
-    http.post<ApiResponse<{ room: VoiceRoomItem }>>(
-      apiConfig.voiceRoom.createRoom,
-      {
-        body,
-      },
+    apiClient.post<ApiResponse<{ room: VoiceRoomItem }>>(
+      '/v1/voice-room',
+      body,
     ),
 
   updateRoom: (id: string, body: UpdateVoiceRoomPayload) =>
-    http.patch<ApiResponse<VoiceRoomItem>>(apiConfig.voiceRoom.updateRoom, {
+    apiClient.patch<ApiResponse<VoiceRoomItem>>('/v1/voice-room/:id', body, {
       pathParams: { id },
-      body,
     }),
 
   closeRoom: (id: string) =>
-    http.delete<ApiResponse<null>>(apiConfig.voiceRoom.closeRoom, {
+    apiClient.delete<ApiResponse<null>>('/v1/voice-room/:id', {
       pathParams: { id },
     }),
 
   joinRoom: (id: string, body?: JoinVoiceRoomPayload) =>
-    http.post<ApiResponse<JoinVoiceRoomResponse>>(
-      apiConfig.voiceRoom.joinRoom,
-      {
-        pathParams: { id },
-        body: body || {},
-      },
+    apiClient.post<ApiResponse<JoinVoiceRoomResponse>>(
+      '/v1/voice-room/:id/join',
+      body || {},
+      { pathParams: { id } },
     ),
 
   leaveRoom: (id: string) =>
-    http.post<ApiResponse<null>>(apiConfig.voiceRoom.leaveRoom, {
-      pathParams: { id },
-      body: {},
-    }),
+    apiClient.post<ApiResponse<null>>(
+      '/v1/voice-room/:id/leave',
+      {},
+      { pathParams: { id } },
+    ),
 
   pinQuestion: (id: string, body: PinQuestionPayload) =>
-    http.put<ApiResponse<PinnedQuestion>>(apiConfig.voiceRoom.pinQuestion, {
-      pathParams: { id },
+    apiClient.put<ApiResponse<PinnedQuestion>>(
+      '/v1/voice-room/:id/pin-question',
       body,
-    }),
+      { pathParams: { id } },
+    ),
 
   unpinQuestion: (id: string) =>
-    http.delete<ApiResponse<null>>(apiConfig.voiceRoom.unpinQuestion, {
+    apiClient.delete<ApiResponse<null>>('/v1/voice-room/:id/pin-question', {
       pathParams: { id },
     }),
 
   transferHost: (id: string, body: TransferHostPayload) =>
-    http.post<ApiResponse<VoiceRoomItem>>(apiConfig.voiceRoom.transferHost, {
-      pathParams: { id },
+    apiClient.post<ApiResponse<VoiceRoomItem>>(
+      '/v1/voice-room/:id/transfer-host',
       body,
-    }),
+      { pathParams: { id } },
+    ),
 
   muteParticipant: (id: string, body: ParticipantActionPayload) =>
-    http.post<ApiResponse<null>>(apiConfig.voiceRoom.muteParticipant, {
-      pathParams: { id },
+    apiClient.post<ApiResponse<null>>(
+      '/v1/voice-room/:id/mute-participant',
       body,
-    }),
+      { pathParams: { id } },
+    ),
 
   unmuteParticipant: (id: string, body: ParticipantActionPayload) =>
-    http.post<ApiResponse<null>>(apiConfig.voiceRoom.unmuteParticipant, {
-      pathParams: { id },
+    apiClient.post<ApiResponse<null>>(
+      '/v1/voice-room/:id/unmute-participant',
       body,
-    }),
+      { pathParams: { id } },
+    ),
 
   kickParticipant: (id: string, body: ParticipantActionPayload) =>
-    http.post<ApiResponse<null>>(apiConfig.voiceRoom.kickParticipant, {
-      pathParams: { id },
+    apiClient.post<ApiResponse<null>>(
+      '/v1/voice-room/:id/kick-participant',
       body,
-    }),
+      { pathParams: { id } },
+    ),
 }
 
 export default voiceRoomApiRequest
