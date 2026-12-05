@@ -8,6 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { logger } from '@/lib/logger'
 import { VoiceType } from '@/types'
 import { useTranslations } from 'next-intl'
 
@@ -36,7 +37,7 @@ export default function VoiceSelector({
                   const res = await voiceApiRequest.getSampleAudio(selected.id)
                   return res.data?.audioUrl
                 } catch (err) {
-                  console.error(err)
+                  logger.error('Failed to get voice sample audio', err)
                   return undefined
                 }
               }

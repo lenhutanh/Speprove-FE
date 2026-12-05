@@ -494,6 +494,11 @@
     "retry": "Thử lại",
     "not_found_title": "Không tìm thấy trang",
     "not_found_description": "Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.",
-    "back_home": "Quay về trang chủ"
+    "back_home": "Quay về trang chủ",
+    "recorder": {
+      "permission_denied": "Vui lòng cấp quyền truy cập micro để ghi âm.",
+      "no_device": "Không tìm thấy thiết bị micro. Vui lòng kiểm tra kết nối.",
+      "unknown": "Không thể bắt đầu ghi âm. Vui lòng kiểm tra micro."
+    }
   }
 }

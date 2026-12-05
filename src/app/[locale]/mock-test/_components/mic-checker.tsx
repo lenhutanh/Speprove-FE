@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { cn } from '@/lib'
+import { logger } from '@/lib/logger'
 import { useAppPreference } from '@/store'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
@@ -72,7 +73,7 @@ export function MicChecker({ onDeviceChange, className }: MicCheckerProps) {
       }
       return mics
     } catch (err) {
-      console.error('Error loading devices:', err)
+      logger.error('Error loading devices:', err)
       try {
         const all = await navigator.mediaDevices.enumerateDevices()
         const mics = all.filter(
@@ -175,7 +176,7 @@ export function MicChecker({ onDeviceChange, className }: MicCheckerProps) {
         return undefined
       })
     } catch (err) {
-      console.error('Error starting mic recording:', err)
+      logger.error('Error starting mic recording:', err)
       toast.error(t('access_mic_failed'))
     }
   }

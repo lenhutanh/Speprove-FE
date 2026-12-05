@@ -1,24 +1,30 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { getRemainingSecondsFromDeadline } from '@/lib/countdown'
+import { useEffect, useState } from 'react'
 
 export default function useCountdown(seconds: number) {
+  const [prevSeconds, setPrevSeconds] = useState(seconds)
   const [remaining, setRemaining] = useState(seconds)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  if (seconds !== prevSeconds) {
+    setPrevSeconds(seconds)
+    setRemaining(seconds)
+  }
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setRemaining(seconds)
-    intervalRef.current = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(intervalRef.current!)
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => clearInterval(intervalRef.current!)
+    if (seconds <= 0) return
+
+    const deadlineMs = Date.now() + seconds * 1000
+    const intervalId = setInterval(() => {
+      const next = getRemainingSecondsFromDeadline(deadlineMs)
+      setRemaining(next)
+      if (next <= 0) {
+        clearInterval(intervalId)
+      }
+    }, 250)
+
+    return () => clearInterval(intervalId)
   }, [seconds])
 
   const minutes = Math.floor(remaining / 60)
