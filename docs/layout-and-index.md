@@ -19,8 +19,10 @@ speprove-fe/docs/
 ├── 03-architecture/
 │   ├── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
 │   └── 02-rendering-and-metadata.md    # SSG root cause, error/loading boundaries, SEO, StrictMode (Branch 5)
-├── 04-ui-and-design-system/            # (Planned: Branch 7) Tokens, shadcn, containers, a11y
-├── 05-forms-and-validation/            # (Planned: Branch 7) Field + Controller, Zod schemas
+├── 04-ui-and-design-system/
+│   └── 01-components-and-shadcn.md      # 5-folder layout, cn, radix-ui, Carousel tabs, ConfirmDialog (Branch 7)
+├── 05-forms-and-validation/
+│   └── 01-forms-with-field-and-rhf.md   # 5 thin Field wrappers + direct Controller pattern (Branch 7)
 ├── 06-security-compliance/
 │   └── 01-session-and-browser-security.md # Cookie auth, safe redirect, proxy D5, headers, CSP (Branch 4)
 ├── 07-testing/                         # (Planned) Vitest, RTL, MSW, vitest-axe
@@ -39,6 +41,8 @@ speprove-fe/docs/
 | **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                                         |
 | **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)                       |
 | **Rendering, boundaries, metadata & StrictMode**   | [03-architecture/02-rendering-and-metadata.md](./03-architecture/02-rendering-and-metadata.md)                           |
+| **UI components, shadcn & layout structure**       | [04-ui-and-design-system/01-components-and-shadcn.md](./04-ui-and-design-system/01-components-and-shadcn.md)             |
+| **Forms & validation (`Field` + RHF)**             | [05-forms-and-validation/01-forms-with-field-and-rhf.md](./05-forms-and-validation/01-forms-with-field-and-rhf.md)       |
 | **Session, redirects, headers & CSP security**     | [06-security-compliance/01-session-and-browser-security.md](./06-security-compliance/01-session-and-browser-security.md) |
 | **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)                           |
 | **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md)                   |

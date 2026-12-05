@@ -12,9 +12,9 @@ UI rules live in @docs/UI_GUIDELINES.md.
 
 ## Quick reference
 
-- `pnpm dev` (port 3000), `pnpm build`, `pnpm lint`, `pnpm type-check`, `pnpm format`. There is no test script. E2E tests live in the separate `speprove-testing` repo.
+- `pnpm dev` (port 3000), `pnpm build`, `pnpm lint`, `pnpm type-check`, `pnpm format`. `pnpm test:run` runs Vitest. E2E tests live in the separate `speprove-testing` repo.
 - Routes live under `src/app/[locale]/` (next-intl; messages are in `src/messages`, routing in `src/i18n`). `src/proxy.ts` (Next 16's replacement for middleware) runs the next-intl middleware and guards routes. Its `publicPaths`/`privatePaths` lists decide which pages need login, so add new auth-protected pages there.
-- A new API feature follows a fixed chain: `src/constants/api-config.ts` → `src/api-requests/*.api-request.ts` (using the `http` wrapper from `src/utils/http.util.ts`) → React Query hook in `src/queries/` → types in `src/types/` → Zod schemas in `src/validations/`.
+- A new API feature follows a fixed chain: `src/api-requests/*.api-request.ts` (using `apiClient` from `src/lib/api-client.ts`) → React Query hook in `src/queries/` → types in `src/types/` → Zod schemas in `src/validations/`.
 
 ## Docs
 

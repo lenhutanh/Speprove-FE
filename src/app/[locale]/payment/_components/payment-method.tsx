@@ -1,5 +1,5 @@
 import { PAYMENT_METHOD } from '@/constants'
-import { cn } from '@/lib/utils'
+import { cn } from 'cn'
 import { Banknote } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 

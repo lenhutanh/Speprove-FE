@@ -22,7 +22,7 @@ Run commands from `speprove-fe/`.
 - Type check: `pnpm type-check`
 - Format: `pnpm format`
 
-There is currently no test script configured in `package.json`.
+- Tests: `pnpm test:run` (Vitest)
 
 ## Conventions
 
@@ -30,18 +30,17 @@ There is currently no test script configured in `package.json`.
 - This is a Next.js App Router project. Add routes under `src/app`, not `pages`.
 - Use the `@/*` alias for imports from `src/*`.
 - Locale-aware routing should use helpers from `src/i18n/navigation`.
-- Shared UI belongs in `src/components/ui`, `src/components/form`, `src/components/layout`, `src/components/loading`, or another existing shared component folder.
+- Shared UI belongs in `src/components/ui`, `src/components/form`, `src/components/layout`, `src/components/shared`, or `src/components/providers`.
 - Route-specific UI belongs near the route in an `_components` folder.
 - API/domain additions should follow the existing pattern:
-  - API config in `src/constants/api-config.ts`
   - request wrappers in `src/api-requests`
   - React Query hooks in `src/queries`
   - types in `src/types`
   - Zod schemas in `src/validations`
-- Use the existing `http` wrapper from `src/utils/http.util.ts` for API calls.
+- Use `apiClient` from `src/lib/api-client.ts` for API calls.
 - Use React Query for server state and Zustand for client/app state.
 - Prefer existing UI/form components before creating new primitives.
-- Use `cn()` from `src/lib/utils.ts` for merging class names.
+- Use `cn` from the `cn` package for merging class names.
 - Follow existing formatting: no semicolons, single quotes, 2-space indentation.
 - **UI & Styling Guidelines:** Always adhere to the design rules defined in [docs/UI_GUIDELINES.md](docs/UI_GUIDELINES.md).
 

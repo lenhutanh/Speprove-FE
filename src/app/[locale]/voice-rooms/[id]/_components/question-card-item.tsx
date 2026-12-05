@@ -1,16 +1,16 @@
 'use client'
 
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 import { getQuestionAudioQueryOptions } from '@/queries'
 import { useAppPreference } from '@/store'
 import { useQueryClient } from '@tanstack/react-query'
+import { cn } from 'cn'
 import { ChevronRight, Pin, PinOff } from 'lucide-react'
 import React, { useCallback } from 'react'
 

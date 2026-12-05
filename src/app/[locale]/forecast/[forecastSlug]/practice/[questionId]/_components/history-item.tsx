@@ -1,19 +1,10 @@
 'use client'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
+import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { Badge } from '@/components/ui/badge'
 import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
-import { cn, getBandScoreMeta } from '@/lib'
+import { getBandScoreMeta } from '@/lib'
 import {
   useAttemptQuery,
   useRetryAttemptMutation,
@@ -21,6 +12,7 @@ import {
 } from '@/queries'
 import { AttemptDetail, AttemptListItem } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
+import { cn } from 'cn'
 import { formatDistanceToNow } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import {
@@ -285,31 +277,20 @@ export default function HistoryItem({
         )}
       </div>
 
-      <AlertDialog open={shareDialogOpen} onOpenChange={setShareDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {history.isPublic
-                ? t('make_private_title')
-                : t('make_public_title')}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {history.isPublic
-                ? t('make_private_desc')
-                : t('make_public_desc')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={onToggleShare}
-              disabled={toggleShareMutation.isPending}
-            >
-              {t('confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={shareDialogOpen}
+        onOpenChange={setShareDialogOpen}
+        title={
+          history.isPublic ? t('make_private_title') : t('make_public_title')
+        }
+        description={
+          history.isPublic ? t('make_private_desc') : t('make_public_desc')
+        }
+        cancelLabel={t('cancel')}
+        confirmLabel={t('confirm')}
+        isLoading={toggleShareMutation.isPending}
+        onConfirm={onToggleShare}
+      />
     </>
   )
 }

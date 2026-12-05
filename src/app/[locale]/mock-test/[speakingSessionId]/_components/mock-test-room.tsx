@@ -1,17 +1,10 @@
 'use client'
 
 import { Container } from '@/components/layout'
+import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { InsufficientBalanceDialog } from '@/components/shared/insufficient-balance-dialog'
+import { RecordButton } from '@/components/shared/recorder'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -21,8 +14,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { InsufficientBalanceDialog } from '@/components/ui/insufficient-balance-dialog'
-import { RecordButton } from '@/components/ui/recorder'
 import { Spinner } from '@/components/ui/spinner'
 import { ErrorCodes, SpeakingSessionType, formatCountdown } from '@/constants'
 import { useNavigate, useRecorder, useRecordingCountdown } from '@/hooks'
@@ -524,50 +515,28 @@ export default function MockTestRoom() {
         onClose={() => setShowBalanceDialog(false)}
       />
 
-      <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('exit_dialog_title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('exit_dialog_desc')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('exit_dialog_cancel')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => navigate(route.mockTest)}>
-              {t('exit_dialog_confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={showExitDialog}
+        onOpenChange={setShowExitDialog}
+        title={t('exit_dialog_title')}
+        description={t('exit_dialog_desc')}
+        cancelLabel={t('exit_dialog_cancel')}
+        confirmLabel={t('exit_dialog_confirm')}
+        onConfirm={() => navigate(route.mockTest)}
+      />
 
-      <AlertDialog
+      <ConfirmDialog
         open={failedAudioBlob !== null}
         onOpenChange={(open) => {
           if (!open) setFailedAudioBlob(null)
         }}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('submit_failed_title')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('submit_failed_desc')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel
-              onClick={() => {
-                setFailedAudioBlob(null)
-              }}
-            >
-              {t('re_record')}
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={handleResubmit}>
-              {t('retry_submit')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={t('submit_failed_title')}
+        description={t('submit_failed_desc')}
+        cancelLabel={t('re_record')}
+        confirmLabel={t('retry_submit')}
+        onCancel={() => setFailedAudioBlob(null)}
+        onConfirm={handleResubmit}
+      />
 
       <Container>
         {state !== 'done' && (

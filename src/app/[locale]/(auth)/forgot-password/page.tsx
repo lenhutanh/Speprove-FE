@@ -1,8 +1,7 @@
 'use client'
 
-import { Col, InputField, Row } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import Button from '@/components/form/button'
+import { Form, FormInput } from '@/components/form'
+import { Button } from '@/components/ui/button'
 import { VERIFY_TARGET } from '@/constants'
 import { useNavigate } from '@/hooks'
 import { useForgotPasswordMutation } from '@/queries'
@@ -10,7 +9,9 @@ import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { ForgotPasswordType } from '@/types'
 import { forgotPasswordSchema } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 export default function ForgotPasswordPage() {
@@ -20,9 +21,12 @@ export default function ForgotPasswordPage() {
   const { withLoading } = useAppLoadingStore()
   const navigate = useNavigate()
 
-  const defaultValues: ForgotPasswordType = {
-    email: '',
-  }
+  const form = useForm<ForgotPasswordType>({
+    resolver: zodResolver(forgotPasswordSchema),
+    defaultValues: {
+      email: '',
+    },
+  })
 
   const onSubmit = async (values: ForgotPasswordType) => {
     await withLoading(
@@ -47,39 +51,27 @@ export default function ForgotPasswordPage() {
           {t('description')}
         </span>
       </div>
-      <BaseForm
-        onSubmit={onSubmit}
-        defaultValues={defaultValues}
-        schema={forgotPasswordSchema}
-      >
-        {(form) => (
-          <>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('email')}
-                  name='email'
-                  placeholder={common('email_placeholder')}
-                  type='text'
-                  required
-                />
-              </Col>
-            </Row>
-            <Button type='submit' className={'mb-4 w-full'}>
-              {common('send')}
-            </Button>
-            <Button
-              type='button'
-              variant={'secondary'}
-              className={'w-full'}
-              onClick={() => navigate(route.login)}
-            >
-              {common('back_to_login')}
-            </Button>
-          </>
-        )}
-      </BaseForm>
+      <Form form={form} onSubmit={onSubmit}>
+        <FormInput
+          control={form.control}
+          label={common('email')}
+          name='email'
+          placeholder={common('email_placeholder')}
+          type='email'
+          required
+        />
+        <Button type='submit' className='w-full'>
+          {common('send')}
+        </Button>
+        <Button
+          type='button'
+          variant='secondary'
+          className='w-full'
+          onClick={() => navigate(route.login)}
+        >
+          {common('back_to_login')}
+        </Button>
+      </Form>
     </>
   )
 }

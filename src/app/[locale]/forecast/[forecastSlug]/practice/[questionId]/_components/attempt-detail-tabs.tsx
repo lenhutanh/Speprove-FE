@@ -1,9 +1,11 @@
 'use client'
 
-import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
+import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
+import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { BAND_SCORE_TEXT_VARIANTS } from '@/constants'
-import { cn, getBandScoreMeta } from '@/lib'
+import { getBandScoreMeta } from '@/lib'
 import { AttemptDetail } from '@/types'
+import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { PronunciationPopover } from './attempt-detail-popovers'
@@ -177,13 +179,6 @@ export function AttemptDetailTabs({ detail }: { detail: AttemptDetail }) {
       </ScrollableTabsList>
 
       <div>
-        {/* {activeTab === 'fluency' && (
-          <AttemptFluencySummary
-            fluencyMetrics={detail.fluencyMetrics}
-            pauses={pauseIssues}
-          />
-        )} */}
-
         <div className='border-border border-t p-4'>
           <div className='mb-2 flex flex-wrap items-center justify-between gap-2'>
             <p className='text-muted-foreground text-xs font-medium tracking-wide uppercase'>

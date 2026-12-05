@@ -1,6 +1,6 @@
 'use client'
 
-import { AppPagination } from '@/components/pagination'
+import { AppPagination } from '@/components/shared/pagination'
 import {
   Empty,
   EmptyHeader,

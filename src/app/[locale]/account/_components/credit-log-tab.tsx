@@ -1,6 +1,7 @@
 'use client'
 
-import { AppPagination } from '@/components/pagination'
+import { AppPagination } from '@/components/shared/pagination'
+import SearchInput from '@/components/shared/search-input'
 import { Button } from '@/components/ui/button'
 import {
   Empty,
@@ -9,7 +10,6 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import SearchInput from '@/components/ui/search-input'
 import {
   Select,
   SelectContent,
@@ -19,9 +19,9 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useQueryParams } from '@/hooks'
-import { cn } from '@/lib/utils'
 import { useCreditLogListQuery } from '@/queries'
 import { CreditLogQueryParams } from '@/types'
+import { cn } from 'cn'
 import { format } from 'date-fns'
 import {
   ArrowDownRight,

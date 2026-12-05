@@ -32,6 +32,28 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    files: [
+      'src/components/**/*.{ts,tsx}',
+      'src/lib/**/*.{ts,tsx}',
+      'src/utils/**/*.{ts,tsx}',
+      'src/hooks/**/*.{ts,tsx}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/features/*', '@/features/**'],
+              message:
+                'Shared layers (components, lib, utils, hooks) must not import from feature slices.',
+            },
+          ],
+        },
+      ],
+    },
+  },
 
   globalIgnores([
     '.next/**',

@@ -103,22 +103,21 @@ _Unified review interface for both practice attempts and mock test responses, br
 ### Data Flow Pattern
 
 ```
-api-config.ts ──> *.api-request.ts ──> *.query.ts ──> Component
+*.api-request.ts ──> *.query.ts ──> Component
 ```
 
-- **API Endpoints**: Defined statically in `src/constants/api-config.ts`.
-- **Request Wrappers**: Modular request functions in `src/api-requests/<domain>.api-request.ts` using the customized `http` utility.
+- **Request Wrappers**: Modular request functions in `src/api-requests/<domain>.api-request.ts` using `apiClient`.
 - **React Query Hooks**: Encapsulated into queries/mutations in `src/queries/<domain>.query.ts`.
 - **Components**: Consume these custom query hooks, maintaining clean separation of concerns.
 
 ### State Management
 
 - **Server State**: Managed via **TanStack React Query** for automatic caching, revalidation, and state synchronization.
-- **Client State**: Global UI/app state managed via **Zustand** stores (`auth`, `app-loading`, `app-preference`).
+- **Client State**: Global UI/app state managed via **Zustand** stores (`app-loading`, `app-preference`).
 
 ### HTTP Layer
 
-Centralized Native Fetch wrapper (`src/utils/http.util.ts`) with:
+Centralized Native Fetch wrapper (`src/lib/api-client.ts`) with:
 
 - **Automatic Credentials**: Automatic session credentials sharing (`credentials: 'include'`).
 - **Token Refresh Queue**: Intercepts 401 errors to refresh access tokens, using promise caching to avoid parallel refresh race conditions.
@@ -129,7 +128,7 @@ Centralized Native Fetch wrapper (`src/utils/http.util.ts`) with:
 
 Guarded by `src/proxy.ts` (Next.js middleware adapter):
 
-- **Protected Paths**: `/account/*`, `/payment/*` (redirects unauthorized users to `/login`).
+- **Protected Paths**: `/account/*`, `/payment/*`, `/mock-test/<id>`, `/voice-rooms/<id>` (redirects unauthorized users to `/login`).
 - **Auth Paths**: `/login`, `/register`, `/forgot-password`, `/verify-otp`, `/reset-password` (redirects logged-in users back to the homepage `/`).
 
 ---
@@ -139,7 +138,7 @@ Guarded by `src/proxy.ts` (Next.js middleware adapter):
 ### Prerequisites
 
 - Node.js 24 (see `.nvmrc`)
-- pnpm 10+
+- pnpm 12 (see `packageManager` in `package.json`)
 
 ### Installation
 
@@ -158,11 +157,11 @@ cp .env.example .env
 ```
 
 Ensure all required environment variables are filled in.
-_Note: Environment variables are validated on startup via Zod in `src/envConfig.ts`._
+_Note: Environment variables are validated on startup via Zod in `src/config/env.ts`._
 
 ### Development
 
-Start the local development server with Turbopack enabled:
+Start the local development server (webpack):
 
 ```bash
 pnpm dev
@@ -192,14 +191,15 @@ docker compose -f docker-compose.dev.yaml up -d --build
 
 ## Scripts
 
-| Command           | Description                                                    |
-| :---------------- | :------------------------------------------------------------- |
-| `pnpm dev`        | Start development server using Next.js Turbopack at port 3000. |
-| `pnpm build`      | Compile the production-ready standalone build output.          |
-| `pnpm start`      | Run the compiled production build locally.                     |
-| `pnpm lint`       | Analyze source files for ESLint errors.                        |
-| `pnpm format`     | Auto-format codebase using Prettier.                           |
-| `pnpm type-check` | Perform strict TypeScript type checking (`tsc --noEmit`).      |
+| Command           | Description                           |
+| :---------------- | :------------------------------------ |
+| `pnpm dev`        | Development server (webpack) on 3000. |
+| `pnpm build`      | Production standalone build.          |
+| `pnpm start`      | Run the production build.             |
+| `pnpm lint`       | ESLint.                               |
+| `pnpm format`     | Prettier.                             |
+| `pnpm type-check` | Route types and `tsc --noEmit`.       |
+| `pnpm test:run`   | Vitest, one run.                      |
 
 ---
 
@@ -207,32 +207,28 @@ docker compose -f docker-compose.dev.yaml up -d --build
 
 ```bash
 src/
-├── api-requests/          # Domain-based API request wrappers
-├── app/                   # Next.js App Router root
-│   └── [locale]/          # Route-level internationalization wrapper
-│       ├── (auth)/        # Auth group routes (login, register, OTP)
-│       ├── (home)/        # Main dashboard and homepage layout
-│       ├── account/       # User profile details and settings tabs
-│       ├── forecast/      # Forecast lists and topic question pages
-│       ├── mock-test/     # Part-based and Full IELTS Mock testing
-│       └── payment/       # Premium packages & checkout logs
-├── assets/                # Static local media imports and styles
-├── components/            # Reusable UI & Layout code
-│   ├── form/              # Standardized validation form field controls
-│   ├── layout/            # Layout systems (Container wrapper)
-│   └── ui/                # Base Shadcn/Radix components (Button, Dialog, AudioPlayer)
-├── constants/             # API routing names, local storage keys, configurations
-├── hooks/                 # Custom shared React Hooks (countdown, recorders, parameters)
-├── i18n/                  # Localization settings and routing configurations
-├── lib/                   # Preconfigured utilities (cn helper, tailwind utilities)
-├── logger/                # Application-level logs configuration
-├── messages/              # Translation localization dictionaries (en.json, vi.json)
-├── queries/               # React Query queries & mutations hooks definitions
-├── routes/                # Client route configuration dictionary
-├── store/                 # Global Zustand state management stores
-├── types/                 # Application TypeScript type definitions
-├── utils/                 # Static helpers (HTTP client, audio processing utility wrappers)
-├── validations/           # Zod validation schemas for forms and state checks
-├── envConfig.ts           # Zod-validated environment configurations loader
-└── proxy.ts               # Custom locale-aware authentication route-guard middleware
+├── api-requests/          # Request functions per domain (use apiClient)
+├── app/                   # App Router: root layout, SEO files, api/health
+│   └── [locale]/          # (auth), (home), account, auth, forecast, mock-test, payment, voice-rooms
+├── assets/                # Images imported in code
+├── components/
+│   ├── form/              # Field + React Hook Form wrappers
+│   ├── layout/            # Header, footer, container, breadcrumb
+│   ├── providers/         # Root client providers
+│   ├── shared/            # App-level shared components
+│   └── ui/                # shadcn/ui primitives
+├── config/                # env.ts (Zod-validated environment)
+├── constants/             # Constants, error codes, socket events
+├── hooks/                 # Shared React hooks
+├── i18n/                  # next-intl routing and navigation
+├── lib/                   # apiClient, ApiError, logger, auth events
+├── messages/              # vi.json
+├── queries/               # React Query hooks and key factories
+├── routes/                # Route path definitions
+├── store/                 # Zustand stores
+├── testing/               # Vitest setup and MSW server
+├── types/                 # TypeScript types
+├── utils/                 # Pure helpers
+├── validations/           # Zod schemas
+└── proxy.ts               # Locale middleware and route guard
 ```

@@ -1,6 +1,6 @@
 'use client'
 
-import { cn } from '@/lib'
+import { cn } from 'cn'
 
 export type ContainerSize =
   'default' | 'narrow' | 'medium' | 'small' | 'form' | 'full'

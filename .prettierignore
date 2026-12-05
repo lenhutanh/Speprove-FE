@@ -1,4 +1,5 @@
 /node_modules
 /.next
 /coverage
+pnpm-lock.yaml
 src/messages/vi.d.json.ts

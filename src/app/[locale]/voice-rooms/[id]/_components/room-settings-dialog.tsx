@@ -1,6 +1,6 @@
 'use client'
 
-import { BaseForm } from '@/components/form/base-form'
+import { Form } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -14,7 +14,9 @@ import { useUpdateVoiceRoomMutation } from '@/queries/voice-room.query'
 import { useAppLoadingStore } from '@/store'
 import { VoiceRoomItem } from '@/types'
 import { roomSettingsFormSchema, RoomSettingsFormValues } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
 import React, { useMemo } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { AdvancedSettingsTab } from './room-settings/advanced-settings-tab'
 import { GeneralSettingsTab } from './room-settings/general-settings-tab'
@@ -50,6 +52,16 @@ export const RoomSettingsDialog: React.FC<RoomSettingsDialogProps> = ({
     }
   }, [room])
 
+  const form = useForm({
+    resolver: zodResolver(roomSettingsFormSchema),
+    defaultValues,
+  })
+
+  const isPrivate = useWatch({ control: form.control, name: 'isPrivate' })
+  const isWelcomeEnabled = useWatch({
+    control: form.control,
+    name: 'isWelcomeEnabled',
+  })
   const participantOptions = useMemo(() => {
     return VOICE_ROOM_PARTICIPANT_OPTIONS.map((opt) => {
       const isDisabled = opt.value < currentParticipantCount
@@ -108,63 +120,48 @@ export const RoomSettingsDialog: React.FC<RoomSettingsDialogProps> = ({
           </DialogTitle>
         </DialogHeader>
 
-        <BaseForm<RoomSettingsFormValues>
-          schema={roomSettingsFormSchema}
-          defaultValues={defaultValues}
-          onSubmit={handleSubmit}
-        >
-          {({ control, watch, setValue }) => {
-            const isPrivate = watch('isPrivate')
-            const isWelcomeEnabled = watch('isWelcomeEnabled')
-
-            return (
-              <div className='flex flex-col overflow-hidden'>
-                <Tabs defaultValue='general' className='flex flex-col'>
-                  <div className='px-6 pt-3'>
-                    <TabsList className='grid w-full grid-cols-2'>
-                      <TabsTrigger value='general'>Cài đặt chung</TabsTrigger>
-                      <TabsTrigger value='advanced'>Nâng cao</TabsTrigger>
-                    </TabsList>
-                  </div>
-
-                  <div className='max-h-[calc(90vh-170px)] overflow-y-auto px-6 py-4'>
-                    <TabsContent value='general' className='mt-0'>
-                      <GeneralSettingsTab
-                        control={control}
-                        isPrivate={isPrivate}
-                        setValue={setValue}
-                        participantOptions={participantOptions}
-                      />
-                    </TabsContent>
-
-                    <TabsContent value='advanced' className='mt-0'>
-                      <AdvancedSettingsTab
-                        control={control}
-                        isWelcomeEnabled={isWelcomeEnabled}
-                        setValue={setValue}
-                      />
-                    </TabsContent>
-                  </div>
-                </Tabs>
-
-                <div className='bg-muted/20 flex justify-end gap-2.5 border-t px-6 py-3.5'>
-                  <Button
-                    type='button'
-                    variant='outline'
-                    size='sm'
-                    onClick={() => onOpenChange(false)}
-                    disabled={isPending}
-                  >
-                    Hủy
-                  </Button>
-                  <Button type='submit' size='sm' disabled={isPending}>
-                    Lưu thay đổi
-                  </Button>
-                </div>
+        <Form form={form} onSubmit={handleSubmit} className='space-y-0'>
+          <div className='flex flex-col overflow-hidden'>
+            <Tabs defaultValue='general' className='flex flex-col'>
+              <div className='px-6 pt-3'>
+                <TabsList className='grid w-full grid-cols-2'>
+                  <TabsTrigger value='general'>Cài đặt chung</TabsTrigger>
+                  <TabsTrigger value='advanced'>Nâng cao</TabsTrigger>
+                </TabsList>
               </div>
-            )
-          }}
-        </BaseForm>
+
+              <div className='max-h-[calc(90vh-170px)] overflow-y-auto px-6 py-4'>
+                <TabsContent value='general' className='mt-0'>
+                  <GeneralSettingsTab
+                    isPrivate={Boolean(isPrivate)}
+                    participantOptions={participantOptions}
+                  />
+                </TabsContent>
+
+                <TabsContent value='advanced' className='mt-0'>
+                  <AdvancedSettingsTab
+                    isWelcomeEnabled={Boolean(isWelcomeEnabled)}
+                  />
+                </TabsContent>
+              </div>
+            </Tabs>
+
+            <div className='bg-muted/20 flex justify-end gap-2.5 border-t px-6 py-3.5'>
+              <Button
+                type='button'
+                variant='outline'
+                size='sm'
+                onClick={() => onOpenChange(false)}
+                disabled={isPending}
+              >
+                Hủy
+              </Button>
+              <Button type='submit' size='sm' disabled={isPending}>
+                Lưu thay đổi
+              </Button>
+            </div>
+          </div>
+        </Form>
       </DialogContent>
     </Dialog>
   )

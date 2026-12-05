@@ -2,6 +2,7 @@
 
 import { logo } from '@/assets'
 import { Container } from '@/components/layout'
+import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -20,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { SpeakingSessionType } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'

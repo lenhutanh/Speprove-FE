@@ -1,8 +1,9 @@
 'use client'
 
 import { BAND_SCORE_TEXT_VARIANTS } from '@/constants'
-import { cn, getBandScoreMeta } from '@/lib'
+import { getBandScoreMeta } from '@/lib'
 import { SpeakingSessionResponseDto, VoiceType } from '@/types'
+import { cn } from 'cn'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
 import { Calendar, ListTodo, User } from 'lucide-react'

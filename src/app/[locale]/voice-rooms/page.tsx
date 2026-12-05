@@ -1,10 +1,10 @@
 'use client'
 
-import { AppPagination } from '@/components/pagination'
 import { useSocket } from '@/components/providers/socket-provider'
+import { AppPagination } from '@/components/shared/pagination'
+import SearchInput from '@/components/shared/search-input'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import SearchInput from '@/components/ui/search-input'
 import {
   Select,
   SelectContent,

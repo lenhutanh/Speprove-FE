@@ -1,8 +1,8 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import { AttemptWordAssessment } from '@/types'
-import * as RadixPopover from '@radix-ui/react-popover'
+import { cn } from 'cn'
+import { Popover as RadixPopover } from 'radix-ui'
 import { useState } from 'react'
 import { FluencyPopover, RangeIssuePopover } from './attempt-detail-popovers'
 import { PauseIssue, RangeIssue } from './attempt-detail-types'

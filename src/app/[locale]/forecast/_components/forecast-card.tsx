@@ -1,9 +1,9 @@
 'use client'
 import { forecastThumbnail } from '@/assets'
 import { Link } from '@/i18n/navigation'
-import { cn } from '@/lib/utils'
 import route from '@/routes'
 import { ForecastType } from '@/types'
+import { cn } from 'cn'
 import Image from 'next/image'
 
 export default function ForecastCard({ forecast }: { forecast: ForecastType }) {

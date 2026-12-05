@@ -1,8 +1,12 @@
 'use client'
-import { Col, Row } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import Button from '@/components/form/button'
-import OtpField from '@/components/form/otp-input'
+import { Form } from '@/components/form'
+import { Button } from '@/components/ui/button'
+import { Field, FieldError } from '@/components/ui/field'
+import {
+  InputOTP,
+  InputOTPGroup,
+  InputOTPSlot,
+} from '@/components/ui/input-otp'
 import { VERIFY_TARGET } from '@/constants'
 import { useNavigate } from '@/hooks'
 import {
@@ -13,9 +17,12 @@ import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { VerifyOtpBodyType } from '@/types'
 import { verifyOtpSchema } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
+import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 export default function VerifyOtpPage() {
@@ -36,10 +43,13 @@ export default function VerifyOtpPage() {
     }
   }, [email, target])
 
-  const defaultValues: VerifyOtpBodyType = {
-    email: email ?? '',
-    otp: '',
-  }
+  const form = useForm<VerifyOtpBodyType>({
+    resolver: zodResolver(verifyOtpSchema),
+    defaultValues: {
+      email: email ?? '',
+      otp: '',
+    },
+  })
 
   const onSubmit = async (values: VerifyOtpBodyType) => {
     switch (target) {
@@ -85,29 +95,44 @@ export default function VerifyOtpPage() {
           {t('description')}
         </span>
       </div>
-      <BaseForm
-        onSubmit={onSubmit}
-        defaultValues={defaultValues}
-        schema={verifyOtpSchema}
-      >
-        {(form) => (
-          <>
-            <Row className='mb-5'>
-              <Col>
-                <OtpField
-                  control={form.control}
-                  name='otp'
-                  required
-                  className='w-full'
-                />
-              </Col>
-            </Row>
-            <Button type='submit' className={'w-full'}>
-              {common('verify')}
-            </Button>
-          </>
-        )}
-      </BaseForm>
+      <Form form={form} onSubmit={onSubmit}>
+        <Controller
+          control={form.control}
+          name='otp'
+          render={({ field, fieldState }) => (
+            <Field
+              data-invalid={Boolean(fieldState.error)}
+              className='mb-5 items-center'
+            >
+              <InputOTP
+                maxLength={6}
+                pattern={REGEXP_ONLY_DIGITS}
+                value={field.value}
+                onChange={field.onChange}
+                containerClassName='w-full justify-center'
+              >
+                <InputOTPGroup className='w-full justify-center gap-x-2'>
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <InputOTPSlot
+                      className='data-[active=true]:ring-green-primary h-12 w-12 rounded-md border-l text-xl font-semibold data-[active=true]:border-none'
+                      key={i}
+                      index={i}
+                    />
+                  ))}
+                </InputOTPGroup>
+              </InputOTP>
+              {fieldState.error?.message && (
+                <FieldError className='text-center'>
+                  {String(fieldState.error.message)}
+                </FieldError>
+              )}
+            </Field>
+          )}
+        />
+        <Button type='submit' className='w-full'>
+          {common('verify')}
+        </Button>
+      </Form>
       <div className='text-center text-sm'>
         <span>{t('didnt_receive_code')} </span>
         <Button

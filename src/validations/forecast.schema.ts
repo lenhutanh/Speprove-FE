@@ -8,12 +8,4 @@ export const forecastDetailQuerySchema = baseQuerySchema
   })
   .merge(paginationSchema)
 
-export const forecastListQuerySchema = baseQuerySchema.extend({
-  year: z.coerce
-    .number()
-    .int()
-    .min(2025)
-    .max(new Date().getFullYear() + 1)
-    .optional(),
-  quarter: z.coerce.number().int().min(1).max(3).optional(),
-})
+export const forecastListQuerySchema = baseQuerySchema

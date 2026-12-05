@@ -1,16 +1,16 @@
 'use client'
 
 import { Container } from '@/components/layout'
-import { AppPagination } from '@/components/pagination'
+import { AppPagination } from '@/components/shared/pagination'
 import ForecastList from './_components/forecast-list'
 
+import SearchInput from '@/components/shared/search-input'
 import {
   Empty,
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty'
-import SearchInput from '@/components/ui/search-input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useValidatedSearchParams } from '@/hooks'
 import { useForecastListQuery } from '@/queries'
@@ -22,10 +22,10 @@ import { useTranslations } from 'next-intl'
 export default function ForecastPage() {
   const t = useTranslations('forecast')
   const {
-    params: { limit, page, quarter, year, search, sortOrder },
+    params: { limit, page, search, sortOrder },
   } = useValidatedSearchParams(forecastListQuerySchema)
   const forecastListQuery = useForecastListQuery({
-    params: { limit, page, quarter, year, search, sortOrder },
+    params: { limit, page, search, sortOrder },
     enabled: true,
     placeholderData: keepPreviousData,
   })
@@ -36,8 +36,6 @@ export default function ForecastPage() {
     <Container contentClassName='space-y-6'>
       <div className='flex gap-4'>
         <SearchInput className='w-full sm:w-xs' />
-        {/* <SelectInput paramKey='quarter' options={QUARTER_OPTIONS} placeholder='Chọn quý...' />
-          <SelectInput paramKey='year' options={generateYearOptions(2025)} placeholder='Chọn năm...' /> */}
       </div>
       {isLoading ? (
         <ForecastListSkeleton />

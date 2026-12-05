@@ -1,6 +1,7 @@
 'use client'
 
 import { Container } from '@/components/layout'
+import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import {
   Accordion,
   AccordionContent,
@@ -8,11 +9,12 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
-import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
+import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { BAND_SCORE_TEXT_VARIANTS } from '@/constants'
 import { Link } from '@/i18n/navigation'
-import { cn, getBandScoreMeta } from '@/lib'
+import { getBandScoreMeta } from '@/lib'
 import route from '@/routes'
+import { cn } from 'cn'
 import {
   Award,
   CalendarDays,

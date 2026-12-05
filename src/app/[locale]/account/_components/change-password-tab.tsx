@@ -1,13 +1,19 @@
-import { Col, InputField, Row } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import Button from '@/components/form/button'
+import { Form, FormPasswordInput } from '@/components/form'
+import { Button } from '@/components/ui/button'
 import { useChangePasswordMutation, useLogoutMutation } from '@/queries'
 import { useAppLoadingStore } from '@/store'
 import { ChangePasswordType } from '@/types'
 import { changePasswordSchema } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
-import { UseFormReturn } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+
+const defaultValues: ChangePasswordType = {
+  currentPassword: '',
+  newPassword: '',
+  confirmPassword: '',
+}
 
 export default function ChangePasswordTab() {
   const common = useTranslations('common')
@@ -15,16 +21,12 @@ export default function ChangePasswordTab() {
   const { withLoading } = useAppLoadingStore()
   const { mutate } = useLogoutMutation()
 
-  const defaultValues: ChangePasswordType = {
-    currentPassword: '',
-    newPassword: '',
-    confirmPassword: '',
-  }
+  const form = useForm<ChangePasswordType>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues,
+  })
 
-  const onSubmit = async (
-    values: ChangePasswordType,
-    form: UseFormReturn<ChangePasswordType>,
-  ) => {
+  const onSubmit = async (values: ChangePasswordType) => {
     await withLoading(
       changePasswordMutation.mutateAsync(values, {
         onSuccess: (res) => {
@@ -42,55 +44,32 @@ export default function ChangePasswordTab() {
 
   return (
     <div className='mx-auto w-full max-w-md'>
-      <BaseForm
-        onSubmit={onSubmit}
-        defaultValues={defaultValues}
-        schema={changePasswordSchema}
-      >
-        {(form) => (
-          <>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('current_password')}
-                  name='currentPassword'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('new_password')}
-                  name='newPassword'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('confirm_password')}
-                  name='confirmPassword'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Button type='submit' className={'w-full'} size={'lg'}>
-              {common('save')}
-            </Button>
-          </>
-        )}
-      </BaseForm>
+      <Form form={form} onSubmit={onSubmit}>
+        <FormPasswordInput
+          control={form.control}
+          label={common('current_password')}
+          name='currentPassword'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <FormPasswordInput
+          control={form.control}
+          label={common('new_password')}
+          name='newPassword'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <FormPasswordInput
+          control={form.control}
+          label={common('confirm_password')}
+          name='confirmPassword'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <Button type='submit' className='w-full' size='lg'>
+          {common('save')}
+        </Button>
+      </Form>
     </div>
   )
 }

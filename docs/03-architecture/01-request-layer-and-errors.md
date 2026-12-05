@@ -23,7 +23,7 @@ flowchart TD
 
 - Fields: `status: number`, `errorCode?: string`, `message: string`, `errors?: Record<string, string>`.
 - Type guard: `isApiError(error)`.
-- `http.util.ts` always throws `ApiError` on non-2xx responses, timeouts (`408`, `ErrorCodes.SERVICE_TIMEOUT`), and network failures (`0`).
+- `apiClient` always throws `ApiError` on non-2xx responses, timeouts (`408`, `ErrorCodes.SERVICE_TIMEOUT`), and network failures (`0`).
 
 ### 1.2. Request Client Rules (`src/lib/api-client.ts`)
 

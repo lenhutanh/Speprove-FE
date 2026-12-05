@@ -30,36 +30,33 @@ The project follows the Next.js App Router layout with a modular structure:
 
 ```text
 speprove-fe/
-├── public/                 # Static assets (images, fonts, ...)
-├── src/                    # Application source
-│   ├── api-requests/       # API call functions (built on the http wrapper)
-│   ├── app/                # Next.js App Router (pages and layouts)
-│   │   ├── [locale]/       # All routes live under the locale segment
-│   │   │   ├── (auth)/     # Auth route group (login, register, ...)
-│   │   │   ├── (home)/     # Home route group
-│   │   │   ├── account/    # Profile, history, settings
-│   │   │   ├── forecast/   # Forecasts and question practice
-│   │   │   ├── mock-test/  # Mock tests
-│   │   │   ├── payment/    # Payments
-│   │   │   └── voice-rooms/ # Group speaking rooms
-│   │   ├── globals.css     # Global CSS
-│   │   └── layout.tsx      # Root layout
-│   ├── assets/             # Images, icons and CSS imported in code
-│   ├── components/         # Shared UI components (Button, Input, ...)
-│   ├── constants/          # Constants, API config, static settings
-│   ├── hooks/              # Custom React hooks
-│   ├── i18n/               # next-intl routing and navigation helpers
-│   ├── lib/                # Preconfigured third-party utilities
-│   ├── messages/           # Translation messages
-│   ├── queries/            # React Query hooks (useQuery, useMutation)
-│   ├── routes/             # Route path definitions
-│   ├── store/              # Zustand stores (global state)
-│   ├── types/              # TypeScript interfaces and types
-│   ├── utils/              # Helper functions
-│   ├── validations/        # Zod schemas for form validation
-│   ├── envConfig.ts        # Env variable config and validation
-│   └── proxy.ts            # Next.js proxy: i18n middleware + auth route guard
-├── .husky/                 # Git hooks (pre-commit)
+├── public/                 # Static assets
+├── src/
+│   ├── api-requests/          # Request functions per domain (use apiClient)
+│   ├── app/                   # App Router: root layout, SEO files, api/health
+│   │   └── [locale]/          # (auth), (home), account, auth, forecast, mock-test, payment, voice-rooms
+│   ├── assets/                # Images imported in code
+│   ├── components/
+│   │   ├── form/              # Field + React Hook Form wrappers
+│   │   ├── layout/            # Header, footer, container, breadcrumb
+│   │   ├── providers/         # Root client providers
+│   │   ├── shared/            # App-level shared components
+│   │   └── ui/                # shadcn/ui primitives
+│   ├── config/                # env.ts (Zod-validated environment)
+│   ├── constants/             # Constants, error codes, socket events
+│   ├── hooks/                 # Shared React hooks
+│   ├── i18n/                  # next-intl routing and navigation
+│   ├── lib/                   # apiClient, ApiError, logger, auth events
+│   ├── messages/              # vi.json
+│   ├── queries/               # React Query hooks and key factories
+│   ├── routes/                # Route path definitions
+│   ├── store/                 # Zustand stores
+│   ├── testing/               # Vitest setup and MSW server
+│   ├── types/                 # TypeScript types
+│   ├── utils/                 # Pure helpers
+│   ├── validations/           # Zod schemas
+│   └── proxy.ts               # Locale middleware and route guard
+├── .husky/                 # Git hooks (pre-commit, commit-msg)
 ├── .env, .env.example      # Environment variables
 ├── package.json            # Dependencies and scripts
 ├── next.config.ts          # Next.js config
@@ -74,6 +71,7 @@ speprove-fe/
 - `pnpm lint`: check the code with ESLint.
 - `pnpm format`: format the code with Prettier.
 - `pnpm type-check`: check TypeScript errors without building.
+- `pnpm test:run`: run the tests once.
 
 ## 💡 Basic flow
 

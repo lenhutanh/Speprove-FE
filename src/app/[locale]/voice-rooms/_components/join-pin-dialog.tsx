@@ -1,7 +1,6 @@
 'use client'
 
-import { BaseForm } from '@/components/form/base-form'
-import PasswordField from '@/components/form/password-field'
+import { Form, FormPasswordInput } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -11,8 +10,9 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { VoiceRoomItem } from '@/types'
-
+import { zodResolver } from '@hookform/resolvers/zod'
 import React from 'react'
+import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 interface JoinPinDialogProps {
@@ -39,9 +39,12 @@ export const JoinPinDialog: React.FC<JoinPinDialogProps> = ({
   onSubmitPin,
   isPending = false,
 }) => {
-  const defaultValues: JoinPinFormValues = {
-    pinCode: '',
-  }
+  const form = useForm<JoinPinFormValues>({
+    resolver: zodResolver(joinPinSchema),
+    defaultValues: {
+      pinCode: '',
+    },
+  })
 
   const handleSubmit = async (values: JoinPinFormValues) => {
     await onSubmitPin(values.pinCode)
@@ -61,38 +64,33 @@ export const JoinPinDialog: React.FC<JoinPinDialogProps> = ({
           </DialogDescription>
         </DialogHeader>
 
-        <BaseForm<JoinPinFormValues>
-          schema={joinPinSchema}
-          defaultValues={defaultValues}
+        <Form
+          form={form}
           onSubmit={handleSubmit}
           className='space-y-4 bg-transparent pt-2'
         >
-          {({ control }) => (
-            <>
-              <PasswordField
-                control={control}
-                name='pinCode'
-                label='Mã PIN phòng'
-                placeholder='VD: 123456'
-                required
-              />
+          <FormPasswordInput
+            control={form.control}
+            name='pinCode'
+            label='Mã PIN phòng'
+            placeholder='VD: 123456'
+            required
+          />
 
-              <div className='flex justify-end gap-2 pt-2'>
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => onOpenChange(false)}
-                  disabled={isPending}
-                >
-                  Hủy
-                </Button>
-                <Button type='submit' disabled={isPending}>
-                  {isPending ? 'Đang vào...' : 'Vào phòng'}
-                </Button>
-              </div>
-            </>
-          )}
-        </BaseForm>
+          <div className='flex justify-end gap-2 pt-2'>
+            <Button
+              type='button'
+              variant='outline'
+              onClick={() => onOpenChange(false)}
+              disabled={isPending}
+            >
+              Hủy
+            </Button>
+            <Button type='submit' disabled={isPending}>
+              {isPending ? 'Đang vào...' : 'Vào phòng'}
+            </Button>
+          </div>
+        </Form>
       </DialogContent>
     </Dialog>
   )

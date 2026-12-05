@@ -1,8 +1,9 @@
 'use client'
 
-import { ScrollableTabsList, Tabs, TabsTrigger } from '@/components/ui/tabs'
-import { cn } from '@/lib/utils'
+import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
+import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { ForecastQuestionType } from '@/types'
+import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import AIAssistant from './ai-assistant'

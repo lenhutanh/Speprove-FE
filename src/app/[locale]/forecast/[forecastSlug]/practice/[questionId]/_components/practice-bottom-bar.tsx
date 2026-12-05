@@ -1,9 +1,9 @@
 'use client'
 
-import { AudioPlayer } from '@/components/ui/audio-player'
+import { AudioPlayer } from '@/components/shared/audio-player'
+import { InsufficientBalanceDialog } from '@/components/shared/insufficient-balance-dialog'
+import { RecordButton } from '@/components/shared/recorder'
 import { Button } from '@/components/ui/button'
-import { InsufficientBalanceDialog } from '@/components/ui/insufficient-balance-dialog'
-import { RecordButton } from '@/components/ui/recorder'
 import { Spinner } from '@/components/ui/spinner'
 import {
   Tooltip,

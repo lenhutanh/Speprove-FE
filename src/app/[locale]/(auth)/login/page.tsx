@@ -1,8 +1,7 @@
 'use client'
 import { googleIcon } from '@/assets'
-import { Col, InputField, Row } from '@/components/form'
-import { BaseForm } from '@/components/form/base-form'
-import Button from '@/components/form/button'
+import { Form, FormInput, FormPasswordInput } from '@/components/form'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import envConfig from '@/config/env'
 import { ErrorCodes } from '@/constants'
@@ -17,10 +16,12 @@ import {
   storePendingReturnUrl,
 } from '@/utils/safe-redirect.util'
 import { loginSchema } from '@/validations'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
+import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
 const oauthErrorCodes = new Set<string>([
@@ -44,10 +45,13 @@ export default function LoginPage() {
   const returnUrl = searchParams.get('returnUrl')
   const errorCode = searchParams.get('errorCode')
 
-  const defaultValues: LoginBodyType = {
-    email: '',
-    password: '',
-  }
+  const form = useForm<LoginBodyType>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  })
 
   const onSubmit = async (values: LoginBodyType) => {
     return withLoading(
@@ -92,53 +96,34 @@ export default function LoginPage() {
           {t('description')}
         </span>
       </div>
-      <BaseForm
-        onSubmit={onSubmit}
-        defaultValues={defaultValues}
-        schema={loginSchema}
-      >
-        {(form) => (
-          <>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('email')}
-                  name='email'
-                  placeholder={common('email_placeholder')}
-                  type='text'
-                  required
-                />
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                <InputField
-                  control={form.control}
-                  label={common('password')}
-                  name='password'
-                  placeholder={common('password_placeholder')}
-                  type='password'
-                  required
-                />
-              </Col>
-            </Row>
-            <Row>
-              <Col>
-                <Link
-                  href={route.forgotPassword}
-                  className='ml-auto text-sm underline-offset-4 hover:underline'
-                >
-                  {common('forgot_password')}
-                </Link>
-              </Col>
-            </Row>
-            <Button type='submit' className={'w-full'}>
-              {common('login')}
-            </Button>
-          </>
-        )}
-      </BaseForm>
+      <Form form={form} onSubmit={onSubmit}>
+        <FormInput
+          control={form.control}
+          label={common('email')}
+          name='email'
+          placeholder={common('email_placeholder')}
+          type='email'
+          required
+        />
+        <FormPasswordInput
+          control={form.control}
+          label={common('password')}
+          name='password'
+          placeholder={common('password_placeholder')}
+          required
+        />
+        <div className='flex justify-end'>
+          <Link
+            href={route.forgotPassword}
+            className='text-sm underline-offset-4 hover:underline'
+          >
+            {common('forgot_password')}
+          </Link>
+        </div>
+        <Button type='submit' className='w-full'>
+          {common('login')}
+        </Button>
+      </Form>
       <div className='flex items-center gap-2'>
         <Separator className='flex-1' />
         <span className='text-muted-foreground text-sm whitespace-nowrap'>
