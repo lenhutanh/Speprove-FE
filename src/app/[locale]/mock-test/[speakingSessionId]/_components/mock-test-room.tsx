@@ -2,7 +2,6 @@
 
 import { Container } from '@/components/layout'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
-import { InsufficientBalanceDialog } from '@/components/shared/insufficient-balance-dialog'
 import { RecordButton } from '@/components/shared/recorder'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -16,6 +15,7 @@ import {
 } from '@/components/ui/card'
 import { Spinner } from '@/components/ui/spinner'
 import { ErrorCodes, SpeakingSessionType, formatCountdown } from '@/constants'
+import { InsufficientBalanceDialog } from '@/features/billing/components/insufficient-balance-dialog'
 import { useNavigate, useRecorder, useRecordingCountdown } from '@/hooks'
 import { useMockTestSession } from '@/hooks/use-mock-test-session'
 import { Link, usePathname } from '@/i18n/navigation'

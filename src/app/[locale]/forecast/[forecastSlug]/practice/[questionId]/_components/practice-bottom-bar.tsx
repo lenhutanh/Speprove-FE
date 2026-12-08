@@ -1,7 +1,6 @@
 'use client'
 
 import { AudioPlayer } from '@/components/shared/audio-player'
-import { InsufficientBalanceDialog } from '@/components/shared/insufficient-balance-dialog'
 import { RecordButton } from '@/components/shared/recorder'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
@@ -16,6 +15,7 @@ import {
   SPEAKING_SESSION_MODE,
   formatCountdown,
 } from '@/constants'
+import { InsufficientBalanceDialog } from '@/features/billing/components/insufficient-balance-dialog'
 import { useAuth, useRecorder, useRecordingCountdown } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'

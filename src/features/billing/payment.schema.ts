@@ -1,4 +1,4 @@
-import { PAYMENT_METHOD } from '@/constants'
+import { PAYMENT_METHOD } from '@/features/billing/payment.constants'
 import z from 'zod'
 
 export const createPaymentSchema = z.object({

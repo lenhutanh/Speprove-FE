@@ -1,5 +1,6 @@
-import { creditLogApiRequest } from '@/api-requests'
-import { CreditLogQueryParams } from '@/types'
+import creditLogApiRequest from '@/features/billing/credit-log.api'
+import { CreditLogQueryParams } from '@/features/billing/credit-log.type'
+import { creditLogKeys } from '@/queries/query-keys'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
 export const useCreditLogListQuery = (
@@ -7,7 +8,7 @@ export const useCreditLogListQuery = (
   options?: { enabled?: boolean },
 ) => {
   return useQuery({
-    queryKey: ['credit-log-list', params],
+    queryKey: creditLogKeys.list(params),
     queryFn: () => creditLogApiRequest.getList(params),
     placeholderData: keepPreviousData,
     ...options,

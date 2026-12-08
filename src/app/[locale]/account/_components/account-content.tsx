@@ -2,10 +2,10 @@
 
 import { Separator } from '@/components/ui/separator'
 import { AccountTabKey } from '@/constants'
+import CreditLogTab from '@/features/billing/components/credit-log-tab'
 import { useTranslations } from 'next-intl'
 import { getAccountTabs } from './account-sidebar'
 import ChangePasswordTab from './change-password-tab'
-import CreditLogTab from './credit-log-tab'
 import MicSettingTab from './mic-setting-tab'
 import MockTestHistoryTab from './mock-test-history-tab'
 import ProfileTab from './profile-tab'

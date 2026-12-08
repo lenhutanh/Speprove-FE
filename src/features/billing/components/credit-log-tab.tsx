@@ -18,9 +18,9 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useCreditLogListQuery } from '@/features/billing/credit-log.query'
+import { CreditLogQueryParams } from '@/features/billing/credit-log.type'
 import { useQueryParams } from '@/hooks'
-import { useCreditLogListQuery } from '@/queries'
-import { CreditLogQueryParams } from '@/types'
 import { cn } from 'cn'
 import { format } from 'date-fns'
 import {
@@ -58,6 +58,7 @@ export default function CreditLogTab() {
   const limit = 10
   const search = paramsObj.search || undefined
   const refType = paramsObj.refType || undefined
+  const sortOrder = paramsObj.sortOrder === 'asc' ? 'asc' : 'desc'
 
   const {
     data: response,
@@ -69,6 +70,7 @@ export default function CreditLogTab() {
     limit,
     search,
     refType,
+    sortOrder,
   })
 
   const handleFilterChange = (value: string) => {
@@ -112,8 +114,8 @@ export default function CreditLogTab() {
     )
   }
 
-  const listData = response?.data?.data ?? []
-  const pagination = response?.data?.pagination
+  const listData = response?.data ?? []
+  const pagination = response?.meta
 
   const getTransactionIcon = (type: 'plus' | 'minus', rType: string) => {
     if (rType === 'refund') {

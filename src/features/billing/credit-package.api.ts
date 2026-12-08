@@ -1,5 +1,6 @@
+import { CreditPackage } from '@/features/billing/credit-package.type'
 import { apiClient } from '@/lib/api-client'
-import { ApiResponse, CreditPackage } from '@/types'
+import { ApiResponse } from '@/types'
 
 const creditPackageApiRequest = {
   getAll: () =>

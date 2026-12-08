@@ -1,5 +1,6 @@
-import { paymentApiRequest } from '@/api-requests'
-import { CreatePaymentType } from '@/types'
+import paymentApiRequest from '@/features/billing/payment.api'
+import { CreatePaymentType } from '@/features/billing/payment.type'
+import { paymentKeys } from '@/queries/query-keys'
 import { useMutation, useQuery } from '@tanstack/react-query'
 
 export const useCreatePaymentMutation = () => {
@@ -11,10 +12,13 @@ export const useCreatePaymentMutation = () => {
 
 export const usePaymentQuery = (
   id: string,
-  options?: { refetchInterval?: number | false; enabled?: boolean },
+  options?: {
+    enabled?: boolean
+    refetchOnWindowFocus?: boolean
+  },
 ) => {
   return useQuery({
-    queryKey: ['payment', id],
+    queryKey: paymentKeys.detail(id),
     queryFn: () => paymentApiRequest.getById(id),
     ...options,
   })
