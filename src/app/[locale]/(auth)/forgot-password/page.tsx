@@ -8,6 +8,7 @@ import { useForgotPasswordMutation } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { ForgotPasswordType } from '@/types'
+import { saveOtpCooldown } from '@/utils/otp-cooldown.util'
 import { forgotPasswordSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -33,6 +34,13 @@ export default function ForgotPasswordPage() {
       forgotPasswordMutation.mutateAsync(values, {
         onSuccess: async (res) => {
           if (res.success) {
+            if (res.data?.cooldownSeconds) {
+              saveOtpCooldown(
+                VERIFY_TARGET.FORGOT_PASSWORD,
+                values.email,
+                res.data.cooldownSeconds,
+              )
+            }
             toast.success(res.message)
             navigate(
               `${route.verifyOtp}?email=${values.email}&target=${VERIFY_TARGET.FORGOT_PASSWORD}`,

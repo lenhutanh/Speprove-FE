@@ -5,6 +5,7 @@ import {
   ForgotPasswordType,
   LoginBodyType,
   RegisterBodyType,
+  ResendOtpBodyType,
   ResetPasswordType,
   SetPasswordType,
   VerifyOtpBodyType,
@@ -16,6 +17,13 @@ export const useRegisterMutation = () => {
   return useMutation({
     mutationKey: ['register'],
     mutationFn: (body: RegisterBodyType) => authApiRequest.register(body),
+  })
+}
+
+export const useResendOtpMutation = () => {
+  return useMutation({
+    mutationKey: ['resend-otp'],
+    mutationFn: (body: ResendOtpBodyType) => authApiRequest.resendOtp(body),
   })
 }
 

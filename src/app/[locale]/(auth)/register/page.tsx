@@ -10,6 +10,7 @@ import { useRegisterMutation } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { RegisterBodyType } from '@/types'
+import { saveOtpCooldown } from '@/utils/otp-cooldown.util'
 import { registerSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -28,6 +29,7 @@ export default function RegisterPage() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       email: '',
+      fullName: '',
       password: '',
       confirmPassword: '',
     },
@@ -38,6 +40,13 @@ export default function RegisterPage() {
       registerMutation.mutateAsync(values, {
         onSuccess: (res) => {
           if (res.success) {
+            if (res.data?.cooldownSeconds) {
+              saveOtpCooldown(
+                VERIFY_TARGET.REGISTER,
+                values.email,
+                res.data.cooldownSeconds,
+              )
+            }
             toast.success(res.message)
             navigate(
               `${route.verifyOtp}?email=${values.email}&target=${VERIFY_TARGET.REGISTER}`,
@@ -59,6 +68,13 @@ export default function RegisterPage() {
         </span>
       </div>
       <Form form={form} onSubmit={onSubmit}>
+        <FormInput
+          control={form.control}
+          label={common('full_name')}
+          name='fullName'
+          placeholder={common('full_name')}
+          required
+        />
         <FormInput
           control={form.control}
           label={common('email')}

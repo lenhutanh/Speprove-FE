@@ -1,19 +1,22 @@
 'use client'
 
 import envConfig from '@/config/env'
-import { HTTP_STATUS } from '@/constants'
-import { useAuth } from '@/hooks'
+import { HTTP_STATUS, SOCKET_AUTH_EVENTS } from '@/constants'
+import { useAuth, useNavigate } from '@/hooks'
 import { isApiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
 import { useGenerateSocketTicketMutation } from '@/queries'
+import route from '@/routes'
 import React, {
   createContext,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react'
 import { io, Socket } from 'socket.io-client'
+import { toast } from 'sonner'
 
 const SOCKET_RECONNECTION_DELAY_MS = 1_000
 const SOCKET_RECONNECTION_DELAY_MAX_MS = 15_000
@@ -35,8 +38,20 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [socket, setSocket] = useState<Socket | null>(null)
   const [isConnected, setIsConnected] = useState(false)
 
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, clearSession } = useAuth()
+  const navigate = useNavigate(false)
   const { mutateAsync: getSocketTicket } = useGenerateSocketTicketMutation()
+  const onSessionRevokedRef = useRef<() => void>(() => {})
+
+  useEffect(() => {
+    onSessionRevokedRef.current = () => {
+      clearSession()
+      toast.error(
+        'Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.',
+      )
+      navigate(route.login, { replace: true })
+    }
+  }, [clearSession, navigate])
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -75,6 +90,14 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
 
     socketInstance.on('disconnect', () => {
       if (active) setIsConnected(false)
+    })
+
+    socketInstance.on(SOCKET_AUTH_EVENTS.SESSION_REVOKED, () => {
+      if (!active) return
+      active = false
+      setIsConnected(false)
+      socketInstance.disconnect()
+      onSessionRevokedRef.current()
     })
 
     queueMicrotask(() => {
