@@ -37,11 +37,17 @@ export function Form<
     } catch (error) {
       if (isApiError(error)) {
         const fieldErrors = error.errors
+        const registeredFields = new Set(Object.keys(form.getValues()))
+        let hasMatchedFieldError = false
         if (fieldErrors && Object.keys(fieldErrors).length > 0) {
           for (const [key, message] of Object.entries(fieldErrors)) {
-            form.setError(key as Path<TInput>, { type: 'server', message })
+            if (registeredFields.has(key)) {
+              form.setError(key as Path<TInput>, { type: 'server', message })
+              hasMatchedFieldError = true
+            }
           }
-        } else {
+        }
+        if (!hasMatchedFieldError) {
           toast.error(error.message)
         }
         return

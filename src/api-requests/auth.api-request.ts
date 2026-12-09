@@ -4,7 +4,9 @@ import {
   ChangePasswordType,
   ForgotPasswordType,
   LoginBodyType,
+  OtpCooldownResType,
   RegisterBodyType,
+  ResendOtpBodyType,
   ResetPasswordType,
   SetPasswordType,
   VerifyOtpBodyType,
@@ -12,14 +14,22 @@ import {
 
 const authApiRequest = {
   register: (body: RegisterBodyType) =>
-    apiClient.post<ApiResponse<any>>('/v1/auth/register', body),
+    apiClient.post<ApiResponse<OtpCooldownResType>>('/v1/auth/register', body),
+  resendOtp: (body: ResendOtpBodyType) =>
+    apiClient.post<ApiResponse<OtpCooldownResType>>(
+      '/v1/auth/resend-otp',
+      body,
+    ),
   login: (body: LoginBodyType) =>
     apiClient.post<ApiResponse<any>>('/v1/auth/login', body),
   verifyRegister: (body: VerifyOtpBodyType) =>
     apiClient.post<ApiResponse<any>>('/v1/auth/verify-register', body),
   logout: () => apiClient.post<ApiResponse<any>>('/v1/auth/logout'),
   forgotPassword: (body: ForgotPasswordType) =>
-    apiClient.post<ApiResponse<any>>('/v1/auth/forgot-password', body),
+    apiClient.post<ApiResponse<OtpCooldownResType>>(
+      '/v1/auth/forgot-password',
+      body,
+    ),
   verifyForgotPassword: (body: VerifyOtpBodyType) =>
     apiClient.post<ApiResponse<{ resetToken: string }>>(
       '/v1/auth/verify-forgot-password',

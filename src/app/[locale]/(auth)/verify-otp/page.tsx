@@ -7,21 +7,32 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from '@/components/ui/input-otp'
-import { VERIFY_TARGET } from '@/constants'
-import { useNavigate } from '@/hooks'
 import {
+  formatCountdown,
+  HTTP_STATUS,
+  OTP_TYPE,
+  VERIFY_TARGET,
+} from '@/constants'
+import { useNavigate } from '@/hooks'
+import { isApiError } from '@/lib/api-error'
+import {
+  useResendOtpMutation,
   useVerifyForgotPasswordMutation,
   useVerifyRegisterMutation,
 } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { VerifyOtpBodyType } from '@/types'
+import {
+  readOtpCooldownRemaining,
+  saveOtpCooldown,
+} from '@/utils/otp-cooldown.util'
 import { verifyOtpSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { REGEXP_ONLY_DIGITS } from 'input-otp'
 import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
@@ -30,10 +41,14 @@ export default function VerifyOtpPage() {
   const common = useTranslations('common')
   const verifyRegisterMutation = useVerifyRegisterMutation()
   const verifyForgotPasswordMutation = useVerifyForgotPasswordMutation()
+  const resendOtpMutation = useResendOtpMutation()
   const { withLoading } = useAppLoadingStore()
   const searchParams = useSearchParams()
   const email = searchParams.get('email')
   const target = searchParams.get('target')
+  const [cooldown, setCooldown] = useState<number>(() =>
+    email && target ? readOtpCooldownRemaining(target, email) : 0,
+  )
 
   const navigate = useNavigate()
 
@@ -42,6 +57,40 @@ export default function VerifyOtpPage() {
       navigate(route.forgotPassword)
     }
   }, [email, target])
+
+  useEffect(() => {
+    if (cooldown <= 0) return
+    const timer = setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [cooldown])
+
+  const handleResendOtp = async () => {
+    if (!email || !target || cooldown > 0 || resendOtpMutation.isPending) return
+    const otpType =
+      target === VERIFY_TARGET.REGISTER
+        ? OTP_TYPE.REGISTER
+        : OTP_TYPE.FORGOT_PASSWORD
+
+    try {
+      const res = await resendOtpMutation.mutateAsync({ email, type: otpType })
+      if (res.success) {
+        toast.success(res.message)
+        if (res.data?.cooldownSeconds) {
+          setCooldown(saveOtpCooldown(target, email, res.data.cooldownSeconds))
+        }
+      }
+    } catch (error) {
+      if (isApiError(error) && error.status === HTTP_STATUS.TOO_MANY_REQUESTS) {
+        const match = error.message.match(/(\d+)s\b/)
+        const retrySec = match ? Number(match[1]) : 0
+        if (Number.isFinite(retrySec) && retrySec > 0) {
+          setCooldown(saveOtpCooldown(target, email, retrySec))
+        }
+      }
+    }
+  }
 
   const form = useForm<VerifyOtpBodyType>({
     resolver: zodResolver(verifyOtpSchema),
@@ -136,10 +185,15 @@ export default function VerifyOtpPage() {
       <div className='text-center text-sm'>
         <span>{t('didnt_receive_code')} </span>
         <Button
-          className='text-primary h-auto p-0 font-medium underline-offset-4 hover:underline'
-          variant={'ghost'}
+          type='button'
+          variant='link'
+          className='h-auto p-0'
+          disabled={cooldown > 0 || resendOtpMutation.isPending}
+          onClick={handleResendOtp}
         >
-          {common('resend')}
+          {cooldown > 0
+            ? `${common('resend')} (${formatCountdown(cooldown)})`
+            : common('resend')}
         </Button>
       </div>
     </>

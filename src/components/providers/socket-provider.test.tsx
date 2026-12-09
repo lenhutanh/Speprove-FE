@@ -22,6 +22,8 @@ vi.mock('socket.io-client', () => ({
 }))
 
 const getTicketMock = vi.fn()
+const clearSessionMock = vi.fn()
+const navigateMock = vi.fn()
 
 vi.mock('@/queries', () => ({
   useGenerateSocketTicketMutation: () => ({
@@ -32,7 +34,15 @@ vi.mock('@/queries', () => ({
 vi.mock('@/hooks', () => ({
   useAuth: () => ({
     isAuthenticated: true,
+    clearSession: clearSessionMock,
   }),
+  useNavigate: () => (path: string, opts?: unknown) => navigateMock(path, opts),
+}))
+
+vi.mock('sonner', () => ({
+  toast: {
+    error: vi.fn(),
+  },
 }))
 
 describe('[AC13] SocketProvider', () => {
@@ -41,6 +51,8 @@ describe('[AC13] SocketProvider', () => {
     capturedAuthFn = null
     disconnectMock.mockClear()
     getTicketMock.mockReset()
+    clearSessionMock.mockClear()
+    navigateMock.mockClear()
   })
 
   it('requests a fresh ticket on every connection and reconnection', async () => {
@@ -107,5 +119,38 @@ describe('[AC13] SocketProvider', () => {
       expect(disconnectMock).toHaveBeenCalledTimes(1)
       expect(authCb).toHaveBeenCalledWith({})
     })
+  })
+
+  it('disconnects, clears session and redirects to login on auth:session-revoked', async () => {
+    render(
+      <SocketProvider>
+        <div>child</div>
+      </SocketProvider>,
+    )
+
+    act(() => {
+      handlers.get('auth:session-revoked')?.({ reason: 'ACCOUNT_LOCKED' })
+    })
+
+    expect(disconnectMock).toHaveBeenCalledTimes(1)
+    expect(clearSessionMock).toHaveBeenCalledTimes(1)
+    expect(navigateMock).toHaveBeenCalledWith('/login', { replace: true })
+  })
+
+  it('does not reconnect socket when useNavigate returns a new function on re-render', async () => {
+    const { io } = await import('socket.io-client')
+    const ioMock = vi.mocked(io)
+    ioMock.mockClear()
+
+    render(
+      <SocketProvider>
+        <div>child</div>
+      </SocketProvider>,
+    )
+
+    await act(async () => {})
+
+    expect(ioMock).toHaveBeenCalledTimes(1)
+    expect(disconnectMock).not.toHaveBeenCalled()
   })
 })

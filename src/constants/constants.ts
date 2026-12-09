@@ -2,9 +2,11 @@ export const EMAIL_RULE = /^\S+@\S+\.\S+$/
 export const EMAIL_RULE_MESSAGE =
   'Email không hợp lệ (ví dụ: example@gmail.com)'
 
-export const PASSWORD_RULE = /^(?=.*[a-zA-Z])(?=.*\d).{8,}$/
+export const PASSWORD_MAX_BYTES = 72
+export const PASSWORD_RULE = /^(?=.*[a-zA-Z])(?=.*\d).{8,72}$/
 export const PASSWORD_RULE_MESSAGE =
-  'Mật khẩu phải có tối thiểu 8 ký tự, bao gồm ít nhất 1 chữ cái và 1 chữ số'
+  'Mật khẩu phải có từ 8 đến 72 ký tự, bao gồm ít nhất 1 chữ cái và 1 chữ số'
+export const PASSWORD_BYTES_MESSAGE = 'Mật khẩu không được vượt quá 72 bytes'
 
 export const OTP_RULE = /^\d{6}$/
 export const OTP_RULE_MESSAGE = 'Mã OTP phải bao gồm đúng 6 chữ số'
@@ -121,6 +123,15 @@ export function formatCountdown(s: number): string {
 export const VERIFY_TARGET = {
   REGISTER: 'verify-register',
   FORGOT_PASSWORD: 'verify-forgot-password',
+} as const
+
+export const OTP_TYPE = {
+  REGISTER: 'REGISTER',
+  FORGOT_PASSWORD: 'FORGOT_PASSWORD',
+} as const
+
+export const SOCKET_AUTH_EVENTS = {
+  SESSION_REVOKED: 'auth:session-revoked',
 } as const
 
 export const ACCOUNT_TAB_KEYS = [
