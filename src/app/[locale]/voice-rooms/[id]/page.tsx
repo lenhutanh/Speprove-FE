@@ -373,7 +373,7 @@ export default function VoiceRoomDetailPage() {
     const newMsg: ChatMessage = {
       id: `${Date.now()}-${Math.random().toString(36).substring(2, 9)}`,
       senderId: user.id,
-      senderName: user.fullName || user.username || 'User',
+      senderName: user.fullName || 'User',
       senderAvatar: user.avatarUrl || null,
       text,
       timestamp: Date.now(),

@@ -41,9 +41,7 @@ export default function AccountDropdown() {
                 {getInitials(user?.fullName || user?.email)}
               </AvatarFallback>
             </Avatar>
-            <span className='font-semibold'>
-              {user?.fullName || user?.username}
-            </span>
+            <span className='font-semibold'>{user?.fullName}</span>
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>

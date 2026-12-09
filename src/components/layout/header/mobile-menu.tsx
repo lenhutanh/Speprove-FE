@@ -81,7 +81,7 @@ export default function MobileMenu() {
                     </AvatarFallback>
                   </Avatar>
                   <span className='text-sm font-semibold'>
-                    {user?.fullName || user?.username}
+                    {user?.fullName}
                   </span>
                 </Link>
                 <Button

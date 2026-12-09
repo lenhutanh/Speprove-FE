@@ -1,4 +1,5 @@
 import {
+  ACCOUNT_LIMITS,
   ACCOUNT_TAB_KEYS,
   OBJECT_ID_RULE,
   OBJECT_ID_RULE_MESSAGE,
@@ -21,7 +22,12 @@ export const updateProfileSchema = z.object({
     .regex(OBJECT_ID_RULE, OBJECT_ID_RULE_MESSAGE)
     .nullable()
     .optional(),
-  fullName: z.string().min(1).max(256).optional(),
+  fullName: z
+    .string()
+    .trim()
+    .min(ACCOUNT_LIMITS.FULL_NAME_MIN)
+    .max(ACCOUNT_LIMITS.FULL_NAME_MAX)
+    .optional(),
 })
 
 export const selectVoiceSchema = z.object({
