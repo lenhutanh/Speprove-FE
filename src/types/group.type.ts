@@ -1,7 +1,6 @@
 export type GroupResType = {
-  _id: string
+  id: string
   name: string
   description?: string
-  kind: number
   permissions: string[]
 }

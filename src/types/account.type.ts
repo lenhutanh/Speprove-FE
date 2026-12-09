@@ -1,3 +1,4 @@
+import { AccountStatusType } from '@/constants'
 import {
   selectVoiceSchema,
   updateProfileSchema,
@@ -7,18 +8,14 @@ import { GroupResType } from './group.type'
 
 export type UserResType = {
   id: string
-  username: string
   email: string
-  fullName?: string
-  phone?: string
-  kind: number
+  fullName: string
   avatarUrl?: string
   isSuperAdmin: boolean
   group: GroupResType
-  status: number
+  status: AccountStatusType
   createdAt: string
-  updatedAt: string
-  selectedVoiceId: string
+  selectedVoiceId?: string
   balance: number
   hasPassword: boolean
 }
