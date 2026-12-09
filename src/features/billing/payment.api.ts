@@ -1,5 +1,9 @@
+import {
+  CreatePaymentType,
+  PaymentResponse,
+} from '@/features/billing/payment.type'
 import { apiClient } from '@/lib/api-client'
-import { ApiResponse, CreatePaymentType, PaymentResponse } from '@/types'
+import { ApiResponse } from '@/types'
 
 const paymentApiRequest = {
   create: (body: CreatePaymentType) =>

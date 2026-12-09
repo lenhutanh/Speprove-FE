@@ -1,4 +1,6 @@
 import { logo } from '@/assets'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -6,16 +8,18 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
-import { BANK_BIN_MAP, PAYMENT_STATUS } from '@/constants'
-import { useCountdown } from '@/hooks'
-import { usePaymentQuery } from '@/queries'
-import { PaymentResponse } from '@/types'
+import { usePaymentStatus } from '@/features/billing/hooks/use-payment-status'
+import {
+  BANK_BIN_MAP,
+  PAYMENT_STATUS,
+} from '@/features/billing/payment.constants'
+import { PaymentResponse } from '@/features/billing/payment.type'
 import { cn } from 'cn'
 import { Clock, Copy } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { toast } from 'sonner'
 
 interface QRModalProps {
@@ -34,36 +38,23 @@ export function QRModal({
   onFailed,
 }: QRModalProps) {
   const t = useTranslations('payment')
-  const [initialSeconds] = useState(() => {
-    if (!payment?.expiredAt) return 0
-    const expireTime = new Date(payment.expiredAt).getTime()
-    const diff = Math.floor((expireTime - Date.now()) / 1000)
-    return diff > 0 ? diff : 0
-  })
-
-  const { display, isExpired } = useCountdown(open ? initialSeconds : 0)
-
-  const paymentQuery = usePaymentQuery(payment?.id ?? '', {
-    enabled: !!payment?.id && open && !isExpired,
-    refetchInterval: 2000,
-  })
+  const { paymentDetail, display, isExpired } = usePaymentStatus(payment, open)
 
   useEffect(() => {
-    const paymentDetail = paymentQuery.data?.data
+    if (!paymentDetail) return
 
-    if (paymentDetail && paymentDetail.status === PAYMENT_STATUS.SUCCESS) {
+    if (paymentDetail.status === PAYMENT_STATUS.SUCCESS) {
       onSuccess(paymentDetail.points)
     }
 
     if (
-      paymentDetail &&
-      (paymentDetail.status === PAYMENT_STATUS.CANCELED ||
-        paymentDetail.status === PAYMENT_STATUS.EXPIRED)
+      paymentDetail.status === PAYMENT_STATUS.CANCELED ||
+      paymentDetail.status === PAYMENT_STATUS.EXPIRED
     ) {
       onFailed()
       onClose()
     }
-  }, [paymentQuery.data, onSuccess, onFailed, onClose])
+  }, [paymentDetail, onSuccess, onFailed, onClose])
 
   useEffect(() => {
     if (!payment) return
@@ -108,17 +99,17 @@ export function QRModal({
             </div>
 
             {/* Countdown */}
-            <div
+            <Badge
+              variant={isExpired ? 'destructive' : 'secondary'}
               className={cn(
-                'flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium',
-                isExpired
-                  ? 'bg-destructive/10 text-destructive'
-                  : 'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400',
+                'gap-1.5 px-3 py-1',
+                !isExpired &&
+                  'bg-amber-50 text-amber-700 dark:bg-amber-950/30 dark:text-amber-400',
               )}
             >
-              <Clock className='h-3.5 w-3.5' />
+              <Clock />
               {isExpired ? t('expired') : t('expires_in', { display })}
-            </div>
+            </Badge>
           </div>
 
           <Separator />
@@ -182,12 +173,15 @@ function InfoRow({ label, value, onCopy, valueClassName }: InfoRowProps) {
           {value}
         </span>
         {onCopy && (
-          <button
+          <Button
+            type='button'
+            variant='ghost'
+            size='icon-xs'
+            aria-label={label}
             onClick={onCopy}
-            className='hover:bg-muted text-muted-foreground hover:text-foreground rounded p-1 transition-colors'
           >
-            <Copy className='h-3 w-3' />
-          </button>
+            <Copy />
+          </Button>
         )}
       </div>
     </div>

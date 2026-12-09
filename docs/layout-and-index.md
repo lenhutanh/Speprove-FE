@@ -13,6 +13,8 @@ speprove-fe/docs/
 ├── UI_GUIDELINES.md                    # UI & styling rules (existing)
 ├── assets/                             # UI reference screenshots
 ├── specs/                              # Feature & refactor specs (requirements, design, tasks)
+│   ├── foundation/                     # 7-branch FE foundation (request, security, shell, hooks, UI)
+│   └── billing/                        # First feature slice: billing layout, contract sync, socket modal
 ├── 01-introduction/
 │   └── 01-system-overview.md           # Current tech stack, folder tree, scripts (existing)
 ├── 02-getting-started/                 # (Planned) Local env, scripts
@@ -26,7 +28,8 @@ speprove-fe/docs/
 ├── 06-security-compliance/
 │   └── 01-session-and-browser-security.md # Cookie auth, safe redirect, proxy D5, headers, CSP (Branch 4)
 ├── 07-testing/                         # (Planned) Vitest, RTL, MSW, vitest-axe
-├── 08-development-guides/              # (Planned: Branch 7) Coding standards, git & commit hooks
+├── 08-development-guides/
+│   └── 01-coding-standards.md          # Feature slice layout, constant-first types, UI/socket rules
 └── 09-operations-and-performance/
     ├── 01-baseline.md                  # Build & Lighthouse baseline (Branch 2)
     └── 02-dependencies.md              # Minor updates & major upgrade decisions (Branch 2)

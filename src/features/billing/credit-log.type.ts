@@ -4,7 +4,7 @@ export interface CreditLogItem {
   amount: number
   description: string
   descriptionKey?: string
-  descriptionMetadata?: Record<string, any>
+  descriptionMetadata?: Record<string, unknown>
   refType: 'payment' | 'usage' | 'refund' | 'manual'
   refId?: string
   balanceBefore: number
@@ -18,5 +18,6 @@ export type CreditLogQueryParams = {
   search?: string
   refType?: string
   type?: string
+  sortOrder?: 'asc' | 'desc'
   [key: string]: string | number | boolean | null | undefined
 }

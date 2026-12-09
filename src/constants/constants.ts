@@ -70,35 +70,6 @@ export const FILE_KIND = {
   IMAGE: 'image',
 } as const
 
-export const BANK_BIN_MAP: Record<string, string> = {
-  '970422': 'MB Bank',
-  '970415': 'Vietinbank',
-  '970436': 'Vietcombank',
-  '970418': 'BIDV',
-  '970407': 'Techcombank',
-  '970432': 'VPBank',
-  '970423': 'TPBank',
-  '970431': 'Eximbank',
-}
-
-export const PAYMENT_METHOD = {
-  BANK_TRANSFER: 'bank_transfer',
-} as const
-
-export type PaymentMethodType =
-  (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD]
-
-export const PAYMENT_STATUS = {
-  PENDING: 'pending',
-  SUCCESS: 'success',
-  FAILED: 'failed',
-  CANCELED: 'canceled',
-  EXPIRED: 'expired',
-} as const
-
-export type PaymentStatusType =
-  (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS]
-
 export const PART_GROUP = {
   PART1: '1',
   PART23: '2,3',
@@ -182,4 +153,5 @@ export const VOCABULARY_SUGGESTION_LEVEL_OPTIONS = [
 export const SOCKET_EVENTS = {
   ATTEMPT_UPDATED: 'attempt:updated',
   MOCK_TEST_UPDATED: 'mock-test:updated',
+  PAYMENT_UPDATED: 'payment:updated',
 } as const
