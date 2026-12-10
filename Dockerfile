@@ -1,4 +1,4 @@
-FROM node:24-alpine3.21 AS base
+FROM node:25-alpine3.21 AS base
 RUN npm install -g pnpm@12.23.0
 
 # Install dependencies
@@ -37,7 +37,7 @@ ENV NEXT_PUBLIC_FIREBASE_VAPID_KEY=$NEXT_PUBLIC_FIREBASE_VAPID_KEY
 RUN pnpm build
 
 # Runner
-FROM node:24-alpine3.21 AS runner
+FROM node:25-alpine3.21 AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
