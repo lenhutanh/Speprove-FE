@@ -1,4 +1,4 @@
-import { Header } from '@/components/layout/header'
+import AppHeader from '@/app/[locale]/_components/app-header'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export default function PaymentLayout({
 }) {
   return (
     <>
-      <Header />
+      <AppHeader />
       {children}
     </>
   )

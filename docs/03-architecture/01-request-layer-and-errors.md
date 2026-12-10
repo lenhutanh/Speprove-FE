@@ -59,7 +59,16 @@ flowchart TD
 
 ---
 
-## 5. Backend Contract Alignment Summary
+## 5. Notifications (`src/features/notification/`)
+
+- `NotificationSync` is mounted once in the locale layout. The socket event `notification:new` and a reconnect only invalidate `notificationKeys.all`; nothing polls.
+- Push needs the five `NEXT_PUBLIC_FIREBASE_*` build variables (`.env.example`). Without them it is off.
+- `src/app/firebase-messaging-sw.js/route.ts` serves the service worker. Its `notificationclick` listener must stay ahead of `firebase.messaging()`, and it reads the SDK's internal `FCM_MSG` key: re-check a push click after upgrading `firebase`.
+- The device is registered on each sign-in once permission is `granted`; the permission prompt appears only from "Turn on notifications".
+
+---
+
+## 6. Backend Contract Alignment Summary
 
 - `ErrorCodes.INSUFFICIENT_BALANCE` (`BUS_003`) added to `src/constants/error-codes.ts` and used at all 4 insufficient-balance call sites.
 - Dead `apiConfig.auth.resendOtp` removed (`POST /api/v1/auth/resend-otp` does not exist on BE).

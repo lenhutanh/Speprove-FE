@@ -7,6 +7,7 @@ import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import envConfig from '@/config/env'
+import NotificationSync from '@/features/notification/components/notification-sync'
 import { routing } from '@/i18n/routing'
 import type { Metadata } from 'next'
 import { NextIntlClientProvider, hasLocale } from 'next-intl'
@@ -78,6 +79,7 @@ export default async function LocaleLayout({ children, params }: Props) {
             >
               <AppProvider>
                 <SocketProvider>
+                  <NotificationSync />
                   <TooltipProvider>
                     <Suspense>{children}</Suspense>
                     <Toaster position='bottom-right' richColors closeButton />
