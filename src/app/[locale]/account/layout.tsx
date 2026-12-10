@@ -1,4 +1,4 @@
-import { Header } from '@/components/layout/header'
+import AppHeader from '@/app/[locale]/_components/app-header'
 import React from 'react'
 
 export default function AccountLayout({
@@ -8,7 +8,7 @@ export default function AccountLayout({
 }) {
   return (
     <>
-      <Header />
+      <AppHeader />
       {children}
     </>
   )

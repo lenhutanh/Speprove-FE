@@ -142,6 +142,7 @@ export const ACCOUNT_TAB_KEYS = [
   'mock-test-history',
   'mic-setting',
   'credit-log',
+  'notifications',
 ] as const
 
 export type AccountTabKey = (typeof ACCOUNT_TAB_KEYS)[number]
@@ -165,4 +166,5 @@ export const SOCKET_EVENTS = {
   ATTEMPT_UPDATED: 'attempt:updated',
   MOCK_TEST_UPDATED: 'mock-test:updated',
   PAYMENT_UPDATED: 'payment:updated',
+  NOTIFICATION_NEW: 'notification:new',
 } as const

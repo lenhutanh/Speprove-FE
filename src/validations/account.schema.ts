@@ -16,6 +16,11 @@ export const creditLogPageSchema = accountPageSchema.extend({
   page: z.string().optional(),
 })
 
+export const notificationPageSchema = accountPageSchema.extend({
+  unread: z.enum(['true']).optional(),
+  page: z.string().optional(),
+})
+
 export const updateProfileSchema = z.object({
   avatarId: z
     .string()

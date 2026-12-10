@@ -355,7 +355,8 @@
       "voice_setting": "Chỉnh giọng đọc",
       "mock_test_history": "Lịch sử thi thử",
       "mic_setting": "Thiết lập Mic",
-      "credit_log": "Biến động số dư"
+      "credit_log": "Biến động số dư",
+      "notifications": "Thông báo"
     }
   },
   "credit_log": {
@@ -485,5 +486,19 @@
       "no_device": "Không tìm thấy thiết bị micro. Vui lòng kiểm tra kết nối.",
       "unknown": "Không thể bắt đầu ghi âm. Vui lòng kiểm tra micro."
     }
+  },
+  "notification": {
+    "title": "Thông báo",
+    "bell_label": "Thông báo, {count} chưa đọc",
+    "mark_all": "Đánh dấu tất cả đã đọc",
+    "view_all": "Xem tất cả",
+    "enable_push": "Bật thông báo trên trình duyệt",
+    "filter_all": "Tất cả",
+    "filter_unread": "Chưa đọc",
+    "empty": "Chưa có thông báo",
+    "empty_unread": "Không có thông báo chưa đọc",
+    "empty_desc": "Thông báo mới sẽ xuất hiện ở đây.",
+    "loading_error": "Không tải được thông báo",
+    "retry": "Thử lại"
   }
 }

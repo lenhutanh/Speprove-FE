@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button'
 import type { AccountTabKey } from '@/constants'
 import {
+  Bell,
   CircleUserRound,
   History,
   LockKeyhole,
@@ -21,6 +22,7 @@ export type AccountTabLabels = {
   mockTestHistory: string
   micSetting: string
   creditLog: string
+  notifications: string
 }
 
 type AccountSidebarProps = {
@@ -65,6 +67,11 @@ export const getAccountTabs = (
     icon: ReceiptText,
   },
   {
+    key: 'notifications',
+    label: labels.notifications,
+    icon: Bell,
+  },
+  {
     key: 'mic-setting',
     label: labels.micSetting,
     icon: Mic,
@@ -85,6 +92,7 @@ export default function AccountSidebar({
     mockTestHistory: t('mock_test_history'),
     micSetting: t('mic_setting'),
     creditLog: t('credit_log'),
+    notifications: t('notifications'),
   })
 
   return (
