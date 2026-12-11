@@ -18,21 +18,20 @@ export const uploadFileSchema = z
     file: z.instanceof(File, { message: 'Vui lòng cung cấp file hợp lệ' }),
   })
   .superRefine(({ file, purpose }, ctx) => {
-    const isImage =
-      purpose === FILE_PURPOSE.AVATAR || purpose === FILE_PURPOSE.TOPIC_IMAGE
-    const result = isImage
-      ? validateFile(
-          file,
-          LIMIT_IMAGE_SIZE,
-          ALLOWED_IMAGE_EXTENSIONS,
-          ALLOWED_IMAGE_TYPES,
-        )
-      : validateFile(
-          file,
-          LIMIT_AUDIO_SIZE,
-          ALLOWED_AUDIO_EXTENSIONS,
-          ALLOWED_AUDIO_TYPES,
-        )
+    const result =
+      purpose === FILE_PURPOSE.AVATAR
+        ? validateFile(
+            file,
+            LIMIT_IMAGE_SIZE,
+            ALLOWED_IMAGE_EXTENSIONS,
+            ALLOWED_IMAGE_TYPES,
+          )
+        : validateFile(
+            file,
+            LIMIT_AUDIO_SIZE,
+            ALLOWED_AUDIO_EXTENSIONS,
+            ALLOWED_AUDIO_TYPES,
+          )
 
     if (!result.isValid) {
       ctx.addIssue({
