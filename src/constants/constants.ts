@@ -26,13 +26,7 @@ export const MOCK_TYPE = {
   FULL: 'full',
 } as const
 
-export const ALLOWED_IMAGE_EXTENSIONS = [
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
-  '.gif',
-]
+export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 export const ALLOWED_AUDIO_EXTENSIONS = [
   '.mp3',
   '.wav',
@@ -40,12 +34,7 @@ export const ALLOWED_AUDIO_EXTENSIONS = [
   '.ogg',
   '.webm',
 ]
-export const ALLOWED_IMAGE_TYPES = [
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-]
+export const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 export const ALLOWED_AUDIO_TYPES = [
   'audio/mpeg',
   'audio/wav',
@@ -55,21 +44,21 @@ export const ALLOWED_AUDIO_TYPES = [
 ]
 
 export const LIMIT_IMAGE_SIZE = 5 * 1024 * 1024
-export const LIMIT_AUDIO_SIZE = 50 * 1024 * 1024
+export const LIMIT_AUDIO_SIZE = 15 * 1024 * 1024
 
-export const AUDIO_PURPOSE = {
-  QUESTION_AUDIO: 'question-audio',
-  PRACTICE: 'practice',
-  MOCK_TEST: 'mock',
+export const FILE_PURPOSE = {
+  SPEAKING_AUDIO: 'SPEAKING_AUDIO',
+  AVATAR: 'AVATAR',
+  TOPIC_IMAGE: 'TOPIC_IMAGE',
+  CHAT_ATTACHMENT: 'CHAT_ATTACHMENT',
 } as const
 
-export const IMAGE_PURPOSE = {
-  AVATAR: 'user/avatar',
-} as const
-
-export const FILE_KIND = {
-  AUDIO: 'audio',
-  IMAGE: 'image',
+export const FILE_STATUS = {
+  PENDING_UPLOAD: 'PENDING_UPLOAD',
+  READY: 'READY',
+  REJECTED: 'REJECTED',
+  EXPIRED: 'EXPIRED',
+  DELETED: 'DELETED',
 } as const
 
 export const PART_GROUP = {
