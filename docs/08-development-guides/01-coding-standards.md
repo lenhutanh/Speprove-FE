@@ -15,7 +15,7 @@ Rules and conventions for writing code in `speprove-fe`.
 - `<entity>.schema.ts`: Zod schemas
 - `<entity>.constants.ts`: Domain constants
 - `hooks/`: Slice-specific hooks (e.g., `use-payment-status.ts`)
-- `components/`: Slice UI components and co-located `*.test.tsx` files
+- `components/`: Slice UI components and their tests (section 4)
 
 1.3. Do not create new `index.ts` barrel files; import the target file directly.
 1.4. Cross-slice imports may only reference another slice's `*.type.ts` and `*.query.ts`, never its `components/` or internal helpers.
@@ -43,3 +43,12 @@ export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS]
 3.1. Use shared primitives from `@/components/ui` (`radix-ui`), `@/components/form` (`Field` + `Controller`), and `@/components/layout` (`Container`).
 3.2. Every interactive element must use semantic `<button>` / `<Link>` with accessible labels; new or migrated components must pass `vitest-axe`.
 3.3. Replace polling loops with Socket.io listeners (`useSocket()` + `SOCKET_EVENTS.*`) that update TanStack Query cache directly and refetch on socket reconnect and window focus.
+
+## 4. Tests
+
+4.1. A test sits next to the one file it tests and takes its name: `file.util.ts` and `file.util.test.ts`, `profile-tab.tsx` and `profile-tab.test.tsx`. It tests that file only; two files get two test files. This holds in `app/` too (`robots.ts` and `robots.test.ts`).
+4.2. Shared test setup lives in `src/testing/`: `setup.ts`, the MSW `server.ts`, the default request handlers in `handlers/<module>.ts` and the sample data that several tests share in `fixtures/<module>.ts`. A test changes a response for itself with `server.use`. Nothing else goes there.
+4.3. The network is faked with MSW at the request level, not by mocking `apiClient` or an `*.api.ts` module. A browser API that MSW does not cover (an `XMLHttpRequest` upload, `matchMedia`) is replaced with `vi.stubGlobal`.
+4.4. Act as the user does with `@testing-library/user-event` and find elements by role and accessible name. Assert what the user sees or what the form sends, not the internal state.
+4.5. One behavior per `it`, named as a sentence about that behavior. Reset mocks in `beforeEach` (`vi.clearAllMocks()`), because the config does not reset them.
+4.6. Coverage (`pnpm test:coverage`) measures all of `src` except generated or non-logic files (`components/ui`, `messages`, `types`, `testing`, `*.d.ts`). `sonar-project.properties` excludes the same paths, so the local number and the Sonar number agree.

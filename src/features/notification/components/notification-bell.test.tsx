@@ -1,4 +1,4 @@
-import { mockNotification } from '@/testing/handlers/notification'
+import { mockNotification } from '@/testing/fixtures/notification'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'

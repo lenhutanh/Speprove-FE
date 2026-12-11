@@ -1,4 +1,4 @@
-import { mockPayment } from '@/testing/handlers/billing'
+import { mockPayment } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'

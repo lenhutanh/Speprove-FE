@@ -27,7 +27,7 @@ speprove-fe/docs/
 │   └── 01-forms-with-field-and-rhf.md   # 5 thin Field wrappers + direct Controller pattern (Branch 7)
 ├── 06-security-compliance/
 │   └── 01-session-and-browser-security.md # Cookie auth, safe redirect, proxy D5, headers, CSP (Branch 4)
-├── 07-testing/                         # (Planned) Vitest, RTL, MSW, vitest-axe
+├── 07-testing/                         # (Planned) Vitest, RTL, MSW, vitest-axe; the rules for now: 08-development-guides/01-coding-standards.md, section 4
 ├── 08-development-guides/
 │   └── 01-coding-standards.md          # Feature slice layout, constant-first types, UI/socket rules
 └── 09-operations-and-performance/
