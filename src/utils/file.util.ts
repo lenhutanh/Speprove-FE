@@ -1,22 +1,23 @@
-export const validateAudioFile = (
+export const validateFile = (
   file: File,
-  LIMIT_AUDIO_SIZE: number,
-  ALLOWED_AUDIO_EXTENSIONS: string[],
-  ALLOWED_AUDIO_TYPES: string[],
+  maxSizeBytes: number,
+  allowedExtensions: readonly string[],
+  allowedTypes: readonly string[],
 ): { isValid: boolean; error?: string } => {
-  if (file.size > LIMIT_AUDIO_SIZE) {
+  if (file.size > maxSizeBytes) {
     return {
       isValid: false,
-      error: `File quá lớn (${(file.size / 1024 / 1024).toFixed(1)}MB). Giới hạn là ${LIMIT_AUDIO_SIZE / 1024 / 1024}MB`,
+      error: `File quá lớn (${(file.size / 1024 / 1024).toFixed(1)}MB). Giới hạn là ${maxSizeBytes / 1024 / 1024}MB`,
     }
   }
 
-  if (!ALLOWED_AUDIO_TYPES.includes(file.type)) {
+  const normalizedMime = file.type.split(';')[0]?.trim().toLowerCase() ?? ''
+  if (!allowedTypes.includes(normalizedMime)) {
     return { isValid: false, error: 'Định dạng file không được hỗ trợ.' }
   }
 
   const ext = `.${file.name.split('.').pop()?.toLowerCase()}`
-  if (!ALLOWED_AUDIO_EXTENSIONS.includes(ext)) {
+  if (!allowedExtensions.includes(ext)) {
     return {
       isValid: false,
       error: 'Phần mở rộng file (extension) không hợp lệ.',

@@ -1,27 +1,35 @@
-import { FILE_KIND } from '@/constants'
-import { uploadAudioSchema, uploadImageSchema } from '@/validations/file.schema'
-import z from 'zod'
+import { FILE_PURPOSE, FILE_STATUS } from '@/constants'
 
-export type UploadAudioBodyType = z.infer<typeof uploadAudioSchema>
-export type UploadImageBodyType = z.infer<typeof uploadImageSchema>
+export type FilePurpose = (typeof FILE_PURPOSE)[keyof typeof FILE_PURPOSE]
+export type FileStatus = (typeof FILE_STATUS)[keyof typeof FILE_STATUS]
+export type FileVisibility = 'PUBLIC' | 'PRIVATE'
 
-type BaseFile = {
-  id: string
-  url: string
+export interface InitUploadRequest {
   fileName: string
-  fileSize?: number
+  contentType: string
+  sizeBytes: number
+  purpose: FilePurpose
+}
+
+export interface InitUploadResponse {
+  fileId: string
+  upload: {
+    method: 'PUT'
+    url: string
+    headers: Record<string, string>
+    expiresAt: string
+  }
+}
+
+export interface FileResponse {
+  fileId: string
+  status: FileStatus
+  purpose: FilePurpose
+  visibility: FileVisibility
+  fileName: string
   mimeType: string
-  createdAt: string
-}
-
-export type AudioFileResponse = BaseFile & {
-  kind: typeof FILE_KIND.AUDIO
-  duration?: number
-  transcript?: string
-}
-
-export type ImageFileResponse = BaseFile & {
-  kind: typeof FILE_KIND.IMAGE
-  width?: number
-  height?: number
+  sizeBytes: number
+  url?: string
+  rejectReason?: string
+  createdAt?: string
 }

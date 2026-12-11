@@ -1,11 +1,11 @@
 'use client'
 
-import { AUDIO_PURPOSE, ErrorCodes, SPEAKING_SESSION_MODE } from '@/constants'
+import { ErrorCodes, FILE_PURPOSE, SPEAKING_SESSION_MODE } from '@/constants'
 import { isApiError } from '@/lib/api-error'
 import { useCreateAttemptMutation } from '@/queries/attempt.query'
-import { useUploadAudioMutation } from '@/queries/file.query'
+import { useUploadFileMutation } from '@/queries/file.query'
 import { useGetCurrentQuestionQuery } from '@/queries/speaking-session.query'
-import { SessionState, UploadAudioBodyType } from '@/types'
+import { SessionState } from '@/types'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -29,7 +29,7 @@ export function useMockTestSession(
   } = useGetCurrentQuestionQuery(sessionId, { enabled: hasEntered })
   const questionData = res?.data
 
-  const uploadAudioMutation = useUploadAudioMutation()
+  const uploadFileMutation = useUploadFileMutation()
   const createAttemptMutation = useCreateAttemptMutation()
 
   const audioRef = useRef<HTMLAudioElement | null>(null)
@@ -204,12 +204,11 @@ export function useMockTestSession(
       const file = new File([audioBlob], 'recording.webm', {
         type: 'audio/webm',
       })
-      const uploadPayload: UploadAudioBodyType = {
-        audio: file,
-        purpose: AUDIO_PURPOSE.MOCK_TEST,
-      }
-      const uploadRes = await uploadAudioMutation.mutateAsync(uploadPayload)
-      const audioFileId = uploadRes.data.id
+      const uploadRes = await uploadFileMutation.mutateAsync({
+        file,
+        purpose: FILE_PURPOSE.SPEAKING_AUDIO,
+      })
+      const audioFileId = uploadRes.fileId
 
       await createAttemptMutation.mutateAsync({
         mode: SPEAKING_SESSION_MODE.MOCK,

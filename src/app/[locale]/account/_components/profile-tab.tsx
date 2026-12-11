@@ -2,10 +2,10 @@ import { Form, FormInput } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Field, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
-import { IMAGE_PURPOSE } from '@/constants'
+import { FILE_PURPOSE } from '@/constants'
 import { useAuth } from '@/hooks'
 import { useUpdateProfileMutation } from '@/queries'
-import { useUploadImageMutation } from '@/queries/file.query'
+import { useUploadFileMutation } from '@/queries/file.query'
 import { useAppLoadingStore } from '@/store'
 import { UpdateProfileType } from '@/types'
 import { getInitials } from '@/utils'
@@ -22,7 +22,7 @@ export default function ProfileTab() {
   const updateProfileMutation = useUpdateProfileMutation()
   const { withLoading } = useAppLoadingStore()
   const { user, setUser } = useAuth()
-  const uploadImageMutation = useUploadImageMutation()
+  const uploadFileMutation = useUploadFileMutation()
 
   const form = useForm<UpdateProfileType>({
     resolver: zodResolver(updateProfileSchema),
@@ -68,14 +68,14 @@ export default function ProfileTab() {
             currentImageUrl={user?.avatarUrl}
             fallback={getInitials(user?.fullName || user?.email)}
             uploadAvatar={async (file) => {
-              const res = await uploadImageMutation.mutateAsync({
-                image: file,
-                purpose: IMAGE_PURPOSE.AVATAR,
+              const res = await uploadFileMutation.mutateAsync({
+                file,
+                purpose: FILE_PURPOSE.AVATAR,
               })
 
               return {
-                id: res.data.id,
-                url: res.data.url,
+                id: res.fileId,
+                url: res.url ?? '',
               }
             }}
           />

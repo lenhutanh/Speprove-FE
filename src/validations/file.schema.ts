@@ -3,58 +3,41 @@ import {
   ALLOWED_AUDIO_TYPES,
   ALLOWED_IMAGE_EXTENSIONS,
   ALLOWED_IMAGE_TYPES,
-  AUDIO_PURPOSE,
-  IMAGE_PURPOSE,
+  FILE_PURPOSE,
   LIMIT_AUDIO_SIZE,
   LIMIT_IMAGE_SIZE,
 } from '@/constants'
-import { validateAudioFile } from '@/utils'
+import { validateFile } from '@/utils'
 import z from 'zod'
 
-export const uploadAudioSchema = z.object({
-  purpose: z.nativeEnum(AUDIO_PURPOSE, {
-    message: 'Mục đích upload không hợp lệ',
-  }),
-
-  audio: z
-    .instanceof(File, { message: 'Vui lòng cung cấp file âm thanh' })
-    .superRefine((file, ctx) => {
-      const result = validateAudioFile(
-        file,
-        LIMIT_AUDIO_SIZE,
-        ALLOWED_AUDIO_EXTENSIONS,
-        ALLOWED_AUDIO_TYPES,
-      )
-      if (!result.isValid) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: result.error,
-          path: [],
-        })
-      }
+export const uploadFileSchema = z
+  .object({
+    purpose: z.nativeEnum(FILE_PURPOSE, {
+      message: 'Mục đích upload không hợp lệ',
     }),
-})
+    file: z.instanceof(File, { message: 'Vui lòng cung cấp file hợp lệ' }),
+  })
+  .superRefine(({ file, purpose }, ctx) => {
+    const result =
+      purpose === FILE_PURPOSE.AVATAR
+        ? validateFile(
+            file,
+            LIMIT_IMAGE_SIZE,
+            ALLOWED_IMAGE_EXTENSIONS,
+            ALLOWED_IMAGE_TYPES,
+          )
+        : validateFile(
+            file,
+            LIMIT_AUDIO_SIZE,
+            ALLOWED_AUDIO_EXTENSIONS,
+            ALLOWED_AUDIO_TYPES,
+          )
 
-export const uploadImageSchema = z.object({
-  purpose: z.nativeEnum(IMAGE_PURPOSE, {
-    message: 'Mục đích upload không hợp lệ',
-  }),
-
-  image: z
-    .instanceof(File, { message: 'Vui lòng cung cấp file hình ảnh' })
-    .superRefine((file, ctx) => {
-      const result = validateAudioFile(
-        file,
-        LIMIT_IMAGE_SIZE,
-        ALLOWED_IMAGE_EXTENSIONS,
-        ALLOWED_IMAGE_TYPES,
-      )
-      if (!result.isValid) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: result.error,
-          path: [],
-        })
-      }
-    }),
-})
+    if (!result.isValid) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: result.error,
+        path: ['file'],
+      })
+    }
+  })

@@ -10,8 +10,8 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import {
-  AUDIO_PURPOSE,
   ErrorCodes,
+  FILE_PURPOSE,
   SPEAKING_SESSION_MODE,
   formatCountdown,
 } from '@/constants'
@@ -21,10 +21,9 @@ import { Link, usePathname } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
 import { useCreateAttemptMutation } from '@/queries'
-import { useUploadAudioMutation } from '@/queries/file.query'
+import { useUploadFileMutation } from '@/queries/file.query'
 import route from '@/routes'
-import { UploadAudioBodyType } from '@/types'
-import { uploadAudioSchema } from '@/validations/file.schema'
+import { uploadFileSchema } from '@/validations/file.schema'
 import { useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Send, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -61,7 +60,7 @@ export default function PracticeBottomBar({
   const audioFileIdRef = useRef<string | null>(null)
   const [blobUrl, setBlobUrl] = useState<string | null>(null)
 
-  const uploadAudioMutation = useUploadAudioMutation()
+  const uploadFileMutation = useUploadFileMutation()
   const createAttemptMutation = useCreateAttemptMutation()
   const queryClient = useQueryClient()
 
@@ -173,12 +172,12 @@ export default function PracticeBottomBar({
 
     if (!audioFileIdRef.current) {
       const file = new File([blob], 'recording.webm', { type: 'audio/webm' })
-      const payload: UploadAudioBodyType = {
-        audio: file,
-        purpose: AUDIO_PURPOSE.PRACTICE,
+      const payload = {
+        file,
+        purpose: FILE_PURPOSE.SPEAKING_AUDIO,
       }
 
-      const validation = uploadAudioSchema.safeParse(payload)
+      const validation = uploadFileSchema.safeParse(payload)
       if (!validation.success) {
         toast.error(validation.error.issues[0].message)
         setSubmitting(false)
@@ -186,8 +185,8 @@ export default function PracticeBottomBar({
       }
 
       try {
-        const uploadRes = await uploadAudioMutation.mutateAsync(payload)
-        audioFileIdRef.current = uploadRes.data.id
+        const uploadRes = await uploadFileMutation.mutateAsync(payload)
+        audioFileIdRef.current = uploadRes.fileId
       } catch {
         toast.error(t('upload_failed'))
         setSubmitting(false)

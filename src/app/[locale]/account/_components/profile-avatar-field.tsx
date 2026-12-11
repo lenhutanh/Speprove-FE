@@ -11,11 +11,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { ALLOWED_IMAGE_TYPES } from '@/constants'
 import { useMobile } from '@/hooks'
 import { cn } from 'cn'
 import { Eye, Loader2, Trash2, Upload } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { Control, Controller, FieldPath, FieldValues } from 'react-hook-form'
+import { toast } from 'sonner'
 
 type UploadAvatarResult = {
   id: string
@@ -32,6 +34,7 @@ type ProfileAvatarFieldProps<T extends FieldValues> = {
   required?: boolean
   className?: string
   avatarClassName?: string
+  accept?: string
 
   /**
    * Hàm upload thật từ bên ngoài truyền vào.
@@ -61,6 +64,7 @@ export default function ProfileAvatarField<T extends FieldValues>({
   required = false,
   className,
   avatarClassName,
+  accept = ALLOWED_IMAGE_TYPES.join(','),
   uploadAvatar,
   onUploaded,
   onRemoved,
@@ -261,7 +265,7 @@ export default function ProfileAvatarField<T extends FieldValues>({
             <input
               ref={fileInputRef}
               type='file'
-              accept='image/*'
+              accept={accept}
               hidden
               disabled={disabled || isUploading}
               onChange={async (event) => {
@@ -275,6 +279,10 @@ export default function ProfileAvatarField<T extends FieldValues>({
                   field.onChange(uploadedFile.id)
                   setPreviewUrl(uploadedFile.url)
                   onUploaded?.(uploadedFile)
+                } catch (error) {
+                  toast.error(
+                    error instanceof Error ? error.message : 'Upload thất bại',
+                  )
                 } finally {
                   setIsUploading(false)
 
