@@ -10,7 +10,7 @@ import ProfileTab from './profile-tab'
 
 const AVATAR_ID = '6b1c299b799bd265b64f1e50'
 const AVATAR_URL = `https://cdn.test/${AVATAR_ID}.png`
-const user = {
+const currentUser = {
   id: 'u1',
   email: 'learner@example.com',
   fullName: 'Learner',
@@ -19,7 +19,7 @@ const user = {
 const setUser = vi.fn()
 
 vi.mock('@/hooks', () => ({
-  useAuth: () => ({ user, setUser }),
+  useAuth: () => ({ user: currentUser, setUser }),
   useMobile: () => false,
 }))
 vi.mock('next-intl', () => ({
@@ -62,7 +62,7 @@ function mockProfileServer() {
       return HttpResponse.json({
         success: true,
         message: 'Profile updated',
-        data: { ...user, ...body, avatarUrl: AVATAR_URL },
+        data: { ...currentUser, ...body, avatarUrl: AVATAR_URL },
       })
     }),
   )
@@ -71,6 +71,7 @@ function mockProfileServer() {
 
 describe('ProfileTab', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     vi.spyOn(fileApiRequest, 'uploadToPresignedUrl').mockResolvedValue()
   })
 
@@ -87,9 +88,11 @@ describe('ProfileTab', () => {
       document.querySelector<HTMLInputElement>('input[type=file]')!,
       new File(['png'], 'me.png', { type: 'image/png' }),
     )
-    await waitFor(() =>
-      expect(fileApiRequest.uploadToPresignedUrl).toHaveBeenCalled(),
+    await actor.click(
+      screen.getByRole('button', { name: 'Tùy chọn ảnh đại diện' }),
     )
+    await screen.findByRole('menuitem', { name: 'Xem ảnh đại diện' })
+    await actor.keyboard('{Escape}')
     await actor.click(screen.getByRole('button', { name: 'save' }))
 
     await waitFor(() =>

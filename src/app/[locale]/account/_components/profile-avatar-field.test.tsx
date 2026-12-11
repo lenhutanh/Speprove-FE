@@ -1,5 +1,5 @@
 import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import userEvent, { UserEvent } from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,13 +8,14 @@ import ProfileAvatarField from './profile-avatar-field'
 vi.mock('sonner', () => ({ toast: { error: vi.fn() } }))
 
 type ProfileForm = { avatarId?: string | null }
+type FieldProps = React.ComponentProps<typeof ProfileAvatarField<ProfileForm>>
 
-function Harness(
-  props: Partial<React.ComponentProps<typeof ProfileAvatarField<ProfileForm>>>,
-) {
-  const form = useForm<ProfileForm>({ defaultValues: { avatarId: undefined } })
+const onSubmit = vi.fn()
+
+function ProfileFormHarness(props: Partial<FieldProps>) {
+  const form = useForm<ProfileForm>()
   return (
-    <>
+    <form onSubmit={form.handleSubmit((values) => onSubmit(values))}>
       <ProfileAvatarField
         control={form.control}
         name='avatarId'
@@ -22,23 +23,31 @@ function Harness(
         uploadAvatar={vi.fn()}
         {...props}
       />
-      <output>{String(form.watch('avatarId'))}</output>
-    </>
+      <button type='submit'>Lưu</button>
+    </form>
   )
 }
 
 const photo = new File(['png'], 'me.png', { type: 'image/png' })
-const pickPhoto = (user: ReturnType<typeof userEvent.setup>) =>
+
+const pickPhoto = (user: UserEvent) =>
   user.upload(
     document.querySelector<HTMLInputElement>('input[type=file]')!,
     photo,
   )
 
-const openMenu = (user: ReturnType<typeof userEvent.setup>) =>
+const openMenu = (user: UserEvent) =>
   user.click(screen.getByRole('button', { name: 'Tùy chọn ảnh đại diện' }))
+
+const submittedAvatarId = async (user: UserEvent) => {
+  await user.click(screen.getByRole('button', { name: 'Lưu' }))
+  await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+  return onSubmit.mock.lastCall?.[0].avatarId
+}
 
 describe('ProfileAvatarField', () => {
   beforeEach(() => {
+    vi.clearAllMocks()
     vi.stubGlobal(
       'matchMedia',
       vi.fn(() => ({
@@ -49,34 +58,34 @@ describe('ProfileAvatarField', () => {
     )
   })
 
-  it('uploads the picked photo, keeps its file id in the form and shows it', async () => {
+  it('uploads the picked photo, shows it and submits its file id', async () => {
     const user = userEvent.setup()
     const uploadAvatar = vi
       .fn()
       .mockResolvedValue({ id: 'f1', url: 'https://cdn.test/f1.png' })
-    render(<Harness uploadAvatar={uploadAvatar} />)
+    render(<ProfileFormHarness uploadAvatar={uploadAvatar} />)
 
     await pickPhoto(user)
-
-    expect(uploadAvatar).toHaveBeenCalledWith(photo)
-    await waitFor(() =>
-      expect(screen.getByRole('status')).toHaveTextContent('f1'),
+    await openMenu(user)
+    await user.click(
+      await screen.findByRole('menuitem', { name: 'Xem ảnh đại diện' }),
     )
 
-    await openMenu(user)
-    await user.click(screen.getByRole('menuitem', { name: 'Xem ảnh đại diện' }))
+    expect(uploadAvatar).toHaveBeenCalledWith(photo)
     expect(screen.getByRole('img', { name: 'Ảnh đại diện' })).toHaveAttribute(
       'src',
       'https://cdn.test/f1.png',
     )
+    await user.keyboard('{Escape}')
+    expect(await submittedAvatarId(user)).toBe('f1')
   })
 
-  it('shows why the upload failed and leaves the form unchanged', async () => {
+  it('shows why the upload failed and submits no avatar change', async () => {
     const user = userEvent.setup()
     const uploadAvatar = vi
       .fn()
       .mockRejectedValue(new Error('Định dạng file không được hỗ trợ.'))
-    render(<Harness uploadAvatar={uploadAvatar} />)
+    render(<ProfileFormHarness uploadAvatar={uploadAvatar} />)
 
     await pickPhoto(user)
 
@@ -85,14 +94,14 @@ describe('ProfileAvatarField', () => {
         'Định dạng file không được hỗ trợ.',
       ),
     )
-    expect(screen.getByRole('status')).toHaveTextContent('undefined')
+    expect(await submittedAvatarId(user)).toBeUndefined()
   })
 
-  it('removes the current avatar and clears the form value', async () => {
+  it('removes the current avatar and submits null to clear it', async () => {
     const user = userEvent.setup()
     const onRemoved = vi.fn()
     render(
-      <Harness
+      <ProfileFormHarness
         currentImageUrl='https://cdn.test/old.png'
         onRemoved={onRemoved}
       />,
@@ -101,11 +110,12 @@ describe('ProfileAvatarField', () => {
     await openMenu(user)
     await user.click(screen.getByRole('menuitem', { name: 'Xoá ảnh đại diện' }))
 
-    expect(screen.getByRole('status')).toHaveTextContent('null')
     expect(onRemoved).toHaveBeenCalledTimes(1)
     await openMenu(user)
     expect(
       screen.queryByRole('menuitem', { name: 'Xem ảnh đại diện' }),
     ).not.toBeInTheDocument()
+    await user.keyboard('{Escape}')
+    expect(await submittedAvatarId(user)).toBeNull()
   })
 })

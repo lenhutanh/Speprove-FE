@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import fileApiRequest from './file.api-request'
 
 class FakeXhr {
-  static last: FakeXhr
+  static instances: FakeXhr[] = []
   method = ''
   url = ''
   headers: Record<string, string> = {}
@@ -16,7 +16,7 @@ class FakeXhr {
   onerror?: () => void
 
   constructor() {
-    FakeXhr.last = this
+    FakeXhr.instances.push(this)
   }
 
   open(method: string, url: string) {
@@ -42,6 +42,8 @@ class FakeXhr {
   }
 }
 
+const sentXhr = () => FakeXhr.instances[0]
+
 const file = new File(['png'], 'me.png', { type: 'image/png' })
 const upload = (
   options: Partial<
@@ -57,6 +59,7 @@ const upload = (
 
 describe('uploadToPresignedUrl', () => {
   beforeEach(() => {
+    FakeXhr.instances = []
     vi.stubGlobal('XMLHttpRequest', FakeXhr)
   })
 
@@ -73,10 +76,10 @@ describe('uploadToPresignedUrl', () => {
         Host: 'x',
       },
     })
-    FakeXhr.last.respond(200)
+    sentXhr().respond(200)
 
     await expect(done).resolves.toBeUndefined()
-    expect(FakeXhr.last).toMatchObject({
+    expect(sentXhr()).toMatchObject({
       method: 'PUT',
       url: 'https://storage.test/quarantine/f.png?X-Amz-Signature=s',
       headers: { 'Content-Type': 'image/png' },
@@ -88,17 +91,17 @@ describe('uploadToPresignedUrl', () => {
     const onProgress = vi.fn()
     const done = upload({ onProgress })
 
-    FakeXhr.last.upload.onprogress?.({
+    sentXhr().upload.onprogress?.({
       lengthComputable: true,
       loaded: 1,
       total: 3,
     })
-    FakeXhr.last.upload.onprogress?.({
+    sentXhr().upload.onprogress?.({
       lengthComputable: false,
       loaded: 2,
       total: 0,
     })
-    FakeXhr.last.respond(204)
+    sentXhr().respond(204)
     await done
 
     expect(onProgress.mock.calls).toEqual([[33], [100]])
@@ -106,7 +109,7 @@ describe('uploadToPresignedUrl', () => {
 
   it('fails when the store refuses the upload', async () => {
     const done = upload()
-    FakeXhr.last.respond(403)
+    sentXhr().respond(403)
 
     await expect(done).rejects.toThrow(
       'Object store upload failed with status 403',
@@ -115,7 +118,7 @@ describe('uploadToPresignedUrl', () => {
 
   it('fails on a network error', async () => {
     const done = upload()
-    FakeXhr.last.onerror?.()
+    sentXhr().onerror?.()
 
     await expect(done).rejects.toThrow('Network error')
   })
@@ -127,18 +130,17 @@ describe('uploadToPresignedUrl', () => {
     controller.abort()
 
     await expect(done).rejects.toMatchObject({ name: 'AbortError' })
-    expect(FakeXhr.last.aborted).toBe(true)
+    expect(sentXhr().aborted).toBe(true)
   })
 
   it('does not start when the signal is already aborted', async () => {
     const controller = new AbortController()
     controller.abort()
-    FakeXhr.last = undefined as unknown as FakeXhr
 
     await expect(upload({ signal: controller.signal })).rejects.toMatchObject({
       name: 'AbortError',
     })
-    expect(FakeXhr.last).toBeUndefined()
+    expect(FakeXhr.instances).toHaveLength(0)
   })
 })
 
