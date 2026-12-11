@@ -1,5 +1,5 @@
 import { SOCKET_EVENTS } from '@/constants'
-import { mockPayment } from '@/testing/handlers/billing'
+import { mockPayment } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render, screen, waitFor } from '@testing-library/react'
