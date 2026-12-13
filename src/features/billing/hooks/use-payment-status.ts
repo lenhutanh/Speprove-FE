@@ -2,13 +2,12 @@
 
 import { useSocket } from '@/components/providers/socket-provider'
 import { SOCKET_EVENTS } from '@/constants'
-import { usePaymentQuery } from '@/features/billing/payment.query'
+import { paymentKeys, usePaymentQuery } from '@/features/billing/payment.query'
 import {
   PaymentResponse,
   PaymentUpdatedEvent,
 } from '@/features/billing/payment.type'
 import { useCountdown } from '@/hooks'
-import { paymentKeys } from '@/queries/query-keys'
 import { ApiResponse } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'

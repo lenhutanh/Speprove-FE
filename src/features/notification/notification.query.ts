@@ -1,12 +1,17 @@
 import notificationApiRequest from '@/features/notification/notification.api'
 import { NotificationListParams } from '@/features/notification/notification.type'
-import { notificationKeys } from '@/queries/query-keys'
 import {
   keepPreviousData,
   useMutation,
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
+
+export const notificationKeys = {
+  all: ['notification'] as const,
+  list: (params?: unknown) => ['notification', 'list', params] as const,
+  unreadCount: () => ['notification', 'unread-count'] as const,
+}
 
 export const useUnreadCountQuery = (enabled: boolean) => {
   return useQuery({

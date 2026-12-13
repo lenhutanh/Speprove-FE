@@ -2,9 +2,9 @@
 
 import { useSocket } from '@/components/providers/socket-provider'
 import { SOCKET_EVENTS } from '@/constants'
+import { notificationKeys } from '@/features/notification/notification.query'
 import { registerDevice } from '@/features/notification/push.client'
 import { useAuth } from '@/hooks'
-import { notificationKeys } from '@/queries/query-keys'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef } from 'react'
 
