@@ -1,8 +1,10 @@
 'use client'
 
 import { BAND_SCORE_TEXT_VARIANTS } from '@/constants'
+import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
+import { VoiceType } from '@/features/voice/voice.type'
 import { getBandScoreMeta } from '@/lib'
-import { SpeakingSessionResponseDto, VoiceType } from '@/types'
+import { SpeakingSessionResponseDto } from '@/types'
 import { cn } from 'cn'
 import { format } from 'date-fns'
 import { vi } from 'date-fns/locale'
@@ -14,21 +16,13 @@ interface ResultScoreCardProps {
   examinerVoice?: VoiceType
 }
 
-const getAccentLabel = (localeCode: string) => {
-  const lower = localeCode.toLowerCase()
-  if (lower.includes('gb') || lower.includes('uk')) return 'Giọng Anh-Anh'
-  if (lower.includes('us')) return 'Giọng Anh-Mỹ'
-  if (lower.includes('au')) return 'Giọng Anh-Úc'
-  if (lower.includes('in')) return 'Giọng Anh-Ấn'
-  return localeCode
-}
-
 export function ResultScoreCard({
   session,
   examinerVoice,
 }: ResultScoreCardProps) {
   const t = useTranslations('mock_test.result')
   const tSetup = useTranslations('mock_test.setup')
+  const getAccentLabel = useAccentLabel()
 
   const getTypeLabel = (type: string) => {
     switch (type) {

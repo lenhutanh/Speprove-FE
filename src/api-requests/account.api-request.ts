@@ -7,7 +7,7 @@ const accountApiRequest = {
   updateProfile: (body: UpdateProfileType) =>
     apiClient.put<ApiResponse<any>>('/v1/account/update-profile', body),
   selectVoice: (body: SelectVoiceBodyType) =>
-    apiClient.put<ApiResponse<any>>('/v1/account/select-voice', body),
+    apiClient.put<ApiResponse<null>>('/v1/account/select-voice', body),
 }
 
 export default accountApiRequest

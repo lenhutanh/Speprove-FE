@@ -2,11 +2,11 @@
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { useVoiceListQuery } from '@/features/voice/voice.query'
 import { Link } from '@/i18n/navigation'
 import {
   useRetrySpeakingSessionMutation,
   useSpeakingSessionQuery,
-  useVoiceListQuery,
 } from '@/queries'
 import { SESSION_STATUS } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
