@@ -21,6 +21,8 @@ interface AudioPlayerProps {
   loading?: boolean
 }
 
+let playingAudio: HTMLAudioElement | null = null
+
 const iconMap: Record<
   AudioIconVariant,
   (isPlaying: boolean) => React.ReactNode
@@ -63,9 +65,9 @@ export const AudioPlayer = ({
   const isPending = loading || isLoading
 
   // Adjust state when URL changes to avoid cascading renders in useEffect
-  const [prevUrl, setPrevUrl] = useState(audioUrl)
-  if (audioUrl !== prevUrl) {
-    setPrevUrl(audioUrl)
+  const [prevUrl, setPrevUrl] = useState(url)
+  if (url !== prevUrl) {
+    setPrevUrl(url)
     setIsPlaying(false)
     setDuration('0:00')
   }
@@ -81,6 +83,7 @@ export const AudioPlayer = ({
   const rafRef = useRef<number | null>(null)
   const seekBarRef = useRef<HTMLDivElement | null>(null)
   const isDraggingRef = useRef(false)
+  const isMountedRef = useRef(false)
 
   // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -161,12 +164,13 @@ export const AudioPlayer = ({
   // ─── Audio initialisation ─────────────────────────────────────────────────────
 
   const initAudio = useCallback(
-    (sourceUrl = audioUrl): HTMLAudioElement | null => {
-      if (!sourceUrl) return null
+    (sourceUrl: string): HTMLAudioElement => {
       const audio = new Audio(sourceUrl)
       audioRef.current = audio
 
       audio.onplay = () => {
+        if (playingAudio !== audio) playingAudio?.pause()
+        playingAudio = audio
         setIsPlaying(true)
         startRaf()
       }
@@ -187,7 +191,7 @@ export const AudioPlayer = ({
 
       return audio
     },
-    [audioUrl, startRaf, stopRaf, applyProgress, applyCurrentTime, onEnded],
+    [startRaf, stopRaf, applyProgress, applyCurrentTime, onEnded],
   )
 
   // ─── Seek bar pointer events ──────────────────────────────────────────────────
@@ -240,6 +244,7 @@ export const AudioPlayer = ({
       setIsLoading(true)
       try {
         nextUrl = await resolveUrl()
+        if (!isMountedRef.current) return
         if (nextUrl) setResolvedUrl(nextUrl)
       } catch (error) {
         logger.warn('Failed to resolve audio URL:', error)
@@ -252,16 +257,31 @@ export const AudioPlayer = ({
 
     if (!audioRef.current) {
       const audio = initAudio(nextUrl)
-      if (startTime !== undefined) audio!.currentTime = startTime // thêm
-      audio?.play().catch(() => {})
+      if (startTime !== undefined) audio.currentTime = startTime
+      audio.play().catch(() => {})
       return
     }
     if (isPlaying) audioRef.current.pause()
     else {
-      if (startTime !== undefined) audioRef.current.currentTime = startTime // thêm
+      if (startTime !== undefined) audioRef.current.currentTime = startTime
+      else if (variant === 'minimal') audioRef.current.currentTime = 0
       audioRef.current.play().catch(() => {})
     }
   }
+
+  // ─── Effect: stop on removal ─────────────────────────────────────────────────
+
+  // Audio fetched on press has no `url`, so the effect below never cleans it up
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      stopRaf()
+      if (timerRef.current) clearTimeout(timerRef.current)
+      audioRef.current?.pause()
+      audioRef.current = null
+    }
+  }, [stopRaf])
 
   // ─── Effect: reset on URL change ─────────────────────────────────────────────
 
@@ -287,7 +307,7 @@ export const AudioPlayer = ({
 
     if (autoPlay) {
       timerRef.current = setTimeout(() => {
-        audio?.play().catch((err) => logger.warn('Autoplay blocked:', err))
+        audio.play().catch((err) => logger.warn('Autoplay blocked:', err))
         timerRef.current = null
       }, delay)
     }
