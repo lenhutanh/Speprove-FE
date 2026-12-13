@@ -41,7 +41,7 @@ flowchart TD
   - `staleTime`: `30_000` ms.
   - `retry`: skips `4xx` `ApiError` responses; retries other errors once.
   - Subscribes to `onSessionExpired()` to cancel in-flight queries, remove non-profile cached queries, and set `accountKeys.profile()` to `null`.
-- Domain key factories live in `src/queries/query-keys.ts` (`accountKeys`, `paymentKeys`, `creditPackageKeys`, `creditLogKeys`, `forecastKeys`, `attemptKeys`, `speakingSessionKeys`, `voiceRoomKeys`, `voiceKeys`, `vocabSuggestionKeys`).
+- A module in `src/features/` keeps its key factory in its `<entity>.query.ts` (`paymentKeys`, `creditPackageKeys`, `creditLogKeys`, `notificationKeys`, `voiceKeys`). The others live in `src/queries/query-keys.ts` (`accountKeys`, `forecastKeys`, `attemptKeys`, `speakingSessionKeys`, `voiceRoomKeys`, `vocabSuggestionKeys`).
 
 ---
 

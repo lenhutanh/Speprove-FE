@@ -3,21 +3,6 @@ export const accountKeys = {
   profile: () => ['profile'] as const,
 }
 
-export const paymentKeys = {
-  all: ['payment'] as const,
-  detail: (id: string) => ['payment', id] as const,
-}
-
-export const creditPackageKeys = {
-  all: ['credit-package'] as const,
-  list: () => ['credit-package', 'list'] as const,
-}
-
-export const creditLogKeys = {
-  all: ['credit-log-list'] as const,
-  list: (params?: unknown) => ['credit-log-list', params] as const,
-}
-
 export const forecastKeys = {
   all: ['forecast'] as const,
   list: (params?: unknown) => ['forecast-list', params] as const,
@@ -42,19 +27,7 @@ export const voiceRoomKeys = {
   detail: (id: string) => ['voice-room', id] as const,
 }
 
-export const voiceKeys = {
-  all: ['voice'] as const,
-  default: () => ['voice', 'default'] as const,
-  list: () => ['voice', 'list'] as const,
-}
-
 export const vocabSuggestionKeys = {
   all: ['vocabulary-suggestion'] as const,
   list: (params?: unknown) => ['vocabulary-suggestion', params] as const,
-}
-
-export const notificationKeys = {
-  all: ['notification'] as const,
-  list: (params?: unknown) => ['notification', 'list', params] as const,
-  unreadCount: () => ['notification', 'unread-count'] as const,
 }

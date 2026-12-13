@@ -1,7 +1,11 @@
 import paymentApiRequest from '@/features/billing/payment.api'
 import { CreatePaymentType } from '@/features/billing/payment.type'
-import { paymentKeys } from '@/queries/query-keys'
 import { useMutation, useQuery } from '@tanstack/react-query'
+
+export const paymentKeys = {
+  all: ['payment'] as const,
+  detail: (id: string) => ['payment', id] as const,
+}
 
 export const useCreatePaymentMutation = () => {
   return useMutation({

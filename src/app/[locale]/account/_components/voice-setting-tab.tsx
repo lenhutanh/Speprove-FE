@@ -1,32 +1,24 @@
-import { voiceApiRequest } from '@/api-requests'
 import { AudioPlayer } from '@/components/shared/audio-player'
+import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
+import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
+import { useVoiceListQuery } from '@/features/voice/voice.query'
+import { VoiceType } from '@/features/voice/voice.type'
 import { useAuth } from '@/hooks'
-import { logger } from '@/lib/logger'
-import { useSelectVoiceMutation, useVoiceListQuery } from '@/queries'
+import { useSelectVoiceMutation } from '@/queries'
 import { useAppLoadingStore, useAppPreference } from '@/store'
-import { VoiceType } from '@/types'
 import { cn } from 'cn'
+import { useTranslations } from 'next-intl'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
-const GENDER_LABEL: Record<number, string> = {
-  0: 'Male',
-  1: 'Female',
-}
-
-const LOCALE_LABEL: Record<string, string> = {
-  'en-US': 'American',
-  'en-GB': 'British',
-  'en-AU': 'Australian',
-  'en-CA': 'Canadian',
-  'en-IN': 'Indian',
-}
-
 export default function VoiceSettingTab() {
+  const t = useTranslations('voice')
   const selectVoiceMutation = useSelectVoiceMutation()
-  const { data, isLoading } = useVoiceListQuery()
+  const { data, isLoading, isError, refetch } = useVoiceListQuery()
   const { user, setUser } = useAuth()
   const { setVoiceId } = useAppPreference()
   const { withLoading } = useAppLoadingStore()
@@ -35,6 +27,12 @@ export default function VoiceSettingTab() {
   const [optimisticSelectedVoiceId, setOptimisticSelectedVoiceId] = useState('')
 
   const selectedVoiceId = optimisticSelectedVoiceId || currentSelectedVoiceId
+
+  const isUnavailable =
+    !!selectedVoiceId && !voices.some((voice) => voice.id === selectedVoiceId)
+  const shownVoiceId = isUnavailable
+    ? (voices.find((voice) => voice.isDefault)?.id ?? '')
+    : selectedVoiceId
 
   const voicesByLocale = useMemo(() => {
     return voices.reduce<Record<string, VoiceType[]>>((acc, voice) => {
@@ -69,7 +67,7 @@ export default function VoiceSettingTab() {
       )
 
       if (res.success) {
-        toast.success(res.message || 'Voice updated successfully')
+        toast.success(t('updated'))
         setVoiceId(voiceId)
 
         if (user) {
@@ -79,36 +77,55 @@ export default function VoiceSettingTab() {
         return
       }
 
-      toast.error(res.message || 'Unable to update voice')
+      toast.error(t('update_failed'))
       setOptimisticSelectedVoiceId(previousVoiceId)
     } catch {
-      toast.error('Unable to update voice')
+      toast.error(t('update_failed'))
       setOptimisticSelectedVoiceId(previousVoiceId)
     }
   }
 
   if (isLoading) {
     return (
-      <div className='text-muted-foreground text-sm'>Loading voices...</div>
-    )
-  }
-
-  if (!voices.length) {
-    return (
-      <div className='text-muted-foreground text-sm'>
-        No voices are available.
+      <div className='mx-auto w-full max-w-md space-y-2'>
+        <Skeleton className='h-14 w-full rounded-lg' />
+        <Skeleton className='h-14 w-full rounded-lg' />
+        <Skeleton className='h-14 w-full rounded-lg' />
       </div>
     )
   }
 
+  if (isError) {
+    return (
+      <div className='bg-card border-border flex flex-col items-center rounded-xl border p-8 text-center'>
+        <p className='text-destructive mb-3 text-sm font-medium'>
+          {t('load_error')}
+        </p>
+        <Button onClick={() => refetch()} variant='outline' size='sm'>
+          {t('retry')}
+        </Button>
+      </div>
+    )
+  }
+
+  if (!voices.length) {
+    return <div className='text-muted-foreground text-sm'>{t('empty')}</div>
+  }
+
   return (
     <div className='mx-auto w-full max-w-md space-y-6'>
+      {isUnavailable && (
+        <p role='status' className='text-muted-foreground text-sm'>
+          {t('unavailable')}
+        </p>
+      )}
+
       {Object.entries(voicesByLocale).map(([locale, localeVoices]) => (
         <VoiceGroup
           key={locale}
           locale={locale}
           voices={localeVoices}
-          selectedVoiceId={selectedVoiceId}
+          selectedVoiceId={shownVoiceId}
           disabled={selectVoiceMutation.isPending}
           onSelect={handleSelectVoice}
         />
@@ -132,10 +149,12 @@ function VoiceGroup({
   disabled,
   onSelect,
 }: VoiceGroupProps) {
+  const getAccentLabel = useAccentLabel()
+
   return (
     <section className='space-y-3'>
       <h3 className='text-muted-foreground text-sm font-medium'>
-        {LOCALE_LABEL[locale] ?? locale}
+        {getAccentLabel(locale)}
       </h3>
 
       <RadioGroup
@@ -167,6 +186,9 @@ type VoiceRowProps = {
 }
 
 function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
+  const t = useTranslations('voice')
+  const resolveSample = useVoiceSample()
+
   return (
     <Field
       aria-disabled={disabled}
@@ -206,7 +228,7 @@ function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
       </div>
 
       <div className='text-muted-foreground truncate text-center text-sm'>
-        {GENDER_LABEL[voice.gender] ?? voice.gender}
+        {t(`gender.${voice.gender}`)}
       </div>
 
       <div
@@ -215,16 +237,7 @@ function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
         onKeyDown={(event) => event.stopPropagation()}
       >
         <AudioPlayer
-          url={voice.sampleAudioUrl}
-          resolveUrl={async () => {
-            try {
-              const res = await voiceApiRequest.getSampleAudio(voice.id)
-              return res.data?.audioUrl
-            } catch (err) {
-              logger.error('Failed to get sample voice audio', err)
-              return undefined
-            }
-          }}
+          resolveUrl={() => resolveSample(voice.id)}
           variant='minimal'
           iconVariant='volume'
         />

@@ -500,5 +500,34 @@
     "empty_desc": "Thông báo mới sẽ xuất hiện ở đây.",
     "loading_error": "Không tải được thông báo",
     "retry": "Thử lại"
+  },
+  "voice": {
+    "accents": {
+      "en-AU": "Anh-Úc",
+      "en-CA": "Anh-Canada",
+      "en-GB": "Anh-Anh",
+      "en-HK": "Anh-Hồng Kông",
+      "en-IE": "Anh-Ireland",
+      "en-IN": "Anh-Ấn",
+      "en-KE": "Anh-Kenya",
+      "en-NG": "Anh-Nigeria",
+      "en-NZ": "Anh-New Zealand",
+      "en-PH": "Anh-Philippines",
+      "en-SG": "Anh-Singapore",
+      "en-TZ": "Anh-Tanzania",
+      "en-US": "Anh-Mỹ",
+      "en-ZA": "Anh-Nam Phi"
+    },
+    "gender": {
+      "FEMALE": "Nữ",
+      "MALE": "Nam"
+    },
+    "empty": "Chưa có giọng đọc nào",
+    "load_error": "Không tải được danh sách giọng đọc",
+    "retry": "Thử lại",
+    "updated": "Đã đổi giọng đọc",
+    "update_failed": "Không đổi được giọng đọc. Vui lòng thử lại.",
+    "unavailable": "Giọng bạn đã chọn hiện không dùng được. Đang dùng giọng mặc định.",
+    "sample_error": "Không tải được giọng đọc mẫu. Vui lòng thử lại."
   }
 }

@@ -10,7 +10,7 @@ Rules and conventions for writing code in `speprove-fe`.
 1.2. Files inside a slice use flat role suffixes:
 
 - `<entity>.api.ts`: HTTP calls via `apiClient`
-- `<entity>.query.ts`: TanStack Query hooks using key factories from `@/queries/query-keys`
+- `<entity>.query.ts`: the key factory of the entity (`<entity>Keys`) and its TanStack Query hooks. Code outside `src/features/` keeps its keys in `@/queries/query-keys`
 - `<entity>.type.ts`: TypeScript types and DTOs
 - `<entity>.schema.ts`: Zod schemas
 - `<entity>.constants.ts`: Domain constants

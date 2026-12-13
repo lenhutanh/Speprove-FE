@@ -1,5 +1,5 @@
 import { SOCKET_EVENTS } from '@/constants'
-import { notificationKeys } from '@/queries/query-keys'
+import { notificationKeys } from '@/features/notification/notification.query'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, render } from '@testing-library/react'
 import { ReactNode } from 'react'

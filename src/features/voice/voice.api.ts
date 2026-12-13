@@ -1,5 +1,6 @@
+import { VoiceType } from '@/features/voice/voice.type'
 import { apiClient } from '@/lib/api-client'
-import { ApiResponse, VoiceType } from '@/types'
+import { ApiResponse } from '@/types'
 
 const voiceApiRequest = {
   getDefault: () => apiClient.get<ApiResponse<VoiceType>>('/v1/voice/default'),

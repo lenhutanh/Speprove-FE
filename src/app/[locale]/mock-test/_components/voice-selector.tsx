@@ -1,4 +1,3 @@
-import { voiceApiRequest } from '@/api-requests'
 import { AudioPlayer } from '@/components/shared/audio-player'
 import {
   Select,
@@ -8,8 +7,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { logger } from '@/lib/logger'
-import { VoiceType } from '@/types'
+import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
+import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
+import { VoiceType } from '@/features/voice/voice.type'
 import { useTranslations } from 'next-intl'
 
 interface ExaminerSelectorProps {
@@ -24,25 +24,16 @@ export default function VoiceSelector({
   onChange,
 }: ExaminerSelectorProps) {
   const t = useTranslations('mock_test.components.voice_selector')
+  const resolveSample = useVoiceSample()
+  const getAccentLabel = useAccentLabel()
   const selected = voices.find((voice) => voice.id === value)
 
   return (
     <div className='flex items-center gap-2'>
+      {/* The key drops the audio already fetched for another voice */}
       <AudioPlayer
-        url={selected?.sampleAudioUrl}
-        resolveUrl={
-          selected
-            ? async () => {
-                try {
-                  const res = await voiceApiRequest.getSampleAudio(selected.id)
-                  return res.data?.audioUrl
-                } catch (err) {
-                  logger.error('Failed to get voice sample audio', err)
-                  return undefined
-                }
-              }
-            : undefined
-        }
+        key={value}
+        resolveUrl={selected ? () => resolveSample(selected.id) : undefined}
         variant='minimal'
         iconVariant='volume'
       />
@@ -58,7 +49,7 @@ export default function VoiceSelector({
 
             {voices.map((voice) => (
               <SelectItem key={voice.id} value={voice.id}>
-                {`${voice.name} - ${voice.locale}`}
+                {`${voice.name} (${getAccentLabel(voice.locale)})`}
               </SelectItem>
             ))}
           </SelectGroup>

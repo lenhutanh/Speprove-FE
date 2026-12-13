@@ -23,25 +23,19 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { SpeakingSessionType } from '@/constants'
+import { useVoiceListQuery } from '@/features/voice/voice.query'
+import { VoiceType } from '@/features/voice/voice.type'
 import { useAuth, useNavigate } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
-import { useCreateSpeakingSessionMutation, useVoiceListQuery } from '@/queries'
+import { useCreateSpeakingSessionMutation } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
-import { VoiceType } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import VoiceSelector from './voice-selector'
-
-export interface ExaminerOption {
-  id: string
-  name: string
-  accent: string
-  sampleAudioUrl: string
-}
 
 export const SPEAKING_PRICING: Record<SpeakingSessionType, number> = {
   mock_p1: 40,
@@ -246,6 +240,9 @@ function SetupModal({
 
   const [localMode, setLocalMode] = useState<SpeakingSessionType>(mode)
   const [localVoiceId, setLocalVoiceId] = useState<string>(voiceId)
+  const selectedVoiceId = voices.some((voice) => voice.id === localVoiceId)
+    ? localVoiceId
+    : ' '
 
   return (
     <Dialog>
@@ -287,7 +284,7 @@ function SetupModal({
               <FieldLabel>{tCommon('voice')}</FieldLabel>
               <VoiceSelector
                 voices={voices}
-                value={localVoiceId}
+                value={selectedVoiceId}
                 onChange={setLocalVoiceId}
               />
             </Field>
@@ -299,7 +296,7 @@ function SetupModal({
           </DialogClose>
           <Button
             disabled={isStarting}
-            onClick={() => onStartMock(localMode, localVoiceId)}
+            onClick={() => onStartMock(localMode, selectedVoiceId)}
           >
             {t('start_now')}
           </Button>
