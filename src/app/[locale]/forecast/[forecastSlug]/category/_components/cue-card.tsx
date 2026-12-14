@@ -2,8 +2,10 @@
 
 import { Badge } from '@/components/ui/badge'
 import { buttonVariants } from '@/components/ui/button'
+import { PART2_CATEGORY_OPTIONS } from '@/constants'
 import { Link } from '@/i18n/navigation'
 import { ForecastQuestionType } from '@/types'
+import { getOptionLabel } from '@/utils'
 import { cn } from 'cn'
 import { ChevronRight } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -47,7 +49,7 @@ export default function CueCard({
             <Badge variant='outline'>Part 2</Badge>
             {cueCard.category && (
               <span className='text-muted-foreground dark:bg-muted rounded-md bg-slate-100 px-2 py-0.5 text-xs'>
-                {cueCard.category}
+                {getOptionLabel(PART2_CATEGORY_OPTIONS, cueCard.category)}
               </span>
             )}
           </div>

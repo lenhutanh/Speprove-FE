@@ -9,10 +9,9 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from '@/components/ui/tooltip'
-import {
-  getQuestionAudioQueryOptions,
-  useGetVocabularySuggestionQuery,
-} from '@/queries'
+import VocabularyItem from '@/features/vocabulary/components/vocabulary-item'
+import { useGetVocabularyQuery } from '@/features/vocabulary/vocabulary.query'
+import { getQuestionAudioQueryOptions } from '@/queries'
 import { useAppPreference } from '@/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn } from 'cn'
@@ -25,7 +24,6 @@ import {
   PinOff,
 } from 'lucide-react'
 import React, { useCallback } from 'react'
-import VocabularyItem from './vocabulary-item'
 
 export interface QuestionDetailViewProps {
   questionId: string
@@ -79,8 +77,10 @@ export const QuestionDetailView: React.FC<QuestionDetailViewProps> = ({
     return res?.data?.audioUrl
   }, [queryClient, questionId, voiceId])
 
-  const { data: vocabData, isLoading: isVocabLoading } =
-    useGetVocabularySuggestionQuery(questionId, undefined)
+  const { data: vocabData, isLoading: isVocabLoading } = useGetVocabularyQuery(
+    questionId,
+    undefined,
+  )
   const vocabularies = vocabData?.data ?? []
 
   const displayBadge = badgeLabel ?? (part ? `Part ${part}` : undefined)
@@ -226,7 +226,11 @@ export const QuestionDetailView: React.FC<QuestionDetailViewProps> = ({
         {!isVocabLoading && vocabularies.length > 0 && (
           <div className='space-y-2'>
             {vocabularies.map((vocab) => (
-              <VocabularyItem key={vocab.id} vocabulary={vocab} />
+              <VocabularyItem
+                key={vocab.id}
+                vocabulary={vocab}
+                variant='compact'
+              />
             ))}
           </div>
         )}

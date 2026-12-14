@@ -65,21 +65,21 @@ export const PART_GROUP = {
 } as const
 
 export const PART2_CATEGORY_OPTIONS = {
-  OBJECT: { label: 'Object', value: 'object' },
-  PERSON: { label: 'Person', value: 'person' },
-  EVENT: { label: 'Event', value: 'event' },
-  ACTIVITY: { label: 'Activity', value: 'activity' },
-  PLACE: { label: 'Place', value: 'place' },
-  FAVOURITE: { label: 'Favourite', value: 'favourite' },
+  OBJECT: { label: 'Object', value: 'OBJECT' },
+  PERSON: { label: 'Person', value: 'PERSON' },
+  EVENT: { label: 'Event', value: 'EVENT' },
+  ACTIVITY: { label: 'Activity', value: 'ACTIVITY' },
+  PLACE: { label: 'Place', value: 'PLACE' },
+  FAVOURITE: { label: 'Favourite', value: 'FAVOURITE' },
 } as const
 
 export const PART2_CATEGORY = {
-  OBJECT: 'object',
-  PERSON: 'person',
-  EVENT: 'event',
-  ACTIVITY: 'activity',
-  PLACE: 'place',
-  FAVOURITE: 'favourite',
+  OBJECT: 'OBJECT',
+  PERSON: 'PERSON',
+  EVENT: 'EVENT',
+  ACTIVITY: 'ACTIVITY',
+  PLACE: 'PLACE',
+  FAVOURITE: 'FAVOURITE',
 } as const
 
 export const SPEAKING_SESSION_TYPE = {
@@ -133,21 +133,6 @@ export const ACCOUNT_TAB_KEYS = [
 ] as const
 
 export type AccountTabKey = (typeof ACCOUNT_TAB_KEYS)[number]
-
-export const VOCABULARY_SUGGESTION_LEVEL = {
-  BASIC: 'basic',
-  INTERMEDIATE: 'intermediate',
-  ADVANCED: 'advanced',
-} as const
-
-export type VocabularyLevel =
-  (typeof VOCABULARY_SUGGESTION_LEVEL)[keyof typeof VOCABULARY_SUGGESTION_LEVEL]
-
-export const VOCABULARY_SUGGESTION_LEVEL_OPTIONS = [
-  { label: 'Basic', value: VOCABULARY_SUGGESTION_LEVEL.BASIC },
-  { label: 'Intermediate', value: VOCABULARY_SUGGESTION_LEVEL.INTERMEDIATE },
-  { label: 'Advanced', value: VOCABULARY_SUGGESTION_LEVEL.ADVANCED },
-]
 
 export const SOCKET_EVENTS = {
   ATTEMPT_UPDATED: 'attempt:updated',
