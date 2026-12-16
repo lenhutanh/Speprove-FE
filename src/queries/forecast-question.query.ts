@@ -1,6 +1,7 @@
 import { forecastQuestionApiRequest } from '@/api-requests'
 import { ForecastQuestionQueryType } from '@/types'
 import { useQuery } from '@tanstack/react-query'
+import { forecastQuestionKeys } from './query-keys'
 
 export const useForecastQuestionListQuery = ({
   enabled = false,
@@ -10,7 +11,7 @@ export const useForecastQuestionListQuery = ({
   params: ForecastQuestionQueryType
 }) => {
   return useQuery({
-    queryKey: ['forecast-question-list', params],
+    queryKey: forecastQuestionKeys.list(params),
     queryFn: () => forecastQuestionApiRequest.getList(params),
     enabled,
   })
@@ -18,7 +19,7 @@ export const useForecastQuestionListQuery = ({
 
 export const useForecastQuestionQuery = (id: string) => {
   return useQuery({
-    queryKey: ['forecast-question', id],
+    queryKey: forecastQuestionKeys.detail(id),
     queryFn: () => forecastQuestionApiRequest.getById(id),
     enabled: !!id,
   })

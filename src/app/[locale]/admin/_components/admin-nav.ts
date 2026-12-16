@@ -57,7 +57,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminForecasts,
         icon: CalendarRange,
         permission: FORECAST_PERMISSION.LIST,
-        disabled: true,
       },
       {
         title: 'Chủ đề',
