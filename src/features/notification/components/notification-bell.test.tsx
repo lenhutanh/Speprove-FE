@@ -18,6 +18,7 @@ vi.mock('@/i18n/navigation', () => ({
     <a href={href}>{children}</a>
   ),
   useRouter: () => ({ push }),
+  usePathname: () => '/',
 }))
 
 vi.mock('next-intl', () => ({

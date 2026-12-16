@@ -22,3 +22,5 @@ function getServerSnapshot(): boolean {
 export default function useMobile(): boolean {
   return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
 }
+
+export { useMobile as useIsMobile }

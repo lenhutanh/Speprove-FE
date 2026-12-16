@@ -62,7 +62,14 @@ export default function LoginPage() {
           const { data: profileRes } = await profileQuery.refetch()
           if (profileRes?.data) {
             setUser(profileRes.data)
-            navigate(getSafeReturnPath(returnUrl))
+            const hasAdminAccess =
+              (profileRes.data.group?.permissions?.length ?? 0) > 0
+            const isDefaultLanding = !returnUrl || returnUrl === route.home
+            navigate(
+              isDefaultLanding && hasAdminAccess
+                ? route.admin
+                : getSafeReturnPath(returnUrl),
+            )
           }
         }
 
