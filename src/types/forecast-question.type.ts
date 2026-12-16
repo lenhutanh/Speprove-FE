@@ -1,3 +1,4 @@
+import { PART_GROUP } from '@/constants'
 import { forecastQuestionQuerySchema } from '@/validations'
 import z from 'zod'
 import type { ForecastSummaryType } from './forecast.type'
@@ -8,7 +9,8 @@ export type ForecastQuestionQueryType = z.infer<
 > & {
   forecastId: string
   forecastTopicId?: string
-  part?: string
+  part?: (typeof PART_GROUP)[keyof typeof PART_GROUP]
+  parentId?: string
   category?: string
 }
 
@@ -31,6 +33,14 @@ export type ForecastTopicSummaryType = {
   topic: TopicType
 }
 
+export type ForecastQuestionParentType = {
+  id: string | null
+  questionId: string
+  content: string
+  part: 2
+  category: string
+}
+
 export type ForecastQuestionType = BaseForecastQuestion &
   (
     | {
@@ -40,11 +50,11 @@ export type ForecastQuestionType = BaseForecastQuestion &
         part: 2
         category: string
         bulletPoints: string[]
-        childPart3?: ForecastQuestionType[]
+        part3Count?: number
       }
     | {
         part: 3
         parentId?: string
-        parent?: ForecastQuestionType
+        parent?: ForecastQuestionParentType
       }
   )

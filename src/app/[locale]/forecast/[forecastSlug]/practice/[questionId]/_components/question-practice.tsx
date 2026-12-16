@@ -5,13 +5,14 @@ import { Breadcrumb } from '@/components/layout/breadcrumb'
 import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
-import { HEADER_HEIGHT, PART2_CATEGORY_OPTIONS } from '@/constants'
+import { HEADER_HEIGHT, PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
 import { useForecastQuestionQuery, useGetQuestionAudioQuery } from '@/queries'
 import route from '@/routes'
 import { useAppPreference } from '@/store'
+import { getOptionLabel, toSlug } from '@/utils'
 import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
-import { useParams } from 'next/navigation'
+import { notFound, useParams } from 'next/navigation'
 import { useState } from 'react'
 import PracticeBottomBar from './practice-bottom-bar'
 import PracticeLeft, { LeftTab } from './practice-left'
@@ -59,19 +60,21 @@ export default function QuestionPractice() {
   const questionAudioUrl = questionAudioQuery.data?.data.audioUrl
 
   if (questionQuery.isLoading) return <PracticeSkeleton />
-  if (!question) return null
+  if (questionQuery.isError || !question) notFound()
 
   const resolvedForecastSlug = `${question.forecast.slug}.${question.forecast.id}`
   const topic = question.forecastTopic?.topic
-  const categoryValue =
+  const cueCard =
     question.part === 2
-      ? question.category
-      : question.part === 3 && question.parent?.part === 2
-        ? question.parent.category
+      ? {
+          id: question.id,
+          content: question.content,
+          category: question.category,
+        }
+      : question.part === 3 && question.parent?.id
+        ? { ...question.parent, id: question.parent.id }
         : undefined
-  const categoryItem = Object.values(PART2_CATEGORY_OPTIONS).find(
-    (category) => category.value === categoryValue,
-  )
+  const forecastHref = `${route.forecast}/${resolvedForecastSlug}`
   const contextItem =
     question.part === 1
       ? {
@@ -79,15 +82,17 @@ export default function QuestionPractice() {
           href: `${route.forecast}/${resolvedForecastSlug}/${topic!.slug}.${question.forecastTopic!.id}`,
         }
       : {
-          label: `Part 2 & 3 - ${categoryItem!.label}`,
-          href: `${route.forecast}/${resolvedForecastSlug}/category/${categoryValue}`,
+          label: `Part 2 & 3 - ${getOptionLabel(PART2_CATEGORY_OPTIONS, cueCard?.category)}`,
+          href: cueCard
+            ? `${forecastHref}/cue-card/${toSlug(cueCard.content)}.${cueCard.id}`
+            : `${forecastHref}?part=${PART_GROUP.PART2}`,
         }
 
   const breadcrumbItems = [
     { label: 'Forecast', href: route.forecast },
     {
       label: question.forecast.name,
-      href: `${route.forecast}/${resolvedForecastSlug}`,
+      href: forecastHref,
     },
     contextItem,
     { label: question.content },

@@ -1,10 +1,11 @@
-import { PART_GROUP } from '@/constants'
+import { PART2_CATEGORY, PART_GROUP } from '@/constants'
 import z from 'zod'
 import { baseQuerySchema, paginationSchema } from './base.query'
 
 export const forecastDetailQuerySchema = baseQuerySchema
   .extend({
-    part: z.nativeEnum(PART_GROUP).default(PART_GROUP.PART1),
+    part: z.enum([PART_GROUP.PART1, PART_GROUP.PART2]).catch(PART_GROUP.PART1),
+    category: z.enum(PART2_CATEGORY).optional().catch(undefined),
   })
   .merge(paginationSchema)
 

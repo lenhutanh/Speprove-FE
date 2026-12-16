@@ -11,7 +11,7 @@ import route from '@/routes'
 import { forecastDetailQuerySchema } from '@/validations'
 import { useTranslations } from 'next-intl'
 import { notFound, useParams } from 'next/navigation'
-import CategoryListSection from './category-list'
+import CueCardListSection from './cue-card-list'
 import ForecastInfo from './forecast-info'
 import TopicListSection from './topic-list'
 
@@ -38,7 +38,7 @@ export default function ForecastDetail() {
   }
 
   const handleTabChange = (value: string) => {
-    setQueryParams({ part: value })
+    setQueryParams({ part: value, search: null, category: null })
   }
 
   return (
@@ -56,25 +56,28 @@ export default function ForecastDetail() {
             <TabsTrigger value={PART_GROUP.PART1} className='cursor-pointer'>
               Part 1
             </TabsTrigger>
-            <TabsTrigger value={PART_GROUP.PART23} className='cursor-pointer'>
+            <TabsTrigger value={PART_GROUP.PART2} className='cursor-pointer'>
               Part 2 & 3
             </TabsTrigger>
           </TabsList>
 
-          {part === PART_GROUP.PART1 && (
-            <SearchInput
-              placeholder={t('search_topic')}
-              className='w-full sm:w-xs'
-            />
-          )}
+          <SearchInput
+            key={part}
+            placeholder={
+              part === PART_GROUP.PART1
+                ? t('search_topic')
+                : t('search_cue_card')
+            }
+            className='w-full sm:w-xs'
+          />
         </div>
 
         <TabsContent value={PART_GROUP.PART1}>
           <TopicListSection forecastId={id} forecastSlug={forecastSlug} />
         </TabsContent>
 
-        <TabsContent value={PART_GROUP.PART23}>
-          <CategoryListSection forecastId={id} forecastSlug={forecastSlug} />
+        <TabsContent value={PART_GROUP.PART2}>
+          <CueCardListSection forecastId={id} forecastSlug={forecastSlug} />
         </TabsContent>
       </Tabs>
     </div>

@@ -61,7 +61,16 @@ export const FILE_STATUS = {
 
 export const PART_GROUP = {
   PART1: '1',
-  PART23: '2,3',
+  PART2: '2',
+  PART3: '3',
+} as const
+
+export const PART3_PER_CUE_CARD_MAX = 20
+
+export const FORECAST_STATUS = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  ARCHIVED: 'ARCHIVED',
 } as const
 
 export const PART2_CATEGORY_OPTIONS = {
