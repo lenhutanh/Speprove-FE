@@ -26,18 +26,21 @@ Generic primitives live in `src/components/shared/`, `src/components/form/`, `sr
 - `forecast.types.ts`: Admin query params, create/update/status/import payloads, `ForecastAdminDetailType`, bank topic/question picker types.
 - `forecast.api.ts`:
   - `getAdminList` (`GET /v1/forecast/all`), `getById` (`GET /v1/forecast/:id`), `create` (`POST /v1/forecast`), `update` (`PUT /v1/forecast/:id`), `setStatus` (`PUT /v1/forecast/:id/status`), `remove` (`DELETE /v1/forecast/:id`), `importForecast` (`POST /v1/forecast/import`), `importTopics` (`POST /v1/forecast/:id/import-topics`), `importQuestions` (`POST /v1/forecast-question/import`), plus read-only bank helpers (`GET /v1/topics`, `GET /v1/questions`) and pagination helpers for existing linked IDs.
-- `forecast.queries.ts`: TanStack Query keys (`forecastAdminKeys`) and query/mutation hooks with cache invalidation across `forecastAdminKeys`, `forecast-topic`, and `forecast-question`.
+- `forecast.queries.ts`: TanStack Query keys (`forecastAdminKeys`) and query/mutation hooks with `Promise.all` cache invalidation across `forecastAdminKeys`, `forecastKeys`, `forecastTopicKeys`, and `forecastQuestionKeys` (defined in `src/queries/query-keys.ts`).
 - `components/` (shared by Admin & Learner):
   - `forecast-card.tsx` (`forecast-card.test.tsx`): `aspect-[4/3]` `next/image` thumbnail (`p-3 object-contain`) or `bg-muted` + `ImageIcon` placeholder, optional top-right overlay `badge`, title, and single `formatDateRange` / `Quý X / YYYY` period line + `ForecastCardSkeleton`.
   - `forecast-header.tsx` (`forecast-header.test.tsx`): centered `next/image` thumbnail or `bg-muted` + `ImageIcon` placeholder, title, optional `badge`, quarter/year, `validFrom – validTo`, and description + `ForecastHeaderSkeleton`.
   - `question-row.tsx` (`question-row.test.tsx`): `[order]` outline `Badge`, question text, optional `href` (`Link`), optional `trailing` slot.
+  - `forecast-search-input.tsx`: shared search input with clear button for forecast split views.
+  - `forecast-part1-view.tsx` (`forecast-part1-view.test.tsx`): shared Part 1 `SplitView` using `useForecastTopicListQuery` and `useForecastQuestionListQuery`, consumed by both Learner `TopicListSection` and Admin `ForecastPart1Panel`.
+  - `forecast-part23-view.tsx` (`forecast-part23-view.test.tsx`): shared Part 2 & 3 `SplitView` using `useForecastQuestionListQuery`, consumed by both Learner `CueCardListSection` and Admin `ForecastPart23Panel`.
 - `components/admin/`:
   - `forecast-list-view.tsx`: `PageHeader`, `FilterBar` (`search` + `status` + `year` + `sortOrder`), 4-column `ForecastCard` grid, `AppPagination`, Create & Import modals.
   - `forecast-detail-view.tsx`: centered `ForecastHeader`, action bar (Edit, Status transition, Draft-only `ConfirmDialog` delete), and `Tabs` (`Part 1`, `Part 2 & 3`).
   - `forecast-form-dialog.tsx`: Create / Edit forecast metadata modal (RHF + Zod + `FormImageField` with `FILE_PURPOSE.FORECAST_THUMBNAIL`).
   - `forecast-import-dialog.tsx`: Bulk JSON import modal with Zod validation, preview counts, and sample template helper.
-  - `forecast-part1-panel.tsx`: `SplitView` of paginated Part 1 topics (`[order]` badge on left) and selected topic's Part 1 `QuestionRow` list + `BankPickerDialog` for topics/Part 1 questions.
-  - `forecast-part23-panel.tsx`: `SplitView` of paginated Part 2 cue cards (`[order]` badge on left, category filter & search) and selected cue card's Part 3 `QuestionRow` list + `BankPickerDialog` for cue cards/Part 3 questions.
+  - `forecast-part1-panel.tsx`: wraps `ForecastPart1View` with Admin `HasPermission` actions and `BankPickerDialog`s for topics/Part 1 questions.
+  - `forecast-part23-panel.tsx`: wraps `ForecastPart23View` with Admin `HasPermission` actions and `BankPickerDialog`s for cue cards/Part 3 questions.
   - `bank-picker-dialog.tsx`: Reusable searchable, paginated multi-select modal for bank topics or bank questions (with optional category filter for Part 2), filtering out `existingIds` already in the forecast.
 
 ### 1.3. App Router Pages & Backend Sync
@@ -63,9 +66,19 @@ Generic primitives live in `src/components/shared/`, `src/components/form/`, `sr
   - `src/components/shared/split-view.test.tsx`
   - `src/components/form/form-image-field.test.tsx`
   - `src/features/forecast/forecast.schema.test.ts`
+  - `src/features/forecast/forecast.queries.test.tsx`
   - `src/features/forecast/components/forecast-card.test.tsx`
   - `src/features/forecast/components/forecast-header.test.tsx`
   - `src/features/forecast/components/question-row.test.tsx`
+  - `src/features/forecast/components/forecast-part1-view.test.tsx`
+  - `src/features/forecast/components/forecast-part23-view.test.tsx`
+  - `src/features/forecast/components/admin/bank-picker-dialog.test.tsx`
+  - `src/features/forecast/components/admin/forecast-list-view.test.tsx`
+  - `src/features/forecast/components/admin/forecast-detail-view.test.tsx`
+  - `src/features/forecast/components/admin/forecast-form-dialog.test.tsx`
+  - `src/features/forecast/components/admin/forecast-import-dialog.test.tsx`
+  - `src/features/forecast/components/admin/forecast-panels.test.tsx`
+  - `src/app/[locale]/forecast/page.test.tsx`
 - **Static & Build Checks**:
   - `pnpm format:check`
   - `pnpm type-check`

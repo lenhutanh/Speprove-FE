@@ -1,6 +1,7 @@
 import { forecastTopicApiRequest } from '@/api-requests'
 import { ForecastTopicQueryType } from '@/types'
 import { useQuery } from '@tanstack/react-query'
+import { forecastTopicKeys } from './query-keys'
 
 export const useForecastTopicListQuery = ({
   enabled = false,
@@ -12,7 +13,7 @@ export const useForecastTopicListQuery = ({
   placeholderData?: (prev: any) => any
 }) => {
   return useQuery({
-    queryKey: ['forecast-topic-list', params],
+    queryKey: forecastTopicKeys.list(params),
     queryFn: () => forecastTopicApiRequest.getList(params),
     enabled,
     placeholderData,
@@ -21,7 +22,7 @@ export const useForecastTopicListQuery = ({
 
 export const useForecastTopicQuery = (id: string) => {
   return useQuery({
-    queryKey: ['forecast-topic', id],
+    queryKey: forecastTopicKeys.detail(id),
     queryFn: () => forecastTopicApiRequest.getById(id),
   })
 }

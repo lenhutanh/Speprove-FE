@@ -1,4 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  forecastKeys,
+  forecastQuestionKeys,
+  forecastTopicKeys,
+} from '@/queries/query-keys'
+import {
+  type QueryClient,
+  type QueryKey,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { forecastAdminApi } from './forecast.api'
 import type {
   BankQuestionQuery,
@@ -11,6 +22,12 @@ import type {
   SetForecastStatusPayload,
   UpdateForecastPayload,
 } from './forecast.types'
+
+function invalidateKeys(queryClient: QueryClient, keys: readonly QueryKey[]) {
+  return Promise.all(
+    keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+  )
+}
 
 export const forecastAdminKeys = {
   all: ['admin-forecast'] as const,
@@ -63,10 +80,11 @@ export function useCreateForecastMutation() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (body: CreateForecastPayload) => forecastAdminApi.create(body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: ['forecast-list'] })
-    },
+    onSuccess: () =>
+      invalidateKeys(queryClient, [
+        forecastAdminKeys.lists(),
+        forecastKeys.lists(),
+      ]),
   })
 }
 
@@ -75,12 +93,13 @@ export function useUpdateForecastMutation() {
   return useMutation({
     mutationFn: ({ id, body }: { id: string; body: UpdateForecastPayload }) =>
       forecastAdminApi.update(id, body),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: ['forecast-list'] })
-      queryClient.invalidateQueries({ queryKey: ['forecast', id] })
-    },
+    onSuccess: (_, { id }) =>
+      invalidateKeys(queryClient, [
+        forecastAdminKeys.lists(),
+        forecastAdminKeys.detail(id),
+        forecastKeys.lists(),
+        forecastKeys.detail(id),
+      ]),
   })
 }
 
@@ -94,12 +113,13 @@ export function useSetForecastStatusMutation() {
       id: string
       body: SetForecastStatusPayload
     }) => forecastAdminApi.setStatus(id, body),
-    onSuccess: (_, { id }) => {
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: ['forecast-list'] })
-      queryClient.invalidateQueries({ queryKey: ['forecast', id] })
-    },
+    onSuccess: (_, { id }) =>
+      invalidateKeys(queryClient, [
+        forecastAdminKeys.lists(),
+        forecastAdminKeys.detail(id),
+        forecastKeys.lists(),
+        forecastKeys.detail(id),
+      ]),
   })
 }
 
@@ -108,9 +128,11 @@ export function useDeleteForecastMutation() {
   return useMutation({
     mutationFn: (id: string) => forecastAdminApi.remove(id),
     onSuccess: (_, id) => {
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.lists() })
       queryClient.removeQueries({ queryKey: forecastAdminKeys.detail(id) })
-      queryClient.invalidateQueries({ queryKey: ['forecast-list'] })
+      return invalidateKeys(queryClient, [
+        forecastAdminKeys.lists(),
+        forecastKeys.lists(),
+      ])
     },
   })
 }
@@ -120,10 +142,11 @@ export function useImportForecastMutation() {
   return useMutation({
     mutationFn: (body: ImportForecastPayload) =>
       forecastAdminApi.importForecast(body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: forecastAdminKeys.lists() })
-      queryClient.invalidateQueries({ queryKey: ['forecast-list'] })
-    },
+    onSuccess: () =>
+      invalidateKeys(queryClient, [
+        forecastAdminKeys.lists(),
+        forecastKeys.lists(),
+      ]),
   })
 }
 
@@ -132,14 +155,11 @@ export function useImportForecastTopicsMutation(forecastId: string) {
   return useMutation({
     mutationFn: (body: ImportTopicsPayload) =>
       forecastAdminApi.importTopics(forecastId, body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['forecast-topic-list'],
-      })
-      queryClient.invalidateQueries({
-        queryKey: forecastAdminKeys.detail(forecastId),
-      })
-    },
+    onSuccess: () =>
+      invalidateKeys(queryClient, [
+        forecastTopicKeys.lists(),
+        forecastAdminKeys.detail(forecastId),
+      ]),
   })
 }
 
@@ -148,13 +168,10 @@ export function useImportForecastQuestionsMutation(forecastId: string) {
   return useMutation({
     mutationFn: (body: ImportQuestionsPayload) =>
       forecastAdminApi.importQuestions(body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['forecast-question-list'],
-      })
-      queryClient.invalidateQueries({
-        queryKey: forecastAdminKeys.detail(forecastId),
-      })
-    },
+    onSuccess: () =>
+      invalidateKeys(queryClient, [
+        forecastQuestionKeys.lists(),
+        forecastAdminKeys.detail(forecastId),
+      ]),
   })
 }

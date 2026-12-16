@@ -19,9 +19,9 @@
 
 - [x] **3. Shared & Admin Forecast UI (`/admin/forecasts`, `/admin/forecasts/[id]`, `/forecast`)**
   - Enable `route.adminForecasts` in `admin-nav.ts` and fix `admin-shell.tsx` mobile `min-w-0 overflow-x-hidden`.
-  - Build shared `ForecastCard`, `ForecastHeader`, `QuestionRow` in `src/features/forecast/components/` and sync Learner `/forecast` pages to reuse them (removing unused `forecast-info.tsx`, `category-filter.tsx`, `forecast-card.tsx`).
+  - Build shared `ForecastCard`, `ForecastHeader`, `QuestionRow`, `ForecastSearchInput`, `ForecastPart1View`, `ForecastPart23View` in `src/features/forecast/components/` (using `useForecastTopicListQuery`, `useForecastQuestionListQuery`, and centralized `query-keys.ts`) and sync Learner `/forecast` pages to reuse them (removing unused `forecast-info.tsx`, `category-filter.tsx`, `forecast-card.tsx`).
   - Build `ForecastListView`, `ForecastDetailView`, `ForecastFormDialog`, `ForecastImportDialog`, `ForecastPart1Panel`, `ForecastPart23Panel`, `BankPickerDialog`, and route pages.
 
 - [x] **4. Tests & verification**
-  - Add unit/component tests: `date.util.test.ts`, `use-debounce.test.ts`, `empty-state.test.tsx`, `image-upload.test.tsx`, `split-view.test.tsx`, `form-image-field.test.tsx`, `forecast.schema.test.ts`, `forecast-card.test.tsx`, `forecast-header.test.tsx`, `question-row.test.tsx`.
-  - Run `pnpm format:check`, `pnpm type-check`, `pnpm lint`, `pnpm test:run --maxWorkers=2`, and `pnpm build` (all 58 test files / 169 tests passing).
+  - Add unit/component tests across shared primitives, forecast queries/API, shared forecast views, admin components, and `/forecast` page.
+  - Run `pnpm format:check`, `pnpm type-check`, `pnpm lint`, `pnpm test:coverage`, and `pnpm build`.
