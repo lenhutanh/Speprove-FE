@@ -230,7 +230,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           </SidebarFooter>
         </Sidebar>
 
-        <SidebarInset>
+        <SidebarInset className='min-w-0 overflow-x-hidden'>
           <header className='border-border flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 lg:px-6'>
             <div className='flex items-center gap-2'>
               <SidebarTrigger className='-ml-1' />
@@ -247,7 +247,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
           </header>
 
-          <main className='flex flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6'>
+          <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6'>
             {children}
           </main>
         </SidebarInset>

@@ -1,10 +1,14 @@
 'use client'
 
 import { Breadcrumb } from '@/components/layout/breadcrumb'
-import SearchInput from '@/components/shared/search-input'
+import { SplitViewSkeleton } from '@/components/shared/split-view'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PART_GROUP } from '@/constants'
+import {
+  ForecastHeader,
+  ForecastHeaderSkeleton,
+} from '@/features/forecast/components/forecast-header'
 import { useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { useForecastQuery } from '@/queries'
 import route from '@/routes'
@@ -12,11 +16,9 @@ import { forecastDetailQuerySchema } from '@/validations'
 import { useTranslations } from 'next-intl'
 import { notFound, useParams } from 'next/navigation'
 import CueCardListSection from './cue-card-list'
-import ForecastInfo from './forecast-info'
 import TopicListSection from './topic-list'
 
 export default function ForecastDetail() {
-  const t = useTranslations('forecast')
   const tNav = useTranslations('header.nav')
   const { forecastSlug } = useParams<{ forecastSlug: string }>()
   const id = forecastSlug.split('.')[1]
@@ -42,35 +44,29 @@ export default function ForecastDetail() {
   }
 
   return (
-    <div>
+    <div className='space-y-6'>
       <Breadcrumb
         items={[
           { label: tNav('forecast'), href: route.forecast },
           { label: forecast.name },
         ]}
       />
-      <ForecastInfo forecast={forecast} />
-      <Tabs value={String(part)} onValueChange={handleTabChange}>
-        <div className='mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center'>
-          <TabsList>
-            <TabsTrigger value={PART_GROUP.PART1} className='cursor-pointer'>
-              Part 1
-            </TabsTrigger>
-            <TabsTrigger value={PART_GROUP.PART2} className='cursor-pointer'>
-              Part 2 & 3
-            </TabsTrigger>
-          </TabsList>
 
-          <SearchInput
-            key={part}
-            placeholder={
-              part === PART_GROUP.PART1
-                ? t('search_topic')
-                : t('search_cue_card')
-            }
-            className='w-full sm:w-xs'
-          />
-        </div>
+      <ForecastHeader forecast={forecast} />
+
+      <Tabs
+        value={String(part)}
+        onValueChange={handleTabChange}
+        className='space-y-4'
+      >
+        <TabsList>
+          <TabsTrigger value={PART_GROUP.PART1} className='cursor-pointer'>
+            Part 1
+          </TabsTrigger>
+          <TabsTrigger value={PART_GROUP.PART2} className='cursor-pointer'>
+            Part 2 & 3
+          </TabsTrigger>
+        </TabsList>
 
         <TabsContent value={PART_GROUP.PART1}>
           <TopicListSection forecastId={id} forecastSlug={forecastSlug} />
@@ -87,21 +83,9 @@ export default function ForecastDetail() {
 function ForecastDetailSkeleton() {
   return (
     <div className='mx-auto max-w-330 space-y-6 px-6 py-8'>
-      <div className='space-y-3'>
-        <Skeleton className='h-5 w-24' />
-        <Skeleton className='h-8 w-2/3' />
-        <Skeleton className='h-4 w-1/3' />
-      </div>
-      <div className='grid grid-cols-3 gap-3'>
-        <Skeleton className='h-20 rounded-xl' />
-        <Skeleton className='h-20 rounded-xl' />
-        <Skeleton className='h-20 rounded-xl' />
-      </div>
-      <div className='grid grid-cols-2 gap-3'>
-        {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className='h-24 rounded-xl' />
-        ))}
-      </div>
+      <ForecastHeaderSkeleton />
+      <Skeleton className='h-10 w-44' />
+      <SplitViewSkeleton />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 export { default as useAuth } from './use-auth'
 export { default as useCountdown } from './use-countdown'
+export { useDebounce } from './use-debounce'
 export { default as useMobile } from './use-mobile'
 export * from './use-mock-test-session'
 export { default as useNavigate } from './use-navigate'

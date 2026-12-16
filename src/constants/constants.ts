@@ -49,6 +49,7 @@ export const LIMIT_AUDIO_SIZE = 15 * 1024 * 1024
 export const FILE_PURPOSE = {
   SPEAKING_AUDIO: 'SPEAKING_AUDIO',
   AVATAR: 'AVATAR',
+  FORECAST_THUMBNAIL: 'FORECAST_THUMBNAIL',
 } as const
 
 export const FILE_STATUS = {
@@ -65,7 +66,24 @@ export const PART_GROUP = {
   PART3: '3',
 } as const
 
+export const PART_KIND = {
+  ONE: 1,
+  TWO: 2,
+  THREE: 3,
+} as const
+
+export type PartKind = (typeof PART_KIND)[keyof typeof PART_KIND]
+
+export const CONTENT_STATUS = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const
+
+export type ContentStatus = (typeof CONTENT_STATUS)[keyof typeof CONTENT_STATUS]
+
 export const PART3_PER_CUE_CARD_MAX = 20
+
+export const DEFAULT_PAGE_SIZE = 12
 
 export const FORECAST_STATUS = {
   DRAFT: 'DRAFT',
@@ -90,6 +108,8 @@ export const PART2_CATEGORY = {
   PLACE: 'PLACE',
   FAVOURITE: 'FAVOURITE',
 } as const
+
+export type Part2Category = (typeof PART2_CATEGORY)[keyof typeof PART2_CATEGORY]
 
 export const SPEAKING_SESSION_TYPE = {
   MOCK_PART_1: 'mock_p1',

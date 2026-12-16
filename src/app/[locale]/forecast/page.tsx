@@ -1,31 +1,57 @@
 'use client'
 
 import { Container } from '@/components/layout'
+import { EmptyState } from '@/components/shared/empty-state'
+import { FilterBar } from '@/components/shared/filter-bar'
 import { AppPagination } from '@/components/shared/pagination'
-import ForecastList from './_components/forecast-list'
-
-import SearchInput from '@/components/shared/search-input'
 import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
-import { Skeleton } from '@/components/ui/skeleton'
-import { useValidatedSearchParams } from '@/hooks'
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { ForecastCardSkeleton } from '@/features/forecast/components/forecast-card'
+import {
+  FORECAST_LIMITS,
+  latestForecastYear,
+} from '@/features/forecast/forecast.constants'
+import { useQueryParams, useValidatedSearchParams } from '@/hooks'
+import { useRouter } from '@/i18n/navigation'
 import { useForecastListQuery } from '@/queries'
 import { forecastListQuerySchema } from '@/validations'
 import { keepPreviousData } from '@tanstack/react-query'
 import { FolderOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import ForecastList from './_components/forecast-list'
+
+const ALL_VALUE = 'ALL'
 
 export default function ForecastPage() {
   const t = useTranslations('forecast')
+  const router = useRouter()
+  const { createQueryString } = useQueryParams()
   const {
-    params: { limit, page, search, sortOrder },
+    params: { limit, page, search, year, sortOrder },
   } = useValidatedSearchParams(forecastListQuerySchema)
+
+  const currentYear = latestForecastYear()
+  const yearOptions = Array.from(
+    { length: currentYear - FORECAST_LIMITS.YEAR_MIN + 1 },
+    (_, index) => currentYear - index,
+  )
+
+  const updateFilterParam = (key: string, value: string) => {
+    router.replace(
+      createQueryString({
+        [key]: value === ALL_VALUE ? '' : value,
+        page: '1',
+      }),
+    )
+  }
+
   const forecastListQuery = useForecastListQuery({
-    params: { limit, page, search, sortOrder },
+    params: { limit, page, search, year, sortOrder },
     enabled: true,
     placeholderData: keepPreviousData,
   })
@@ -34,9 +60,37 @@ export default function ForecastPage() {
 
   return (
     <Container contentClassName='space-y-6'>
-      <div className='flex gap-4'>
-        <SearchInput className='w-full sm:w-xs' />
-      </div>
+      <FilterBar>
+        <Select
+          value={year ? String(year) : ALL_VALUE}
+          onValueChange={(value) => updateFilterParam('year', value)}
+        >
+          <SelectTrigger className='w-32'>
+            <SelectValue placeholder='Năm' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value={ALL_VALUE}>Tất cả năm</SelectItem>
+            {yearOptions.map((item) => (
+              <SelectItem key={item} value={String(item)}>
+                {item}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select
+          value={sortOrder}
+          onValueChange={(value) => updateFilterParam('sortOrder', value)}
+        >
+          <SelectTrigger className='w-36'>
+            <SelectValue placeholder='Sắp xếp' />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value='desc'>Mới nhất</SelectItem>
+            <SelectItem value='asc'>Cũ nhất</SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterBar>
       {isLoading ? (
         <ForecastListSkeleton />
       ) : forecasts.length > 0 ? (
@@ -45,14 +99,10 @@ export default function ForecastPage() {
           <AppPagination meta={forecastListQuery?.data?.meta} />
         </>
       ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              <FolderOpen className='size-5' />
-            </EmptyMedia>
-            <EmptyTitle>{t('no_forecasts_yet')}</EmptyTitle>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          icon={<FolderOpen className='size-5' />}
+          title={t('no_forecasts_yet')}
+        />
       )}
     </Container>
   )
@@ -60,9 +110,9 @@ export default function ForecastPage() {
 
 function ForecastListSkeleton() {
   return (
-    <div className='grid w-full grid-cols-2 gap-4 max-[380px]:grid-cols-1 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'>
-      {Array.from({ length: 10 }).map((_, i) => (
-        <Skeleton key={i} className='h-48 rounded-xl' />
+    <div className='grid w-full grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4'>
+      {Array.from({ length: 8 }).map((_, i) => (
+        <ForecastCardSkeleton key={i} />
       ))}
     </div>
   )

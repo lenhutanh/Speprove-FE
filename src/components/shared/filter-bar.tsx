@@ -9,6 +9,7 @@ interface FilterBarProps {
   searchParamKey?: string
   hideSearch?: boolean
   children?: ReactNode
+  actions?: ReactNode
   className?: string
 }
 
@@ -17,6 +18,7 @@ export function FilterBar({
   searchParamKey = 'search',
   hideSearch = false,
   children,
+  actions,
   className,
 }: FilterBarProps) {
   return (
@@ -26,15 +28,20 @@ export function FilterBar({
         className,
       )}
     >
-      {!hideSearch && (
-        <SearchInput
-          paramKey={searchParamKey}
-          placeholder={searchPlaceholder}
-          className='w-full sm:w-72'
-        />
-      )}
-      {children && (
-        <div className='flex flex-wrap items-center gap-2'>{children}</div>
+      <div className='flex min-w-0 flex-1 flex-wrap items-center gap-2'>
+        {!hideSearch && (
+          <SearchInput
+            paramKey={searchParamKey}
+            placeholder={searchPlaceholder}
+            className='w-full sm:w-72'
+          />
+        )}
+        {children}
+      </div>
+      {actions && (
+        <div className='flex flex-wrap items-center gap-2 sm:ml-auto'>
+          {actions}
+        </div>
       )}
     </div>
   )

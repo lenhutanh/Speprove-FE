@@ -19,7 +19,8 @@ export const uploadFileSchema = z
   })
   .superRefine(({ file, purpose }, ctx) => {
     const result =
-      purpose === FILE_PURPOSE.AVATAR
+      purpose === FILE_PURPOSE.AVATAR ||
+      purpose === FILE_PURPOSE.FORECAST_THUMBNAIL
         ? validateFile(
             file,
             LIMIT_IMAGE_SIZE,

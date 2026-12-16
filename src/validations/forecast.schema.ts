@@ -1,4 +1,8 @@
 import { PART2_CATEGORY, PART_GROUP } from '@/constants'
+import {
+  FORECAST_LIMITS,
+  latestForecastYear,
+} from '@/features/forecast/forecast.constants'
 import z from 'zod'
 import { baseQuerySchema, paginationSchema } from './base.query'
 
@@ -9,4 +13,13 @@ export const forecastDetailQuerySchema = baseQuerySchema
   })
   .merge(paginationSchema)
 
-export const forecastListQuerySchema = baseQuerySchema
+export const forecastListQuerySchema = baseQuerySchema.extend({
+  year: z.coerce
+    .number()
+    .int()
+    .min(FORECAST_LIMITS.YEAR_MIN)
+    .max(latestForecastYear())
+    .optional()
+    .catch(undefined),
+  sortOrder: z.enum(['asc', 'desc']).default('desc').catch('desc'),
+})

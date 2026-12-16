@@ -17,9 +17,10 @@ type PaginationProps = {
     hasNext: boolean
     hasPrev: boolean
   }
+  onPageChange?: (page: number) => void
 }
 
-export function AppPagination({ meta }: PaginationProps) {
+export function AppPagination({ meta, onPageChange }: PaginationProps) {
   const { createQueryString } = useQueryParams()
   const router = useRouter()
 
@@ -56,6 +57,10 @@ export function AppPagination({ meta }: PaginationProps) {
   }
 
   function goTo(page: number) {
+    if (onPageChange) {
+      onPageChange(page)
+      return
+    }
     router.push(createQueryString({ page }, { keepPage: true }), {
       scroll: false,
     })

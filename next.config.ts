@@ -59,6 +59,12 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: 'standalone',
   poweredByHeader: false,
+  images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: '**' },
+      ...(isDev ? [{ protocol: 'http' as const, hostname: 'localhost' }] : []),
+    ],
+  },
   async headers() {
     return [
       {
