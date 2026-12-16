@@ -11,6 +11,19 @@ const route = {
   mockTest: '/mock-test',
   voiceRooms: '/voice-rooms',
   account: '/account',
+  admin: '/admin',
+  adminAccount: '/admin/account',
+  adminNotifications: '/admin/notifications',
+  adminForecasts: '/admin/forecasts',
+  adminTopics: '/admin/topics',
+  adminQuestions: '/admin/questions',
+  adminVocabularies: '/admin/vocabularies',
+  adminVoices: '/admin/voices',
+  adminAccounts: '/admin/accounts',
+  adminGroups: '/admin/groups',
+  adminCreditPackages: '/admin/credit-packages',
+  adminPayments: '/admin/payments',
+  adminVoiceRooms: '/admin/voice-rooms',
 } as const
 
 export default route

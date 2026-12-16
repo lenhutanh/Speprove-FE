@@ -16,7 +16,8 @@ import {
   useMarkAllAsReadMutation,
   useNotificationListQuery,
 } from '@/features/notification/notification.query'
-import { Link } from '@/i18n/navigation'
+import { Link, usePathname } from '@/i18n/navigation'
+import route from '@/routes'
 import { useTranslations } from 'next-intl'
 
 export default function NotificationMenu({
@@ -25,6 +26,7 @@ export default function NotificationMenu({
   unreadCount: number
 }) {
   const t = useTranslations('notification')
+  const pathname = usePathname()
   const open = useOpenNotification()
   const { mutate: markAllAsRead, isPending } = useMarkAllAsReadMutation()
   const { data, isLoading, isError, refetch } = useNotificationListQuery({
@@ -88,7 +90,15 @@ export default function NotificationMenu({
       <DropdownMenuSeparator />
       <EnablePushItem />
       <DropdownMenuItem asChild className='cursor-pointer justify-center'>
-        <Link href={NOTIFICATION_LIST_PATH}>{t('view_all')}</Link>
+        <Link
+          href={
+            pathname.startsWith(route.admin)
+              ? route.adminNotifications
+              : NOTIFICATION_LIST_PATH
+          }
+        >
+          {t('view_all')}
+        </Link>
       </DropdownMenuItem>
     </>
   )
