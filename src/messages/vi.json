@@ -37,8 +37,6 @@
     "progress": "Tiến độ",
     "practiced": "đã luyện",
     "completed": "hoàn thành",
-    "practice_now": "Luyện ngay",
-    "practice_again": "Luyện lại",
     "no_questions": "Không có câu hỏi nào.",
     "previous": "Trước",
     "next": "Sau",
@@ -345,7 +343,14 @@
     "expired": "Hết hạn",
     "search_topic": "Tìm kiếm chủ đề...",
     "no_topics_yet": "Chưa có chủ đề nào trong bộ Forecast này.",
-    "no_forecasts_yet": "Chưa có bộ Forecast nào."
+    "no_forecasts_yet": "Chưa có bộ Forecast nào.",
+    "search_cue_card": "Tìm kiếm cue card...",
+    "all_categories": "Tất cả",
+    "part3_count": "{count, number} câu Part 3",
+    "part3_title": "Câu hỏi thảo luận Part 3",
+    "no_cue_cards": "Chưa có cue card nào trong bộ Forecast này.",
+    "no_cue_cards_match": "Không có cue card nào khớp bộ lọc.",
+    "no_part3_yet": "Chưa có câu hỏi Part 3 cho cue card này."
   },
   "account": {
     "tabs": {

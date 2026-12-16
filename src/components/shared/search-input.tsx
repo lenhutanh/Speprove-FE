@@ -37,7 +37,6 @@ export default function SearchInput({
   const finalPlaceholder = placeholder || t('search')
 
   const commit = (val: string) => {
-    setDraft(null)
     setQueryParams({ [paramKey]: val || null }, { replace: true })
     onChange?.(val)
   }
@@ -51,7 +50,7 @@ export default function SearchInput({
   }
 
   const handleClear = () => {
-    setDraft(null)
+    setDraft(urlValue ? { base: urlValue, text: '' } : null)
     if (debounceRef.current) clearTimeout(debounceRef.current)
     commit('')
   }

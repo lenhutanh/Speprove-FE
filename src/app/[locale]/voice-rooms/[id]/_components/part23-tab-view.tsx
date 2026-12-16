@@ -9,7 +9,12 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PART2_CATEGORY, PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
+import {
+  PART2_CATEGORY,
+  PART2_CATEGORY_OPTIONS,
+  PART3_PER_CUE_CARD_MAX,
+  PART_GROUP,
+} from '@/constants'
 import { useForecastQuestionListQuery } from '@/queries'
 import { ForecastQuestionType, PinnedQuestion } from '@/types'
 import { getOptionLabel } from '@/utils'
@@ -64,7 +69,7 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
       enabled: !!forecastId && !selectedCueCard,
       params: {
         forecastId: forecastId || '',
-        part: PART_GROUP.PART23,
+        part: PART_GROUP.PART2,
         category: selectedCategory,
         search: cueCardSearch.trim() || undefined,
         page: 1,
@@ -85,25 +90,26 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
   }, [cueCards, pinnedQuestion?.questionId])
 
   useEffect(() => {
-    if (targetCueCard && cueCards.length > 0) {
-      setTimeout(() => {
-        if (
-          targetCueCard.category &&
-          targetCueCard.category !== selectedCategory
-        ) {
-          setSelectedCategory(targetCueCard.category)
-        }
-        const found = cueCards.find(
-          (c) =>
-            c.questionId === targetCueCard.questionId ||
-            c.content === targetCueCard.parentContent,
-        )
-        if (found) {
-          setSelectedCueCard(found)
-          onClearTargetCueCard?.()
-        }
-      }, 0)
-    }
+    if (!targetCueCard) return
+    setTimeout(() => {
+      if (
+        targetCueCard.category &&
+        targetCueCard.category !== selectedCategory
+      ) {
+        setSelectedCategory(targetCueCard.category)
+        return
+      }
+      if (cueCards.length === 0) return
+      const found = cueCards.find(
+        (c) =>
+          c.questionId === targetCueCard.questionId ||
+          c.content === targetCueCard.parentContent,
+      )
+      if (found) {
+        setSelectedCueCard(found)
+        onClearTargetCueCard?.()
+      }
+    }, 0)
   }, [targetCueCard, cueCards, selectedCategory, onClearTargetCueCard])
 
   useEffect(() => {
@@ -115,15 +121,29 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
     }
   }, [targetQuestionId, selectedCueCard, onClearTargetQuestion])
 
-  const childPart3List = useMemo(() => {
-    return selectedCueCard?.childPart3 || []
-  }, [selectedCueCard])
+  const { data: part3Data, isLoading: isPart3Loading } =
+    useForecastQuestionListQuery({
+      enabled: !!forecastId && !!selectedCueCard,
+      params: {
+        forecastId: forecastId || '',
+        part: PART_GROUP.PART3,
+        parentId: selectedCueCard?.questionId,
+        page: 1,
+        limit: PART3_PER_CUE_CARD_MAX,
+        sortOrder: 'asc',
+      },
+    })
 
-  const filteredChildPart3 = useMemo(() => {
-    return childPart3List.filter(
+  const part3List = useMemo(
+    () => (part3Data?.data ?? []) as ForecastQuestionType[],
+    [part3Data],
+  )
+
+  const filteredPart3 = useMemo(() => {
+    return part3List.filter(
       (p3) => p3.questionId !== pinnedQuestion?.questionId,
     )
-  }, [childPart3List, pinnedQuestion?.questionId])
+  }, [part3List, pinnedQuestion?.questionId])
 
   if (selectedCueCard && selectedQuestionId) {
     const isPart2Detail = selectedQuestionId === selectedCueCard.questionId
@@ -146,15 +166,15 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
       )
     }
 
-    const part3Index = childPart3List.findIndex(
+    const part3Index = part3List.findIndex(
       (p) => p.questionId === selectedQuestionId,
     )
-    const currentPart3 = childPart3List[part3Index]
+    const currentPart3 = part3List[part3Index]
 
     if (currentPart3) {
       const isPinned = pinnedQuestion?.questionId === currentPart3.questionId
       const hasPrev = part3Index > 0
-      const hasNext = part3Index < childPart3List.length - 1
+      const hasNext = part3Index < part3List.length - 1
 
       return (
         <QuestionDetailView
@@ -168,17 +188,17 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
           onBack={() => setSelectedQuestionId(null)}
           backLabel='Danh sách câu hỏi'
           currentIndex={part3Index}
-          totalCount={childPart3List.length}
+          totalCount={part3List.length}
           hasPrev={hasPrev}
           hasNext={hasNext}
           onPrev={() => {
             if (hasPrev) {
-              setSelectedQuestionId(childPart3List[part3Index - 1].questionId)
+              setSelectedQuestionId(part3List[part3Index - 1].questionId)
             }
           }}
           onNext={() => {
             if (hasNext) {
-              setSelectedQuestionId(childPart3List[part3Index + 1].questionId)
+              setSelectedQuestionId(part3List[part3Index + 1].questionId)
             }
           }}
         />
@@ -327,15 +347,20 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
               Câu hỏi thảo luận Part 3
             </h4>
 
-            {filteredChildPart3.length === 0 && (
+            {isPart3Loading &&
+              Array.from({ length: 3 }).map((_, i) => (
+                <Skeleton key={i} className='h-12 rounded-lg' />
+              ))}
+
+            {!isPart3Loading && filteredPart3.length === 0 && (
               <p className='text-muted-foreground py-3 text-center text-xs italic'>
-                {(selectedCueCard.childPart3?.length || 0) > 0
+                {part3List.length > 0
                   ? 'Câu hỏi Part 3 duy nhất đang được ghim ở trên.'
                   : 'Chưa có câu hỏi Part 3 cho đề này.'}
               </p>
             )}
 
-            {filteredChildPart3.map((p3) => (
+            {filteredPart3.map((p3) => (
               <QuestionCardItem
                 key={p3.id}
                 questionId={p3.questionId}

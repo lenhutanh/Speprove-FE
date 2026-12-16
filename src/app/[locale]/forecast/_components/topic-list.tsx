@@ -10,11 +10,12 @@ import {
 import { Skeleton } from '@/components/ui/skeleton'
 import { useValidatedSearchParams } from '@/hooks'
 import { useForecastTopicListQuery } from '@/queries'
+import route from '@/routes'
 import { forecastDetailQuerySchema } from '@/validations'
 import { keepPreviousData } from '@tanstack/react-query'
 import { BookOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import TopicCard from './topic-card'
+import ForecastLinkCard from './forecast-link-card'
 
 interface TopicListSectionProps {
   forecastId: string
@@ -64,7 +65,11 @@ export default function TopicListSection({
     <div className='space-y-8'>
       <div className='grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3'>
         {topics.map((topic) => (
-          <TopicCard key={topic.id} topic={topic} forecastSlug={forecastSlug} />
+          <ForecastLinkCard
+            key={topic.id}
+            href={`${route.forecast}/${forecastSlug}/${topic.slug}.${topic.id}`}
+            title={topic.name}
+          />
         ))}
       </div>
 

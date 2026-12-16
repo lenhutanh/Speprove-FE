@@ -5,10 +5,11 @@ import {
   EmptyTitle,
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
+import route from '@/routes'
 import { ForecastQuestionType } from '@/types'
 import { FileText } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import Part1QuestionCard from './part1-question-card'
+import ForecastLinkCard from '../../../_components/forecast-link-card'
 
 interface Part1QuestionListProps {
   questions?: ForecastQuestionType[]
@@ -49,12 +50,12 @@ export default function Part1QuestionList({
 
   return (
     <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-      {questions.map((q, index) => (
-        <Part1QuestionCard
-          key={q.id}
-          question={q}
+      {questions.map((question, index) => (
+        <ForecastLinkCard
+          key={question.id}
+          href={`${route.forecast}/${forecastSlug}/practice/${question.id}`}
+          title={question.content}
           index={index + 1}
-          forecastSlug={forecastSlug}
         />
       ))}
     </div>

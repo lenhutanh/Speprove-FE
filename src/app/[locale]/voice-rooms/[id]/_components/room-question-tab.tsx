@@ -111,7 +111,7 @@ export const RoomQuestionTab: React.FC<RoomQuestionTabProps> = ({
         setTargetTopicName(pinnedQuestion.topicName)
       }
     } else {
-      setPartGroup(PART_GROUP.PART23)
+      setPartGroup(PART_GROUP.PART2)
       setTargetCueCard({
         category: pinnedQuestion.category || undefined,
         questionId: pinnedQuestion.questionId,
@@ -151,7 +151,7 @@ export const RoomQuestionTab: React.FC<RoomQuestionTabProps> = ({
               Part 1
             </TabsTrigger>
             <TabsTrigger
-              value={PART_GROUP.PART23}
+              value={PART_GROUP.PART2}
               className='cursor-pointer text-xs font-medium sm:text-sm'
             >
               Part 2 & 3
@@ -192,7 +192,7 @@ export const RoomQuestionTab: React.FC<RoomQuestionTabProps> = ({
           />
         )}
 
-        {partGroup === PART_GROUP.PART23 && (
+        {partGroup === PART_GROUP.PART2 && (
           <Part23TabView
             forecastId={forecastId}
             canPin={canPin}
