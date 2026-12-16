@@ -9,9 +9,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
+import { PART2_CATEGORY, PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
 import { useForecastQuestionListQuery } from '@/queries'
 import { ForecastQuestionType, PinnedQuestion } from '@/types'
+import { getOptionLabel } from '@/utils'
 import { ArrowLeft, ChevronRight, Search, X } from 'lucide-react'
 import React, { useEffect, useMemo, useState } from 'react'
 import { QuestionCardItem } from './question-card-item'
@@ -46,7 +47,9 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
   targetQuestionId,
   onClearTargetQuestion,
 }) => {
-  const [selectedCategory, setSelectedCategory] = useState<string>('person')
+  const [selectedCategory, setSelectedCategory] = useState<string>(
+    PART2_CATEGORY.PERSON,
+  )
   const [selectedCueCard, setSelectedCueCard] = useState<Extract<
     ForecastQuestionType,
     { part: 2 }
@@ -290,8 +293,11 @@ export const Part23TabView: React.FC<Part23TabViewProps> = ({
               <ArrowLeft className='h-3.5 w-3.5' />
               <span>Quay lại</span>
             </Button>
-            <h3 className='text-foreground truncate text-sm font-semibold capitalize'>
-              {selectedCueCard.category || selectedCategory}
+            <h3 className='text-foreground truncate text-sm font-semibold'>
+              {getOptionLabel(
+                PART2_CATEGORY_OPTIONS,
+                selectedCueCard.category || selectedCategory,
+              )}
             </h3>
           </div>
 

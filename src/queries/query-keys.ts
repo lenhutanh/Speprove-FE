@@ -26,8 +26,3 @@ export const voiceRoomKeys = {
   list: (params?: unknown) => ['voice-room-list', params] as const,
   detail: (id: string) => ['voice-room', id] as const,
 }
-
-export const vocabSuggestionKeys = {
-  all: ['vocabulary-suggestion'] as const,
-  list: (params?: unknown) => ['vocabulary-suggestion', params] as const,
-}

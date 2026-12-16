@@ -1,7 +1,9 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
+import { PART2_CATEGORY_OPTIONS } from '@/constants'
 import { PinnedQuestion } from '@/types'
+import { getOptionLabel } from '@/utils'
 import { ArrowRight } from 'lucide-react'
 import React from 'react'
 import { QuestionCardItem } from './question-card-item'
@@ -43,7 +45,7 @@ export const PinnedQuestionBanner: React.FC<PinnedQuestionBannerProps> = ({
             {contextLabel ||
               pinnedQuestion.topicName ||
               pinnedQuestion.parentContent ||
-              pinnedQuestion.category}
+              getOptionLabel(PART2_CATEGORY_OPTIONS, pinnedQuestion.category)}
           </span>
 
           {onNavigateToDetail && (

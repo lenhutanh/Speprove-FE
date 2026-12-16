@@ -2,16 +2,16 @@
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import VocabularyItem from '@/features/vocabulary/components/vocabulary-item'
 import {
-  VOCABULARY_SUGGESTION_LEVEL,
-  VOCABULARY_SUGGESTION_LEVEL_OPTIONS,
+  VOCABULARY_LEVEL,
+  VOCABULARY_LEVEL_OPTIONS,
   VocabularyLevel,
-} from '@/constants'
-import { useGetVocabularySuggestionQuery } from '@/queries'
+} from '@/features/vocabulary/vocabulary.constants'
+import { useGetVocabularyQuery } from '@/features/vocabulary/vocabulary.query'
 import { BookOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
-import VocabularyItem from './vocabulary-item'
 
 interface VocabularyTabProps {
   questionId: string
@@ -19,10 +19,8 @@ interface VocabularyTabProps {
 
 export default function VocabularyTab({ questionId }: VocabularyTabProps) {
   const t = useTranslations('practice.vocabulary')
-  const [level, setLevel] = useState<VocabularyLevel>(
-    VOCABULARY_SUGGESTION_LEVEL.BASIC,
-  )
-  const { data, isLoading } = useGetVocabularySuggestionQuery(questionId, level)
+  const [level, setLevel] = useState<VocabularyLevel>(VOCABULARY_LEVEL.BASIC)
+  const { data, isLoading } = useGetVocabularyQuery(questionId, level)
   const vocabularies = data?.data ?? []
 
   return (
@@ -33,7 +31,7 @@ export default function VocabularyTab({ questionId }: VocabularyTabProps) {
         className='px-3 pt-3'
       >
         <TabsList className='w-full'>
-          {VOCABULARY_SUGGESTION_LEVEL_OPTIONS.map((option) => (
+          {VOCABULARY_LEVEL_OPTIONS.map((option) => (
             <TabsTrigger key={option.value} value={option.value}>
               {t(`levels.${option.value}`)}
             </TabsTrigger>

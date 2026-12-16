@@ -396,9 +396,20 @@
     "vocabulary": {
       "empty": "Chưa có gợi ý từ vựng cho cấp độ này.",
       "levels": {
-        "basic": "Cơ bản",
-        "intermediate": "Trung cấp",
-        "advanced": "Nâng cao"
+        "BASIC": "Cơ bản",
+        "INTERMEDIATE": "Trung cấp",
+        "ADVANCED": "Nâng cao"
+      },
+      "types": {
+        "NOUN": "Danh từ",
+        "VERB": "Động từ",
+        "ADJECTIVE": "Tính từ",
+        "ADVERB": "Trạng từ",
+        "PREPOSITION": "Giới từ",
+        "CONJUNCTION": "Liên từ",
+        "PHRASAL_VERB": "Cụm động từ",
+        "PHRASE": "Cụm từ",
+        "IDIOM": "Thành ngữ"
       }
     },
     "history": {

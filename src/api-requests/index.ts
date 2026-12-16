@@ -6,5 +6,4 @@ export { default as forecastTopicApiRequest } from './forecast-topic.api-request
 export { default as forecastApiRequest } from './forecast.api-request'
 export { default as questionApiRequest } from './question.api-request'
 export { default as speakingSessionApiRequest } from './speaking-session.api-request'
-export { default as vocabularySuggestionApiRequest } from './vocabulary-suggestion.api-request'
 export { default as voiceRoomApiRequest } from './voice-room.api-request'

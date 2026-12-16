@@ -2,13 +2,18 @@
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PART_GROUP, VOICE_ROOM_POLICY } from '@/constants'
+import {
+  PART2_CATEGORY_OPTIONS,
+  PART_GROUP,
+  VOICE_ROOM_POLICY,
+} from '@/constants'
 import { useForecastListQuery } from '@/queries'
 import {
   usePinQuestionMutation,
   useUnpinQuestionMutation,
 } from '@/queries/voice-room.query'
 import { PinnedQuestion, VoiceRoomItem } from '@/types'
+import { getOptionLabel } from '@/utils'
 import React, { useState } from 'react'
 import { toast } from 'sonner'
 import { Part1TabView } from './part1-tab-view'
@@ -165,7 +170,7 @@ export const RoomQuestionTab: React.FC<RoomQuestionTabProps> = ({
             contextLabel={
               pinnedQuestion.topicName ||
               pinnedQuestion.parentContent ||
-              pinnedQuestion.category ||
+              getOptionLabel(PART2_CATEGORY_OPTIONS, pinnedQuestion.category) ||
               undefined
             }
             onNavigateToDetail={handleNavigateToPinnedDetail}
