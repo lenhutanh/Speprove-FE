@@ -48,4 +48,6 @@
 
 - [x] 25. [FE] Walk through AC1 to AC23 against the code and tests; list the test of each AC in the summary. (all)
 - [ ] 26. [FE and BE] Manual check by the owner after the backend reseed and BullMQ flush (not run by the assistant): a practice answer shows three steps and ends `DONE`; a forced provider failure shows the reason and the refund notice at once, with no button and an item that cannot be opened; a forced failure inside a mock test stops the room and shows the failure with the refund; a mock test of the smallest type reaches the result with `byPart`; a double click on submit creates one attempt. (AC8, AC11, AC13, AC17, AC18)
-- [ ] 27. [FE] Final summary to the owner: what was done per AC and what is left (`speprove-testing` specs, decision 6.1; `queryOptions` migration for the whole repo).
+- [x] 27. [FE] Final summary to the owner: what was done per AC and what is left (`speprove-testing` specs, decision 6.1; `queryOptions` migration for the whole repo).
+
+> Revision after the owner's manual check: the audio of a history item comes from the detail; recordings are sent with the real type; the scrollable tabs keep the height of a normal tab; pronunciation words are amber below 80 and red below 60; the docs index, the system overview and the coding standards (section 5) describe the practice slice (AC22).

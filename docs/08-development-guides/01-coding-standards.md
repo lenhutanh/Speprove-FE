@@ -52,3 +52,12 @@ export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS]
 4.4. Act as the user does with `@testing-library/user-event` and find elements by role and accessible name. Assert what the user sees or what the form sends, not the internal state.
 4.5. One behavior per `it`, named as a sentence about that behavior. Reset mocks in `beforeEach` (`vi.clearAllMocks()`), because the config does not reset them.
 4.6. Coverage (`pnpm test:coverage`) measures all of `src` except generated or non-logic files (`components/ui`, `messages`, `types`, `testing`, `*.d.ts`). `sonar-project.properties` excludes the same paths, so the local number and the Sonar number agree.
+
+## 5. The Practice Slice
+
+5.1. Everything only practice and the mock test use lives in `src/features/practice/`: `attempt.*` and `mock-test.*` files, `failure.constants.ts`, `components/` (history, attempt detail, mock test room, result) and `hooks/`. `use-recorder` and `components/shared/recorder` stay outside because other features record too.
+5.2. An attempt is `PENDING`, `SCORING`, `DONE` or `FAILED`; a mock test is `NOT_STARTED`, `IN_PROGRESS`, `PROCESSING`, `COMPLETED` or `FAILED` (constants in `attempt.constants.ts` and `mock-test.constants.ts`). `FAILED` is final: there is no re-score. The backend refunds in the same step, so the item shows the reason (`failure.code`, one text per code and a generic one) and the refund text, has no button, cannot be opened and shows no score.
+5.3. A history item gets its signed `audioUrl` from the attempt detail, fetched when the item opens. The list does not carry it (the link lives 15 minutes).
+5.4. A recording is sent with the type of its blob (`recordingFile` in `attempt.util.ts`: `recording.wav` with `audio/wav` for the recorder), with an `Idempotency-Key` that stays the same for the same recording.
+5.5. The room listens to `mock-test:updated`; when its own test arrives as `FAILED` it stops the recording, tells the learner and opens the result page.
+5.6. Pronunciation limits, one set in `PRONUNCIATION_SCORE` (`attempt-detail-types.ts`) for words, phonemes and score pills: no highlight from 80, amber below 80, red below 60 or when the recognizer reports an error. The labels are "Lỗi nhẹ" (amber) and "Lỗi" (red).

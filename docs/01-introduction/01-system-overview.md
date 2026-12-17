@@ -44,6 +44,7 @@ speprove-fe/
 │   │   └── ui/                # shadcn/ui primitives
 │   ├── config/                # env.ts (Zod-validated environment)
 │   ├── constants/             # Constants, error codes, socket events
+│   ├── features/              # Feature slices: account, billing, forecast, notification, practice, question-bank, vocabulary, voice
 │   ├── hooks/                 # Shared React hooks
 │   ├── i18n/                  # next-intl routing and navigation
 │   ├── lib/                   # apiClient, ApiError, logger, auth events
