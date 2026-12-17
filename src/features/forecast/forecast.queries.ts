@@ -12,8 +12,6 @@ import {
 } from '@tanstack/react-query'
 import { forecastAdminApi } from './forecast.api'
 import type {
-  BankQuestionQuery,
-  BankTopicQuery,
   CreateForecastPayload,
   ForecastAdminListQuery,
   ImportForecastPayload,
@@ -36,10 +34,6 @@ export const forecastAdminKeys = {
     [...forecastAdminKeys.lists(), params] as const,
   details: () => [...forecastAdminKeys.all, 'detail'] as const,
   detail: (id: string) => [...forecastAdminKeys.details(), id] as const,
-  bankTopics: (params?: BankTopicQuery) =>
-    ['admin-bank-topics', params] as const,
-  bankQuestions: (params?: BankQuestionQuery) =>
-    ['admin-bank-questions', params] as const,
 }
 
 export function useAdminForecastList(params?: ForecastAdminListQuery) {
@@ -54,25 +48,6 @@ export function useAdminForecastDetail(id: string) {
     queryKey: forecastAdminKeys.detail(id),
     queryFn: () => forecastAdminApi.getById(id),
     enabled: Boolean(id),
-  })
-}
-
-export function useBankTopicsQuery(params: BankTopicQuery, enabled: boolean) {
-  return useQuery({
-    queryKey: forecastAdminKeys.bankTopics(params),
-    queryFn: () => forecastAdminApi.getBankTopics(params),
-    enabled,
-  })
-}
-
-export function useBankQuestionsQuery(
-  params: BankQuestionQuery,
-  enabled: boolean,
-) {
-  return useQuery({
-    queryKey: forecastAdminKeys.bankQuestions(params),
-    queryFn: () => forecastAdminApi.getBankQuestions(params),
-    enabled,
   })
 }
 

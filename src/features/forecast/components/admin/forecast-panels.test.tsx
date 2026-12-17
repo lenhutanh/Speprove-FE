@@ -33,14 +33,14 @@ vi.mock('@/api-requests', () => ({
   forecastQuestionApiRequest: { getList: vi.fn() },
 }))
 
-vi.mock('../../forecast.queries', () => ({
-  useBankTopicsQuery: () => ({
+vi.mock('@/features/question-bank/question-bank.query', () => ({
+  useTopicListQuery: () => ({
     isLoading: false,
     data: {
       data: [{ id: 'bank-t1', name: 'Bank Topic 1' }],
     },
   }),
-  useBankQuestionsQuery: (params: { part?: string }) => ({
+  useQuestionListQuery: (params: { part?: string }) => ({
     isLoading: false,
     data: {
       data: [
@@ -52,6 +52,9 @@ vi.mock('../../forecast.queries', () => ({
       ],
     },
   }),
+}))
+
+vi.mock('../../forecast.queries', () => ({
   useImportForecastTopicsMutation: () => ({
     mutateAsync: mockImportTopics,
     isPending: false,

@@ -1,10 +1,6 @@
 import { apiClient } from '@/lib/api-client'
 import type { ApiResponse, ForecastType } from '@/types'
 import type {
-  BankQuestionItem,
-  BankQuestionQuery,
-  BankTopicItem,
-  BankTopicQuery,
   CreateForecastPayload,
   ForecastAdminListQuery,
   ImportForecastPayload,
@@ -51,10 +47,4 @@ export const forecastAdminApi = {
 
   importQuestions: (body: ImportQuestionsPayload) =>
     apiClient.post<ApiResponse<null>>('/v1/forecast-question/import', body),
-
-  getBankTopics: (params?: BankTopicQuery) =>
-    apiClient.get<ApiResponse<BankTopicItem[]>>('/v1/topic', { params }),
-
-  getBankQuestions: (params?: BankQuestionQuery) =>
-    apiClient.get<ApiResponse<BankQuestionItem[]>>('/v1/question', { params }),
 }

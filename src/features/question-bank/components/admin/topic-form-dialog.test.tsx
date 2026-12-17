@@ -1,0 +1,149 @@
+import { mockTopics } from '@/testing/fixtures/question-bank'
+import { server } from '@/testing/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { TopicFormDialog } from './topic-form-dialog'
+
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
+function renderDialog(topic?: (typeof mockTopics)[number]) {
+  const onOpenChange = vi.fn()
+  const queryClient = new QueryClient({
+    defaultOptions: { mutations: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <TopicFormDialog open onOpenChange={onOpenChange} topic={topic} />
+    </QueryClientProvider>,
+  )
+  return { onOpenChange }
+}
+
+describe('TopicFormDialog', () => {
+  beforeEach(() => vi.clearAllMocks())
+
+  it('creates a topic from the trimmed name and closes', async () => {
+    const body = vi.fn()
+    server.use(
+      http.post('*/v1/topic', async ({ request }) => {
+        body(await request.json())
+        return HttpResponse.json({ success: true, message: 'Đã tạo', data: {} })
+      }),
+    )
+    const { onOpenChange } = renderDialog()
+    const user = userEvent.setup()
+
+    await user.type(screen.getByLabelText(/Tên chủ đề/), '  Weather  ')
+    await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(body).toHaveBeenCalledWith({ name: 'Weather' })
+    expect(toast.success).toHaveBeenCalledWith('Đã tạo')
+  })
+
+  it('has the add tab and the JSON tab for a new topic, and no tabs when editing', () => {
+    const first = render(
+      <QueryClientProvider client={new QueryClient()}>
+        <TopicFormDialog open onOpenChange={vi.fn()} />
+      </QueryClientProvider>,
+    )
+    expect(
+      screen.getByRole('tab', { name: 'Thêm một chủ đề' }),
+    ).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Nhập từ JSON' })).toBeEnabled()
+    first.unmount()
+
+    renderDialog(mockTopics[0])
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  })
+
+  it('imports a list of names from JSON and reports created and reused', async () => {
+    const body = vi.fn()
+    server.use(
+      http.post('*/v1/topic/import', async ({ request }) => {
+        body(await request.json())
+        return HttpResponse.json(
+          { success: true, data: { created: 2, reused: 1 } },
+          { status: 201 },
+        )
+      }),
+    )
+    renderDialog()
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    const panel = screen.getByRole('tabpanel')
+    await user.click(within(panel).getByRole('button', { name: 'Chèn mẫu' }))
+    await user.click(within(panel).getByRole('button', { name: 'Nhập chủ đề' }))
+
+    await waitFor(() =>
+      expect(body).toHaveBeenCalledWith({
+        names: ['Hometown', 'Music', 'Travel'],
+      }),
+    )
+    expect(
+      await within(panel).findByText(
+        /Đã tạo 2 chủ đề nháp mới, dùng lại 1 chủ đề đã có/,
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('does not send an empty name', async () => {
+    const body = vi.fn()
+    server.use(
+      http.post('*/v1/topic', () => {
+        body()
+        return HttpResponse.json({ success: true, data: {} })
+      }),
+    )
+    renderDialog()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect(body).not.toHaveBeenCalled()
+  })
+
+  it('keeps the dialog open and shows the error when the request fails', async () => {
+    server.use(
+      http.post('*/v1/topic', () =>
+        HttpResponse.json(
+          { success: false, message: 'Chủ đề đã tồn tại' },
+          { status: 409 },
+        ),
+      ),
+    )
+    const { onOpenChange } = renderDialog()
+    const user = userEvent.setup()
+
+    await user.type(screen.getByLabelText(/Tên chủ đề/), 'Weather')
+    await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
+
+    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(onOpenChange).not.toHaveBeenCalledWith(false)
+  })
+
+  it('edits only when the name changed', async () => {
+    const body = vi.fn()
+    server.use(
+      http.put('*/v1/topic/:id', async ({ request }) => {
+        body(await request.json())
+        return HttpResponse.json({ success: true, message: 'Đã lưu', data: {} })
+      }),
+    )
+    renderDialog(mockTopics[0])
+    const user = userEvent.setup()
+    const save = screen.getByRole('button', { name: 'Lưu thay đổi' })
+    expect(save).toBeDisabled()
+
+    await user.clear(screen.getByLabelText(/Tên chủ đề/))
+    await user.type(screen.getByLabelText(/Tên chủ đề/), 'Home')
+    await user.click(save)
+
+    await waitFor(() => expect(body).toHaveBeenCalledWith({ name: 'Home' }))
+  })
+})
