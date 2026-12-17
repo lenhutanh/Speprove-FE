@@ -211,6 +211,7 @@
     },
     "room": {
       "loading_room": "Đang tải phòng thi...",
+      "stopped_by_failure": "Bài thi đã dừng vì lỗi hệ thống. Điểm đã được hoàn lại.",
       "loading_question": "Đang tải câu hỏi...",
       "examiner_speaking": "Giám khảo đang nói...",
       "listen_carefully": "Hãy lắng nghe cẩn thận",
@@ -297,7 +298,9 @@
       "questions_count": "{count} CÂU HỎI",
       "loading": "Đang tải kết quả thi thử...",
       "not_found": "Không tìm thấy thông tin phiên thi thử.",
-      "error": "Có lỗi xảy ra khi tải kết quả. Vui lòng thử lại."
+      "error": "Có lỗi xảy ra khi tải kết quả. Vui lòng thử lại.",
+      "by_part": "Điểm theo từng phần",
+      "estimated": "Điểm ước tính"
     }
   },
   "balance": {
@@ -439,7 +442,8 @@
       "make_private_desc": "Bài làm này sẽ không còn hiển thị với người dùng khác.",
       "make_public_desc": "Bài làm này sẽ hiển thị với người dùng khác.",
       "cancel": "Hủy",
-      "confirm": "Xác nhận"
+      "confirm": "Xác nhận",
+      "estimated": "Ước tính"
     },
     "ai": {
       "improve": "Cải thiện câu trả lời",
@@ -480,12 +484,32 @@
       "limitations": "Điểm cần cải thiện",
       "feedback": "Nhận xét",
       "minor_error": "Lỗi nhẹ",
-      "major_error": "Lỗi nặng",
+      "major_error": "Lỗi",
       "popover": {
         "expected": "Mẫu",
         "spoken": "Bạn nói",
         "pause": "Ngắt nghỉ"
       }
+    },
+    "stage": {
+      "ASR": "Chuyển giọng nói thành văn bản",
+      "AZURE": "Đánh giá phát âm",
+      "JUDGE": "Chấm điểm bốn tiêu chí"
+    },
+    "failure": {
+      "provider_timeout": "Hệ thống chấm điểm phản hồi quá chậm.",
+      "provider_rate_limited": "Hệ thống chấm điểm đang quá tải.",
+      "provider_unavailable": "Hệ thống chấm điểm tạm thời không hoạt động.",
+      "provider_auth_or_quota": "Dịch vụ chấm điểm đang gặp sự cố cấu hình.",
+      "provider_rejected": "Dịch vụ chấm điểm không nhận được bản ghi âm này.",
+      "output_invalid": "Kết quả chấm điểm không hợp lệ.",
+      "stage_timeout": "Việc chấm điểm mất quá nhiều thời gian.",
+      "job_lost": "Việc chấm điểm bị gián đoạn.",
+      "internal": "Đã có lỗi hệ thống khi chấm điểm.",
+      "generic": "Chấm điểm không thành công.",
+      "refunded": "Điểm của bạn đã được hoàn lại.",
+      "part_label": "Part {part}",
+      "question_label": "Câu {order}"
     }
   },
   "errors": {

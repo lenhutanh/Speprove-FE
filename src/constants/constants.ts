@@ -16,16 +16,6 @@ export const REQUIRED_MESSAGE = 'Trường này là bắt buộc'
 export const OBJECT_ID_RULE = /^[a-f\d]{24}$/i
 export const OBJECT_ID_RULE_MESSAGE = 'ID không hợp lệ'
 
-export const SPEAKING_SESSION_MODE = {
-  PRACTICE: 'practice',
-  MOCK: 'mock',
-} as const
-
-export const MOCK_TYPE = {
-  PART: 'part',
-  FULL: 'full',
-} as const
-
 export const ALLOWED_IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp']
 export const ALLOWED_AUDIO_EXTENSIONS = [
   '.mp3',
@@ -111,25 +101,6 @@ export const PART2_CATEGORY = {
 } as const
 
 export type Part2Category = (typeof PART2_CATEGORY)[keyof typeof PART2_CATEGORY]
-
-export const SPEAKING_SESSION_TYPE = {
-  MOCK_PART_1: 'mock_p1',
-  MOCK_PART_2: 'mock_p2',
-  MOCK_PART_3: 'mock_p3',
-  FULL_TEST: 'full_test',
-} as const
-
-export type SpeakingSessionType =
-  (typeof SPEAKING_SESSION_TYPE)[keyof typeof SPEAKING_SESSION_TYPE]
-
-export const SPEAKING_TIME: Record<number, number> = {
-  1: 30,
-  2: 120,
-  3: 45,
-}
-
-export const MIN_RECORDING_SECONDS = 10
-export const REPLAY_WINDOW_SECONDS = 5
 
 export function formatCountdown(s: number): string {
   const m = Math.floor(s / 60)

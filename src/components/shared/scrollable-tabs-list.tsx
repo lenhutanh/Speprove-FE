@@ -1,5 +1,6 @@
 'use client'
 
+import type { CarouselApi } from '@/components/ui/carousel'
 import {
   Carousel,
   CarouselContent,
@@ -10,6 +11,7 @@ import { TabsList, tabsListVariants } from '@/components/ui/tabs'
 import type { VariantProps } from 'class-variance-authority'
 import { cn } from 'cn'
 import type * as React from 'react'
+import { useCallback, useState } from 'react'
 
 interface ScrollableTabsListProps
   extends
@@ -25,19 +27,36 @@ export function ScrollableTabsList({
   children,
   ...props
 }: ScrollableTabsListProps) {
+  const [overflowing, setOverflowing] = useState(false)
+
+  const handleApi = useCallback((api: CarouselApi) => {
+    if (!api) return
+    const update = () => {
+      setOverflowing(api.canScrollPrev() || api.canScrollNext())
+    }
+    update()
+    api.on('reInit', update)
+  }, [])
+
   return (
     <div className={cn('w-fit max-w-full', containerClassName)}>
       <TabsList
         variant={variant}
-        className={cn('block h-auto w-fit max-w-full p-[3px]', className)}
+        className={cn('flex w-fit max-w-full items-center p-[3px]', className)}
         {...props}
       >
         <Carousel
-          opts={{ align: 'start', dragFree: true, containScroll: 'trimSnaps' }}
+          opts={{
+            align: 'start',
+            dragFree: true,
+            containScroll: 'trimSnaps',
+            watchDrag: overflowing,
+          }}
+          setApi={handleApi}
           onKeyDownCapture={() => {}}
-          className='w-full'
+          className='min-w-0 flex-1 [&_[data-slot=carousel-content]]:-my-[3px]'
         >
-          <CarouselContent className='ml-0 gap-1 [&>[data-slot=tabs-trigger]]:flex-none'>
+          <CarouselContent className='ml-0 items-center gap-1 py-[3px] [&>[data-slot=tabs-trigger]]:h-[29px] [&>[data-slot=tabs-trigger]]:flex-none'>
             {children}
           </CarouselContent>
           <CarouselPrevious

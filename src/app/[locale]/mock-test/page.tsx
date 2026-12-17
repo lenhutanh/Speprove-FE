@@ -1,6 +1,6 @@
 'use client'
 
-import MockTest from './_components/mock-test'
+import MockTest from '@/features/practice/components/mock-test/mock-test'
 
 export default function MockTestPage() {
   return <MockTest />

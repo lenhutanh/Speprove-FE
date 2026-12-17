@@ -14,7 +14,8 @@ speprove-fe/docs/
 ├── assets/                             # UI reference screenshots
 ├── specs/                              # Feature & refactor specs (requirements, design, tasks)
 │   ├── foundation/                     # 7-branch FE foundation (request, security, shell, hooks, UI)
-│   └── billing/                        # First feature slice: billing layout, contract sync, socket modal
+│   ├── billing/                        # First feature slice: billing layout, contract sync, socket modal
+│   └── practice-assessment/            # Practice and mock test slice, new attempt contract, final failures
 ├── 01-introduction/
 │   └── 01-system-overview.md           # Current tech stack, folder tree, scripts (existing)
 ├── 02-getting-started/                 # (Planned) Local env, scripts
@@ -39,17 +40,18 @@ speprove-fe/docs/
 
 ## 2. Quick Find Guide
 
-| Topic                                              | Document                                                                                                                 |
-| :------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| **Current project overview & folder tree**         | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                                         |
-| **Request layer, ApiError, Socket, URL params**    | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)                       |
-| **Rendering, boundaries, metadata & StrictMode**   | [03-architecture/02-rendering-and-metadata.md](./03-architecture/02-rendering-and-metadata.md)                           |
-| **UI components, shadcn & layout structure**       | [04-ui-and-design-system/01-components-and-shadcn.md](./04-ui-and-design-system/01-components-and-shadcn.md)             |
-| **Forms & validation (`Field` + RHF)**             | [05-forms-and-validation/01-forms-with-field-and-rhf.md](./05-forms-and-validation/01-forms-with-field-and-rhf.md)       |
-| **Session, redirects, headers & CSP security**     | [06-security-compliance/01-session-and-browser-security.md](./06-security-compliance/01-session-and-browser-security.md) |
-| **Performance & bundle baseline**                  | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)                           |
-| **Dependency & major upgrade decisions**           | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md)                   |
-| **UI & styling guidelines**                        | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                                   |
-| **Documentation rules**                            | [docs-update-guidelines.md](./docs-update-guidelines.md)                                                                 |
-| **Agent rules, commands, and workflow**            | [AGENTS.md](../AGENTS.md)                                                                                                |
-| **Backend integration contracts & business logic** | `../speprove-be/docs/layout-and-index.md`                                                                                |
+| Topic                                                                       | Document                                                                                                                                                                 |
+| :-------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Current project overview & folder tree**                                  | [01-introduction/01-system-overview.md](./01-introduction/01-system-overview.md)                                                                                         |
+| **Request layer, ApiError, Socket, URL params**                             | [03-architecture/01-request-layer-and-errors.md](./03-architecture/01-request-layer-and-errors.md)                                                                       |
+| **Rendering, boundaries, metadata & StrictMode**                            | [03-architecture/02-rendering-and-metadata.md](./03-architecture/02-rendering-and-metadata.md)                                                                           |
+| **Practice and mock test slice (contract, failures, pronunciation limits)** | [08-development-guides/01-coding-standards.md](./08-development-guides/01-coding-standards.md), section 5 and [specs/practice-assessment/](./specs/practice-assessment/) |
+| **UI components, shadcn & layout structure**                                | [04-ui-and-design-system/01-components-and-shadcn.md](./04-ui-and-design-system/01-components-and-shadcn.md)                                                             |
+| **Forms & validation (`Field` + RHF)**                                      | [05-forms-and-validation/01-forms-with-field-and-rhf.md](./05-forms-and-validation/01-forms-with-field-and-rhf.md)                                                       |
+| **Session, redirects, headers & CSP security**                              | [06-security-compliance/01-session-and-browser-security.md](./06-security-compliance/01-session-and-browser-security.md)                                                 |
+| **Performance & bundle baseline**                                           | [09-operations-and-performance/01-baseline.md](./09-operations-and-performance/01-baseline.md)                                                                           |
+| **Dependency & major upgrade decisions**                                    | [09-operations-and-performance/02-dependencies.md](./09-operations-and-performance/02-dependencies.md)                                                                   |
+| **UI & styling guidelines**                                                 | [UI_GUIDELINES.md](./UI_GUIDELINES.md)                                                                                                                                   |
+| **Documentation rules**                                                     | [docs-update-guidelines.md](./docs-update-guidelines.md)                                                                                                                 |
+| **Agent rules, commands, and workflow**                                     | [AGENTS.md](../AGENTS.md)                                                                                                                                                |
+| **Backend integration contracts & business logic**                          | `../speprove-be/docs/layout-and-index.md`                                                                                                                                |
