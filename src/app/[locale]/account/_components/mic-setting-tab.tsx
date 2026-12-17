@@ -1,4 +1,4 @@
-import { MicChecker } from '../../mock-test/_components/mic-checker'
+import { MicChecker } from '@/components/shared/mic-checker'
 
 export default function MicSettingTab() {
   return (
