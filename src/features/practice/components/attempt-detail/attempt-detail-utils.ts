@@ -6,6 +6,7 @@ import {
 import {
   CriteriaTab,
   HIGHLIGHT_CLASS,
+  PAUSE_SECONDS,
   PauseIssue,
   PRONUNCIATION_SCORE,
   RangeIssue,
@@ -86,7 +87,11 @@ export function getPauseIssues(
 
     const afterWordIndex = asNumber(item.afterWordIndex)
     const duration = asNumber(item.duration)
-    if (afterWordIndex == null || duration == null || duration < 0.5) {
+    if (
+      afterWordIndex == null ||
+      duration == null ||
+      duration < PAUSE_SECONDS.SHOW_FROM
+    ) {
       return []
     }
 
@@ -99,6 +104,10 @@ export function getPauseIssues(
       },
     ]
   })
+}
+
+export function isLongPause(duration?: number) {
+  return duration != null && duration > PAUSE_SECONDS.LONG_ABOVE
 }
 
 export function getIssueForWord(wordIndex: number, issues: RangeIssue[]) {

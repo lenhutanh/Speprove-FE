@@ -8,6 +8,7 @@ import {
   PRONUNCIATION_SCORE,
   RangeIssue,
 } from '@/features/practice/components/attempt-detail/attempt-detail-types'
+import { isLongPause } from '@/features/practice/components/attempt-detail/attempt-detail-utils'
 import { useAppPreference } from '@/store'
 import { cn } from 'cn'
 import { ArrowRight } from 'lucide-react'
@@ -108,7 +109,14 @@ export function FluencyPopover({ pause }: { pause: PauseIssue }) {
           {t('pause')}
         </span>
         {pause.duration != null && (
-          <span className='rounded-full bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-700'>
+          <span
+            className={cn(
+              'rounded-full px-1.5 py-0.5 text-xs font-medium',
+              isLongPause(pause.duration)
+                ? 'bg-red-50 text-red-700'
+                : 'bg-amber-50 text-amber-700',
+            )}
+          >
             {pause.duration.toFixed(2)}s
           </span>
         )}

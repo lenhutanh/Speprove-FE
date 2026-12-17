@@ -9,6 +9,7 @@ import {
   PauseIssue,
   RangeIssue,
 } from '@/features/practice/components/attempt-detail/attempt-detail-types'
+import { isLongPause } from '@/features/practice/components/attempt-detail/attempt-detail-utils'
 import { cn } from 'cn'
 import { Popover as RadixPopover } from 'radix-ui'
 import { useState } from 'react'
@@ -122,7 +123,7 @@ export function RangeToken({
 }
 
 function pauseMarkerClass(duration?: number) {
-  if (duration != null && duration > 1) return 'bg-red-400'
+  if (isLongPause(duration)) return 'bg-red-400'
   return 'bg-amber-400'
 }
 

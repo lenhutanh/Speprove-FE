@@ -21,6 +21,11 @@ export const PRONUNCIATION_SCORE = {
   POOR_BELOW: 60,
 } as const
 
+export const PAUSE_SECONDS = {
+  SHOW_FROM: 0.5,
+  LONG_ABOVE: 1,
+} as const
+
 export const TAB_LABELS: Record<CriteriaTab, string> = {
   fluency: 'Fluency',
   pronunciation: 'Pron',

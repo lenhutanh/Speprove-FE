@@ -5,6 +5,8 @@ import type {
 import {
   getHighlightClass,
   getHighlightedIndexes,
+  getPauseIssues,
+  isLongPause,
 } from '@/features/practice/components/attempt-detail/attempt-detail-utils'
 import { describe, expect, it } from 'vitest'
 
@@ -49,5 +51,26 @@ describe('pronunciation highlight', () => {
         {} as AttemptDetail,
       ).has(0),
     ).toBe(true)
+  })
+})
+
+describe('pauses', () => {
+  it('[AC13] shows only pauses of 0.5 seconds or more', () => {
+    const pauses = [0.01, 0.49, 0.5, 1.4].map((duration, index) => ({
+      startTime: index,
+      endTime: index + duration,
+      duration,
+      afterWordIndex: index,
+    }))
+
+    const shown = getPauseIssues({ pauses } as AttemptDetail['fluencyMetrics'])
+
+    expect(shown.map((pause) => pause.duration)).toEqual([0.5, 1.4])
+  })
+
+  it('[AC13] calls a pause long only above 1 second, for the marker and the time badge alike', () => {
+    expect(isLongPause(1)).toBe(false)
+    expect(isLongPause(1.01)).toBe(true)
+    expect(isLongPause(undefined)).toBe(false)
   })
 })
