@@ -7,6 +7,7 @@ import {
   Breadcrumb as OriginBreadcrumb,
 } from '@/components/ui/breadcrumb'
 import { Link } from '@/i18n/navigation'
+import { cn } from 'cn'
 import { Fragment } from 'react'
 
 type BreadcrumbItemType = {
@@ -14,9 +15,15 @@ type BreadcrumbItemType = {
   href?: string
 }
 
-export function Breadcrumb({ items }: { items: BreadcrumbItemType[] }) {
+export function Breadcrumb({
+  items,
+  className,
+}: {
+  items: BreadcrumbItemType[]
+  className?: string
+}) {
   return (
-    <OriginBreadcrumb className='hidden pt-0 pb-4 md:block'>
+    <OriginBreadcrumb className={cn('hidden pt-0 pb-4 md:block', className)}>
       <BreadcrumbList>
         {items.map((item, index) => {
           const isLast = index === items.length - 1

@@ -1,6 +1,7 @@
 'use client'
 
 import { logo } from '@/assets'
+import { BreadcrumbLabelProvider } from '@/components/layout/breadcrumb-label'
 import ThemeToggle from '@/components/layout/header/theme-toggle'
 import { PermissionGuard } from '@/components/shared/permission-guard'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -45,6 +46,7 @@ import {
 } from 'lucide-react'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
+import { AdminBreadcrumb } from './admin-breadcrumb'
 import { ADMIN_NAV_GROUPS } from './admin-nav'
 
 export function AdminShell({ children }: { children: ReactNode }) {
@@ -60,118 +62,92 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   return (
     <PermissionGuard fallback={<AdminShellSkeleton />}>
-      <SidebarProvider>
-        <Sidebar collapsible='icon' variant='inset'>
-          <SidebarHeader>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton size='lg' asChild>
-                  <Link href={route.admin}>
-                    <Image
-                      src={logo}
-                      alt='Speprove'
-                      width={32}
-                      height={32}
-                      className='size-8 shrink-0 rounded-lg'
-                    />
-                    <div className='grid flex-1 text-left text-sm leading-tight'>
-                      <span className='truncate font-semibold'>Speprove</span>
-                      <span className='text-muted-foreground truncate text-xs'>
-                        CMS Quản trị
-                      </span>
-                    </div>
-                  </Link>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarHeader>
-
-          <SidebarContent>
-            {ADMIN_NAV_GROUPS.map((group) => {
-              const visibleItems = group.items.filter((item) =>
-                can(item.permission),
-              )
-              if (visibleItems.length === 0) return null
-
-              return (
-                <SidebarGroup key={group.label}>
-                  <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
-                  <SidebarGroupContent>
-                    <SidebarMenu>
-                      {visibleItems.map((item) => {
-                        const Icon = item.icon
-                        const active = !item.disabled && isActivePath(item.href)
-                        return (
-                          <SidebarMenuItem key={item.href}>
-                            {item.disabled ? (
-                              <SidebarMenuButton
-                                disabled
-                                tooltip={`${item.title} (Sắp có)`}
-                                className='text-muted-foreground/70 cursor-not-allowed'
-                              >
-                                <Icon />
-                                <span>{item.title}</span>
-                              </SidebarMenuButton>
-                            ) : (
-                              <SidebarMenuButton
-                                asChild
-                                isActive={active}
-                                tooltip={item.title}
-                                className='data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90 data-[active=true]:hover:text-primary-foreground'
-                              >
-                                <Link href={item.href}>
-                                  <Icon />
-                                  <span>{item.title}</span>
-                                </Link>
-                              </SidebarMenuButton>
-                            )}
-                          </SidebarMenuItem>
-                        )
-                      })}
-                    </SidebarMenu>
-                  </SidebarGroupContent>
-                </SidebarGroup>
-              )
-            })}
-          </SidebarContent>
-
-          <SidebarFooter>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <SidebarMenuButton
-                      size='lg'
-                      className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
-                    >
-                      <Avatar className='size-8 rounded-lg'>
-                        <AvatarImage
-                          src={user?.avatarUrl}
-                          alt={user?.fullName ?? 'Admin'}
-                        />
-                        <AvatarFallback className='rounded-lg'>
-                          {getInitials(user?.fullName ?? 'AD')}
-                        </AvatarFallback>
-                      </Avatar>
+      <BreadcrumbLabelProvider>
+        <SidebarProvider>
+          <Sidebar collapsible='icon' variant='inset'>
+            <SidebarHeader>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton size='lg' asChild>
+                    <Link href={route.admin}>
+                      <Image
+                        src={logo}
+                        alt='Speprove'
+                        width={32}
+                        height={32}
+                        className='size-8 shrink-0 rounded-lg'
+                      />
                       <div className='grid flex-1 text-left text-sm leading-tight'>
-                        <span className='truncate font-medium'>
-                          {user?.fullName ?? 'Admin'}
-                        </span>
+                        <span className='truncate font-semibold'>Speprove</span>
                         <span className='text-muted-foreground truncate text-xs'>
-                          {user?.email}
+                          CMS Quản trị
                         </span>
                       </div>
-                      <ChevronsUpDown className='ml-auto size-4' />
-                    </SidebarMenuButton>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
-                    side='top'
-                    align='end'
-                    sideOffset={4}
-                  >
-                    <DropdownMenuLabel className='p-0 font-normal'>
-                      <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
+                    </Link>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarHeader>
+
+            <SidebarContent>
+              {ADMIN_NAV_GROUPS.map((group) => {
+                const visibleItems = group.items.filter((item) =>
+                  can(item.permission),
+                )
+                if (visibleItems.length === 0) return null
+
+                return (
+                  <SidebarGroup key={group.label}>
+                    <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                    <SidebarGroupContent>
+                      <SidebarMenu>
+                        {visibleItems.map((item) => {
+                          const Icon = item.icon
+                          const active =
+                            !item.disabled && isActivePath(item.href)
+                          return (
+                            <SidebarMenuItem key={item.href}>
+                              {item.disabled ? (
+                                <SidebarMenuButton
+                                  disabled
+                                  tooltip={`${item.title} (Sắp có)`}
+                                  className='text-muted-foreground/70 cursor-not-allowed'
+                                >
+                                  <Icon />
+                                  <span>{item.title}</span>
+                                </SidebarMenuButton>
+                              ) : (
+                                <SidebarMenuButton
+                                  asChild
+                                  isActive={active}
+                                  tooltip={item.title}
+                                  className='data-[active=true]:bg-primary data-[active=true]:text-primary-foreground data-[active=true]:hover:bg-primary/90 data-[active=true]:hover:text-primary-foreground'
+                                >
+                                  <Link href={item.href}>
+                                    <Icon />
+                                    <span>{item.title}</span>
+                                  </Link>
+                                </SidebarMenuButton>
+                              )}
+                            </SidebarMenuItem>
+                          )
+                        })}
+                      </SidebarMenu>
+                    </SidebarGroupContent>
+                  </SidebarGroup>
+                )
+              })}
+            </SidebarContent>
+
+            <SidebarFooter>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <SidebarMenuButton
+                        size='lg'
+                        className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
+                      >
                         <Avatar className='size-8 rounded-lg'>
                           <AvatarImage
                             src={user?.avatarUrl}
@@ -189,69 +165,98 @@ export function AdminShell({ children }: { children: ReactNode }) {
                             {user?.email}
                           </span>
                         </div>
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuGroup>
-                      <DropdownMenuItem asChild>
-                        <Link href={route.adminAccount}>
-                          <UserCircle className='size-4' />
-                          <span>Tài khoản</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href={route.adminNotifications}>
-                          <Bell className='size-4' />
-                          <span>Thông báo</span>
-                        </Link>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <Link href={route.home}>
-                          <ArrowLeft className='size-4' />
-                          <span>Về trang học viên</span>
-                        </Link>
-                      </DropdownMenuItem>
-                    </DropdownMenuGroup>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      variant='destructive'
-                      onSelect={(e) => {
-                        e.preventDefault()
-                        logout()
-                      }}
+                        <ChevronsUpDown className='ml-auto size-4' />
+                      </SidebarMenuButton>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      className='w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg'
+                      side='top'
+                      align='end'
+                      sideOffset={4}
                     >
-                      <LogOut className='size-4' />
-                      <span>Đăng xuất</span>
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarFooter>
-        </Sidebar>
+                      <DropdownMenuLabel className='p-0 font-normal'>
+                        <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
+                          <Avatar className='size-8 rounded-lg'>
+                            <AvatarImage
+                              src={user?.avatarUrl}
+                              alt={user?.fullName ?? 'Admin'}
+                            />
+                            <AvatarFallback className='rounded-lg'>
+                              {getInitials(user?.fullName ?? 'AD')}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className='grid flex-1 text-left text-sm leading-tight'>
+                            <span className='truncate font-medium'>
+                              {user?.fullName ?? 'Admin'}
+                            </span>
+                            <span className='text-muted-foreground truncate text-xs'>
+                              {user?.email}
+                            </span>
+                          </div>
+                        </div>
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuGroup>
+                        <DropdownMenuItem asChild>
+                          <Link href={route.adminAccount}>
+                            <UserCircle className='size-4' />
+                            <span>Tài khoản</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href={route.adminNotifications}>
+                            <Bell className='size-4' />
+                            <span>Thông báo</span>
+                          </Link>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href={route.home}>
+                            <ArrowLeft className='size-4' />
+                            <span>Về trang học viên</span>
+                          </Link>
+                        </DropdownMenuItem>
+                      </DropdownMenuGroup>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        variant='destructive'
+                        onSelect={(e) => {
+                          e.preventDefault()
+                          logout()
+                        }}
+                      >
+                        <LogOut className='size-4' />
+                        <span>Đăng xuất</span>
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarFooter>
+          </Sidebar>
 
-        <SidebarInset className='min-w-0 overflow-x-hidden'>
-          <header className='border-border flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 lg:px-6'>
-            <div className='flex items-center gap-2'>
-              <SidebarTrigger className='-ml-1' />
-              <Separator
-                orientation='vertical'
-                className='mx-1 data-[orientation=vertical]:h-4'
-              />
-              <span className='text-sm font-medium'>Quản trị hệ thống</span>
-            </div>
+          <SidebarInset className='min-w-0 overflow-x-hidden'>
+            <header className='border-border flex h-12 shrink-0 items-center justify-between gap-2 border-b px-4 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 lg:px-6'>
+              <div className='flex min-w-0 items-center gap-2'>
+                <SidebarTrigger className='-ml-1 shrink-0' />
+                <Separator
+                  orientation='vertical'
+                  className='mx-1 data-[orientation=vertical]:h-4'
+                />
+                <AdminBreadcrumb />
+              </div>
 
-            <div className='flex items-center gap-2'>
-              <NotificationBell />
-              <ThemeToggle />
-            </div>
-          </header>
+              <div className='flex shrink-0 items-center gap-2'>
+                <NotificationBell />
+                <ThemeToggle />
+              </div>
+            </header>
 
-          <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6'>
-            {children}
-          </main>
-        </SidebarInset>
-      </SidebarProvider>
+            <main className='flex min-w-0 flex-1 flex-col gap-4 p-4 lg:gap-6 lg:p-6'>
+              {children}
+            </main>
+          </SidebarInset>
+        </SidebarProvider>
+      </BreadcrumbLabelProvider>
     </PermissionGuard>
   )
 }

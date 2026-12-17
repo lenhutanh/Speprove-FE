@@ -38,6 +38,11 @@ export interface AdminNavGroup {
   items: AdminNavItem[]
 }
 
+export const ADMIN_EXTRA_PAGES: Pick<AdminNavItem, 'title' | 'href'>[] = [
+  { title: 'Tài khoản', href: route.adminAccount },
+  { title: 'Thông báo', href: route.adminNotifications },
+]
+
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
     label: 'Tổng quan',
@@ -63,14 +68,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminTopics,
         icon: FolderKanban,
         permission: TOPIC_PERMISSION.LIST,
-        disabled: true,
       },
       {
         title: 'Câu hỏi',
         href: route.adminQuestions,
         icon: MessageSquareQuote,
         permission: QUESTION_PERMISSION.LIST,
-        disabled: true,
       },
       {
         title: 'Từ vựng',
