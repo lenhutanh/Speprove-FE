@@ -34,7 +34,3 @@ export const updateProfileSchema = z.object({
     .max(ACCOUNT_LIMITS.FULL_NAME_MAX)
     .optional(),
 })
-
-export const selectVoiceSchema = z.object({
-  selectedVoiceId: z.string().regex(OBJECT_ID_RULE, OBJECT_ID_RULE_MESSAGE),
-})

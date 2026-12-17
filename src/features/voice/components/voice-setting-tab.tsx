@@ -5,10 +5,12 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
-import { useVoiceListQuery } from '@/features/voice/voice.query'
+import {
+  useSelectVoiceMutation,
+  useVoiceListQuery,
+} from '@/features/voice/voice.query'
 import { VoiceType } from '@/features/voice/voice.type'
 import { useAuth } from '@/hooks'
-import { useSelectVoiceMutation } from '@/queries'
 import { useAppLoadingStore, useAppPreference } from '@/store'
 import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
@@ -210,29 +212,34 @@ function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
         }
       }}
       className={cn(
-        'border-border bg-background grid min-h-14 w-full grid-cols-4 items-center gap-3 rounded-lg border px-3 py-2 transition',
-        checked && 'border-primary bg-primary/5 shadow-sm',
+        'flex min-h-14 w-full items-center gap-4 rounded-xl border px-4 py-2 transition-all duration-200',
+        checked
+          ? 'border-primary bg-primary/5 ring-primary ring-1'
+          : 'border-border bg-card',
         disabled
           ? 'cursor-not-allowed opacity-70'
-          : 'hover:border-primary/50 hover:bg-muted/40 cursor-pointer',
+          : 'hover:border-primary/50 hover:bg-accent/50 cursor-pointer hover:shadow-sm',
       )}
     >
       <RadioGroupItem
         value={voice.id}
-        className='justify-self-center'
         onClick={(event) => event.stopPropagation()}
       />
 
-      <div className='min-w-0 truncate text-center font-medium'>
+      <p
+        className={cn(
+          'min-w-0 flex-1 truncate text-sm font-medium',
+          checked ? 'text-primary' : 'text-foreground',
+        )}
+      >
         {voice.name}
-      </div>
+      </p>
 
-      <div className='text-muted-foreground truncate text-center text-sm'>
+      <span className='text-muted-foreground shrink-0 text-xs'>
         {t(`gender.${voice.gender}`)}
-      </div>
+      </span>
 
       <div
-        className='flex justify-center'
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >
