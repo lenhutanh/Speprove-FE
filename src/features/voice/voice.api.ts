@@ -45,6 +45,11 @@ export const voiceAdminApi = {
       pathParams: { id },
     }),
 
+  remove: (id: string) =>
+    apiClient.delete<ApiResponse<null>>('/v1/voice/:id', {
+      pathParams: { id },
+    }),
+
   setDefault: (id: string) =>
     apiClient.put<ApiResponse<AdminVoiceType>>(
       '/v1/voice/:id/default',

@@ -1,6 +1,7 @@
 import type { ConfirmDialogProps } from '@/components/shared/confirm-dialog'
 import { VOICE_STATUS } from '@/features/voice/voice.constants'
 import {
+  useDeleteVoiceMutation,
   useSetDefaultVoiceMutation,
   useSetVoiceStatusMutation,
 } from '@/features/voice/voice.query'
@@ -12,6 +13,7 @@ export const VOICE_ACTION = {
   ENABLE: 'ENABLE',
   DISABLE: 'DISABLE',
   MAKE_DEFAULT: 'MAKE_DEFAULT',
+  DELETE: 'DELETE',
 } as const
 
 export type VoiceAction = (typeof VOICE_ACTION)[keyof typeof VOICE_ACTION]
@@ -29,18 +31,26 @@ const ACTION_TEXTS: Record<
   }
 > = {
   [VOICE_ACTION.ENABLE]: {
-    title: 'Bật giọng đọc',
-    confirmLabel: 'Bật',
-    failure: 'Không thể bật giọng đọc',
+    title: 'Kích hoạt giọng đọc',
+    confirmLabel: 'Kích hoạt',
+    failure: 'Không thể kích hoạt giọng đọc',
     variant: 'default',
     description: (name) => `Học viên sẽ có thể chọn giọng "${name}".`,
   },
   [VOICE_ACTION.DISABLE]: {
-    title: 'Tắt giọng đọc',
-    confirmLabel: 'Tắt',
-    failure: 'Không thể tắt giọng đọc',
+    title: 'Tạm dừng giọng đọc',
+    confirmLabel: 'Tạm dừng',
+    failure: 'Không thể tạm dừng giọng đọc',
     variant: 'destructive',
     description: (name) => `Học viên sẽ không thể chọn giọng "${name}" nữa.`,
+  },
+  [VOICE_ACTION.DELETE]: {
+    title: 'Xóa bản nháp giọng đọc',
+    confirmLabel: 'Xóa',
+    failure: 'Không thể xóa giọng đọc',
+    variant: 'destructive',
+    description: (name) =>
+      `Giọng "${name}" sẽ bị xóa vĩnh viễn và không thể khôi phục.`,
   },
   [VOICE_ACTION.MAKE_DEFAULT]: {
     title: 'Đặt giọng mặc định',
@@ -56,10 +66,14 @@ export const useVoiceActions = () => {
   const [pending, setPending] = useState<PendingAction | null>(null)
   const statusMutation = useSetVoiceStatusMutation()
   const defaultMutation = useSetDefaultVoiceMutation()
+  const deleteMutation = useDeleteVoiceMutation()
 
   const run = ({ action, voice }: PendingAction) => {
     if (action === VOICE_ACTION.MAKE_DEFAULT) {
       return defaultMutation.mutateAsync(voice.id)
+    }
+    if (action === VOICE_ACTION.DELETE) {
+      return deleteMutation.mutateAsync(voice.id)
     }
     return statusMutation.mutateAsync({
       id: voice.id,
@@ -87,7 +101,10 @@ export const useVoiceActions = () => {
     setPending(null)
   }
 
-  const isLoading = statusMutation.isPending || defaultMutation.isPending
+  const isLoading =
+    statusMutation.isPending ||
+    defaultMutation.isPending ||
+    deleteMutation.isPending
   const texts = pending ? ACTION_TEXTS[pending.action] : null
 
   const confirmProps: ConfirmDialogProps = {

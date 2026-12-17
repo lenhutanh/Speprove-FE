@@ -44,8 +44,8 @@ describe('useVoiceActions', () => {
   })
 
   it.each([
-    [VOICE_ACTION.ENABLE, 'Bật giọng đọc', 'default'],
-    [VOICE_ACTION.DISABLE, 'Tắt giọng đọc', 'destructive'],
+    [VOICE_ACTION.ENABLE, 'Kích hoạt giọng đọc', 'default'],
+    [VOICE_ACTION.DISABLE, 'Tạm dừng giọng đọc', 'destructive'],
     [VOICE_ACTION.MAKE_DEFAULT, 'Đặt giọng mặc định', 'default'],
   ] as const)('asks to confirm %s', (action, title, variant) => {
     const { result } = renderActions()

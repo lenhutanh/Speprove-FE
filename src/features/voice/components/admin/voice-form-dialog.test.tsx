@@ -109,7 +109,7 @@ describe('VoiceFormDialog (add)', () => {
       pitch: 0,
     })
     expect(toast.success).toHaveBeenCalledWith(
-      expect.stringContaining('Giọng đang tắt'),
+      expect.stringContaining('Giọng đang là bản nháp'),
     )
   })
 

@@ -107,6 +107,15 @@ export const useUpdateVoiceMutation = () => {
   })
 }
 
+export const useDeleteVoiceMutation = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (id: string) => voiceAdminApi.remove(id),
+    onSettled: () => invalidateKeys(queryClient, [voiceKeys.adminAll()]),
+  })
+}
+
 export const useSetVoiceStatusMutation = () => {
   const queryClient = useQueryClient()
 

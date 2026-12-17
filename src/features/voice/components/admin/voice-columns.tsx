@@ -5,6 +5,7 @@ import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
+import { CONTENT_STATUS_LABEL } from '@/features/question-bank/question-bank.constants'
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import {
   VOICE_ACTION,
@@ -16,7 +17,7 @@ import {
   VOICE_STATUS,
 } from '@/features/voice/voice.constants'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
-import { Pencil, Power, PowerOff, Star } from 'lucide-react'
+import { Pencil, Power, PowerOff, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 interface UseVoiceColumnsParams {
@@ -38,12 +39,20 @@ export const getVoiceActionItems = (
       onClick: () => onEdit(voice),
     },
     {
-      label: isActive ? 'Tắt' : 'Bật',
+      label: isActive ? 'Tạm dừng' : 'Kích hoạt',
       icon: isActive ? PowerOff : Power,
       permission: VOICE_PERMISSION.UPDATE,
       hidden: voice.isDefault,
       onClick: () =>
         onAction(isActive ? VOICE_ACTION.DISABLE : VOICE_ACTION.ENABLE, voice),
+    },
+    {
+      label: 'Xóa bản nháp',
+      icon: Trash2,
+      permission: VOICE_PERMISSION.UPDATE,
+      variant: 'destructive',
+      hidden: voice.status !== VOICE_STATUS.DRAFT,
+      onClick: () => onAction(VOICE_ACTION.DELETE, voice),
     },
     {
       label: 'Đặt mặc định',
@@ -102,7 +111,12 @@ export const useVoiceColumns = (
     {
       id: 'status',
       header: 'Trạng thái',
-      cell: (voice) => <StatusBadge status={voice.status} />,
+      cell: (voice) => (
+        <StatusBadge
+          status={voice.status}
+          label={CONTENT_STATUS_LABEL[voice.status]}
+        />
+      ),
     },
     {
       id: 'sample',

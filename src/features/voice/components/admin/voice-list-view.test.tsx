@@ -107,7 +107,7 @@ describe('VoiceListView', () => {
     expect(within(aria).getByText('Anh-Mỹ')).toBeInTheDocument()
 
     const connor = rowOf('Connor')
-    expect(within(connor).getByText('Đã tắt')).toBeInTheDocument()
+    expect(within(connor).getByText('Tạm dừng')).toBeInTheDocument()
     expect(within(connor).getByText('1.1')).toBeInTheDocument()
     expect(within(connor).getAllByText('2')).toHaveLength(2)
     expect(within(connor).queryByText('Mặc định')).not.toBeInTheDocument()
@@ -322,7 +322,7 @@ describe('VoiceListView', () => {
 
       await openMenu(user, 'Libby')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Tắt', 'Đặt mặc định'])
+      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Tạm dừng', 'Đặt mặc định'])
     })
 
     it('offers only edit and turn on for an off voice', async () => {
@@ -332,7 +332,43 @@ describe('VoiceListView', () => {
 
       await openMenu(user, 'Connor')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Bật'])
+      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Kích hoạt'])
+    })
+  })
+
+  describe('a draft voice', () => {
+    const draft = { ...mockAdminVoices[1], status: 'DRAFT' } as const
+
+    it('offers edit, turn on and delete, and never turn off', async () => {
+      useCatalog([draft])
+      const user = userEvent.setup()
+      renderView()
+
+      expect(await screen.findByText('Bản nháp')).toBeInTheDocument()
+      await openMenu(user, 'Connor')
+
+      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Kích hoạt', 'Xóa bản nháp'])
+    })
+
+    it('deletes after the admin confirms, and sends nothing before', async () => {
+      useCatalog([draft])
+      const calls = vi.fn()
+      server.use(
+        http.delete('*/v1/voice/:id', ({ params }) => {
+          calls(params.id)
+          return HttpResponse.json({ success: true, data: null })
+        }),
+      )
+      const user = userEvent.setup()
+      renderView()
+
+      await openMenu(user, 'Connor')
+      await user.click(screen.getByRole('menuitem', { name: 'Xóa bản nháp' }))
+      const dialog = await screen.findByRole('alertdialog')
+      expect(calls).not.toHaveBeenCalled()
+      await user.click(within(dialog).getByRole('button', { name: 'Xóa' }))
+
+      await waitFor(() => expect(calls).toHaveBeenCalledWith(draft.id))
     })
   })
 
@@ -359,13 +395,13 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Libby')
-      await user.click(screen.getByRole('menuitem', { name: 'Tắt' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
 
       const dialog = await screen.findByRole('alertdialog')
-      expect(within(dialog).getByText('Tắt giọng đọc')).toBeInTheDocument()
+      expect(within(dialog).getByText('Tạm dừng giọng đọc')).toBeInTheDocument()
       expect(requests).toEqual([])
 
-      await user.click(within(dialog).getByRole('button', { name: 'Tắt' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Tạm dừng' }))
 
       await waitFor(() =>
         expect(requests).toEqual([
@@ -382,9 +418,11 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Connor')
-      await user.click(screen.getByRole('menuitem', { name: 'Bật' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Kích hoạt' }))
       const dialog = await screen.findByRole('alertdialog')
-      await user.click(within(dialog).getByRole('button', { name: 'Bật' }))
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Kích hoạt' }),
+      )
 
       await waitFor(() =>
         expect(requests).toEqual([
@@ -418,7 +456,7 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Libby')
-      await user.click(screen.getByRole('menuitem', { name: 'Tắt' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
       const dialog = await screen.findByRole('alertdialog')
       await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
 
@@ -446,9 +484,9 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Libby')
-      await user.click(screen.getByRole('menuitem', { name: 'Tắt' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
       const dialog = await screen.findByRole('alertdialog')
-      await user.click(within(dialog).getByRole('button', { name: 'Tắt' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Tạm dừng' }))
 
       await waitFor(() =>
         expect(toast.error).toHaveBeenCalledWith(
