@@ -114,7 +114,7 @@ export function VoiceFormDialog({
         pitch: values.pitch,
       })
       toast.success(
-        `Đã thêm giọng "${values.name}". Giọng đang tắt, hãy bật để học viên chọn được.`,
+        `Đã thêm giọng "${values.name}". Giọng đang là bản nháp, hãy kích hoạt để học viên chọn được.`,
       )
     }
     onOpenChange(false)
@@ -133,7 +133,7 @@ export function VoiceFormDialog({
           <DialogDescription>
             {isEdit
               ? 'Cập nhật tên, tốc độ và cao độ của giọng đọc.'
-              : 'Chọn một giọng từ engine. Giọng mới được thêm ở trạng thái tắt.'}
+              : 'Chọn một giọng từ engine. Giọng mới là bản nháp, kích hoạt để học viên chọn được.'}
           </DialogDescription>
         </DialogHeader>
 

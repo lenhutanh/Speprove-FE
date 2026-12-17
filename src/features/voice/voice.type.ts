@@ -54,5 +54,5 @@ export type UpdateVoicePayload = {
 }
 
 export type SetVoiceStatusPayload = {
-  status: VoiceStatus
+  status: Exclude<VoiceStatus, typeof VOICE_STATUS.DRAFT>
 }

@@ -4,6 +4,7 @@ export const VOICE_GENDER = {
 } as const
 
 export const VOICE_STATUS = {
+  DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const

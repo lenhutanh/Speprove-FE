@@ -38,10 +38,10 @@ Generic primitives live in `src/components/shared/`, `src/components/form/`, `sr
   - `forecast-list-view.tsx`: `PageHeader`, `FilterBar` (`search` + `status` + `year` + `sortOrder`), 4-column `ForecastCard` grid, `AppPagination`, Create & Import modals.
   - `forecast-detail-view.tsx`: centered `ForecastHeader`, action bar (Edit, Status transition, Draft-only `ConfirmDialog` delete), and `Tabs` (`Part 1`, `Part 2 & 3`).
   - `forecast-form-dialog.tsx`: Create / Edit forecast metadata modal (RHF + Zod + `FormImageField` with `FILE_PURPOSE.FORECAST_THUMBNAIL`).
-  - `forecast-import-dialog.tsx`: Bulk JSON import modal with Zod validation, preview counts, and sample template helper.
+  - `forecast-import-summary.tsx`: counts of an import shown in the JSON tab of `forecast-form-dialog.tsx` (one add dialog with two tabs, reusing `ImportJsonPanel`).
   - `forecast-part1-panel.tsx`: wraps `ForecastPart1View` with Admin `HasPermission` actions and `BankPickerDialog`s for topics/Part 1 questions.
   - `forecast-part23-panel.tsx`: wraps `ForecastPart23View` with Admin `HasPermission` actions and `BankPickerDialog`s for cue cards/Part 3 questions.
-  - `bank-picker-dialog.tsx`: Reusable searchable, paginated multi-select modal for bank topics or bank questions (with optional category filter for Part 2), filtering out `existingIds` already in the forecast.
+  - `src/components/shared/bank-picker-dialog.tsx` (moved from this folder by the `admin-question-bank` spec): Reusable searchable, paginated multi-select modal for bank topics or bank questions (with optional category filter for Part 2), filtering out `existingIds` already in the forecast.
 
 ### 1.3. App Router Pages & Backend Sync
 
@@ -72,11 +72,10 @@ Generic primitives live in `src/components/shared/`, `src/components/form/`, `sr
   - `src/features/forecast/components/question-row.test.tsx`
   - `src/features/forecast/components/forecast-part1-view.test.tsx`
   - `src/features/forecast/components/forecast-part23-view.test.tsx`
-  - `src/features/forecast/components/admin/bank-picker-dialog.test.tsx`
+  - `src/components/shared/bank-picker-dialog.test.tsx`
   - `src/features/forecast/components/admin/forecast-list-view.test.tsx`
   - `src/features/forecast/components/admin/forecast-detail-view.test.tsx`
   - `src/features/forecast/components/admin/forecast-form-dialog.test.tsx`
-  - `src/features/forecast/components/admin/forecast-import-dialog.test.tsx`
   - `src/features/forecast/components/admin/forecast-panels.test.tsx`
   - `src/app/[locale]/forecast/page.test.tsx`
 - **Static & Build Checks**:

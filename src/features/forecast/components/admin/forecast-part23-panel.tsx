@@ -1,5 +1,6 @@
 'use client'
 
+import { BankPickerDialog } from '@/components/shared/bank-picker-dialog'
 import { HasPermission } from '@/components/shared/has-permission'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ import {
   PART_KIND,
   type Part2Category,
 } from '@/constants'
+import { useQuestionListQuery } from '@/features/question-bank/question-bank.query'
 import { useDebounce } from '@/hooks'
 import { useForecastQuestionListQuery } from '@/queries'
 import type { ForecastQuestionType } from '@/types'
@@ -25,12 +27,8 @@ import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { FORECAST_LIMITS, FORECAST_PERMISSION } from '../../forecast.constants'
-import {
-  useBankQuestionsQuery,
-  useImportForecastQuestionsMutation,
-} from '../../forecast.queries'
+import { useImportForecastQuestionsMutation } from '../../forecast.queries'
 import { ForecastPart23View } from '../forecast-part23-view'
-import { BankPickerDialog } from './bank-picker-dialog'
 
 interface ForecastPart23PanelProps {
   forecastId: string
@@ -79,7 +77,7 @@ function Part23Pickers({
     enabled: cueCardPickerOpen,
   })
 
-  const bankCueCardsQuery = useBankQuestionsQuery(
+  const bankCueCardsQuery = useQuestionListQuery(
     {
       part: PART_KIND.TWO,
       search: debouncedCueCardBankSearch || undefined,
@@ -94,7 +92,7 @@ function Part23Pickers({
     cueCardPickerOpen,
   )
 
-  const bankPart3Query = useBankQuestionsQuery(
+  const bankPart3Query = useQuestionListQuery(
     {
       part: PART_KIND.THREE,
       parentId: selectedCueCard?.questionId,

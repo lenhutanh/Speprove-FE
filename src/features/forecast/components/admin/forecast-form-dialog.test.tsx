@@ -17,6 +17,8 @@ vi.mock('@/queries/file.query', () => ({
   useUploadFileMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }))
 
+const mockImportMutateAsync = vi.hoisted(() => vi.fn())
+
 vi.mock('../../forecast.queries', () => ({
   useCreateForecastMutation: () => ({
     mutateAsync: mockCreateMutateAsync,
@@ -24,6 +26,10 @@ vi.mock('../../forecast.queries', () => ({
   }),
   useUpdateForecastMutation: () => ({
     mutateAsync: mockUpdateMutateAsync,
+    isPending: false,
+  }),
+  useImportForecastMutation: () => ({
+    mutateAsync: mockImportMutateAsync,
     isPending: false,
   }),
 }))
@@ -75,6 +81,54 @@ describe('ForecastFormDialog', () => {
       )
       expect(onOpenChange).toHaveBeenCalledWith(false)
     })
+  })
+
+  it('imports a forecast from the JSON tab and opens it', async () => {
+    const onOpenChange = vi.fn()
+    const onImported = vi.fn()
+    mockImportMutateAsync.mockResolvedValue({
+      message: 'Imported',
+      data: { id: 'f99' },
+    })
+    renderWithQuery(
+      <ForecastFormDialog
+        open
+        onOpenChange={onOpenChange}
+        onImported={onImported}
+      />,
+    )
+
+    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    fireEvent.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    fireEvent.click(await screen.findByRole('button', { name: /Chèn mẫu/i }))
+    expect(screen.getByText(/Part 1: 1 chủ đề/i)).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Import Forecast' }))
+
+    await waitFor(() => {
+      expect(mockImportMutateAsync).toHaveBeenCalled()
+      expect(onImported).toHaveBeenCalledWith('f99')
+      expect(onOpenChange).toHaveBeenCalledWith(false)
+    })
+  })
+
+  it('has no tabs when editing a forecast', () => {
+    renderWithQuery(
+      <ForecastFormDialog
+        open
+        onOpenChange={vi.fn()}
+        forecast={
+          {
+            id: 'f1',
+            name: 'Forecast Q1 2026',
+            quarter: 1,
+            year: 2026,
+          } as ForecastType
+        }
+      />,
+    )
+
+    expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+    expect(screen.getByText('Chỉnh sửa Forecast')).toBeInTheDocument()
   })
 
   it('submits update forecast form when editing', async () => {

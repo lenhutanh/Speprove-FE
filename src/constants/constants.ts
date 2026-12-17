@@ -75,6 +75,7 @@ export const PART_KIND = {
 export type PartKind = (typeof PART_KIND)[keyof typeof PART_KIND]
 
 export const CONTENT_STATUS = {
+  DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE',
 } as const

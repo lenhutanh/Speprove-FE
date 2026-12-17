@@ -1,4 +1,4 @@
-import type { ContentStatus, Part2Category, PartKind } from '@/constants'
+import type { Part2Category, PartKind } from '@/constants'
 import type { ForecastStatus } from '@/types'
 
 export interface ForecastAdminListQuery {
@@ -52,40 +52,4 @@ export interface ImportQuestionsPayload {
   part: PartKind
   questionIds: string[]
   forecastTopicId?: string
-}
-
-export interface BankTopicItem {
-  id: string
-  name: string
-  slug: string
-  status: ContentStatus
-}
-
-export interface BankQuestionItem {
-  id: string
-  content: string
-  part: PartKind
-  topicId?: string | { id: string; name: string }
-  parentId?: string | { id: string; content: string }
-  category?: Part2Category
-  bulletPoints?: string[]
-  status: ContentStatus
-}
-
-export interface BankTopicQuery {
-  page?: number
-  limit?: number
-  search?: string
-  status?: ContentStatus
-}
-
-export interface BankQuestionQuery {
-  page?: number
-  limit?: number
-  search?: string
-  part?: PartKind
-  topicId?: string
-  parentId?: string
-  category?: Part2Category
-  status?: ContentStatus
 }

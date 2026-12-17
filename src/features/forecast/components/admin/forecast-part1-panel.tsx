@@ -1,8 +1,13 @@
 'use client'
 
+import { BankPickerDialog } from '@/components/shared/bank-picker-dialog'
 import { HasPermission } from '@/components/shared/has-permission'
 import { Button } from '@/components/ui/button'
 import { CONTENT_STATUS, DEFAULT_PAGE_SIZE, PART_KIND } from '@/constants'
+import {
+  useQuestionListQuery,
+  useTopicListQuery,
+} from '@/features/question-bank/question-bank.query'
 import { useDebounce } from '@/hooks'
 import { useForecastTopicListQuery } from '@/queries'
 import type { ForecastQuestionType, ForecastTopicType } from '@/types'
@@ -11,13 +16,10 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { FORECAST_LIMITS, FORECAST_PERMISSION } from '../../forecast.constants'
 import {
-  useBankQuestionsQuery,
-  useBankTopicsQuery,
   useImportForecastQuestionsMutation,
   useImportForecastTopicsMutation,
 } from '../../forecast.queries'
 import { ForecastPart1View } from '../forecast-part1-view'
-import { BankPickerDialog } from './bank-picker-dialog'
 
 interface ForecastPart1PanelProps {
   forecastId: string
@@ -61,7 +63,7 @@ function Part1Pickers({
     enabled: topicPickerOpen,
   })
 
-  const bankTopicsQuery = useBankTopicsQuery(
+  const bankTopicsQuery = useTopicListQuery(
     {
       search: debouncedTopicSearch || undefined,
       status: CONTENT_STATUS.ACTIVE,
@@ -71,7 +73,7 @@ function Part1Pickers({
     topicPickerOpen,
   )
 
-  const bankQuestionsQuery = useBankQuestionsQuery(
+  const bankQuestionsQuery = useQuestionListQuery(
     {
       part: PART_KIND.ONE,
       topicId: selectedTopic?.topic.id,

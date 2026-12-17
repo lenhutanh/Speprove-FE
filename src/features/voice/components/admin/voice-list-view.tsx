@@ -45,7 +45,7 @@ export function VoiceListView() {
     <div className='min-w-0 space-y-6'>
       <PageHeader
         title='Quản lý giọng đọc'
-        description='Thêm giọng từ engine, chỉnh tốc độ và cao độ, bật hoặc tắt giọng và chọn giọng mặc định.'
+        description='Thêm giọng từ engine, chỉnh tốc độ và cao độ, kích hoạt hoặc tạm dừng giọng, xóa bản nháp và chọn giọng mặc định.'
       />
 
       <VoiceFilterBar

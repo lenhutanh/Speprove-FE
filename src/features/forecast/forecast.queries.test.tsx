@@ -1,4 +1,4 @@
-import { CONTENT_STATUS, FORECAST_STATUS, PART_KIND } from '@/constants'
+import { FORECAST_STATUS, PART_KIND } from '@/constants'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, waitFor } from '@testing-library/react'
@@ -9,8 +9,6 @@ import {
   forecastAdminKeys,
   useAdminForecastDetail,
   useAdminForecastList,
-  useBankQuestionsQuery,
-  useBankTopicsQuery,
   useCreateForecastMutation,
   useDeleteForecastMutation,
   useImportForecastMutation,
@@ -53,17 +51,9 @@ describe('forecastAdminKeys & forecast.queries', () => {
       'detail',
       'f1',
     ])
-    expect(forecastAdminKeys.bankTopics({ page: 1 })).toEqual([
-      'admin-bank-topics',
-      { page: 1 },
-    ])
-    expect(forecastAdminKeys.bankQuestions({ page: 1 })).toEqual([
-      'admin-bank-questions',
-      { page: 1 },
-    ])
   })
 
-  it('fetches admin forecast list, detail, bank topics, and bank questions', async () => {
+  it('fetches admin forecast list and detail', async () => {
     server.use(
       http.get('*/v1/forecast/all', () =>
         HttpResponse.json({
@@ -77,18 +67,6 @@ describe('forecastAdminKeys & forecast.queries', () => {
           data: { id: params.id, name: 'Q1 Forecast' },
         }),
       ),
-      http.get('*/v1/topic', () =>
-        HttpResponse.json({
-          success: true,
-          data: [{ id: 't1', name: 'Work' }],
-        }),
-      ),
-      http.get('*/v1/question', () =>
-        HttpResponse.json({
-          success: true,
-          data: [{ id: 'q1', content: 'Do you work?' }],
-        }),
-      ),
     )
 
     const { Wrapper } = createWrapper()
@@ -99,26 +77,14 @@ describe('forecastAdminKeys & forecast.queries', () => {
     const detailHook = renderHook(() => useAdminForecastDetail('f1'), {
       wrapper: Wrapper,
     })
-    const topicsHook = renderHook(
-      () => useBankTopicsQuery({ status: CONTENT_STATUS.ACTIVE }, true),
-      { wrapper: Wrapper },
-    )
-    const questionsHook = renderHook(
-      () => useBankQuestionsQuery({ part: PART_KIND.ONE }, true),
-      { wrapper: Wrapper },
-    )
 
     await waitFor(() => {
       expect(listHook.result.current.isSuccess).toBe(true)
       expect(detailHook.result.current.isSuccess).toBe(true)
-      expect(topicsHook.result.current.isSuccess).toBe(true)
-      expect(questionsHook.result.current.isSuccess).toBe(true)
     })
 
     expect(listHook.result.current.data?.data).toHaveLength(1)
     expect(detailHook.result.current.data?.data.id).toBe('f1')
-    expect(topicsHook.result.current.data?.data).toHaveLength(1)
-    expect(questionsHook.result.current.data?.data).toHaveLength(1)
   })
 
   it('runs forecast mutations and invalidates expected query keys', async () => {

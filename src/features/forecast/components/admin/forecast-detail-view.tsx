@@ -1,5 +1,6 @@
 'use client'
 
+import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { HasPermission } from '@/components/shared/has-permission'
 import { SplitViewSkeleton } from '@/components/shared/split-view'
@@ -8,10 +9,10 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FORECAST_STATUS } from '@/constants'
-import { Link, useRouter } from '@/i18n/navigation'
+import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastStatus } from '@/types'
-import { Archive, ArrowLeft, Pencil, Send, Trash2 } from 'lucide-react'
+import { Archive, Pencil, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -43,6 +44,10 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
   const [deleteOpen, setDeleteOpen] = useState(false)
 
   const forecast = data?.data
+
+  useBreadcrumbLabel(
+    forecast?.name ?? (isLoading ? undefined : 'Không tìm thấy Forecast'),
+  )
 
   const handleStatusChange = async (nextStatus: ForecastStatus) => {
     if (!forecast) return
@@ -89,12 +94,6 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
   if (!forecast) {
     return (
       <div className='space-y-4'>
-        <Button asChild variant='ghost' size='sm'>
-          <Link href={route.adminForecasts}>
-            <ArrowLeft className='size-4' />
-            Quay lại danh sách
-          </Link>
-        </Button>
         <div className='border-border bg-card text-muted-foreground rounded-lg border p-8 text-center text-sm'>
           Không tìm thấy Forecast.
         </div>
@@ -107,13 +106,6 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
   return (
     <div className='min-w-0 space-y-6'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
-        <Button asChild variant='ghost' size='sm' className='-ml-2'>
-          <Link href={route.adminForecasts}>
-            <ArrowLeft className='size-4' />
-            Danh sách Forecast
-          </Link>
-        </Button>
-
         <div className='flex flex-wrap items-center gap-2'>
           <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
             <Button variant='outline' onClick={() => setEditOpen(true)}>

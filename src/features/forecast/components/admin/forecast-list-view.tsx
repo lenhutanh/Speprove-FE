@@ -18,7 +18,7 @@ import { DEFAULT_PAGE_SIZE, FORECAST_STATUS } from '@/constants'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastStatus } from '@/types'
-import { FileUp, Inbox, Plus } from 'lucide-react'
+import { Inbox, Plus } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import {
@@ -30,7 +30,6 @@ import {
 import { useAdminForecastList } from '../../forecast.queries'
 import { ForecastCard, ForecastCardSkeleton } from '../forecast-card'
 import { ForecastFormDialog } from './forecast-form-dialog'
-import { ForecastImportDialog } from './forecast-import-dialog'
 
 const ALL_VALUE = 'ALL'
 
@@ -58,7 +57,6 @@ export function ForecastListView() {
       : undefined
 
   const [formOpen, setFormOpen] = useState(false)
-  const [importOpen, setImportOpen] = useState(false)
 
   const { data, isLoading } = useAdminForecastList({
     page,
@@ -98,13 +96,9 @@ export function ForecastListView() {
         searchPlaceholder='Tìm theo tên Forecast...'
         actions={
           <HasPermission permission={FORECAST_PERMISSION.CREATE}>
-            <Button variant='outline' onClick={() => setImportOpen(true)}>
-              <FileUp className='size-4' />
-              Import JSON
-            </Button>
             <Button onClick={() => setFormOpen(true)}>
               <Plus className='size-4' />
-              Tạo Forecast
+              Thêm Forecast
             </Button>
           </HasPermission>
         }
@@ -173,11 +167,9 @@ export function ForecastListView() {
         </div>
       )}
 
-      <ForecastFormDialog open={formOpen} onOpenChange={setFormOpen} />
-
-      <ForecastImportDialog
-        open={importOpen}
-        onOpenChange={setImportOpen}
+      <ForecastFormDialog
+        open={formOpen}
+        onOpenChange={setFormOpen}
         onImported={(id) => router.push(`${route.adminForecasts}/${id}`)}
       />
     </div>

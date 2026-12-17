@@ -1,3 +1,7 @@
+import {
+  BreadcrumbLabelProvider,
+  useBreadcrumbLabelValue,
+} from '@/components/layout/breadcrumb-label'
 import { FORECAST_STATUS } from '@/constants'
 import type { ForecastType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -51,8 +55,7 @@ vi.mock('../../forecast.queries', () => ({
   }),
   useCreateForecastMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateForecastMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-  useBankTopicsQuery: () => ({ data: { data: [] }, isLoading: false }),
-  useBankQuestionsQuery: () => ({ data: { data: [] }, isLoading: false }),
+  useImportForecastMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useImportForecastTopicsMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -124,6 +127,35 @@ describe('ForecastDetailView', () => {
       </QueryClientProvider>,
     )
     expect(screen.getByText('Không tìm thấy Forecast.')).toBeInTheDocument()
+  })
+
+  it('gives the name of the forecast to the breadcrumb, and says so when it is missing', () => {
+    function Crumb() {
+      return <span data-testid='crumb'>{useBreadcrumbLabelValue()}</span>
+    }
+    const view = (forecast?: ForecastType) => {
+      mockUseAdminForecastDetail.mockReturnValue({
+        isLoading: false,
+        data: { data: forecast },
+      })
+      return (
+        <QueryClientProvider client={new QueryClient()}>
+          <BreadcrumbLabelProvider>
+            <Crumb />
+            <ForecastDetailView forecastId='f1' />
+          </BreadcrumbLabelProvider>
+        </QueryClientProvider>
+      )
+    }
+
+    const first = render(view(sampleForecast))
+    expect(screen.getByTestId('crumb')).toHaveTextContent(sampleForecast.name)
+    first.unmount()
+
+    render(view(undefined))
+    expect(screen.getByTestId('crumb')).toHaveTextContent(
+      'Không tìm thấy Forecast',
+    )
   })
 
   it('renders forecast detail, triggers status transition, and deletes forecast', async () => {

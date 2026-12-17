@@ -83,7 +83,7 @@ describe('ForecastListView', () => {
     vi.clearAllMocks()
   })
 
-  it('renders forecast cards and opens create / import dialogs', () => {
+  it('renders forecast cards and opens the add dialog', () => {
     mockUseAdminForecastList.mockReturnValue({
       isLoading: false,
       data: {
@@ -104,7 +104,7 @@ describe('ForecastListView', () => {
     expect(screen.getByText('Quản lý Forecast')).toBeInTheDocument()
     expect(screen.getByText('Forecast Q1 2026')).toBeInTheDocument()
 
-    fireEvent.click(screen.getByRole('button', { name: /Tạo Forecast/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Thêm Forecast/i }))
     expect(screen.getByRole('dialog')).toBeInTheDocument()
   })
 
