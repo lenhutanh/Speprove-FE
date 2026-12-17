@@ -4,6 +4,7 @@ import { Separator } from '@/components/ui/separator'
 import { AccountTabKey } from '@/constants'
 import CreditLogTab from '@/features/billing/components/credit-log-tab'
 import NotificationTab from '@/features/notification/components/notification-tab'
+import VoiceSettingTab from '@/features/voice/components/voice-setting-tab'
 import { useTranslations } from 'next-intl'
 import { getAccountTabs } from './account-sidebar'
 import ChangePasswordTab from './change-password-tab'
@@ -11,7 +12,6 @@ import MicSettingTab from './mic-setting-tab'
 import MockTestHistoryTab from './mock-test-history-tab'
 import ProfileTab from './profile-tab'
 import SetPasswordTab from './set-password'
-import VoiceSettingTab from './voice-setting-tab'
 
 type AccountContentProps = {
   activeTab: AccountTabKey

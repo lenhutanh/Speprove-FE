@@ -84,7 +84,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminVoices,
         icon: Volume2,
         permission: VOICE_PERMISSION.LIST,
-        disabled: true,
       },
     ],
   },

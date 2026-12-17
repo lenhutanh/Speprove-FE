@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/select'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { SpeakingSessionType } from '@/constants'
+import VoiceSelector from '@/features/voice/components/voice-selector'
 import { useVoiceListQuery } from '@/features/voice/voice.query'
 import { VoiceType } from '@/features/voice/voice.type'
 import { useAuth, useNavigate } from '@/hooks'
@@ -35,7 +36,6 @@ import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import VoiceSelector from './voice-selector'
 
 export const SPEAKING_PRICING: Record<SpeakingSessionType, number> = {
   mock_p1: 40,

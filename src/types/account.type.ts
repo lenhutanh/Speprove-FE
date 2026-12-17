@@ -1,8 +1,5 @@
 import { AccountStatusType } from '@/constants'
-import {
-  selectVoiceSchema,
-  updateProfileSchema,
-} from '@/validations/account.schema'
+import { updateProfileSchema } from '@/validations/account.schema'
 import { z } from 'zod'
 import { GroupResType } from './group.type'
 
@@ -21,4 +18,3 @@ export type UserResType = {
 }
 
 export type UpdateProfileType = z.infer<typeof updateProfileSchema>
-export type SelectVoiceBodyType = z.infer<typeof selectVoiceSchema>
