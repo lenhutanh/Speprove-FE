@@ -6,11 +6,11 @@ import { useAppPreference } from '@/store'
 import { useEffect } from 'react'
 
 export default function VoiceSync() {
-  const { isAuthenticated, user } = useAuth()
+  const { isAuthenticated, isLoading, user } = useAuth()
   const { voiceId, setVoiceId } = useAppPreference()
 
   const { data: defaultVoiceData } = useDefaultVoiceQuery(
-    Boolean(isAuthenticated && !voiceId && !user?.selectedVoiceId),
+    !isLoading && !voiceId && !user?.selectedVoiceId,
   )
 
   useEffect(() => {
