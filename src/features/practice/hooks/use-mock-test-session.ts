@@ -231,12 +231,21 @@ export function useMockTestSession(
       await refetch()
       return { success: true }
     } catch (error) {
-      if (
-        isApiError(error) &&
-        error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE
-      ) {
-        setState('user_speaking')
-        return { success: false, errorCode: ErrorCodes.INSUFFICIENT_BALANCE }
+      if (isApiError(error)) {
+        if (error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
+          setState('user_speaking')
+          return { success: false, errorCode: ErrorCodes.INSUFFICIENT_BALANCE }
+        }
+        if (error.errorCode === ErrorCodes.NO_SPEECH_DETECTED) {
+          toast.error(t('no_speech_detected'))
+          setState('user_speaking')
+          return { success: false, errorCode: ErrorCodes.NO_SPEECH_DETECTED }
+        }
+        if (error.errorCode === ErrorCodes.UNREADABLE_AUDIO) {
+          toast.error(t('unreadable_audio'))
+          setState('user_speaking')
+          return { success: false, errorCode: ErrorCodes.UNREADABLE_AUDIO }
+        }
       }
       toast.error(t('submit_failed_toast'))
       setState('user_speaking')

@@ -127,7 +127,10 @@ export default function MockTestRoom() {
       if (res?.success === false) {
         if (res.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
           setShowBalanceDialog(true)
-        } else {
+        } else if (
+          res.errorCode !== ErrorCodes.NO_SPEECH_DETECTED &&
+          res.errorCode !== ErrorCodes.UNREADABLE_AUDIO
+        ) {
           setFailedAudioBlob(blob)
         }
       }
@@ -144,7 +147,10 @@ export default function MockTestRoom() {
     if (res?.success === false) {
       if (res.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
         setShowBalanceDialog(true)
-      } else {
+      } else if (
+        res.errorCode !== ErrorCodes.NO_SPEECH_DETECTED &&
+        res.errorCode !== ErrorCodes.UNREADABLE_AUDIO
+      ) {
         setFailedAudioBlob(blob)
       }
     }
