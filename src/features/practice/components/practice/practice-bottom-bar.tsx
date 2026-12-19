@@ -212,12 +212,19 @@ export default function PracticeBottomBar({
       onAttemptCreated?.(attemptRes.data.id)
       deleteRecording()
     } catch (error) {
-      if (
-        isApiError(error) &&
-        error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE
-      ) {
-        setShowBalanceDialog(true)
-        return
+      if (isApiError(error)) {
+        if (error.errorCode === ErrorCodes.INSUFFICIENT_BALANCE) {
+          setShowBalanceDialog(true)
+          return
+        }
+        if (error.errorCode === ErrorCodes.NO_SPEECH_DETECTED) {
+          toast.error(t('no_speech_detected'))
+          return
+        }
+        if (error.errorCode === ErrorCodes.UNREADABLE_AUDIO) {
+          toast.error(t('unreadable_audio'))
+          return
+        }
       }
       toast.error(t('submit_failed'))
     } finally {

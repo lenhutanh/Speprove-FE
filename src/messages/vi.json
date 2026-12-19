@@ -241,7 +241,9 @@
       "exit_dialog_confirm": "Thoát",
       "play_examiner_audio_failed": "Không thể phát âm thanh của giám khảo",
       "play_question_failed": "Không thể phát lại câu hỏi",
-      "submit_failed_toast": "Nộp câu trả lời thất bại"
+      "submit_failed_toast": "Nộp câu trả lời thất bại",
+      "no_speech_detected": "Không phát hiện giọng nói trong bản ghi. Vui lòng kiểm tra micro và ghi âm lại.",
+      "unreadable_audio": "Không thể đọc được file ghi âm. Vui lòng ghi âm lại."
     },
     "components": {
       "cue_card": {
@@ -467,6 +469,8 @@
       "too_short": "Bài nói quá ngắn, vui lòng thử lại.",
       "upload_failed": "Tải file lên thất bại, vui lòng thử lại.",
       "submit_failed": "Gửi bài thất bại, vui lòng thử lại.",
+      "no_speech_detected": "Không phát hiện giọng nói trong bản ghi. Vui lòng kiểm tra micro và ghi âm lại.",
+      "unreadable_audio": "Không thể đọc được file ghi âm. Vui lòng ghi âm lại.",
       "scoring_failed": "Chấm điểm thất bại. Vui lòng thử lại.",
       "previous_question": "Câu trước",
       "next_question": "Câu sau",
