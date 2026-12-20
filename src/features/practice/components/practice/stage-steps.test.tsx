@@ -13,7 +13,24 @@ describe('StageSteps', () => {
     )
 
     expect(screen.getByText(messages.practice.stage.ASR)).toBeTruthy()
-    expect(screen.getByText(messages.practice.stage.AZURE)).toBeTruthy()
+    expect(screen.getByText(messages.practice.stage.PRONUNCIATION)).toBeTruthy()
     expect(screen.getByText(messages.practice.stage.JUDGE)).toBeTruthy()
+  })
+
+  it('highlights the active PRONUNCIATION stage while running', () => {
+    render(
+      <NextIntlClientProvider locale='vi' messages={messages}>
+        <StageSteps
+          stages={[
+            { name: 'ASR', status: 'DONE' },
+            { name: 'PRONUNCIATION', status: 'RUNNING' },
+            { name: 'JUDGE', status: 'PENDING' },
+          ]}
+        />
+      </NextIntlClientProvider>,
+    )
+
+    const pronLabel = screen.getByText(messages.practice.stage.PRONUNCIATION)
+    expect(pronLabel.closest('li')?.className).toContain('font-medium')
   })
 })

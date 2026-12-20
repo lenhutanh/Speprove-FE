@@ -17,7 +17,7 @@ export type AttemptStatus = (typeof ATTEMPT_STATUS)[keyof typeof ATTEMPT_STATUS]
 
 export const STAGE = {
   ASR: 'ASR',
-  AZURE: 'AZURE',
+  PRONUNCIATION: 'PRONUNCIATION',
   JUDGE: 'JUDGE',
 } as const
 
@@ -25,7 +25,7 @@ export type Stage = (typeof STAGE)[keyof typeof STAGE]
 
 export const STAGE_ORDER: readonly Stage[] = [
   STAGE.ASR,
-  STAGE.AZURE,
+  STAGE.PRONUNCIATION,
   STAGE.JUDGE,
 ]
 
