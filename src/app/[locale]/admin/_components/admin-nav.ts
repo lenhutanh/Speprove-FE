@@ -80,7 +80,6 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminVocabularies,
         icon: BookText,
         permission: VOCABULARY_PERMISSION.LIST,
-        disabled: true,
       },
       {
         title: 'Giọng đọc',

@@ -3,6 +3,7 @@ import {
   QUESTION_PERMISSION,
   TOPIC_PERMISSION,
 } from '@/features/question-bank/question-bank.constants'
+import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
 import messages from '@/messages/vi.json'
 import {
   mockCueCard,
@@ -589,5 +590,28 @@ describe('QuestionListView', () => {
     expect(
       await screen.findByText(mockPart1Question.content),
     ).toBeInTheDocument()
+  })
+
+  it('[AC10, AC14] shows the word count and opens the vocabulary page', async () => {
+    permissions.add(VOCABULARY_PERMISSION.LIST)
+    server.use(
+      http.get('*/v1/vocabulary/counts', ({ request }) => {
+        const ids = new URL(request.url).searchParams.get('questionIds') ?? ''
+        return HttpResponse.json({
+          success: true,
+          data: ids.split(',').map((questionId) => ({ questionId, count: 7 })),
+        })
+      }),
+    )
+    const user = userEvent.setup()
+    useQuestions([{ ...mockPart1Question, status: CONTENT_STATUS.ACTIVE }])
+    renderView()
+
+    expect(await screen.findByText('7')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Thao tác' }))
+    await user.click(screen.getByRole('menuitem', { name: 'Xem từ vựng' }))
+    expect(push).toHaveBeenCalledWith(
+      `/admin/questions/${mockPart1Question.id}/vocabularies`,
+    )
   })
 })
