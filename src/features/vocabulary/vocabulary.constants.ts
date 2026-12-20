@@ -36,3 +36,55 @@ export const VOCABULARY_PERMISSION = {
   UPDATE: 'VOCABULARY:UPDATE',
   DELETE: 'VOCABULARY:DELETE',
 } as const
+
+export const VOCABULARY_STATUS = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE',
+} as const
+
+export type VocabularyStatus =
+  (typeof VOCABULARY_STATUS)[keyof typeof VOCABULARY_STATUS]
+
+export const VOCABULARY_STATUS_LABEL: Record<VocabularyStatus, string> = {
+  ACTIVE: 'Hoạt động',
+  INACTIVE: 'Tạm dừng',
+}
+
+export const VOCABULARY_CEFR = {
+  A1: 'A1',
+  A2: 'A2',
+  B1: 'B1',
+  B2: 'B2',
+  C1: 'C1',
+  C2: 'C2',
+} as const
+
+export type VocabularyCefr =
+  (typeof VOCABULARY_CEFR)[keyof typeof VOCABULARY_CEFR]
+
+export const VOCABULARY_LEVEL_RANGE: Record<VocabularyLevel, string> = {
+  BASIC: 'A1–A2',
+  INTERMEDIATE: 'B1–B2',
+  ADVANCED: 'C1–C2',
+}
+
+export const VOCABULARY_TYPE_LABEL: Record<VocabularyType, string> = {
+  NOUN: 'Danh từ',
+  VERB: 'Động từ',
+  ADJECTIVE: 'Tính từ',
+  ADVERB: 'Trạng từ',
+  PREPOSITION: 'Giới từ',
+  CONJUNCTION: 'Liên từ',
+  PHRASAL_VERB: 'Cụm động từ',
+  PHRASE: 'Cụm từ',
+  IDIOM: 'Thành ngữ',
+}
+
+export const VOCABULARY_LIMITS = {
+  TEXT_MAX: 255,
+  MEANING_MAX: 500,
+  EXAMPLE_MAX: 500,
+  IPA_MAX: 100,
+  IMPORT_MAX: 100,
+  LINKS_MAX: 100,
+} as const

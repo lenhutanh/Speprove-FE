@@ -6,6 +6,7 @@ import VocabularyItem from '@/features/vocabulary/components/vocabulary-item'
 import {
   VOCABULARY_LEVEL,
   VOCABULARY_LEVEL_OPTIONS,
+  VOCABULARY_LEVEL_RANGE,
   VocabularyLevel,
 } from '@/features/vocabulary/vocabulary.constants'
 import { useGetVocabularyQuery } from '@/features/vocabulary/vocabulary.query'
@@ -33,7 +34,7 @@ export default function VocabularyTab({ questionId }: VocabularyTabProps) {
         <TabsList className='w-full'>
           {VOCABULARY_LEVEL_OPTIONS.map((option) => (
             <TabsTrigger key={option.value} value={option.value}>
-              {t(`levels.${option.value}`)}
+              {`${t(`levels.${option.value}`)} (${VOCABULARY_LEVEL_RANGE[option.value]})`}
             </TabsTrigger>
           ))}
         </TabsList>

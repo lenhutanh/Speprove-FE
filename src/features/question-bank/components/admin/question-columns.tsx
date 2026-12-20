@@ -10,7 +10,8 @@ import {
   PART_KIND,
   type PartKind,
 } from '@/constants'
-import { ListTree, Pencil } from 'lucide-react'
+import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
+import { BookText, ListTree, Pencil } from 'lucide-react'
 import {
   CONTENT_STATUS_LABEL,
   QUESTION_PERMISSION,
@@ -23,6 +24,7 @@ interface QuestionColumnHandlers {
   onToggleStatus: (question: QuestionType) => void
   onDelete: (question: QuestionType) => void
   onViewPart3: (question: QuestionType) => void
+  onViewVocabulary: (question: QuestionType) => void
 }
 
 const getQuestionActionItems = (
@@ -49,6 +51,14 @@ const getQuestionActionItems = (
       separatorBefore: true,
       onClick: () => handlers.onViewPart3(question),
     },
+    {
+      label: 'Xem từ vựng',
+      icon: BookText,
+      permission: VOCABULARY_PERMISSION.LIST,
+      hidden: question.status === CONTENT_STATUS.DRAFT,
+      separatorBefore: !isCueCard,
+      onClick: () => handlers.onViewVocabulary(question),
+    },
   ]
 }
 
@@ -61,7 +71,10 @@ export const getQuestionColumns = (
   part: PartKind,
   firstIndex: number,
   handlers: QuestionColumnHandlers,
-  { hideParent = false }: { hideParent?: boolean } = {},
+  {
+    hideParent = false,
+    vocabularyCounts,
+  }: { hideParent?: boolean; vocabularyCounts?: Map<string, number> } = {},
 ): DataTableColumn<QuestionType>[] => {
   const isCueCard = part === PART_KIND.TWO
 
@@ -112,6 +125,11 @@ export const getQuestionColumns = (
       id: 'bullets',
       header: 'Gợi ý',
       cell: (question) => question.bulletPoints?.length ?? 0,
+    },
+    vocabularyCounts !== undefined && {
+      id: 'vocabulary',
+      header: 'Từ vựng',
+      cell: (question) => vocabularyCounts.get(question.id) ?? '—',
     },
     {
       id: 'status',

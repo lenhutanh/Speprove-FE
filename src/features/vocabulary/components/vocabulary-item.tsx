@@ -2,6 +2,7 @@
 
 import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
+import { useVoiceListQuery } from '@/features/voice/voice.query'
 import { useAppPreference } from '@/store'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -9,6 +10,7 @@ import { useCallback } from 'react'
 import { VOCABULARY_LEVEL, VOCABULARY_TYPE } from '../vocabulary.constants'
 import { getVocabularyAudioQueryOptions } from '../vocabulary.query'
 import { Vocabulary } from '../vocabulary.type'
+import { pickIpa } from '../vocabulary.util'
 
 interface VocabularyItemProps {
   vocabulary: Vocabulary
@@ -26,6 +28,11 @@ export default function VocabularyItem({
   const queryClient = useQueryClient()
   const { voiceId } = useAppPreference()
   const compact = variant === 'compact'
+  const voices = useVoiceListQuery().data?.data ?? []
+  const voice =
+    voices.find((item) => item.id === voiceId) ??
+    voices.find((item) => item.isDefault)
+  const ipa = pickIpa(vocabulary, voice?.locale)
 
   const levelLabel = KNOWN_VOCABULARY_LEVELS.has(vocabulary.level)
     ? t(`levels.${vocabulary.level}`)
@@ -77,9 +84,9 @@ export default function VocabularyItem({
           >
             {vocabulary.text}
           </h3>
-          {vocabulary.ipa && (
+          {ipa && (
             <span className='text-muted-foreground font-mono text-xs'>
-              {vocabulary.ipa}
+              {ipa.accent} {ipa.text}
             </span>
           )}
           <Badge
@@ -99,7 +106,7 @@ export default function VocabularyItem({
                 : 'bg-indigo-50 text-xs font-medium text-indigo-700 hover:bg-indigo-50 dark:bg-indigo-950/40 dark:text-indigo-300 dark:hover:bg-indigo-950/40'
             }
           >
-            {levelLabel}
+            {vocabulary.cefr ?? levelLabel}
           </Badge>
         </div>
 

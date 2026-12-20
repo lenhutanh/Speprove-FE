@@ -41,20 +41,36 @@ describe('VocabularyItem', () => {
       questionId: 'q1',
       text: 'pick up',
       type: 'PHRASAL_VERB',
-      ipa: '/pɪk ʌp/',
+      ipaUs: '/pɪk ʌp/',
       meaning: 'học lỏm, tiếp thu nhanh',
       example: 'Children pick up languages quickly.',
       level: 'BASIC',
     })
 
     expect(screen.getByText('pick up')).toBeInTheDocument()
-    expect(screen.getByText('/pɪk ʌp/')).toBeInTheDocument()
+    expect(screen.getByText('US /pɪk ʌp/')).toBeInTheDocument()
     expect(screen.getByText('Cụm động từ')).toBeInTheDocument()
     expect(screen.getByText('Cơ bản')).toBeInTheDocument()
     expect(screen.getByText('học lỏm, tiếp thu nhanh')).toBeInTheDocument()
     expect(
       screen.getByText('Children pick up languages quickly.'),
     ).toBeInTheDocument()
+  })
+
+  it('[AC26] shows the CEFR code instead of the level name', () => {
+    renderItem({
+      id: 'v3',
+      questionId: 'q1',
+      text: 'vivid',
+      type: 'ADJECTIVE',
+      meaning: 'sống động',
+      example: 'A vivid memory.',
+      level: 'INTERMEDIATE',
+      cefr: 'B2',
+    })
+
+    expect(screen.getByText('B2')).toBeInTheDocument()
+    expect(screen.queryByText('Trung cấp')).toBeNull()
   })
 
   it('omits IPA when absent, falls back on unknown type, and quotes example in compact variant', () => {

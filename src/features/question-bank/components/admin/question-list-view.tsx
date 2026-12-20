@@ -22,6 +22,8 @@ import {
   PART_KIND,
   type PartKind,
 } from '@/constants'
+import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
+import { useVocabularyCountsQuery } from '@/features/vocabulary/vocabulary.query'
 import { useDebounce, usePermission } from '@/hooks'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { useRouter } from '@/i18n/navigation'
@@ -145,6 +147,11 @@ export function QuestionListView({
   const questions = data?.data ?? []
   const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const firstRow = questions[0]
+  const canSeeVocabulary = can(VOCABULARY_PERMISSION.LIST)
+  const countsQuery = useVocabularyCountsQuery(
+    questions.map((question) => question.id),
+    canSeeVocabulary,
+  )
   const columns = getQuestionColumns(
     filters.part,
     firstIndex,
@@ -156,8 +163,20 @@ export function QuestionListView({
       onToggleStatus: request,
       onDelete: requestDelete,
       onViewPart3: (item) => router.push(`${route.adminQuestions}/${item.id}`),
+      onViewVocabulary: (item) =>
+        router.push(`${route.adminQuestions}/${item.id}/vocabularies`),
     },
-    { hideParent: Boolean(scope) },
+    {
+      hideParent: Boolean(scope),
+      vocabularyCounts: canSeeVocabulary
+        ? new Map(
+            (countsQuery.data?.data ?? []).map((row) => [
+              row.questionId,
+              row.count,
+            ]),
+          )
+        : undefined,
+    },
   )
 
   const openCreate = () => {

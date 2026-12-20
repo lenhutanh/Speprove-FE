@@ -49,7 +49,7 @@ describe('vocabulary query & schema', () => {
               questionId: '6a3932f6b695daf7455cd697',
               text: 'fast-paced',
               type: 'ADJECTIVE',
-              ipa: '/ˌfɑːstˈpeɪst/',
+              ipaUs: '/ˌfɑːstˈpeɪst/',
               meaning: 'nhịp độ nhanh',
               example: 'a fast-paced city',
               level: 'INTERMEDIATE',
