@@ -497,7 +497,7 @@
     },
     "stage": {
       "ASR": "Chuyển giọng nói thành văn bản",
-      "AZURE": "Đánh giá phát âm",
+      "PRONUNCIATION": "Đánh giá phát âm",
       "JUDGE": "Chấm điểm bốn tiêu chí"
     },
     "failure": {
