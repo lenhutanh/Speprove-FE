@@ -1,19 +1,39 @@
-import { CreditPackage } from '@/features/billing/credit-package.type'
+import type {
+  AdminCreditPackage,
+  CreditPackage,
+} from '@/features/billing/credit-package.type'
 import { PaymentResponse } from '@/features/billing/payment.type'
 import type { PricingRule } from '@/features/billing/pricing.type'
 
 export const mockPackages: CreditPackage[] = [
+  { id: 'pkg-1', amount: 50000, bonusPercent: 0, points: 500 },
+  { id: 'pkg-2', amount: 100000, bonusPercent: 20, points: 1200 },
+]
+
+export const mockAdminPackages: AdminCreditPackage[] = [
   {
-    id: 'pkg-1',
-    amount: 50000,
-    points: 100,
-    isActive: true,
+    id: 'pkg-draft',
+    amount: 30000,
+    bonusPercent: 10,
+    points: 330,
+    status: 'DRAFT',
+    updatedAt: '2026-12-10T08:00:00.000Z',
   },
   {
-    id: 'pkg-2',
+    id: 'pkg-active',
+    amount: 50000,
+    bonusPercent: 15,
+    points: 575,
+    status: 'ACTIVE',
+    updatedAt: '2026-12-11T08:00:00.000Z',
+  },
+  {
+    id: 'pkg-paused',
     amount: 100000,
-    points: 250,
-    isActive: true,
+    bonusPercent: 0,
+    points: 1000,
+    status: 'INACTIVE',
+    updatedAt: '2026-12-12T08:00:00.000Z',
   },
 ]
 
