@@ -2,6 +2,7 @@ import {
   ACCOUNT_PERMISSION,
   GROUP_PERMISSION,
 } from '@/features/account/account.constants'
+import { PRICING_PERMISSION } from '@/features/billing/pricing.constants'
 import { FORECAST_PERMISSION } from '@/features/forecast/forecast.constants'
 import {
   QUESTION_PERMISSION,
@@ -20,6 +21,7 @@ import {
   MessageSquareQuote,
   Radio,
   ShieldCheck,
+  Tag,
   Users,
   Volume2,
   type LucideIcon,
@@ -116,6 +118,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminCreditPackages,
         icon: Coins,
         disabled: true,
+      },
+      {
+        title: 'Bảng giá',
+        href: route.adminPricing,
+        icon: Tag,
+        permission: PRICING_PERMISSION.UPDATE,
       },
       {
         title: 'Giao dịch',

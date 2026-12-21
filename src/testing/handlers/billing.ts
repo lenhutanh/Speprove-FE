@@ -1,7 +1,20 @@
 import { http, HttpResponse } from 'msw'
-import { mockCreditLogs, mockPackages, mockPayment } from '../fixtures/billing'
+import {
+  mockCreditLogs,
+  mockPackages,
+  mockPayment,
+  mockPricing,
+} from '../fixtures/billing'
 
 export const billingHandlers = [
+  http.get('*/v1/pricing', () => {
+    return HttpResponse.json({
+      success: true,
+      message: 'Get pricing successfully',
+      data: mockPricing,
+    })
+  }),
+
   http.get('*/v1/credit-package', () => {
     return HttpResponse.json({
       success: true,

@@ -22,6 +22,7 @@ const route = {
   adminAccounts: '/admin/accounts',
   adminGroups: '/admin/groups',
   adminCreditPackages: '/admin/credit-packages',
+  adminPricing: '/admin/pricing',
   adminPayments: '/admin/payments',
   adminVoiceRooms: '/admin/voice-rooms',
 } as const
