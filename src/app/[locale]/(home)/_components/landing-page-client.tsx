@@ -30,7 +30,6 @@ import {
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { HeroSection } from './hero-section'
-import { PricingSection } from './pricing-section'
 
 type FlowMode = 'forecast' | 'mock'
 type SimMode = 'fluency' | 'pronunciation' | 'lexical' | 'grammar'
@@ -819,11 +818,8 @@ export default function LandingPage() {
         </Container>
       </section>
 
-      {/* 6. PRICING PACKAGES (Nền: bg-card - xen kẽ màu nền) */}
-      <PricingSection />
-
-      {/* 7. FAQ SECTION (Nền: bg-background - xen kẽ màu nền) */}
-      <section className='bg-background py-20 sm:py-24'>
+      {/* 6. FAQ SECTION (Nền: bg-card - xen kẽ màu nền) */}
+      <section className='bg-card py-20 sm:py-24'>
         <Container size='small'>
           <div className='mx-auto mb-14 max-w-3xl space-y-3 text-center'>
             <div className='bg-accent/80 border-border/60 text-foreground mb-1 inline-flex h-10 w-10 items-center justify-center rounded-full border'>
@@ -902,7 +898,7 @@ export default function LandingPage() {
         </Container>
       </section>
 
-      {/* 8. FINAL CTA (Nền: bg-foreground text-background - xen kẽ màu nền) */}
+      {/* 7. FINAL CTA (Nền: bg-foreground text-background - xen kẽ màu nền) */}
       <section className='bg-background relative overflow-hidden py-16 sm:py-24'>
         <Container>
           <div className='bg-foreground text-background relative flex flex-col items-center justify-center space-y-6 overflow-hidden rounded-3xl p-8 text-center shadow-md sm:p-16'>
