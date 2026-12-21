@@ -207,8 +207,8 @@ export default function PracticeBottomBar({
         idempotencyKey: recordingRef.current.key,
       })
 
-      queryClient.invalidateQueries({ queryKey: attemptKeys.all })
-      queryClient.invalidateQueries({ queryKey: ['profile'] })
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.all })
+      void queryClient.invalidateQueries({ queryKey: ['profile'] })
       onAttemptCreated?.(attemptRes.data.id)
       deleteRecording()
     } catch (error) {

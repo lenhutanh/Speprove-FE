@@ -76,8 +76,8 @@ export function PaymentView() {
   }
 
   const handleSuccess = (points: number) => {
-    queryClient.invalidateQueries({ queryKey: accountKeys.profile() })
-    queryClient.invalidateQueries({ queryKey: creditLogKeys.all })
+    void queryClient.invalidateQueries({ queryKey: accountKeys.profile() })
+    void queryClient.invalidateQueries({ queryKey: creditLogKeys.all })
     setQrOpen(false)
     setPayment(null)
     setSuccessData({ points })

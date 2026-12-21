@@ -104,7 +104,7 @@ export default function HistoryItem({
       {
         onSuccess: (res) => {
           if (res.success) {
-            queryClient.invalidateQueries({
+            void queryClient.invalidateQueries({
               queryKey: attemptKeys.list({ questionId: history.questionId }),
             })
           }
