@@ -54,7 +54,7 @@ export default function PracticeHistory({
   useEffect(() => {
     if (!refreshSignal || !questionId) return
 
-    queryClient.invalidateQueries({
+    void queryClient.invalidateQueries({
       queryKey: attemptKeys.list({ questionId }),
     })
   }, [queryClient, questionId, refreshSignal])
@@ -66,10 +66,10 @@ export default function PracticeHistory({
       storeAttemptStages(queryClient, payload)
 
       if (payload.questionId === questionId) {
-        queryClient.invalidateQueries({
+        void queryClient.invalidateQueries({
           queryKey: attemptKeys.list({ questionId }),
         })
-        queryClient.invalidateQueries({
+        void queryClient.invalidateQueries({
           queryKey: attemptKeys.detail(payload.attemptId),
         })
       }

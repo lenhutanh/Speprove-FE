@@ -30,6 +30,9 @@ export interface DataTableColumn<TData> {
   cellClassName?: string
 }
 
+/** The row menu button is 32px tall, so its skeleton sets the height of the placeholder row. */
+const ACTIONS_COLUMN_ID = 'actions'
+
 interface DataTableProps<TData> {
   columns: DataTableColumn<TData>[]
   data: TData[]
@@ -57,7 +60,7 @@ export function DataTable<TData>({
     return (
       <div className='border-border bg-card overflow-hidden rounded-xl border'>
         <Table>
-          <TableHeader>
+          <TableHeader className='bg-muted'>
             <TableRow>
               {columns.map((column) => (
                 <TableHead key={column.id} className={column.headerClassName}>
@@ -71,7 +74,13 @@ export function DataTable<TData>({
               <TableRow key={rowIndex}>
                 {columns.map((column) => (
                   <TableCell key={column.id} className={column.cellClassName}>
-                    <Skeleton className='h-5 w-full' />
+                    <Skeleton
+                      className={
+                        column.id === ACTIONS_COLUMN_ID
+                          ? 'size-8'
+                          : 'h-5 w-full'
+                      }
+                    />
                   </TableCell>
                 ))}
               </TableRow>
@@ -102,7 +111,7 @@ export function DataTable<TData>({
     <div className='space-y-4'>
       <div className='border-border bg-card overflow-hidden rounded-xl border'>
         <Table>
-          <TableHeader>
+          <TableHeader className='bg-muted'>
             <TableRow>
               {columns.map((column) => (
                 <TableHead key={column.id} className={column.headerClassName}>

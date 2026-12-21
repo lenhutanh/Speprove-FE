@@ -39,6 +39,11 @@ export function PackageCard({ pkg, selected, onSelect }: PackageCardProps) {
       >
         <Image src={logo} alt='Points' width={14} height={14} />
         <span className='font-medium'>{pkg.points}</span>
+        {pkg.bonusPercent > 0 && (
+          <span className='text-primary text-xs font-semibold'>
+            +{pkg.bonusPercent}%
+          </span>
+        )}
       </span>
     </Button>
   )

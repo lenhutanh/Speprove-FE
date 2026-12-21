@@ -2,6 +2,7 @@ import {
   ACCOUNT_PERMISSION,
   GROUP_PERMISSION,
 } from '@/features/account/account.constants'
+import { CREDIT_PACKAGE_PERMISSION } from '@/features/billing/credit-package.constants'
 import { PRICING_PERMISSION } from '@/features/billing/pricing.constants'
 import { FORECAST_PERMISSION } from '@/features/forecast/forecast.constants'
 import {
@@ -117,7 +118,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Gói Credit',
         href: route.adminCreditPackages,
         icon: Coins,
-        disabled: true,
+        permission: CREDIT_PACKAGE_PERMISSION.LIST,
       },
       {
         title: 'Bảng giá',

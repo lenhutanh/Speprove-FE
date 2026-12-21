@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import {
+  mockAdminPackages,
   mockCreditLogs,
   mockPackages,
   mockPayment,
@@ -20,6 +21,14 @@ export const billingHandlers = [
       success: true,
       message: 'Success',
       data: mockPackages,
+    })
+  }),
+
+  http.get('*/v1/credit-package/all', () => {
+    return HttpResponse.json({
+      success: true,
+      message: 'Success',
+      data: mockAdminPackages,
     })
   }),
 

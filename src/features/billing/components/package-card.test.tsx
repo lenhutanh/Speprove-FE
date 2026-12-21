@@ -9,8 +9,8 @@ describe('PackageCard', () => {
     const pkg = {
       id: 'pkg-1',
       amount: 50000,
+      bonusPercent: 0,
       points: 100,
-      isActive: true,
     }
 
     const { container } = render(
@@ -25,5 +25,30 @@ describe('PackageCard', () => {
 
     const results = await axe(container)
     expect(results.violations).toHaveLength(0)
+  })
+
+  it('[AC3] shows the bonus percentage when the package has one', () => {
+    render(
+      <PackageCard
+        pkg={{ id: 'pkg-2', amount: 100000, bonusPercent: 20, points: 1200 }}
+        selected={false}
+        onSelect={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('+20%')).toBeInTheDocument()
+    expect(screen.getByText('1200')).toBeInTheDocument()
+  })
+
+  it('[AC3] shows no label when the bonus is 0', () => {
+    render(
+      <PackageCard
+        pkg={{ id: 'pkg-1', amount: 50000, bonusPercent: 0, points: 500 }}
+        selected={false}
+        onSelect={vi.fn()}
+      />,
+    )
+
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument()
   })
 })
