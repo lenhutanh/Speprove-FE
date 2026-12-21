@@ -22,8 +22,10 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
+import { usePricingQuery } from '@/features/billing/pricing.query'
+import { findPoints } from '@/features/billing/pricing.util'
 import {
-  MOCK_TEST_PRICING,
+  MOCK_TEST_PRICING_KEY,
   MockTestType,
 } from '@/features/practice/mock-test.constants'
 import { useCreateMockTestMutation } from '@/features/practice/mock-test.query'
@@ -107,8 +109,16 @@ export default function MockTest() {
 
   const createMockTestMutation = useCreateMockTestMutation()
 
+  const { data: pricingRes } = usePricingQuery()
+  const priceOf = (type: MockTestType) =>
+    findPoints(
+      pricingRes?.data,
+      MOCK_TEST_PRICING_KEY[type].type,
+      MOCK_TEST_PRICING_KEY[type].part,
+    )
+
   const current = MODES.find((m) => m.id === mode)!
-  const cost = MOCK_TEST_PRICING[mode]
+  const cost = priceOf(mode)
 
   const handleStartMock = async (
     selectedMode: MockTestType,
@@ -120,7 +130,13 @@ export default function MockTest() {
       return
     }
 
-    if (user.balance < MOCK_TEST_PRICING[selectedMode]) {
+    const price = priceOf(selectedMode)
+    if (price === undefined) {
+      toast.error(tMsg('create_session_error'))
+      return
+    }
+
+    if (user.balance < price) {
       toast.error(tMsg('insufficient_balance'))
       navigate(`${route.payment}?returnUrl=${encodeURIComponent(pathname)}`)
       return
@@ -185,7 +201,7 @@ export default function MockTest() {
           value={
             <span className='flex items-center gap-1.5'>
               <Image src={logo} alt='Points' width={20} height={20} />
-              <span>{cost}</span>
+              <span>{cost ?? '—'}</span>
             </span>
           }
         />
@@ -206,6 +222,7 @@ export default function MockTest() {
           voiceId={voiceId}
           onStartMock={handleStartMock}
           isStarting={createMockTestMutation.isPending}
+          priceOf={priceOf}
         />
       </div>
     </Container>
@@ -218,6 +235,7 @@ interface SetupModalProps {
   voiceId: string
   onStartMock: (selectedMode: MockTestType, selectedVoiceId: string) => void
   isStarting?: boolean
+  priceOf: (type: MockTestType) => number | undefined
 }
 
 function SetupModal({
@@ -226,6 +244,7 @@ function SetupModal({
   voiceId,
   onStartMock,
   isStarting = false,
+  priceOf,
 }: SetupModalProps) {
   const t = useTranslations('mock_test.setup.modal')
   const tSetup = useTranslations('mock_test.setup')
@@ -240,7 +259,9 @@ function SetupModal({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button>{useTranslations('mock_test.setup')('start_button')}</Button>
+        <Button disabled={priceOf(mode) === undefined}>
+          {useTranslations('mock_test.setup')('start_button')}
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -288,7 +309,7 @@ function SetupModal({
             <Button variant={'outline'}>{tCommon('cancel')}</Button>
           </DialogClose>
           <Button
-            disabled={isStarting}
+            disabled={isStarting || priceOf(localMode) === undefined}
             onClick={() => onStartMock(localMode, selectedVoiceId)}
           >
             {t('start_now')}

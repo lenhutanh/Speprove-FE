@@ -5,6 +5,9 @@ import { AudioPlayer } from '@/components/shared/audio-player'
 import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
+import { PRICING_TYPE } from '@/features/billing/pricing.constants'
+import { usePricingQuery } from '@/features/billing/pricing.query'
+import { findPoints } from '@/features/billing/pricing.util'
 import PracticeHistory from '@/features/practice/components/practice/practice-history'
 import VocabularyTab from '@/features/practice/components/practice/vocabulary-tab'
 import { ForecastQuestionType } from '@/types'
@@ -85,12 +88,6 @@ export default function PracticeLeft({
   )
 }
 
-const PRACTICE_PRICING: Record<number, number> = {
-  1: 5,
-  2: 20,
-  3: 10,
-}
-
 function QuestionTab({
   question,
   audioUrl,
@@ -101,7 +98,12 @@ function QuestionTab({
   isAudioLoading?: boolean
 }) {
   const t = useTranslations('practice.question')
-  const pointsCost = PRACTICE_PRICING[question.part] || 0
+  const { data: pricingRes } = usePricingQuery()
+  const pointsCost = findPoints(
+    pricingRes?.data,
+    PRICING_TYPE.PRACTICE,
+    question.part,
+  )
 
   return (
     <div className='h-full space-y-3.5 overflow-y-auto p-5'>
@@ -110,13 +112,15 @@ function QuestionTab({
         <Badge variant='outline' className='shrink-0 text-xs'>
           Part {question.part}
         </Badge>
-        <Badge
-          variant='outline'
-          className='border-border bg-muted/30 text-foreground flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold'
-        >
-          <Image src={logo} alt='Points' width={12} height={12} />
-          <span className='tabular-nums'>{pointsCost}</span>
-        </Badge>
+        {pointsCost !== undefined && (
+          <Badge
+            variant='outline'
+            className='border-border bg-muted/30 text-foreground flex items-center gap-1.5 px-2 py-0.5 text-xs font-semibold'
+          >
+            <Image src={logo} alt='Points' width={12} height={12} />
+            <span className='tabular-nums'>{pointsCost}</span>
+          </Badge>
+        )}
       </div>
 
       {/* Row 2: Audio Player + Question Content (styled exactly as before) */}

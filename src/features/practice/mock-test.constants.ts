@@ -1,3 +1,6 @@
+import { PRICING_TYPE } from '@/features/billing/pricing.constants'
+import type { PricingType } from '@/features/billing/pricing.type'
+
 export const MOCK_TEST_TYPE = {
   MOCK_PART_1: 'mock_p1',
   MOCK_PART_2: 'mock_p2',
@@ -7,11 +10,14 @@ export const MOCK_TEST_TYPE = {
 
 export type MockTestType = (typeof MOCK_TEST_TYPE)[keyof typeof MOCK_TEST_TYPE]
 
-export const MOCK_TEST_PRICING: Record<MockTestType, number> = {
-  mock_p1: 40,
-  mock_p2: 20,
-  mock_p3: 50,
-  full_test: 100,
+export const MOCK_TEST_PRICING_KEY: Record<
+  MockTestType,
+  { type: PricingType; part: number | null }
+> = {
+  mock_p1: { type: PRICING_TYPE.MOCK, part: 1 },
+  mock_p2: { type: PRICING_TYPE.MOCK, part: 2 },
+  mock_p3: { type: PRICING_TYPE.MOCK, part: 3 },
+  full_test: { type: PRICING_TYPE.MOCK, part: null },
 }
 
 export const MOCK_TEST_STATUS = {
