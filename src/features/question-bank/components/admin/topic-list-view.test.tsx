@@ -1,8 +1,5 @@
 import { CONTENT_STATUS } from '@/constants'
-import {
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
-} from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import { mockTopics } from '@/testing/fixtures/question-bank'
 import { server } from '@/testing/server'
@@ -89,10 +86,11 @@ describe('TopicListView', () => {
     requests.length = 0
     urlParams = {}
     push.mockReset()
-    permissions.add(TOPIC_PERMISSION.CREATE)
-    permissions.add(TOPIC_PERMISSION.UPDATE)
-    permissions.add(QUESTION_PERMISSION.LIST)
-    permissions.add(QUESTION_PERMISSION.CREATE)
+    permissions.add(PERMISSION.TOPIC.CREATE)
+    permissions.add(PERMISSION.TOPIC.UPDATE)
+    permissions.add(PERMISSION.TOPIC.DELETE)
+    permissions.add(PERMISSION.QUESTION.LIST)
+    permissions.add(PERMISSION.QUESTION.CREATE)
   })
 
   it('shows every topic with its number, slug, status and created date', async () => {
@@ -292,7 +290,8 @@ describe('TopicListView', () => {
   })
 
   it('hides the actions the admin has no permission for, and the whole menu when none is left', async () => {
-    permissions.delete(TOPIC_PERMISSION.UPDATE)
+    permissions.delete(PERMISSION.TOPIC.UPDATE)
+    permissions.delete(PERMISSION.TOPIC.DELETE)
     useTopics()
     renderView()
     const user = userEvent.setup()

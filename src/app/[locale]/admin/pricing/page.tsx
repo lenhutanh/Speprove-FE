@@ -1,10 +1,10 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
+import { PERMISSION } from '@/constants/permission'
 import { PricingListView } from '@/features/billing/components/admin/pricing-list-view'
-import { PRICING_PERMISSION } from '@/features/billing/pricing.constants'
 
 export default function AdminPricingPage() {
   return (
-    <PermissionGuard permission={PRICING_PERMISSION.UPDATE}>
+    <PermissionGuard permission={PERMISSION.PRICING.UPDATE}>
       <PricingListView />
     </PermissionGuard>
   )

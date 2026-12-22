@@ -1,13 +1,6 @@
 import { FORECAST_STATUS } from '@/constants'
 import type { ForecastStatus } from '@/types'
 
-export const FORECAST_PERMISSION = {
-  LIST: 'FORECAST:LIST',
-  CREATE: 'FORECAST:CREATE',
-  UPDATE: 'FORECAST:UPDATE',
-  DELETE: 'FORECAST:DELETE',
-} as const
-
 export const FORECAST_LIMITS = {
   NAME_MIN: 1,
   NAME_MAX: 150,

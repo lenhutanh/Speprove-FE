@@ -15,16 +15,14 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { CONTENT_STATUS } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTopicFilters } from '../../hooks/use-topic-filters'
-import {
-  CONTENT_STATUS_LABEL,
-  TOPIC_PERMISSION,
-} from '../../question-bank.constants'
+import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
 import {
   useDeleteTopicMutation,
   useSetTopicStatusMutation,
@@ -107,7 +105,7 @@ export function TopicListView() {
       <FilterBar
         searchPlaceholder='Tìm theo tên chủ đề...'
         actions={
-          <HasPermission permission={TOPIC_PERMISSION.CREATE}>
+          <HasPermission permission={PERMISSION.TOPIC.CREATE}>
             <Button
               onClick={() => {
                 setEditing(null)

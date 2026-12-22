@@ -2,6 +2,7 @@ import {
   BreadcrumbLabelProvider,
   useBreadcrumbLabelValue,
 } from '@/components/layout/breadcrumb-label'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import {
   mockCueCard,
@@ -15,10 +16,6 @@ import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
-} from '../../question-bank.constants'
 import { QuestionScopeView } from './question-scope-view'
 
 const permissions = new Set<string>()
@@ -73,9 +70,9 @@ function renderView(kind: 'topic' | 'cue-card', id: string) {
 describe('QuestionScopeView', () => {
   beforeEach(() => {
     permissions.clear()
-    permissions.add(QUESTION_PERMISSION.CREATE)
-    permissions.add(QUESTION_PERMISSION.LIST)
-    permissions.add(TOPIC_PERMISSION.LIST)
+    permissions.add(PERMISSION.QUESTION.CREATE)
+    permissions.add(PERMISSION.QUESTION.LIST)
+    permissions.add(PERMISSION.TOPIC.LIST)
   })
 
   it('shows the topic, its status and its Part 1 questions, and names it in the breadcrumb', async () => {

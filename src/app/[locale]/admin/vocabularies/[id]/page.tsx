@@ -1,7 +1,6 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
-import { QUESTION_PERMISSION } from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import { WordQuestionView } from '@/features/vocabulary/components/admin/word-question-view'
-import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
 
 export default async function AdminWordPage({
   params,
@@ -12,7 +11,7 @@ export default async function AdminWordPage({
 
   return (
     <PermissionGuard
-      permission={[VOCABULARY_PERMISSION.LIST, QUESTION_PERMISSION.LIST]}
+      permission={[PERMISSION.VOCABULARY.VIEW, PERMISSION.QUESTION.LIST]}
     >
       <WordQuestionView wordId={id} />
     </PermissionGuard>

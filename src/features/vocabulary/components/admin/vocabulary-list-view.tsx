@@ -7,17 +7,14 @@ import { FilterBar } from '@/components/shared/filter-bar'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
-import { QUESTION_PERMISSION } from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import { ListTree, Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useVocabularyFilters } from '../../hooks/use-vocabulary-filters'
-import {
-  VOCABULARY_PERMISSION,
-  VOCABULARY_STATUS,
-} from '../../vocabulary.constants'
+import { VOCABULARY_STATUS } from '../../vocabulary.constants'
 import {
   useDeleteWordMutation,
   useSetWordStatusMutation,
@@ -87,7 +84,7 @@ export function VocabularyListView() {
         {
           label: 'Chỉnh sửa',
           icon: Pencil,
-          permission: VOCABULARY_PERMISSION.UPDATE,
+          permission: PERMISSION.VOCABULARY.UPDATE,
           onClick: () => {
             setEditing(word)
             setFormOpen(true)
@@ -96,20 +93,20 @@ export function VocabularyListView() {
         {
           label: active ? 'Tạm dừng' : 'Kích hoạt',
           icon: active ? PowerOff : Power,
-          permission: VOCABULARY_PERMISSION.UPDATE,
+          permission: PERMISSION.VOCABULARY.UPDATE,
           onClick: () => request(word),
         },
         {
           label: 'Xóa',
           icon: Trash2,
-          permission: VOCABULARY_PERMISSION.DELETE,
+          permission: PERMISSION.VOCABULARY.DELETE,
           variant: 'destructive',
           onClick: () => requestDelete(word),
         },
         {
           label: 'Xem câu hỏi',
           icon: ListTree,
-          permission: QUESTION_PERMISSION.LIST,
+          permission: PERMISSION.QUESTION.LIST,
           separatorBefore: true,
           onClick: () => router.push(`${route.adminVocabularies}/${word.id}`),
         },
@@ -128,7 +125,7 @@ export function VocabularyListView() {
       <FilterBar
         searchPlaceholder='Tìm theo từ, nghĩa hoặc ví dụ...'
         actions={
-          <HasPermission permission={VOCABULARY_PERMISSION.CREATE}>
+          <HasPermission permission={PERMISSION.VOCABULARY.CREATE}>
             <Button
               onClick={() => {
                 setEditing(null)

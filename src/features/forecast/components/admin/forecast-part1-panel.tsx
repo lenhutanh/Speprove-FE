@@ -4,6 +4,7 @@ import { BankPickerDialog } from '@/components/shared/bank-picker-dialog'
 import { HasPermission } from '@/components/shared/has-permission'
 import { Button } from '@/components/ui/button'
 import { CONTENT_STATUS, DEFAULT_PAGE_SIZE, PART_KIND } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import {
   useQuestionListQuery,
   useTopicListQuery,
@@ -14,7 +15,7 @@ import type { ForecastQuestionType, ForecastTopicType } from '@/types'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { FORECAST_LIMITS, FORECAST_PERMISSION } from '../../forecast.constants'
+import { FORECAST_LIMITS } from '../../forecast.constants'
 import {
   useImportForecastQuestionsMutation,
   useImportForecastTopicsMutation,
@@ -193,7 +194,7 @@ export function ForecastPart1Panel({ forecastId }: ForecastPart1PanelProps) {
       forecastId={forecastId}
       emptySelectionTitle='Chọn một chủ đề để xem hoặc thêm câu hỏi Part 1.'
       listAction={
-        <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
+        <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
           <Button
             size='sm'
             variant='outline'
@@ -205,7 +206,7 @@ export function ForecastPart1Panel({ forecastId }: ForecastPart1PanelProps) {
         </HasPermission>
       }
       renderDetailAction={() => (
-        <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
+        <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
           <Button size='sm' onClick={() => setQuestionPickerOpen(true)}>
             <Plus className='size-4' />
             Thêm câu hỏi

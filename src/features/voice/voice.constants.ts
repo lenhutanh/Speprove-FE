@@ -23,9 +23,3 @@ export const VOICE_DEFAULTS = {
   SPEED: 1,
   PITCH: 0,
 } as const
-
-export const VOICE_PERMISSION = {
-  LIST: 'VOICE:LIST',
-  CREATE: 'VOICE:CREATE',
-  UPDATE: 'VOICE:UPDATE',
-} as const

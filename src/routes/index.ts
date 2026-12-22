@@ -21,6 +21,7 @@ const route = {
   adminVoices: '/admin/voices',
   adminAccounts: '/admin/accounts',
   adminGroups: '/admin/groups',
+  adminPermissions: '/admin/permissions',
   adminCreditPackages: '/admin/credit-packages',
   adminPricing: '/admin/pricing',
   adminPayments: '/admin/payments',

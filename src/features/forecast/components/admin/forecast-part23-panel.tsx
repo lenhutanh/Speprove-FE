@@ -19,6 +19,7 @@ import {
   PART_KIND,
   type Part2Category,
 } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { useQuestionListQuery } from '@/features/question-bank/question-bank.query'
 import { useDebounce } from '@/hooks'
 import { useForecastQuestionListQuery } from '@/queries'
@@ -26,7 +27,7 @@ import type { ForecastQuestionType } from '@/types'
 import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
-import { FORECAST_LIMITS, FORECAST_PERMISSION } from '../../forecast.constants'
+import { FORECAST_LIMITS } from '../../forecast.constants'
 import { useImportForecastQuestionsMutation } from '../../forecast.queries'
 import { ForecastPart23View } from '../forecast-part23-view'
 
@@ -240,7 +241,7 @@ export function ForecastPart23Panel({ forecastId }: ForecastPart23PanelProps) {
     <ForecastPart23View
       forecastId={forecastId}
       listAction={
-        <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
+        <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
           <Button
             size='sm'
             variant='outline'
@@ -252,7 +253,7 @@ export function ForecastPart23Panel({ forecastId }: ForecastPart23PanelProps) {
         </HasPermission>
       }
       renderDetailAction={() => (
-        <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
+        <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
           <Button size='sm' onClick={() => setPart3PickerOpen(true)}>
             <Plus className='size-4' />
             Thêm Part 3

@@ -5,8 +5,8 @@ import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
+import { PERMISSION } from '@/constants/permission'
 import {
-  PRICING_PERMISSION,
   PRICING_TYPE,
   PRICING_TYPE_LABEL,
 } from '@/features/billing/pricing.constants'
@@ -63,7 +63,7 @@ export function PricingListView() {
       headerClassName: 'w-16',
       cellClassName: 'text-right',
       cell: (rule) => (
-        <HasPermission permission={PRICING_PERMISSION.UPDATE}>
+        <HasPermission permission={PERMISSION.PRICING.UPDATE}>
           <Button
             variant='ghost'
             size='icon-sm'

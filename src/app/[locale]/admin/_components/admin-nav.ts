@@ -1,16 +1,4 @@
-import {
-  ACCOUNT_PERMISSION,
-  GROUP_PERMISSION,
-} from '@/features/account/account.constants'
-import { CREDIT_PACKAGE_PERMISSION } from '@/features/billing/credit-package.constants'
-import { PRICING_PERMISSION } from '@/features/billing/pricing.constants'
-import { FORECAST_PERMISSION } from '@/features/forecast/forecast.constants'
-import {
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
-} from '@/features/question-bank/question-bank.constants'
-import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
-import { VOICE_PERMISSION } from '@/features/voice/voice.constants'
+import { PERMISSION } from '@/constants/permission'
 import route from '@/routes'
 import {
   BookText,
@@ -18,9 +6,9 @@ import {
   Coins,
   CreditCard,
   FolderKanban,
+  KeyRound,
   LayoutDashboard,
   MessageSquareQuote,
-  Radio,
   ShieldCheck,
   Tag,
   Users,
@@ -64,31 +52,31 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Forecast',
         href: route.adminForecasts,
         icon: CalendarRange,
-        permission: FORECAST_PERMISSION.LIST,
+        permission: PERMISSION.FORECAST.LIST,
       },
       {
         title: 'Chủ đề',
         href: route.adminTopics,
         icon: FolderKanban,
-        permission: TOPIC_PERMISSION.LIST,
+        permission: PERMISSION.TOPIC.LIST,
       },
       {
         title: 'Câu hỏi',
         href: route.adminQuestions,
         icon: MessageSquareQuote,
-        permission: QUESTION_PERMISSION.LIST,
+        permission: PERMISSION.QUESTION.LIST,
       },
       {
         title: 'Từ vựng',
         href: route.adminVocabularies,
         icon: BookText,
-        permission: VOCABULARY_PERMISSION.LIST,
+        permission: PERMISSION.VOCABULARY.LIST,
       },
       {
         title: 'Giọng đọc',
         href: route.adminVoices,
         icon: Volume2,
-        permission: VOICE_PERMISSION.LIST,
+        permission: PERMISSION.VOICE.LIST,
       },
     ],
   },
@@ -99,43 +87,41 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Tài khoản',
         href: route.adminAccounts,
         icon: Users,
-        permission: ACCOUNT_PERMISSION.LIST,
-        disabled: true,
+        permission: PERMISSION.ACCOUNT.LIST,
       },
       {
         title: 'Nhóm quyền',
         href: route.adminGroups,
         icon: ShieldCheck,
-        permission: GROUP_PERMISSION.LIST,
-        disabled: true,
+        permission: PERMISSION.GROUP.LIST,
+      },
+      {
+        title: 'Quyền hạn',
+        href: route.adminPermissions,
+        icon: KeyRound,
+        permission: PERMISSION.PERMISSION_GROUP.LIST,
       },
     ],
   },
   {
-    label: 'Tài chính & Vận hành',
+    label: 'Tài chính',
     items: [
       {
         title: 'Gói Credit',
         href: route.adminCreditPackages,
         icon: Coins,
-        permission: CREDIT_PACKAGE_PERMISSION.LIST,
+        permission: PERMISSION.CREDIT_PACKAGE.LIST,
       },
       {
         title: 'Bảng giá',
         href: route.adminPricing,
         icon: Tag,
-        permission: PRICING_PERMISSION.UPDATE,
+        permission: PERMISSION.PRICING.UPDATE,
       },
       {
         title: 'Giao dịch',
         href: route.adminPayments,
         icon: CreditCard,
-        disabled: true,
-      },
-      {
-        title: 'Voice Rooms',
-        href: route.adminVoiceRooms,
-        icon: Radio,
         disabled: true,
       },
     ],

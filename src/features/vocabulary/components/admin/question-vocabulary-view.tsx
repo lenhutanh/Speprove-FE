@@ -11,13 +11,13 @@ import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONTENT_STATUS } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { CONTENT_STATUS_LABEL } from '@/features/question-bank/question-bank.constants'
 import { useQuestionQuery } from '@/features/question-bank/question-bank.query'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { Pencil, Plus, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { useVocabularyFilters } from '../../hooks/use-vocabulary-filters'
-import { VOCABULARY_PERMISSION } from '../../vocabulary.constants'
 import {
   useUnlinkWordMutation,
   useVocabularyListQuery,
@@ -78,7 +78,7 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
-      permission: VOCABULARY_PERMISSION.UPDATE,
+      permission: PERMISSION.VOCABULARY.UPDATE,
       onClick: () => {
         setEditing(word)
         setFormOpen(true)
@@ -87,7 +87,7 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
     {
       label: 'Gỡ khỏi câu hỏi',
       icon: Unlink,
-      permission: VOCABULARY_PERMISSION.UPDATE,
+      permission: PERMISSION.VOCABULARY.UPDATE,
       onClick: () => requestRemove(word),
     },
   ])
@@ -110,8 +110,8 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
         actions={
           <HasPermission
             permission={[
-              VOCABULARY_PERMISSION.CREATE,
-              VOCABULARY_PERMISSION.UPDATE,
+              PERMISSION.VOCABULARY.CREATE,
+              PERMISSION.VOCABULARY.UPDATE,
             ]}
             mode='any'
           >

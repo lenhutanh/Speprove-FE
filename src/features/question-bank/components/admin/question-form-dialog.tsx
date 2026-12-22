@@ -20,6 +20,7 @@ import {
   type Part2Category,
   type PartKind,
 } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { useDebounce, usePermission } from '@/hooks'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
@@ -31,7 +32,6 @@ import {
   BANK_PICKER_LIMIT,
   IMPORT_FILE_MAX_BYTES,
   QUESTION_LIMITS,
-  TOPIC_PERMISSION,
   type AddMode,
 } from '../../question-bank.constants'
 import {
@@ -142,7 +142,7 @@ export function QuestionFormDialog({
 }: QuestionFormDialogProps) {
   const isEdit = Boolean(question)
   const { can } = usePermission()
-  const canListTopics = can(TOPIC_PERMISSION.LIST)
+  const canListTopics = can(PERMISSION.TOPIC.LIST)
 
   const createMutation = useCreateQuestionMutation()
   const updateMutation = useUpdateQuestionMutation()

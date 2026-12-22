@@ -5,7 +5,7 @@ import { DataTable } from '@/components/shared/data-table'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
-import { CREDIT_PACKAGE_PERMISSION } from '@/features/billing/credit-package.constants'
+import { PERMISSION } from '@/constants/permission'
 import { useAdminCreditPackageListQuery } from '@/features/billing/credit-package.query'
 import type { AdminCreditPackage } from '@/features/billing/credit-package.type'
 import { useCreditPackageActions } from '@/features/billing/hooks/use-credit-package-actions'
@@ -41,7 +41,7 @@ export function CreditPackageListView() {
         title='Gói Credit'
         description='Thêm gói nạp, đổi giá và phần tặng thêm, kích hoạt hoặc tạm dừng gói, xóa bản nháp. Học viên chỉ thấy các gói đang hoạt động.'
         actions={
-          <HasPermission permission={CREDIT_PACKAGE_PERMISSION.CREATE}>
+          <HasPermission permission={PERMISSION.CREDIT_PACKAGE.CREATE}>
             <Button onClick={openCreate}>
               <Plus className='size-4' />
               Thêm gói

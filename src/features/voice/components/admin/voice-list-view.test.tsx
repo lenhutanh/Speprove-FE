@@ -1,4 +1,4 @@
-import { VOICE_PERMISSION } from '@/features/voice/voice.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import { adminConnor, mockAdminVoices } from '@/testing/fixtures/voice'
 import { server } from '@/testing/server'
@@ -87,8 +87,9 @@ describe('VoiceListView', () => {
     vi.clearAllMocks()
     permissions.clear()
     urlParams = {}
-    permissions.add(VOICE_PERMISSION.CREATE)
-    permissions.add(VOICE_PERMISSION.UPDATE)
+    permissions.add(PERMISSION.VOICE.CREATE)
+    permissions.add(PERMISSION.VOICE.UPDATE)
+    permissions.add(PERMISSION.VOICE.DELETE)
   })
 
   it('shows every voice with its status, speed, pitch and default mark', async () => {
@@ -279,7 +280,7 @@ describe('VoiceListView', () => {
 
   describe('permissions', () => {
     it('hides the add button without VOICE:CREATE', async () => {
-      permissions.delete(VOICE_PERMISSION.CREATE)
+      permissions.delete(PERMISSION.VOICE.CREATE)
       useCatalog()
       renderView()
 
@@ -291,7 +292,8 @@ describe('VoiceListView', () => {
     })
 
     it('hides the row menu without VOICE:UPDATE but keeps the sample', async () => {
-      permissions.delete(VOICE_PERMISSION.UPDATE)
+      permissions.delete(PERMISSION.VOICE.UPDATE)
+      permissions.delete(PERMISSION.VOICE.DELETE)
       useCatalog()
       renderView()
 

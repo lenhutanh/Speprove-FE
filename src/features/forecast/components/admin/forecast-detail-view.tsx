@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { FORECAST_STATUS } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastStatus } from '@/types'
@@ -16,7 +17,6 @@ import { Archive, Pencil, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
-  FORECAST_PERMISSION,
   FORECAST_STATUS_FLOW,
   FORECAST_STATUS_TRANSITION_LABELS,
 } from '../../forecast.constants'
@@ -107,7 +107,7 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
     <div className='min-w-0 space-y-6'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <div className='flex flex-wrap items-center gap-2'>
-          <HasPermission permission={FORECAST_PERMISSION.UPDATE}>
+          <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
             <Button variant='outline' onClick={() => setEditOpen(true)}>
               <Pencil className='size-4' />
               Chỉnh sửa
@@ -134,7 +134,7 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
           </HasPermission>
 
           {forecast.status === FORECAST_STATUS.DRAFT && (
-            <HasPermission permission={FORECAST_PERMISSION.DELETE}>
+            <HasPermission permission={PERMISSION.FORECAST.DELETE}>
               <Button variant='destructive' onClick={() => setDeleteOpen(true)}>
                 <Trash2 className='size-4' />
                 Xoá nháp

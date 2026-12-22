@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { DEFAULT_PAGE_SIZE, FORECAST_STATUS } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastStatus } from '@/types'
@@ -23,7 +24,6 @@ import { useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 import {
   FORECAST_LIMITS,
-  FORECAST_PERMISSION,
   FORECAST_STATUS_LABELS,
   latestForecastYear,
 } from '../../forecast.constants'
@@ -95,7 +95,7 @@ export function ForecastListView() {
       <FilterBar
         searchPlaceholder='Tìm theo tên Forecast...'
         actions={
-          <HasPermission permission={FORECAST_PERMISSION.CREATE}>
+          <HasPermission permission={PERMISSION.FORECAST.CREATE}>
             <Button onClick={() => setFormOpen(true)}>
               <Plus className='size-4' />
               Thêm Forecast

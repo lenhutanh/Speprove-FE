@@ -1,4 +1,4 @@
-import { PRICING_PERMISSION } from '@/features/billing/pricing.constants'
+import { PERMISSION } from '@/constants/permission'
 import type { PricingRule } from '@/features/billing/pricing.type'
 import { mockPricing } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
@@ -67,7 +67,7 @@ const useServerPrices = (initial: PricingRule[] = mockPricing) => {
 describe('PricingListView', () => {
   beforeEach(() => {
     permissions.clear()
-    permissions.add(PRICING_PERMISSION.UPDATE)
+    permissions.add(PERMISSION.PRICING.UPDATE)
     vi.mocked(toast.success).mockClear()
     vi.mocked(toast.error).mockClear()
   })

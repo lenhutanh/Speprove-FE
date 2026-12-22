@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PERMISSION } from '@/constants/permission'
 import { usePermission } from '@/hooks'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
@@ -20,7 +21,6 @@ import { toast } from 'sonner'
 import {
   VOCABULARY_CEFR,
   VOCABULARY_LIMITS,
-  VOCABULARY_PERMISSION,
   VOCABULARY_TYPE,
   VOCABULARY_TYPE_LABEL,
 } from '../../vocabulary.constants'
@@ -64,11 +64,11 @@ export function VocabularyFormDialog({
   const updateMutation = useUpdateWordMutation()
   const isSubmitting = createMutation.isPending || updateMutation.isPending
   const { can } = usePermission()
-  const canCreate = can(VOCABULARY_PERMISSION.CREATE)
+  const canCreate = can(PERMISSION.VOCABULARY.CREATE)
   const modes = [
     canCreate && { value: ADD_MODE.SINGLE, label: 'Thêm một từ' },
     questionId &&
-      can(VOCABULARY_PERMISSION.UPDATE) && {
+      can(PERMISSION.VOCABULARY.UPDATE) && {
         value: ADD_MODE.PICK,
         label: 'Chọn từ có sẵn',
       },

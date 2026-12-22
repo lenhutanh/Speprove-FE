@@ -23,19 +23,3 @@ export const ACCOUNT_TAB_KEYS = [
 ] as const
 
 export type AccountTabKey = (typeof ACCOUNT_TAB_KEYS)[number]
-
-export const ACCOUNT_PERMISSION = {
-  LIST: 'ACCOUNT:LIST',
-  VIEW: 'ACCOUNT:VIEW',
-  UPDATE_STATUS: 'ACCOUNT:UPDATE_STATUS',
-  ASSIGN_GROUP: 'ACCOUNT:ASSIGN_GROUP',
-  DELETE: 'ACCOUNT:DELETE',
-} as const
-
-export const GROUP_PERMISSION = {
-  LIST: 'GROUP:LIST',
-  VIEW: 'GROUP:VIEW',
-  CREATE: 'GROUP:CREATE',
-  UPDATE: 'GROUP:UPDATE',
-  DELETE: 'GROUP:DELETE',
-} as const
