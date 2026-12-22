@@ -1,11 +1,10 @@
 'use client'
 
-import { fullLogo, fullLogoDark } from '@/assets'
 import { Container } from '@/components/layout'
+import { BrandLogo } from '@/components/shared/brand-logo'
 import { HEADER_HEIGHT } from '@/constants'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
-import Image from 'next/image'
 import type { ReactNode } from 'react'
 import Actions from './actions'
 import MobileMenu from './mobile-menu'
@@ -27,22 +26,7 @@ export default function Header({
         <div className='flex h-full items-center justify-between gap-2'>
           <div className='flex items-center gap-12'>
             <Link href={route.home}>
-              <Image
-                src={fullLogo}
-                alt='Speprove Logo'
-                height={32}
-                width={167}
-                priority
-                className='h-auto w-28 sm:w-42 dark:hidden'
-              />
-              <Image
-                src={fullLogoDark}
-                alt='Speprove Logo'
-                height={32}
-                width={167}
-                priority
-                className='hidden h-auto w-28 sm:w-42 dark:block'
-              />
+              <BrandLogo />
             </Link>
             {/* Desktop nav */}
             <div className='hidden md:block'>

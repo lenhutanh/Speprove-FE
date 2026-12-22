@@ -1,12 +1,11 @@
 'use client'
 
-import { fullLogo, fullLogoDark } from '@/assets'
 import { Container } from '@/components/layout'
+import { BrandLogo } from '@/components/shared/brand-logo'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
 import { Globe, Heart } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 
 export default function Footer() {
   const t = useTranslations('footer')
@@ -19,20 +18,7 @@ export default function Footer() {
           {/* Logo and Brand Description Column */}
           <div className='col-span-1 space-y-4 md:col-span-5'>
             <Link href={route.home} className='inline-block'>
-              <Image
-                src={fullLogo}
-                alt='Speprove Logo'
-                height={32}
-                width={167}
-                className='dark:hidden'
-              />
-              <Image
-                src={fullLogoDark}
-                alt='Speprove Logo'
-                height={32}
-                width={167}
-                className='hidden dark:block'
-              />
+              <BrandLogo />
             </Link>
             <p className='text-muted-foreground max-w-sm text-sm leading-relaxed'>
               {t('about')}
