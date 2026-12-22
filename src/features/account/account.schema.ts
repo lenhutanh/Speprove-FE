@@ -1,10 +1,6 @@
-import {
-  ACCOUNT_LIMITS,
-  ACCOUNT_TAB_KEYS,
-  OBJECT_ID_RULE,
-  OBJECT_ID_RULE_MESSAGE,
-} from '@/constants'
+import { OBJECT_ID_RULE, OBJECT_ID_RULE_MESSAGE } from '@/constants'
 import { z } from 'zod'
+import { ACCOUNT_LIMITS, ACCOUNT_TAB_KEYS } from './account.constants'
 
 export const accountPageSchema = z.object({
   tab: z.enum(ACCOUNT_TAB_KEYS).default('profile'),

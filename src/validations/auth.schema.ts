@@ -1,5 +1,4 @@
 import {
-  ACCOUNT_LIMITS,
   EMAIL_RULE,
   EMAIL_RULE_MESSAGE,
   OTP_RULE,
@@ -11,6 +10,7 @@ import {
   PASSWORD_RULE_MESSAGE,
   REQUIRED_MESSAGE,
 } from '@/constants'
+import { ACCOUNT_LIMITS } from '@/features/account/account.constants'
 import { z } from 'zod'
 
 const passwordFieldSchema = z

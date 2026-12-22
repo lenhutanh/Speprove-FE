@@ -9,10 +9,13 @@ import {
   ResendOtpBodyType,
   ResetPasswordType,
   SetPasswordType,
+  UserResType,
   VerifyOtpBodyType,
 } from '@/types'
 
 const authApiRequest = {
+  getMe: () => apiClient.get<ApiResponse<UserResType>>('/v1/account/me'),
+
   register: (body: RegisterBodyType) =>
     apiClient.post<ApiResponse<OtpCooldownResType>>('/v1/auth/register', body),
   resendOtp: (body: ResendOtpBodyType) =>

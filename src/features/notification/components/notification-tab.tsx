@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { notificationPageSchema } from '@/features/account/account.schema'
 import NotificationItemContent from '@/features/notification/components/notification-item'
 import { useOpenNotification } from '@/features/notification/hooks/use-open-notification'
 import { NOTIFICATION_PAGE_SIZE } from '@/features/notification/notification.constants'
@@ -20,7 +21,6 @@ import {
   useUnreadCountQuery,
 } from '@/features/notification/notification.query'
 import { useValidatedSearchParams } from '@/hooks'
-import { notificationPageSchema } from '@/validations/account.schema'
 import { Bell } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'

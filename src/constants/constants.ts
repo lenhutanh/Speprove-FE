@@ -122,19 +122,6 @@ export const SOCKET_AUTH_EVENTS = {
   SESSION_REVOKED: 'auth:session-revoked',
 } as const
 
-export const ACCOUNT_TAB_KEYS = [
-  'profile',
-  'change-password',
-  'set-password',
-  'voice-setting',
-  'mock-test-history',
-  'mic-setting',
-  'credit-log',
-  'notifications',
-] as const
-
-export type AccountTabKey = (typeof ACCOUNT_TAB_KEYS)[number]
-
 export const SOCKET_EVENTS = {
   ATTEMPT_UPDATED: 'attempt:updated',
   MOCK_TEST_UPDATED: 'mock-test:updated',

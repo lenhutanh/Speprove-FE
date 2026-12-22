@@ -1,17 +1,17 @@
 'use client'
 
 import { Container } from '@/components/layout'
-import type { AccountTabKey } from '@/constants'
 import { HEADER_HEIGHT } from '@/constants'
-import { useAuth, useQueryParams, useValidatedSearchParams } from '@/hooks'
+import type { AccountTabKey } from '@/features/account/account.constants'
 import {
   accountPageSchema,
   creditLogPageSchema,
-} from '@/validations/account.schema'
+} from '@/features/account/account.schema'
+import AccountContent from '@/features/account/components/account-content'
+import AccountSidebar from '@/features/account/components/account-sidebar'
+import { useAuth, useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
-import AccountContent from './_components/account-content'
-import AccountSidebar from './_components/account-sidebar'
 
 export default function AccountPage() {
   const searchParams = useSearchParams()

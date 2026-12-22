@@ -1,6 +1,6 @@
 'use client'
 
-import { accountApiRequest } from '@/api-requests'
+import { authApiRequest } from '@/api-requests'
 import { FullPageLoading } from '@/components/shared/loading'
 import { ErrorCodes } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
@@ -40,7 +40,7 @@ export default function AuthCallbackPage() {
       }
 
       try {
-        const profileRes = await accountApiRequest.getMe()
+        const profileRes = await authApiRequest.getMe()
 
         if (profileRes.success && profileRes.data) {
           setUser(profileRes.data)
