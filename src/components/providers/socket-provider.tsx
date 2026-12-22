@@ -3,6 +3,7 @@
 import envConfig from '@/config/env'
 import { HTTP_STATUS, SOCKET_AUTH_EVENTS } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
+import { clearAuthCookies } from '@/lib/api-client'
 import { isApiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
 import { useGenerateSocketTicketMutation } from '@/queries'
@@ -41,10 +42,11 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, clearSession } = useAuth()
   const navigate = useNavigate(false)
   const { mutateAsync: getSocketTicket } = useGenerateSocketTicketMutation()
-  const onSessionRevokedRef = useRef<() => void>(() => {})
+  const onSessionRevokedRef = useRef<() => Promise<void>>(async () => {})
 
   useEffect(() => {
-    onSessionRevokedRef.current = () => {
+    onSessionRevokedRef.current = async () => {
+      await clearAuthCookies()
       clearSession()
       toast.error(
         'Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.',
@@ -97,7 +99,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       active = false
       setIsConnected(false)
       socketInstance.disconnect()
-      onSessionRevokedRef.current()
+      void onSessionRevokedRef.current()
     })
 
     queueMicrotask(() => {

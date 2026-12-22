@@ -24,6 +24,14 @@ vi.mock('socket.io-client', () => ({
 const getTicketMock = vi.fn()
 const clearSessionMock = vi.fn()
 const navigateMock = vi.fn()
+const order: string[] = []
+const clearAuthCookiesMock = vi.fn(async () => {
+  order.push('cookies')
+})
+
+vi.mock('@/lib/api-client', () => ({
+  clearAuthCookies: () => clearAuthCookiesMock(),
+}))
 
 vi.mock('@/queries', () => ({
   useGenerateSocketTicketMutation: () => ({
@@ -53,6 +61,8 @@ describe('[AC13] SocketProvider', () => {
     getTicketMock.mockReset()
     clearSessionMock.mockClear()
     navigateMock.mockClear()
+    clearAuthCookiesMock.mockClear()
+    order.length = 0
   })
 
   it('requests a fresh ticket on every connection and reconnection', async () => {
@@ -133,8 +143,14 @@ describe('[AC13] SocketProvider', () => {
     })
 
     expect(disconnectMock).toHaveBeenCalledTimes(1)
+    await waitFor(() =>
+      expect(navigateMock).toHaveBeenCalledWith('/login', { replace: true }),
+    )
+    expect(clearAuthCookiesMock).toHaveBeenCalledTimes(1)
     expect(clearSessionMock).toHaveBeenCalledTimes(1)
-    expect(navigateMock).toHaveBeenCalledWith('/login', { replace: true })
+    expect(clearAuthCookiesMock.mock.invocationCallOrder[0]).toBeLessThan(
+      navigateMock.mock.invocationCallOrder[0],
+    )
   })
 
   it('does not reconnect socket when useNavigate returns a new function on re-render', async () => {
