@@ -1,5 +1,4 @@
 import { forecastQuestionApiRequest } from '@/api-requests'
-import CueCardListSection from '@/app/[locale]/(app)/forecast/_components/cue-card-list'
 import { PART2_CATEGORY, PART_GROUP } from '@/constants'
 import type { ForecastQuestionType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -11,24 +10,6 @@ import { ForecastPart23View } from './forecast-part23-view'
 vi.mock('@/hooks', () => ({
   useDebounce: (v: string) => v,
   useMobile: () => false,
-}))
-
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({
-    href,
-    children,
-    className,
-  }: {
-    href: string
-    children: ReactNode
-    className?: string
-  }) => (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  ),
-  useRouter: () => ({ push: vi.fn() }),
-  usePathname: () => '/forecast/test',
 }))
 
 vi.mock('@/api-requests', () => ({
@@ -68,7 +49,7 @@ function renderWithQuery(ui: ReactNode) {
   )
 }
 
-describe('ForecastPart23View & CueCardListSection', () => {
+describe('ForecastPart23View', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -89,9 +70,7 @@ describe('ForecastPart23View & CueCardListSection', () => {
       },
     )
 
-    renderWithQuery(
-      <CueCardListSection forecastId='f1' forecastSlug='q1-2026' />,
-    )
+    renderWithQuery(<ForecastPart23View forecastId='f1' />)
 
     await waitFor(() => {
       expect(
@@ -102,10 +81,6 @@ describe('ForecastPart23View & CueCardListSection', () => {
         screen.getByText('What qualities make a good role model?'),
       ).toBeInTheDocument()
     })
-
-    const links = screen.getAllByRole('link')
-    expect(links[0]).toHaveAttribute('href', '/forecast/q1-2026/practice/fq2')
-    expect(links[1]).toHaveAttribute('href', '/forecast/q1-2026/practice/fq3')
 
     const searchInput = screen.getByPlaceholderText('Tìm Cue Card...')
     fireEvent.change(searchInput, { target: { value: 'person' } })

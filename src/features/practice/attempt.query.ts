@@ -9,6 +9,7 @@ import {
   GetWordAudioQueryType,
   StageView,
 } from '@/features/practice/attempt.type'
+import { useAuth } from '@/hooks'
 import { isApiError } from '@/lib/api-error'
 import { ApiResponse } from '@/types'
 import {
@@ -23,6 +24,9 @@ export const attemptKeys = {
   list: (params?: unknown) => ['attempt-list', params] as const,
   detail: (id: string) => ['attempt', id] as const,
   leaderboard: (params?: unknown) => ['leaderboard', params] as const,
+  practiceSummaries: ['practice-summary'] as const,
+  practiceSummary: (forecastId?: string) =>
+    ['practice-summary', forecastId] as const,
   stages: (id: string) => ['attempt-stages', id] as const,
 }
 
@@ -94,6 +98,16 @@ export const useLeaderboardQuery = ({
     retry: (count, error) =>
       !(isApiError(error) && error.errorCode === ErrorCodes.NOT_FOUND) &&
       count < 2,
+  })
+}
+
+export const usePracticeSummaryQuery = (forecastId?: string) => {
+  const { isAuthenticated } = useAuth()
+
+  return useQuery({
+    queryKey: attemptKeys.practiceSummary(forecastId),
+    queryFn: () => attemptApiRequest.getPracticeSummary(forecastId!),
+    enabled: isAuthenticated && !!forecastId,
   })
 }
 

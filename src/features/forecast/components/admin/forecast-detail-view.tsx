@@ -25,8 +25,8 @@ import {
   useDeleteForecastMutation,
   useSetForecastStatusMutation,
 } from '../../forecast.queries'
-import { ForecastHeader, ForecastHeaderSkeleton } from '../forecast-header'
 import { ForecastFormDialog } from './forecast-form-dialog'
+import { ForecastHeader, ForecastHeaderSkeleton } from './forecast-header'
 import { ForecastPart1Panel } from './forecast-part1-panel'
 import { ForecastPart23Panel } from './forecast-part23-panel'
 

@@ -2,7 +2,6 @@ import {
   forecastQuestionApiRequest,
   forecastTopicApiRequest,
 } from '@/api-requests'
-import TopicListSection from '@/app/[locale]/(app)/forecast/_components/topic-list'
 import { PART_GROUP } from '@/constants'
 import type { ForecastQuestionType, ForecastTopicType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -14,24 +13,6 @@ import { ForecastPart1View } from './forecast-part1-view'
 vi.mock('@/hooks', () => ({
   useDebounce: (v: string) => v,
   useMobile: () => false,
-}))
-
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({
-    href,
-    children,
-    className,
-  }: {
-    href: string
-    children: ReactNode
-    className?: string
-  }) => (
-    <a href={href} className={className}>
-      {children}
-    </a>
-  ),
-  useRouter: () => ({ push: vi.fn() }),
-  usePathname: () => '/forecast/test',
 }))
 
 vi.mock('@/api-requests', () => ({
@@ -87,7 +68,7 @@ function renderWithQuery(ui: ReactNode) {
   )
 }
 
-describe('ForecastPart1View & TopicListSection', () => {
+describe('ForecastPart1View', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -110,17 +91,12 @@ describe('ForecastPart1View & TopicListSection', () => {
       data: mockQuestions,
     } as never)
 
-    renderWithQuery(<TopicListSection forecastId='f1' forecastSlug='q1-2026' />)
+    renderWithQuery(<ForecastPart1View forecastId='f1' />)
 
     await waitFor(() => {
       expect(screen.getByText('Hometown')).toBeInTheDocument()
       expect(screen.getByText('Where is your hometown?')).toBeInTheDocument()
     })
-
-    expect(screen.getByRole('link')).toHaveAttribute(
-      'href',
-      '/forecast/q1-2026/practice/fq1',
-    )
 
     // Switch topic
     fireEvent.click(screen.getByText('Work & Study'))

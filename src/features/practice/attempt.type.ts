@@ -162,6 +162,14 @@ export type AttemptPhonemeAssessment = {
   accuracyScore?: number
 }
 
+/** What the signed-in learner practiced in one question set */
+export type PracticeSummary = {
+  total: number
+  practiced: number
+  units: { unitId: string; total: number; practiced: number }[]
+  questions: { questionId: string; attempts: number; best: number | null }[]
+}
+
 export type AttemptQueryType = z.infer<typeof attemptQuerySchema>
 
 export type AttemptLeaderBoardType = {

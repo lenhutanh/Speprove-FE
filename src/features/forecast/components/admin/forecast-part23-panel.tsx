@@ -29,7 +29,7 @@ import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { FORECAST_LIMITS } from '../../forecast.constants'
 import { useImportForecastQuestionsMutation } from '../../forecast.queries'
-import { ForecastPart23View } from '../forecast-part23-view'
+import { ForecastPart23View } from './forecast-part23-view'
 
 interface ForecastPart23PanelProps {
   forecastId: string

@@ -18,12 +18,10 @@ import {
   type Part2Category,
 } from '@/constants'
 import { useDebounce, useMobile } from '@/hooks'
-import { Link } from '@/i18n/navigation'
 import { useForecastQuestionListQuery } from '@/queries'
-import route from '@/routes'
 import type { ForecastQuestionType } from '@/types'
 import { cn } from 'cn'
-import { MessageSquare, Mic } from 'lucide-react'
+import { MessageSquare } from 'lucide-react'
 import { type ReactNode, useMemo, useState } from 'react'
 import { ForecastSearchInput } from './forecast-search-input'
 import { QuestionRow } from './question-row'
@@ -38,7 +36,6 @@ export interface ForecastPart23OverlayContext {
 
 interface ForecastPart23ViewProps {
   forecastId: string
-  forecastSlug?: string
   listAction?: ReactNode
   renderDetailAction?: (selectedCueCard: ForecastQuestionType) => ReactNode
   renderOverlays?: (ctx: ForecastPart23OverlayContext) => ReactNode
@@ -46,7 +43,6 @@ interface ForecastPart23ViewProps {
 
 export function ForecastPart23View({
   forecastId,
-  forecastSlug,
   listAction,
   renderDetailAction,
   renderOverlays,
@@ -154,31 +150,6 @@ export function ForecastPart23View({
     </div>
   )
 
-  const cueCardSummary = selectedCueCard && (
-    <>
-      {forecastSlug && (
-        <div className='mb-1.5 flex items-center justify-between gap-2'>
-          <Badge variant='secondary' className='text-xs'>
-            Part 2 · Cue Card
-          </Badge>
-          <span className='text-primary inline-flex items-center gap-1 text-xs font-medium'>
-            <Mic className='size-3.5' />
-            Luyện ngay
-          </span>
-        </div>
-      )}
-      <p className='text-foreground font-medium'>{selectedCueCard.content}</p>
-      {selectedCueCard.part === 2 &&
-        selectedCueCard.bulletPoints?.length > 0 && (
-          <ul className='text-muted-foreground mt-2 list-disc space-y-1 pl-5 text-sm'>
-            {selectedCueCard.bulletPoints.map((bullet, i) => (
-              <li key={i}>{bullet}</li>
-            ))}
-          </ul>
-        )}
-    </>
-  )
-
   const detailBody = (
     <div className='space-y-4'>
       {!selectedCueCard ? (
@@ -189,18 +160,19 @@ export function ForecastPart23View({
         />
       ) : (
         <>
-          {forecastSlug ? (
-            <Link
-              href={`${route.forecast}/${forecastSlug}/practice/${selectedCueCard.id}`}
-              className='border-border bg-muted/30 hover:border-primary/50 hover:bg-accent/50 block rounded-md border p-3.5 transition-colors duration-150'
-            >
-              {cueCardSummary}
-            </Link>
-          ) : (
-            <div className='border-border bg-muted/30 rounded-md border p-3.5'>
-              {cueCardSummary}
-            </div>
-          )}
+          <div className='border-border bg-muted/30 rounded-md border p-3.5'>
+            <p className='text-foreground font-medium'>
+              {selectedCueCard.content}
+            </p>
+            {selectedCueCard.part === 2 &&
+              selectedCueCard.bulletPoints?.length > 0 && (
+                <ul className='text-muted-foreground mt-2 list-disc space-y-1 pl-5 text-sm'>
+                  {selectedCueCard.bulletPoints.map((bullet, i) => (
+                    <li key={i}>{bullet}</li>
+                  ))}
+                </ul>
+              )}
+          </div>
 
           <div className='space-y-2'>
             <h4 className='text-foreground text-sm font-medium'>
@@ -222,11 +194,6 @@ export function ForecastPart23View({
                   key={question.id}
                   index={idx + 1}
                   content={question.content}
-                  href={
-                    forecastSlug
-                      ? `${route.forecast}/${forecastSlug}/practice/${question.id}`
-                      : undefined
-                  }
                 />
               ))
             )}

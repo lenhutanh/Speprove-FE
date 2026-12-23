@@ -77,6 +77,9 @@ export default function PracticeHistory({
         void queryClient.invalidateQueries({
           queryKey: attemptKeys.detail(payload.attemptId),
         })
+        void queryClient.invalidateQueries({
+          queryKey: attemptKeys.practiceSummaries,
+        })
       }
     }
 

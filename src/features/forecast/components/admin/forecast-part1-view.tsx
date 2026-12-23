@@ -10,7 +10,6 @@ import {
   useForecastQuestionListQuery,
   useForecastTopicListQuery,
 } from '@/queries'
-import route from '@/routes'
 import type { ForecastQuestionType, ForecastTopicType } from '@/types'
 import { cn } from 'cn'
 import { FolderOpen } from 'lucide-react'
@@ -26,7 +25,6 @@ export interface ForecastPart1OverlayContext {
 
 interface ForecastPart1ViewProps {
   forecastId: string
-  forecastSlug?: string
   emptySelectionTitle?: string
   listAction?: ReactNode
   renderDetailAction?: (selectedTopic: ForecastTopicType) => ReactNode
@@ -35,7 +33,6 @@ interface ForecastPart1ViewProps {
 
 export function ForecastPart1View({
   forecastId,
-  forecastSlug,
   emptySelectionTitle = 'Chọn một chủ đề để xem danh sách câu hỏi Part 1.',
   listAction,
   renderDetailAction,
@@ -154,11 +151,6 @@ export function ForecastPart1View({
             key={question.id}
             index={idx + 1}
             content={question.content}
-            href={
-              forecastSlug
-                ? `${route.forecast}/${forecastSlug}/practice/${question.id}`
-                : undefined
-            }
           />
         ))
       )}

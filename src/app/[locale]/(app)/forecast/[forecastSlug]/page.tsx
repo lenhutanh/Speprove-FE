@@ -1,10 +1,5 @@
-import { Container } from '@/components/layout'
-import ForecastDetail from '../_components/forecast-detail'
+import SetView from '@/features/forecast/components/set-view'
 
 export default function ForecastDetailPage() {
-  return (
-    <Container>
-      <ForecastDetail />
-    </Container>
-  )
+  return <SetView />
 }
