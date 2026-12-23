@@ -1,7 +1,12 @@
+import type { AdminCreditLogItem } from '@/features/billing/credit-log.type'
 import type {
   AdminCreditPackage,
   CreditPackage,
 } from '@/features/billing/credit-package.type'
+import type {
+  AdminPayment,
+  PaymentSummary,
+} from '@/features/billing/payment.type'
 import { PaymentResponse } from '@/features/billing/payment.type'
 import type { PricingRule } from '@/features/billing/pricing.type'
 
@@ -75,4 +80,83 @@ export const mockPricing: PricingRule[] = [
   { id: 'pr-5', type: 'MOCK', part: 2, points: 20 },
   { id: 'pr-6', type: 'MOCK', part: 3, points: 50 },
   { id: 'pr-7', type: 'MOCK', part: null, points: 100 },
+]
+
+const baseAdminPayment = {
+  amount: 50000,
+  points: 575,
+  method: 'bank_transfer' as const,
+  description: 'SP176600000000001',
+  externalId: 'link-abc',
+  createdAt: '2026-12-01T03:00:00.000Z',
+  expiresAt: '2026-12-01T03:15:00.000Z',
+}
+
+export const mockAdminPayments: AdminPayment[] = [
+  {
+    ...baseAdminPayment,
+    id: 'pay-expired',
+    orderCode: 176600000000001,
+    user: { id: 'acc-learner', email: 'an@example.com', fullName: 'Nguyen An' },
+    status: 'expired',
+    bankReferences: [],
+    paidAt: null,
+  },
+  {
+    ...baseAdminPayment,
+    id: 'pay-success',
+    orderCode: 176600000000002,
+    user: null,
+    status: 'success',
+    bankReferences: ['FT123'],
+    paidAt: '2026-12-01T03:01:00.000Z',
+  },
+]
+
+export const mockPaymentSummary: PaymentSummary = {
+  total: 172,
+  success: 128,
+  pending: 3,
+  canceled: 12,
+  expired: 29,
+}
+
+export const mockAdminCreditLogs: AdminCreditLogItem[] = [
+  {
+    id: 'log-admin',
+    type: 'plus',
+    amount: 575,
+    description: 'Nạp 575 điểm',
+    refType: 'payment',
+    refId: 'pay-success',
+    balanceBefore: 100,
+    balanceAfter: 675,
+    createdAt: '2026-12-02T03:00:00.000Z',
+    actor: { id: 'acc-me', fullName: 'Le Minh' },
+    orderCode: 176600000000002,
+  },
+  {
+    id: 'log-system',
+    type: 'plus',
+    amount: 100,
+    description: 'Quà tặng thành viên mới',
+    refType: 'manual',
+    balanceBefore: 0,
+    balanceAfter: 100,
+    createdAt: '2026-12-01T03:00:00.000Z',
+    actor: null,
+    orderCode: null,
+  },
+  {
+    id: 'log-deleted',
+    type: 'minus',
+    amount: 5,
+    description: 'Luyện tập Speaking Part 1',
+    refType: 'usage',
+    balanceBefore: 105,
+    balanceAfter: 100,
+    createdAt: '2026-12-01T02:00:00.000Z',
+    actor: { id: 'acc-gone', fullName: null },
+    orderCode: null,
+  },
 ]

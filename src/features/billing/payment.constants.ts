@@ -16,6 +16,10 @@ export const PAYMENT_METHOD = {
 export type PaymentMethodType =
   (typeof PAYMENT_METHOD)[keyof typeof PAYMENT_METHOD]
 
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethodType, string> = {
+  [PAYMENT_METHOD.BANK_TRANSFER]: 'Chuyển khoản',
+}
+
 export const PAYMENT_STATUS = {
   PENDING: 'pending',
   SUCCESS: 'success',
@@ -24,3 +28,11 @@ export const PAYMENT_STATUS = {
 } as const
 
 export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS]
+
+export const RECHECK_RESULT = {
+  SETTLED: 'settled',
+  CLOSED: 'closed',
+  UNCHANGED: 'unchanged',
+} as const
+
+export type RecheckResult = (typeof RECHECK_RESULT)[keyof typeof RECHECK_RESULT]

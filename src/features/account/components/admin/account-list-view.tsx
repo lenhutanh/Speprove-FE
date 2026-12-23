@@ -2,10 +2,12 @@
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { DataTable } from '@/components/shared/data-table'
+import { ErrorState } from '@/components/shared/error-state'
 import { PageHeader } from '@/components/shared/page-header'
-import { Button } from '@/components/ui/button'
 import { PERMISSION } from '@/constants/permission'
 import { useAuth, usePermission } from '@/hooks'
+import { useRouter } from '@/i18n/navigation'
+import route from '@/routes'
 import { useState } from 'react'
 import { useAdminAccountListQuery } from '../../account.query'
 import type { AdminAccount } from '../../account.type'
@@ -17,6 +19,7 @@ import { AccountFilterBar } from './account-filter-bar'
 import { AccountGroupDialog } from './account-group-dialog'
 
 export function AccountListView() {
+  const router = useRouter()
   const { user } = useAuth()
   const { can } = usePermission()
   const { isSuperAdmin } = useCanHold()
@@ -34,6 +37,7 @@ export function AccountListView() {
     isSuperAdmin,
     canListGroups,
     firstIndex,
+    onView: (account) => router.push(`${route.adminAccounts}/${account.id}`),
     onToggleStatus: request,
     onChangeGroup: setMovingAccount,
   })
@@ -48,14 +52,10 @@ export function AccountListView() {
       <AccountFilterBar filters={filters} canListGroups={canListGroups} />
 
       {isError ? (
-        <div className='bg-card border-border flex flex-col items-center rounded-xl border p-8 text-center'>
-          <p className='text-destructive mb-3 text-sm font-medium'>
-            Không tải được danh sách tài khoản
-          </p>
-          <Button onClick={() => refetch()} variant='outline' size='sm'>
-            Thử lại
-          </Button>
-        </div>
+        <ErrorState
+          title='Không tải được danh sách tài khoản'
+          onRetry={refetch}
+        />
       ) : (
         <DataTable
           columns={columns}

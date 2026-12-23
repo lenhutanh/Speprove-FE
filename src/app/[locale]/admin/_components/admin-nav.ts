@@ -122,7 +122,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Giao dịch',
         href: route.adminPayments,
         icon: CreditCard,
-        disabled: true,
+        permission: PERMISSION.PAYMENT.LIST,
       },
     ],
   },
