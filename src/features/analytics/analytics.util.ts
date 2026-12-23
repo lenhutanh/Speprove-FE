@@ -22,3 +22,16 @@ export const pointChange = ({ current, previous }: ComparedShare) =>
 
 export const formatShare = (share: number | null) =>
   share === null ? '-' : `${Math.round(share * 100)}%`
+
+export const formatBand = (band: number | null) =>
+  band === null ? '-' : band.toFixed(1)
+
+export const formatBandDelta = (
+  band: number | null,
+  average: number | null,
+): string | null => {
+  if (band === null || average === null) return null
+  const diff = Math.round((band - average) * 10) / 10
+  if (diff === 0) return null
+  return `${diff > 0 ? '+' : ''}${diff.toFixed(1)}`
+}

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { formatShare, percentChange, pointChange } from './analytics.util'
+import {
+  formatBandDelta,
+  formatShare,
+  percentChange,
+  pointChange,
+} from './analytics.util'
 
 describe('change', () => {
   it('[AC3] compares amounts in percent', () => {
@@ -33,5 +38,12 @@ describe('change', () => {
     expect(formatShare(null)).toBe('-')
     expect(formatShare(0)).toBe('0%')
     expect(formatShare(0.4167)).toBe('42%')
+  })
+
+  it('[AC12] formats the band difference against the part average', () => {
+    expect(formatBandDelta(4.25, 5.62)).toBe('-1.4')
+    expect(formatBandDelta(6.1, 5.6)).toBe('+0.5')
+    expect(formatBandDelta(5.6, 5.62)).toBeNull()
+    expect(formatBandDelta(null, 5.6)).toBeNull()
   })
 })

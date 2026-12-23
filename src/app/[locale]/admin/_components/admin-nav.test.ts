@@ -2,15 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { ADMIN_NAV_GROUPS } from './admin-nav'
 
 describe('ADMIN_NAV_GROUPS', () => {
-  it('opens the payments for PAYMENT:LIST', () => {
+  it.each([
+    ['/admin/payments', 'Giao dịch', 'PAYMENT:LIST'],
+    ['/admin/analytics', 'Phân tích học tập', 'ATTEMPT:LIST'],
+  ])('opens %s with its permission', (path, title, permission) => {
     const item = ADMIN_NAV_GROUPS.flatMap((group) => group.items).find(
-      ({ href }) => href === '/admin/payments',
+      ({ href }) => href === path,
     )
 
-    expect(item).toMatchObject({
-      title: 'Giao dịch',
-      permission: 'PAYMENT:LIST',
-    })
+    expect(item).toMatchObject({ title, permission })
     expect(item?.disabled).toBeFalsy()
   })
 })

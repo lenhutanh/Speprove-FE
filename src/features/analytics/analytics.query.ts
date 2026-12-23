@@ -1,6 +1,10 @@
 import { analyticsApi } from '@/features/analytics/analytics.api'
 import { STATS_KEEP_MS } from '@/features/analytics/analytics.constants'
-import type { StatsQuery } from '@/features/analytics/analytics.type'
+import type {
+  ContentStatsQuery,
+  ForecastStatsQuery,
+  StatsQuery,
+} from '@/features/analytics/analytics.type'
 import { adminPaymentKeys } from '@/features/billing/payment.query'
 import type { ApiResponse } from '@/types'
 import {
@@ -26,6 +30,12 @@ export const analyticsKeys = {
     [...analyticsKeys.all, 'account', query] as const,
   attempt: (query: StatsQuery) =>
     [...analyticsKeys.all, 'attempt', query] as const,
+  overview: (query: ForecastStatsQuery) =>
+    [...analyticsKeys.all, 'overview', query] as const,
+  content: (query: ContentStatsQuery) =>
+    [...analyticsKeys.all, 'content', query] as const,
+  mockTest: (query: ForecastStatsQuery) =>
+    [...analyticsKeys.all, 'mock-test', query] as const,
 }
 
 export const usePaymentStatsQuery = (query: StatsQuery, enabled: boolean) => {
@@ -51,6 +61,39 @@ export const useAttemptStatsQuery = (query: StatsQuery, enabled: boolean) => {
     ...KEEP_RESULT,
     queryKey: analyticsKeys.attempt(query),
     queryFn: () => analyticsApi.getAttemptStats(query),
+    enabled,
+  })
+}
+
+export const useLearnerOverviewQuery = (
+  query: ForecastStatsQuery,
+  enabled = true,
+) => {
+  return useQuery({
+    ...KEEP_RESULT,
+    queryKey: analyticsKeys.overview(query),
+    queryFn: () => analyticsApi.getLearnerOverview(query),
+    enabled,
+  })
+}
+
+export const useContentStatsQuery = (query: ContentStatsQuery) => {
+  return useQuery({
+    ...KEEP_RESULT,
+    placeholderData: undefined,
+    queryKey: analyticsKeys.content(query),
+    queryFn: () => analyticsApi.getContentStats(query),
+  })
+}
+
+export const useMockTestStatsQuery = (
+  query: ForecastStatsQuery,
+  enabled = true,
+) => {
+  return useQuery({
+    ...KEEP_RESULT,
+    queryKey: analyticsKeys.mockTest(query),
+    queryFn: () => analyticsApi.getMockTestStats(query),
     enabled,
   })
 }

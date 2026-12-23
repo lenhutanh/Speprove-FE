@@ -12,6 +12,7 @@ const route = {
   voiceRooms: '/voice-rooms',
   account: '/account',
   admin: '/admin',
+  adminAnalytics: '/admin/analytics',
   adminAccount: '/admin/account',
   adminNotifications: '/admin/notifications',
   adminForecasts: '/admin/forecasts',

@@ -3,6 +3,7 @@ import route from '@/routes'
 import {
   BookText,
   CalendarRange,
+  ChartColumn,
   Coins,
   CreditCard,
   FolderKanban,
@@ -42,6 +43,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         title: 'Dashboard',
         href: route.admin,
         icon: LayoutDashboard,
+      },
+      {
+        title: 'Phân tích học tập',
+        href: route.adminAnalytics,
+        icon: ChartColumn,
+        permission: PERMISSION.ATTEMPT.LIST,
       },
     ],
   },

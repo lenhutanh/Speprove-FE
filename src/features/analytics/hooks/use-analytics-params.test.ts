@@ -41,4 +41,28 @@ describe('useAnalyticsParams', () => {
       [{ days: null }, { replace: true }],
     ])
   })
+
+  it('[AC9] reads the forecast and the part, and ignores invalid values', () => {
+    const validId = '507f1f77bcf86cd799439012'
+    urlParams = { forecast: validId, part: '3' }
+    expect(params()).toMatchObject({ forecastId: validId, part: 3 })
+
+    urlParams = { forecast: 'bad-id', part: '4' }
+    expect(params()).toMatchObject({ forecastId: undefined, part: 1 })
+  })
+
+  it('[AC9] keeps the forecast and the part in the address, without the defaults', () => {
+    const validId = '507f1f77bcf86cd799439012'
+    params().setForecastId(validId)
+    params().setForecastId(null)
+    params().setPart(2)
+    params().setPart(1)
+
+    expect(setQueryParams.mock.calls.map(([change]) => change)).toEqual([
+      { forecast: validId },
+      { forecast: null },
+      { part: 2 },
+      { part: null },
+    ])
+  })
 })

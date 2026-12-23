@@ -171,6 +171,7 @@ export default function QuestionPractice() {
 
       <PracticeBottomBar
         key={questionId}
+        forecastId={question.forecast.id}
         forecastSlug={resolvedForecastSlug}
         questionId={question.questionId}
         part={question.part}

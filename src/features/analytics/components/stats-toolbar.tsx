@@ -11,6 +11,7 @@ import { formatDateTime } from '@/utils'
 import { useQueryClient } from '@tanstack/react-query'
 import { cn } from 'cn'
 import { RefreshCw } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 const REFRESH_KEYS = [
   analyticsKeys.all,
@@ -20,9 +21,10 @@ const REFRESH_KEYS = [
 
 interface StatsToolbarProps {
   results: { dataUpdatedAt: number; isFetching: boolean }[]
+  filter?: ReactNode
 }
 
-export function StatsToolbar({ results }: StatsToolbarProps) {
+export function StatsToolbar({ results, filter }: StatsToolbarProps) {
   const queryClient = useQueryClient()
   const { days, setDays } = useAnalyticsParams()
   const isReading = results.some((result) => result.isFetching)
@@ -37,23 +39,27 @@ export function StatsToolbar({ results }: StatsToolbarProps) {
           Cập nhật {formatDateTime(new Date(Math.min(...readTimes)))}
         </span>
       )}
-      <ToggleGroup
-        type='single'
-        variant='outline'
-        size='sm'
-        aria-label='Khoảng thời gian'
-        value={String(days)}
-        onValueChange={(value) => {
-          const next = STATS_DAYS.find((item) => String(item) === value)
-          if (next) setDays(next)
-        }}
-      >
-        {STATS_DAYS.map((item) => (
-          <ToggleGroupItem key={item} value={String(item)}>
-            {item} ngày
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      {filter !== undefined ? (
+        filter
+      ) : (
+        <ToggleGroup
+          type='single'
+          variant='outline'
+          size='sm'
+          aria-label='Khoảng thời gian'
+          value={String(days)}
+          onValueChange={(value) => {
+            const next = STATS_DAYS.find((item) => String(item) === value)
+            if (next) setDays(next)
+          }}
+        >
+          {STATS_DAYS.map((item) => (
+            <ToggleGroupItem key={item} value={String(item)}>
+              {item} ngày
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      )}
       <Button
         variant='outline'
         size='sm'
