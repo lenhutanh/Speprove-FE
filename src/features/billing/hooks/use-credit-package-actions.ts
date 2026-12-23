@@ -6,6 +6,7 @@ import {
 } from '@/features/billing/credit-package.query'
 import type { AdminCreditPackage } from '@/features/billing/credit-package.type'
 import { isLastActive } from '@/features/billing/credit-package.util'
+import { formatNumber, formatVnd } from '@/utils'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -21,7 +22,7 @@ export type CreditPackageAction =
 type PendingAction = { action: CreditPackageAction; item: AdminCreditPackage }
 
 const describePackage = (item: AdminCreditPackage) =>
-  `${item.amount.toLocaleString('vi-VN')}đ, ${item.points.toLocaleString('vi-VN')} credit`
+  `${formatVnd(item.amount)}, ${formatNumber(item.points)} credit`
 
 const NO_ACTIVE_WARNING =
   'Đây là gói đang bán cuối cùng: học viên sẽ không thể nạp credit cho đến khi có gói được kích hoạt.'

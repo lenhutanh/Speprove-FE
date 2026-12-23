@@ -1,3 +1,4 @@
+import { formatVnd } from '@/utils'
 import { z } from 'zod'
 import { CREDIT_PACKAGE_LIMITS } from './credit-package.constants'
 
@@ -7,11 +8,11 @@ export const creditPackageSchema = z.object({
     .int('Giá phải là số nguyên')
     .min(
       CREDIT_PACKAGE_LIMITS.AMOUNT_MIN,
-      `Giá tối thiểu là ${CREDIT_PACKAGE_LIMITS.AMOUNT_MIN.toLocaleString('vi-VN')}đ`,
+      `Giá tối thiểu là ${formatVnd(CREDIT_PACKAGE_LIMITS.AMOUNT_MIN)}`,
     )
     .max(
       CREDIT_PACKAGE_LIMITS.AMOUNT_MAX,
-      `Giá tối đa là ${CREDIT_PACKAGE_LIMITS.AMOUNT_MAX.toLocaleString('vi-VN')}đ`,
+      `Giá tối đa là ${formatVnd(CREDIT_PACKAGE_LIMITS.AMOUNT_MAX)}`,
     )
     .refine(
       (value) => value % CREDIT_PACKAGE_LIMITS.AMOUNT_STEP === 0,

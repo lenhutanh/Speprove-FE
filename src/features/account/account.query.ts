@@ -26,7 +26,6 @@ export const adminAccountKeys = {
   all: ['account', 'admin'] as const,
   list: (query?: AccountListQuery) =>
     [...adminAccountKeys.all, 'list', query] as const,
-  detail: (id: string) => [...adminAccountKeys.all, 'detail', id] as const,
 }
 
 export const groupKeys = {
@@ -53,13 +52,6 @@ export const useAdminAccountListQuery = (query?: AccountListQuery) => {
     queryKey: adminAccountKeys.list(query),
     queryFn: () => accountApi.getList(query),
     placeholderData: keepPreviousData,
-  })
-}
-
-export const useAdminAccountQuery = (id: string) => {
-  return useQuery({
-    queryKey: adminAccountKeys.detail(id),
-    queryFn: () => accountApi.getById(id),
   })
 }
 

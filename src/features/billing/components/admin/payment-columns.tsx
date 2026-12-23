@@ -3,10 +3,9 @@
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
-import { Button } from '@/components/ui/button'
-import { AccountIdentity } from '@/features/account/components/admin/account-link'
+import { AccountIdentity } from '@/features/account/components/admin/account-identity'
 import type { AdminPayment } from '@/features/billing/payment.type'
-import { formatDateTime } from '@/utils'
+import { formatDateTime, formatNumber, formatVnd } from '@/utils'
 import { Eye } from 'lucide-react'
 
 export const getPaymentColumns = (
@@ -15,17 +14,8 @@ export const getPaymentColumns = (
   {
     id: 'orderCode',
     header: 'Mã đơn',
-    cell: (payment) => (
-      <Button
-        type='button'
-        variant='link'
-        className='h-auto p-0 tabular-nums'
-        aria-label={`Xem chi tiết đơn ${payment.orderCode}`}
-        onClick={() => onView(payment)}
-      >
-        {payment.orderCode}
-      </Button>
-    ),
+    cellClassName: 'font-medium tabular-nums',
+    cell: (payment) => payment.orderCode,
   },
   {
     id: 'user',
@@ -41,14 +31,14 @@ export const getPaymentColumns = (
     id: 'amount',
     header: 'Số tiền',
     cellClassName: 'tabular-nums',
-    cell: (payment) => `${payment.amount.toLocaleString('vi-VN')}đ`,
+    cell: (payment) => formatVnd(payment.amount),
   },
   {
     id: 'points',
     header: 'Credit',
     headerClassName: 'hidden md:table-cell',
     cellClassName: 'hidden tabular-nums md:table-cell',
-    cell: (payment) => payment.points.toLocaleString('vi-VN'),
+    cell: (payment) => formatNumber(payment.points),
   },
   {
     id: 'status',

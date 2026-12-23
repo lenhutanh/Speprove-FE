@@ -29,11 +29,6 @@ export const accountApi = {
       params: query,
     }),
 
-  getById: (id: string) =>
-    apiClient.get<ApiResponse<AdminAccount>>('/v1/account/:id', {
-      pathParams: { id },
-    }),
-
   setStatus: (id: string, body: SetAccountStatusPayload) =>
     apiClient.patch<ApiResponse<AdminAccount>>('/v1/account/:id/status', body, {
       pathParams: { id },

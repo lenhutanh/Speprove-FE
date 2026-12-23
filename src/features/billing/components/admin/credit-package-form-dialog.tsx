@@ -20,6 +20,7 @@ import {
   type CreditPackageFormValues,
 } from '@/features/billing/credit-package.schema'
 import type { AdminCreditPackage } from '@/features/billing/credit-package.type'
+import { formatVnd } from '@/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
@@ -101,7 +102,7 @@ export function CreditPackageFormDialog({
             step={CREDIT_PACKAGE_LIMITS.AMOUNT_STEP}
             min={CREDIT_PACKAGE_LIMITS.AMOUNT_MIN}
             max={CREDIT_PACKAGE_LIMITS.AMOUNT_MAX}
-            description={`Từ ${CREDIT_PACKAGE_LIMITS.AMOUNT_MIN.toLocaleString('vi-VN')}đ đến ${CREDIT_PACKAGE_LIMITS.AMOUNT_MAX.toLocaleString('vi-VN')}đ, chia hết cho ${CREDIT_PACKAGE_LIMITS.AMOUNT_STEP}`}
+            description={`Từ ${formatVnd(CREDIT_PACKAGE_LIMITS.AMOUNT_MIN)} đến ${formatVnd(CREDIT_PACKAGE_LIMITS.AMOUNT_MAX)}, chia hết cho ${CREDIT_PACKAGE_LIMITS.AMOUNT_STEP}`}
             required
           />
           <FormInput

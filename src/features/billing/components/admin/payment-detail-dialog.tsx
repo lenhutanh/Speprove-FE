@@ -24,10 +24,8 @@ import type {
   AdminPayment,
   PaymentRecheck,
 } from '@/features/billing/payment.type'
-import { Link } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'
-import route from '@/routes'
-import { formatDateTime } from '@/utils'
+import { formatDateTime, formatNumber, formatVnd } from '@/utils'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
 
@@ -36,11 +34,9 @@ const PROVIDER_ERRORS: readonly number[] = [
   HTTP_STATUS.GATEWAY_TIMEOUT,
 ]
 
-const vnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`
-
 const describeResult = ({ payment, result, provider }: PaymentRecheck) => {
   if (result === RECHECK_RESULT.SETTLED) {
-    return `Đã cộng ${payment.points.toLocaleString('vi-VN')} credit cho tài khoản`
+    return `Đã cộng ${formatNumber(payment.points)} credit cho tài khoản`
   }
   if (result === RECHECK_RESULT.CLOSED) {
     return 'Giao dịch đã hủy hoặc hết hạn, đã cập nhật trạng thái'
@@ -53,7 +49,7 @@ const describeResult = ({ payment, result, provider }: PaymentRecheck) => {
     provider.amountPaid > 0 &&
     provider.amountPaid < payment.amount
   ) {
-    return `Chuyển thiếu: đã nhận ${vnd(provider.amountPaid)} / ${vnd(payment.amount)}`
+    return `Chuyển thiếu: đã nhận ${formatVnd(provider.amountPaid)} / ${formatVnd(payment.amount)}`
   }
   return 'Cổng thanh toán chưa ghi nhận tiền cho giao dịch này'
 }
@@ -108,11 +104,8 @@ export function PaymentDetailDialog({
                 label='Trạng thái'
                 value={<StatusBadge status={payment.status} />}
               />
-              <InfoRow label='Số tiền' value={vnd(payment.amount)} />
-              <InfoRow
-                label='Credit'
-                value={payment.points.toLocaleString('vi-VN')}
-              />
+              <InfoRow label='Số tiền' value={formatVnd(payment.amount)} />
+              <InfoRow label='Credit' value={formatNumber(payment.points)} />
               <InfoRow
                 label='Phương thức'
                 value={PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
@@ -167,15 +160,6 @@ export function PaymentDetailDialog({
             </div>
 
             <DialogFooter>
-              {payment.user && (
-                <HasPermission permission={PERMISSION.ACCOUNT.VIEW}>
-                  <Button variant='outline' asChild>
-                    <Link href={`${route.adminAccounts}/${payment.user.id}`}>
-                      Xem tài khoản
-                    </Link>
-                  </Button>
-                </HasPermission>
-              )}
               {payment.status !== PAYMENT_STATUS.SUCCESS && (
                 <HasPermission permission={PERMISSION.PAYMENT.UPDATE}>
                   <Button

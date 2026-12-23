@@ -1,4 +1,3 @@
-import type { AdminCreditLogItem } from '@/features/billing/credit-log.type'
 import type {
   AdminCreditPackage,
   CreditPackage,
@@ -120,43 +119,3 @@ export const mockPaymentSummary: PaymentSummary = {
   canceled: 12,
   expired: 29,
 }
-
-export const mockAdminCreditLogs: AdminCreditLogItem[] = [
-  {
-    id: 'log-admin',
-    type: 'plus',
-    amount: 575,
-    description: 'Nạp 575 điểm',
-    refType: 'payment',
-    refId: 'pay-success',
-    balanceBefore: 100,
-    balanceAfter: 675,
-    createdAt: '2026-12-02T03:00:00.000Z',
-    actor: { id: 'acc-me', fullName: 'Le Minh' },
-    orderCode: 176600000000002,
-  },
-  {
-    id: 'log-system',
-    type: 'plus',
-    amount: 100,
-    description: 'Quà tặng thành viên mới',
-    refType: 'manual',
-    balanceBefore: 0,
-    balanceAfter: 100,
-    createdAt: '2026-12-01T03:00:00.000Z',
-    actor: null,
-    orderCode: null,
-  },
-  {
-    id: 'log-deleted',
-    type: 'minus',
-    amount: 5,
-    description: 'Luyện tập Speaking Part 1',
-    refType: 'usage',
-    balanceBefore: 105,
-    balanceAfter: 100,
-    createdAt: '2026-12-01T02:00:00.000Z',
-    actor: { id: 'acc-gone', fullName: null },
-    orderCode: null,
-  },
-]

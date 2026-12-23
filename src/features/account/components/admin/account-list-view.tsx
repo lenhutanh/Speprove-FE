@@ -6,8 +6,6 @@ import { ErrorState } from '@/components/shared/error-state'
 import { PageHeader } from '@/components/shared/page-header'
 import { PERMISSION } from '@/constants/permission'
 import { useAuth, usePermission } from '@/hooks'
-import { useRouter } from '@/i18n/navigation'
-import route from '@/routes'
 import { useState } from 'react'
 import { useAdminAccountListQuery } from '../../account.query'
 import type { AdminAccount } from '../../account.type'
@@ -19,7 +17,6 @@ import { AccountFilterBar } from './account-filter-bar'
 import { AccountGroupDialog } from './account-group-dialog'
 
 export function AccountListView() {
-  const router = useRouter()
   const { user } = useAuth()
   const { can } = usePermission()
   const { isSuperAdmin } = useCanHold()
@@ -37,7 +34,6 @@ export function AccountListView() {
     isSuperAdmin,
     canListGroups,
     firstIndex,
-    onView: (account) => router.push(`${route.adminAccounts}/${account.id}`),
     onToggleStatus: request,
     onChangeGroup: setMovingAccount,
   })

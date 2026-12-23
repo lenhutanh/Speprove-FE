@@ -35,11 +35,11 @@ describe('usePaymentFilters', () => {
       page: '0',
     }
 
-    const { query, hasFilter, fromDay, toDay } = filters()
+    const { query, hasFilter, range } = filters()
 
     expect(query).toEqual({ limit: 12 })
     expect(hasFilter).toBe(false)
-    expect([fromDay, toDay]).toEqual(['', ''])
+    expect(range).toEqual({ from: undefined, to: undefined })
   })
 
   it('says when the range is in the wrong order', () => {
@@ -56,10 +56,16 @@ describe('usePaymentFilters', () => {
     expect(summaryQuery).toEqual({ search: 'an' })
   })
 
-  it('removes a filter that is cleared', () => {
-    filters().setFilter('from', '')
-    expect(setQueryParams).toHaveBeenCalledWith(
-      { from: null },
+  it('writes the chosen days as they are in the time zone of the browser', () => {
+    filters().setRange({ from: new Date(2026, 11, 1), to: undefined })
+    expect(setQueryParams).toHaveBeenLastCalledWith(
+      { from: '2026-12-01', to: null },
+      { replace: true },
+    )
+
+    filters().setRange({})
+    expect(setQueryParams).toHaveBeenLastCalledWith(
+      { from: null, to: null },
       { replace: true },
     )
   })

@@ -20,7 +20,7 @@ import { ALL_STATUSES, PaymentStatusTabs } from './payment-status-tabs'
 
 export function PaymentListView() {
   const filters = usePaymentFilters()
-  const { query, summaryQuery, isRangeInvalid, hasFilter, setFilter } = filters
+  const { query, summaryQuery, isRangeInvalid, hasFilter, setStatus } = filters
   const { data, isLoading, isError, error, refetch } = useAdminPaymentListQuery(
     query,
     !isRangeInvalid,
@@ -43,7 +43,7 @@ export function PaymentListView() {
       <Tabs
         value={tab}
         onValueChange={(value) =>
-          setFilter('status', value === ALL_STATUSES ? null : value)
+          setStatus(value === ALL_STATUSES ? null : value)
         }
         className='min-w-0 gap-4'
       >
@@ -68,6 +68,7 @@ export function PaymentListView() {
               data={data?.data ?? []}
               meta={data?.meta}
               isLoading={isLoading}
+              onRowClick={setViewing}
               emptyTitle={
                 hasFilter
                   ? 'Không có giao dịch phù hợp'

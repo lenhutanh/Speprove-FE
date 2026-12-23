@@ -6,17 +6,20 @@ import {
 } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
 import type { ComponentProps } from 'react'
+import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { PaymentListView } from './payment-list-view'
 
 const permissions = new Set<string>()
 let urlParams: Record<string, string> = {}
 const setQueryParams = vi.fn()
+
+vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }))
 
 vi.mock('@/hooks', () => ({
   usePermission: () => ({
@@ -72,11 +75,7 @@ function renderView() {
 
 async function openDetail(orderCode: number) {
   const user = userEvent.setup()
-  await user.click(
-    await screen.findByRole('button', {
-      name: `Xem chi tiết đơn ${orderCode}`,
-    }),
-  )
+  await user.click(await screen.findByText(String(orderCode)))
   return { user, dialog: within(await screen.findByRole('dialog')) }
 }
 
@@ -84,7 +83,6 @@ describe('PaymentListView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     permissions.clear()
-    permissions.add(PERMISSION.ACCOUNT.VIEW)
     permissions.add(PERMISSION.PAYMENT.UPDATE)
     urlParams = {}
   })
@@ -93,9 +91,7 @@ describe('PaymentListView', () => {
     usePayments()
     renderView()
 
-    expect(
-      await screen.findByRole('link', { name: 'Nguyen An' }),
-    ).toHaveAttribute('href', '/admin/accounts/acc-learner')
+    expect(await screen.findByText('Nguyen An')).toBeInTheDocument()
     expect(screen.getByText('Không còn tài khoản')).toBeInTheDocument()
     expect(screen.getAllByText('50.000đ')).toHaveLength(2)
     expect(
@@ -108,15 +104,6 @@ describe('PaymentListView', () => {
       'Đã hủy 12',
       'Hết hạn 29',
     ])
-  })
-
-  it('shows the account as text without ACCOUNT:VIEW', async () => {
-    permissions.delete(PERMISSION.ACCOUNT.VIEW)
-    usePayments()
-    renderView()
-
-    expect(await screen.findByText('Nguyen An')).toBeInTheDocument()
-    expect(screen.queryByRole('link', { name: 'Nguyen An' })).toBeNull()
   })
 
   it('puts the chosen status in the address and sends what the address holds', async () => {
@@ -191,19 +178,44 @@ describe('PaymentListView', () => {
     expect(screen.queryByRole('button', { name: 'Thử lại' })).toBeNull()
   })
 
-  it('waits for a complete year before it filters by a typed day', async () => {
+  it.each([
+    [{ from: '2026-12-01', to: '2026-12-23' }, '1/12/2026 – 23/12/2026'],
+    [{ from: '2026-12-01' }, 'Từ 1/12/2026'],
+    [{ to: '2026-12-23' }, 'Đến 23/12/2026'],
+  ])('shows the chosen days %o and clears them', async (days, label) => {
+    urlParams = days
     usePayments()
     renderView()
-    await screen.findByText('Nguyen An')
-    const from = screen.getByLabelText('Từ ngày')
 
-    fireEvent.change(from, { target: { value: '0202-12-01' } })
-    expect(from).toHaveValue('0202-12-01')
-    expect(setQueryParams).not.toHaveBeenCalled()
-
-    fireEvent.change(from, { target: { value: '2026-12-01' } })
+    await userEvent.click(screen.getByRole('button', { name: label }))
+    await userEvent.click(screen.getByRole('button', { name: 'Xóa ngày' }))
     expect(setQueryParams).toHaveBeenCalledWith(
-      { from: '2026-12-01' },
+      { from: null, to: null },
+      { replace: true },
+    )
+  })
+
+  it('chooses the first day, then the last day', async () => {
+    urlParams = { from: '2026-11-02', to: '2026-11-03' }
+    usePayments()
+    renderView()
+
+    await userEvent.click(
+      screen.getByRole('button', { name: '2/11/2026 – 3/11/2026' }),
+    )
+    const dayOf = (date: Date) =>
+      document.querySelector<HTMLElement>(
+        `[data-day="${date.toLocaleDateString()}"]`,
+      )!
+
+    await userEvent.click(dayOf(new Date(2026, 10, 10)))
+    expect(setQueryParams).toHaveBeenLastCalledWith(
+      { from: '2026-11-10', to: null },
+      { replace: true },
+    )
+    await userEvent.click(dayOf(new Date(2026, 10, 20)))
+    expect(setQueryParams).toHaveBeenLastCalledWith(
+      { from: '2026-11-10', to: '2026-11-20' },
       { replace: true },
     )
   })
@@ -239,7 +251,45 @@ describe('PaymentListView', () => {
         }),
       ).toBeInTheDocument()
       expect(dialog.queryByRole('button', { name: 'Kiểm tra lại' })).toBeNull()
-      expect(dialog.queryByRole('link', { name: 'Xem tài khoản' })).toBeNull()
+    })
+
+    it('opens from a click anywhere on the row, and closes', async () => {
+      const user = userEvent.setup()
+      usePayments()
+      renderView()
+
+      await user.click(await screen.findByText('Nguyen An'))
+      const dialog = within(await screen.findByRole('dialog'))
+      expect(dialog.getByText(String(expired.orderCode))).toBeInTheDocument()
+
+      await user.keyboard('{Escape}')
+      expect(screen.queryByRole('dialog')).toBeNull()
+    })
+
+    it.each([
+      ['Mã đơn', String(success.orderCode), 'mã đơn'],
+      ['Mã tham chiếu ngân hàng', 'FT123', 'mã tham chiếu ngân hàng'],
+      ['Mã cổng thanh toán', 'link-abc', 'mã cổng thanh toán'],
+    ])('copies %s', async (button, value, label) => {
+      usePayments()
+      renderView()
+      const { user, dialog } = await openDetail(success.orderCode)
+
+      await user.click(dialog.getByRole('button', { name: button }))
+      expect(await navigator.clipboard.readText()).toBe(value)
+      expect(toast.success).toHaveBeenCalledWith(`Đã sao chép ${label}`)
+    })
+
+    it('says so when a code cannot be copied', async () => {
+      usePayments()
+      renderView()
+      const { user, dialog } = await openDetail(success.orderCode)
+      vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValueOnce(
+        new Error('denied'),
+      )
+
+      await user.click(dialog.getByRole('button', { name: 'Mã đơn' }))
+      expect(toast.error).toHaveBeenCalledWith('Không thể sao chép')
     })
 
     it('hides the check without PAYMENT:UPDATE', async () => {
@@ -249,9 +299,6 @@ describe('PaymentListView', () => {
       const { dialog } = await openDetail(expired.orderCode)
 
       expect(dialog.queryByRole('button', { name: 'Kiểm tra lại' })).toBeNull()
-      expect(
-        dialog.getByRole('link', { name: 'Xem tài khoản' }),
-      ).toHaveAttribute('href', '/admin/accounts/acc-learner')
     })
 
     it('says the credit was granted, shows the new status and refreshes the list', async () => {

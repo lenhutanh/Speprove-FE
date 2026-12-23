@@ -6,18 +6,17 @@ import { StatusBadge } from '@/components/shared/status-badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { PERMISSION } from '@/constants/permission'
 import { ACCOUNT_STATUS } from '@/features/account/account.constants'
-import { formatDate } from '@/utils'
-import { Eye, Lock, LockOpen, UsersRound } from 'lucide-react'
+import { formatDate, formatNumber } from '@/utils'
+import { Lock, LockOpen, UsersRound } from 'lucide-react'
 import type { AdminAccount } from '../../account.type'
 import { ADMIN_GROUP_NAME } from '../../group.constants'
-import { AccountIdentity } from './account-link'
+import { AccountIdentity } from './account-identity'
 
 interface AccountColumnsParams {
   currentUserId?: string
   isSuperAdmin: boolean
   canListGroups: boolean
   firstIndex: number
-  onView: (account: AdminAccount) => void
   onToggleStatus: (account: AdminAccount) => void
   onChangeGroup: (account: AdminAccount) => void
 }
@@ -28,7 +27,6 @@ const getAccountActionItems = (
     currentUserId,
     isSuperAdmin,
     canListGroups,
-    onView,
     onToggleStatus,
     onChangeGroup,
   }: AccountColumnsParams,
@@ -40,12 +38,6 @@ const getAccountActionItems = (
   const isLocked = account.status === ACCOUNT_STATUS.LOCKED
 
   return [
-    {
-      label: 'Xem chi tiết',
-      icon: Eye,
-      permission: PERMISSION.ACCOUNT.VIEW,
-      onClick: () => onView(account),
-    },
     {
       label: isLocked ? 'Mở khóa' : 'Khóa tài khoản',
       icon: isLocked ? LockOpen : Lock,
@@ -102,7 +94,7 @@ export const getAccountColumns = (
     id: 'balance',
     header: 'Credit',
     cellClassName: 'tabular-nums',
-    cell: (account) => account.balance.toLocaleString('vi-VN'),
+    cell: (account) => formatNumber(account.balance),
   },
   {
     id: 'createdAt',

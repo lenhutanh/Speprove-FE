@@ -234,22 +234,6 @@ describe('AccountListView', () => {
     ).toBeNull()
   })
 
-  it('opens the page of any account, the own one and a super admin included, with ACCOUNT:VIEW', async () => {
-    const user = userEvent.setup()
-    permissions.add(PERMISSION.ACCOUNT.VIEW)
-    useAccounts()
-    renderView()
-
-    await openMenu(user, 'Super Admin')
-    expect(screen.getByText('Super Admin')).toHaveAttribute(
-      'href',
-      '/admin/accounts/acc-root',
-    )
-    expect(menuLabels()).toEqual(['Xem chi tiết'])
-    await user.click(screen.getByRole('menuitem', { name: 'Xem chi tiết' }))
-    expect(push).toHaveBeenCalledWith('/admin/accounts/acc-root')
-  })
-
   it('hides the action the admin has no permission for', async () => {
     const user = userEvent.setup()
     permissions.delete(PERMISSION.ACCOUNT.ASSIGN_GROUP)
