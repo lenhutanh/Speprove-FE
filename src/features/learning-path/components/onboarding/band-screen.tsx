@@ -1,9 +1,9 @@
 'use client'
 
+import { ChoiceRow } from '@/components/shared/choice-row'
 import { Label } from '@/components/ui/label'
 import { RadioGroup } from '@/components/ui/radio-group'
 import BandSelect from '@/features/learning-path/components/fields/band-select'
-import ChoiceRow from '@/features/learning-path/components/fields/choice-row'
 import { SPEAKING_BAND } from '@/features/learning-path/learning-path.constants'
 import { SurveyQuestion, type SurveyScreenProps } from './survey-screen'
 

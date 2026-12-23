@@ -10,9 +10,11 @@ import {
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
 import { VoiceType } from '@/features/voice/voice.type'
-import { useTranslations } from 'next-intl'
 
-interface ExaminerSelectorProps {
+/** Radix does not take an empty value */
+export const RANDOM_VOICE = 'random'
+
+interface VoiceSelectorProps {
   voices: VoiceType[]
   value: string
   onChange: (id: string) => void
@@ -22,8 +24,7 @@ export default function VoiceSelector({
   voices,
   value,
   onChange,
-}: ExaminerSelectorProps) {
-  const t = useTranslations('mock_test.components.voice_selector')
+}: VoiceSelectorProps) {
   const resolveSample = useVoiceSample()
   const getAccentLabel = useAccentLabel()
   const selected = voices.find((voice) => voice.id === value)
@@ -38,13 +39,17 @@ export default function VoiceSelector({
       />
 
       <Select value={value} onValueChange={(v) => onChange(v)}>
-        <SelectTrigger className='w-full'>
+        <SelectTrigger
+          aria-label='Giọng giám khảo'
+          size='touch'
+          className='w-full'
+        >
           <SelectValue />
         </SelectTrigger>
 
         <SelectContent>
           <SelectGroup>
-            <SelectItem value=' '>{t('random')}</SelectItem>
+            <SelectItem value={RANDOM_VOICE}>Giọng ngẫu nhiên</SelectItem>
 
             {voices.map((voice) => (
               <SelectItem key={voice.id} value={voice.id}>

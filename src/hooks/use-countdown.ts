@@ -1,9 +1,10 @@
 'use client'
 
 import { getRemainingSecondsFromDeadline } from '@/lib/countdown'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 
-export default function useCountdown(seconds: number) {
+/** Counts down from `seconds`; zero stops it. */
+export default function useCountdown(seconds: number, onExpire?: () => void) {
   const [prevSeconds, setPrevSeconds] = useState(seconds)
   const [remaining, setRemaining] = useState(seconds)
 
@@ -11,6 +12,8 @@ export default function useCountdown(seconds: number) {
     setPrevSeconds(seconds)
     setRemaining(seconds)
   }
+
+  const expire = useEffectEvent(() => onExpire?.())
 
   useEffect(() => {
     if (seconds <= 0) return
@@ -21,6 +24,7 @@ export default function useCountdown(seconds: number) {
       setRemaining(next)
       if (next <= 0) {
         clearInterval(intervalId)
+        expire()
       }
     }, 250)
 

@@ -2,6 +2,7 @@ import { ErrorCodes, formatCountdown } from '@/constants'
 import { SPEAKING_TIME } from '@/features/practice/attempt.constants'
 import type { AttemptListItem } from '@/features/practice/attempt.type'
 import messages from '@/messages/vi.json'
+import { buildFakeRecorder } from '@/testing/fake-recorder'
 import { buildAnswer, buildSummary } from '@/testing/fixtures/attempt'
 import { mockPricing } from '@/testing/fixtures/billing'
 import { buildQuestion } from '@/testing/fixtures/forecast'
@@ -138,26 +139,7 @@ describe('QuestionPractice', () => {
       isLoading: false,
       user: { balance: 100 },
     }
-    mocks.recorder = {
-      analyser: null,
-      isRecording: false,
-      errorKind: null,
-      startRecording: vi.fn(async () => {
-        mocks.recorder.isRecording = true
-        return true
-      }),
-      stopRecording: vi.fn(async () => {
-        mocks.recorder.isRecording = false
-        return new Blob(['voice'], { type: 'audio/wav' })
-      }),
-    }
-    vi.stubGlobal(
-      'URL',
-      Object.assign(URL, {
-        createObjectURL: () => 'blob:answer',
-        revokeObjectURL: () => {},
-      }),
-    )
+    mocks.recorder = buildFakeRecorder()
   })
 
   it('[AC4] shows the question with its cost, its place and the way back to its topic', async () => {

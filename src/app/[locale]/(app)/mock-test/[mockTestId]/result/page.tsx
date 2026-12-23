@@ -12,7 +12,7 @@ export default async function Page({ params }: PageProps) {
   const { mockTestId } = await params
 
   return (
-    <Container size='small'>
+    <Container size='narrow'>
       <MockTestResult mockTestId={mockTestId} />
     </Container>
   )

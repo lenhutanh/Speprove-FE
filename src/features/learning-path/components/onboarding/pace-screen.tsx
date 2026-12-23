@@ -1,9 +1,9 @@
 'use client'
 
+import { ChoiceRow } from '@/components/shared/choice-row'
 import { Credit } from '@/components/shared/credit'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
-import ChoiceRow from '@/features/learning-path/components/fields/choice-row'
 import {
   PACE,
   PACE_LABELS,

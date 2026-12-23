@@ -6,6 +6,7 @@ import {
   attemptKeys,
   useCreateAttemptMutation,
 } from '@/features/practice/attempt.query'
+import type { CreateAttemptBodyType } from '@/features/practice/attempt.type'
 import {
   newIdempotencyKey,
   recordingFile,
@@ -35,18 +36,20 @@ type Recording = {
 }
 
 interface UseAnswerRecordingOptions {
-  questionId: string
-  forecastId: string
+  /** The question answered, and where: in a question set or in a test */
+  target: Omit<CreateAttemptBodyType, 'audioFileId'>
   part: number
+  /** A test takes the answer as soon as the learner stops speaking */
+  sendsAtOnce?: boolean
   onSent: (attemptId: string) => void
-  onShortOfCredit: () => void
+  onShortOfCredit?: () => void
 }
 
 /** Records one answer, keeps it for listening, and sends it for scoring. */
 export function useAnswerRecording({
-  questionId,
-  forecastId,
+  target,
   part,
+  sendsAtOnce = false,
   onSent,
   onShortOfCredit,
 }: UseAnswerRecordingOptions) {
@@ -67,20 +70,25 @@ export function useAnswerRecording({
 
   const finish = async () => {
     stopCountdown()
+    setIsSending(sendsAtOnce)
     try {
       const blob = await recorder.stopRecording()
       if (maxTime - countdown < MIN_RECORDING_SECONDS) {
         setTrouble('too_short')
         return
       }
-      setRecording({
+      const answer = {
         blob,
         url: URL.createObjectURL(blob),
         idempotencyKey: newIdempotencyKey(),
-      })
+      }
+      setRecording(answer)
+      if (sendsAtOnce) await submit(answer)
     } catch (error) {
-      logger.error('Failed to stop practice recording', error)
+      logger.error('Failed to stop the recording', error)
       setTrouble('unknown')
+    } finally {
+      setIsSending(false)
     }
   }
 
@@ -111,16 +119,12 @@ export function useAnswerRecording({
     return newFileId
   }
 
-  const send = async () => {
-    if (!recording) return
-
-    setTrouble(null)
-    setIsSending(true)
+  const submit = async (answer: Recording) => {
     try {
-      const audioFileId = await uploadOnce(recording)
+      const audioFileId = await uploadOnce(answer)
       const { data } = await createAttempt.mutateAsync({
-        body: { questionId, audioFileId, forecastId },
-        idempotencyKey: recording.idempotencyKey,
+        body: { ...target, audioFileId },
+        idempotencyKey: answer.idempotencyKey,
       })
       setRecording(null)
       void queryClient.invalidateQueries({ queryKey: attemptKeys.all })
@@ -129,13 +133,20 @@ export function useAnswerRecording({
     } catch (error) {
       const code = isApiError(error) ? error.errorCode : undefined
       if (code === ErrorCodes.INSUFFICIENT_BALANCE) {
-        onShortOfCredit()
+        onShortOfCredit?.()
       } else {
         setTrouble((code && TROUBLE_OF_ERROR[code]) || 'not_sent')
       }
-    } finally {
-      setIsSending(false)
     }
+  }
+
+  const send = async () => {
+    if (!recording) return
+
+    setTrouble(null)
+    setIsSending(true)
+    await submit(recording)
+    setIsSending(false)
   }
 
   return {
@@ -146,6 +157,8 @@ export function useAnswerRecording({
     recordingUrl,
     trouble: trouble ?? recorder.errorKind,
     isSending,
+    /** Without a network the sending waits, and goes on by itself */
+    isWaitingForNetwork: upload.isPaused || createAttempt.isPaused,
     start,
     finish,
     send,

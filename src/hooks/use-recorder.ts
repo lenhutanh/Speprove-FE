@@ -9,7 +9,7 @@ export type RecorderErrorKind = 'permission_denied' | 'no_device' | 'unknown'
 
 type AudioContextConstructor = typeof AudioContext
 
-function classifyRecorderError(err: unknown): RecorderErrorKind {
+export function classifyRecorderError(err: unknown): RecorderErrorKind {
   if (
     err instanceof DOMException ||
     (err && typeof err === 'object' && 'name' in err)

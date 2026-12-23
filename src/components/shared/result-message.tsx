@@ -31,7 +31,7 @@ export function ResultMessage({
   return (
     <section
       className={cn(
-        'm-auto flex w-full max-w-lg flex-col items-center gap-4 px-4 py-10 text-center',
+        'm-auto flex min-h-[60svh] w-full max-w-lg flex-col items-center justify-center gap-4 px-4 py-10 text-center',
         className,
       )}
     >

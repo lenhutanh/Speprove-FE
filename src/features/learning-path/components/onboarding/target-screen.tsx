@@ -1,10 +1,7 @@
 'use client'
 
+import { CHOSEN_TILE_CLASS, TILE_CLASS } from '@/components/shared/tile'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import {
-  CHOSEN_TILE_CLASS,
-  TILE_CLASS,
-} from '@/features/learning-path/components/fields/tile'
 import { TARGET_BAND } from '@/features/learning-path/learning-path.constants'
 import {
   bandRange,

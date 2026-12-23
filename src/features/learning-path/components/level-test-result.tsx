@@ -14,7 +14,10 @@ import {
   type Criterion,
 } from '@/features/learning-path/learning-path.constants'
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
-import { focusReason } from '@/features/learning-path/learning-path.util'
+import {
+  distanceToGoal,
+  focusReason,
+} from '@/features/learning-path/learning-path.util'
 import {
   LEVEL_TEST_NAMES,
   MOCK_TEST_STATUS,
@@ -42,13 +45,6 @@ function isSilent({ attempts = [] }: MockTestResponseDto): boolean {
     ({ summary }) => summary?.transcriptPreview === '',
   )
   return attempts.length > 0 && silent.length * 2 >= attempts.length
-}
-
-function distanceText(overall: number, target: number): string {
-  const distance = target - overall
-  return distance > 0
-    ? `Còn ${distance.toFixed(1)} band nữa là tới mục tiêu ${target.toFixed(1)} của bạn.`
-    : `Bạn đang ở mức mục tiêu ${target.toFixed(1)} rồi.`
 }
 
 function markOf(
@@ -84,7 +80,7 @@ function MeasuredLevel({
           </h1>
           {path?.goal && (
             <p className='text-leaf'>
-              {distanceText(overall, path.goal.targetBand)}
+              {distanceToGoal(overall, path.goal.targetBand)}.
             </p>
           )}
         </div>

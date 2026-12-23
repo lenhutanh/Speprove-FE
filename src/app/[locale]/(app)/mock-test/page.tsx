@@ -10,7 +10,7 @@ export default function MockTestPage() {
   return (
     <MockTest
       key={type}
-      initialMode={isMockTestType(type) ? type : undefined}
+      initialType={isMockTestType(type) ? type : undefined}
     />
   )
 }

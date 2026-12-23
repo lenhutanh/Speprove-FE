@@ -173,3 +173,10 @@ export function taskHref(task: PathTask): string | null {
   if (task.type === TASK_TYPE.VOCAB) query.set('tab', 'vocabulary')
   return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
 }
+
+export function distanceToGoal(band: number, target: number): string {
+  const distance = target - band
+  return distance > 0
+    ? `Còn ${distance.toFixed(1)} band nữa là tới mục tiêu ${target.toFixed(1)}`
+    : `Bạn đang ở mức mục tiêu ${target.toFixed(1)} rồi`
+}

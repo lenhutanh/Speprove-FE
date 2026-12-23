@@ -19,6 +19,9 @@ export interface UseAudioOptions {
   restarts?: boolean
   /** Plays by itself after this many milliseconds */
   autoPlayAfter?: number
+  onEnded?: () => void
+  /** The browser refused to play by itself, or the file cannot be played */
+  onFailed?: () => void
 }
 
 export function useAudio({
@@ -28,6 +31,8 @@ export function useAudio({
   endTime,
   restarts = false,
   autoPlayAfter,
+  onEnded,
+  onFailed,
 }: UseAudioOptions) {
   const [isPlaying, setIsPlaying] = useState(false)
   const [isFetching, setIsFetching] = useState(false)
@@ -36,6 +41,11 @@ export function useAudio({
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
   const isMountedRef = useRef(false)
+  const listenersRef = useRef({ onEnded, onFailed })
+
+  useEffect(() => {
+    listenersRef.current = { onEnded, onFailed }
+  })
 
   const open = useCallback((source: string) => {
     const audio = new Audio(source)
@@ -48,6 +58,7 @@ export function useAudio({
     audio.onended = () => {
       setIsPlaying(false)
       setTime(0)
+      listenersRef.current.onEnded?.()
     }
     audio.onloadedmetadata = () => setDuration(audio.duration)
     audioRef.current = audio
@@ -74,7 +85,11 @@ export function useAudio({
     const audio = open(url)
     if (autoPlayAfter !== undefined) {
       timerRef.current = setTimeout(() => {
-        audio.play().catch((error) => logger.warn('Autoplay blocked:', error))
+        audio.play().catch((error) => {
+          if (audioRef.current !== audio) return
+          logger.warn('Autoplay blocked:', error)
+          listenersRef.current.onFailed?.()
+        })
       }, autoPlayAfter)
     }
     return () => {

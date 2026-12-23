@@ -1,8 +1,8 @@
 'use client'
 
+import { ChoiceRow } from '@/components/shared/choice-row'
 import { Label } from '@/components/ui/label'
 import { RadioGroup } from '@/components/ui/radio-group'
-import ChoiceRow from '@/features/learning-path/components/fields/choice-row'
 import ExamDatePicker from '@/features/learning-path/components/fields/exam-date-picker'
 import { SurveyQuestion, type SurveyScreenProps } from './survey-screen'
 

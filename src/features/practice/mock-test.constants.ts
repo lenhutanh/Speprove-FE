@@ -10,6 +10,13 @@ export const MOCK_TEST_TYPE = {
 
 export type MockTestType = (typeof MOCK_TEST_TYPE)[keyof typeof MOCK_TEST_TYPE]
 
+export const MOCK_TEST_NAMES: Record<MockTestType, string> = {
+  mock_p1: 'Part 1',
+  mock_p2: 'Part 2',
+  mock_p3: 'Part 3',
+  full_test: 'Cả bài thi',
+}
+
 /** Free tests of the learning path. They use the same room and are not in the test history. */
 export const LEVEL_TEST_TYPE = {
   PLACEMENT: 'placement',
@@ -46,3 +53,11 @@ export const MOCK_TEST_STATUS = {
 
 export type MockTestStatus =
   (typeof MOCK_TEST_STATUS)[keyof typeof MOCK_TEST_STATUS]
+
+export const OPEN_MOCK_TEST_STATUSES: readonly MockTestStatus[] = [
+  MOCK_TEST_STATUS.NOT_STARTED,
+  MOCK_TEST_STATUS.IN_PROGRESS,
+]
+
+/** The backend refuses a longer note */
+export const NOTE_MAX_LENGTH = 2000

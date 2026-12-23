@@ -50,8 +50,10 @@ export function RecorderPanel({
   const sent = answers?.find(({ id }) => id === sentId)
 
   const recording = useAnswerRecording({
-    questionId: question.questionId,
-    forecastId: question.forecast.id,
+    target: {
+      questionId: question.questionId,
+      forecastId: question.forecast.id,
+    },
     part: question.part,
     onSent: (attemptId) => {
       setSentId(attemptId)
@@ -242,13 +244,17 @@ function Trouble({
   onAction: () => void
 }) {
   const { title, text, action } = RECORDING_TROUBLES[kind]
+  const isRefused = kind === 'no_speech' || kind === 'unreadable'
 
   return (
     <div className='flex w-full max-w-130 flex-col items-center gap-4'>
       <Alert variant='warning'>
         <CircleAlert />
         <AlertTitle className='text-base font-bold'>{title}</AlertTitle>
-        <AlertDescription className='text-[15px]'>{text}</AlertDescription>
+        <AlertDescription className='text-[15px]'>
+          {text}
+          {isRefused && ' Câu này chưa trừ credit.'}
+        </AlertDescription>
       </Alert>
       <Button size='xl' onClick={onAction} disabled={isBusy}>
         {isBusy && <Spinner />}
