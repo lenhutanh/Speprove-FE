@@ -2,6 +2,7 @@
 
 import { Container } from '@/components/layout'
 import { BrandLogo } from '@/components/shared/brand-logo'
+import { useAuth } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
 import { cn } from 'cn'
@@ -22,6 +23,8 @@ export default function Header({
   withNavMenu = false,
   className,
 }: HeaderProps) {
+  const { isAuthenticated } = useAuth()
+
   return (
     <header
       className={cn(
@@ -31,7 +34,7 @@ export default function Header({
     >
       <Container className='h-full py-0' contentClassName='h-full'>
         <div className='flex h-full items-center justify-between gap-2'>
-          <Link href={route.home}>
+          <Link href={isAuthenticated ? route.learningPath : route.home}>
             <BrandLogo />
           </Link>
           <NavBar className='hidden md:flex' />

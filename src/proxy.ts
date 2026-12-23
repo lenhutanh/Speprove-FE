@@ -10,7 +10,13 @@ const publicPaths = [
   route.verifyOtp,
   route.resetPassword,
 ]
-const privatePaths = [route.account, route.payment, route.admin]
+const privatePaths = [
+  route.onboarding,
+  route.learningPath,
+  route.account,
+  route.payment,
+  route.admin,
+]
 const childOnlyProtectedPrefixes = [
   `${route.mockTest}/`,
   `${route.voiceRooms}/`,

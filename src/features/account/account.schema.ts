@@ -3,8 +3,6 @@ import { z } from 'zod'
 import {
   ACCOUNT_LIMITS,
   ACCOUNT_TAB_KEYS,
-  CLEAR_BAND_VALUE,
-  ISO_DATE_PATTERN,
   PHONE_PATTERN,
 } from './account.constants'
 
@@ -35,16 +33,6 @@ const phoneValueSchema = z
       ),
   )
 
-const targetBandSchema = z
-  .number()
-  .min(ACCOUNT_LIMITS.TARGET_BAND_MIN)
-  .max(ACCOUNT_LIMITS.TARGET_BAND_MAX)
-  .multipleOf(ACCOUNT_LIMITS.TARGET_BAND_STEP)
-
-const isoDateSchema = z
-  .string()
-  .regex(ISO_DATE_PATTERN, 'Ngày thi không hợp lệ')
-
 export const updateProfileSchema = z.object({
   avatarId: z
     .string()
@@ -58,8 +46,6 @@ export const updateProfileSchema = z.object({
     .max(ACCOUNT_LIMITS.FULL_NAME_MAX)
     .optional(),
   phone: phoneValueSchema.nullable().optional(),
-  targetBand: targetBandSchema.nullable().optional(),
-  examDate: isoDateSchema.nullable().optional(),
 })
 
 export const profileFormSchema = z.object({
@@ -83,15 +69,6 @@ export const profileFormSchema = z.object({
         value.trim() === '' || PHONE_PATTERN.test(value.replace(/\s+/g, '')),
       'Số điện thoại cần 8–15 chữ số, có thể bắt đầu bằng +',
     ),
-  targetBand: z
-    .string()
-    .refine(
-      (value) =>
-        value === CLEAR_BAND_VALUE ||
-        targetBandSchema.safeParse(Number(value)).success,
-      'Band mục tiêu phải từ 4.0 đến 9.0',
-    ),
-  examDate: isoDateSchema.nullable(),
 })
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>

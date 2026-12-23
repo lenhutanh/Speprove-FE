@@ -116,7 +116,7 @@ export default function VerifyOtpPage() {
             const { data: profileRes } = await profileQuery.refetch()
             if (profileRes?.data) setUser(profileRes.data)
             toast.success(res.message)
-            navigate(route.home)
+            navigate(route.learningPath)
           })(),
         )
         break

@@ -5,7 +5,10 @@ import { FullPageLoading } from '@/components/shared/loading'
 import { ErrorCodes } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import route from '@/routes'
-import { consumePendingReturnUrl } from '@/utils/safe-redirect.util'
+import {
+  consumePendingReturnUrl,
+  getLandingPath,
+} from '@/utils/safe-redirect.util'
 import { useSearchParams } from 'next/navigation'
 import { useEffect, useRef } from 'react'
 
@@ -44,7 +47,7 @@ export default function AuthCallbackPage() {
 
         if (profileRes.success && profileRes.data) {
           setUser(profileRes.data)
-          navigate(consumePendingReturnUrl(), {
+          navigate(getLandingPath(profileRes.data, consumePendingReturnUrl()), {
             replace: true,
           })
           return

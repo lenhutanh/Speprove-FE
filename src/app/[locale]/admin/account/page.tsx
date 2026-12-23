@@ -42,7 +42,7 @@ export default function AdminAccountPage() {
         <Card>
           <CardContent className='pt-6'>
             <TabsContent value='profile'>
-              <ProfileTab showStudyGoal={false} />
+              <ProfileTab />
             </TabsContent>
             <TabsContent value='password'>
               {hasPassword ? <ChangePasswordTab /> : <SetPasswordTab />}

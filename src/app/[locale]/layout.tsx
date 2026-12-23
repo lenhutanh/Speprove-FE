@@ -7,6 +7,8 @@ import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import envConfig from '@/config/env'
+import LearningPathSync from '@/features/learning-path/components/learning-path-sync'
+import OnboardingGate from '@/features/learning-path/components/onboarding/onboarding-gate'
 import NotificationSync from '@/features/notification/components/notification-sync'
 import VoiceSync from '@/features/voice/components/voice-sync'
 import { routing } from '@/i18n/routing'
@@ -84,8 +86,11 @@ export default async function LocaleLayout({ children, params }: Props) {
                 <SocketProvider>
                   <VoiceSync />
                   <NotificationSync />
+                  <LearningPathSync />
                   <TooltipProvider>
-                    <Suspense>{children}</Suspense>
+                    <Suspense>
+                      <OnboardingGate>{children}</OnboardingGate>
+                    </Suspense>
                     <Toaster position='bottom-right' richColors closeButton />
                   </TooltipProvider>
                 </SocketProvider>

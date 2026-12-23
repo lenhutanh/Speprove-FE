@@ -353,17 +353,8 @@
     "joined_at": "Tham gia từ {date}",
     "profile": {
       "personal_section": "Thông tin cá nhân",
-      "study_goal_section": "Mục tiêu học tập",
       "phone": "Số điện thoại",
-      "phone_placeholder": "VD: +84 912 345 678",
-      "target_band": "Band mục tiêu",
-      "target_band_placeholder": "Chọn band mục tiêu",
-      "clear_band": "Bỏ chọn",
-      "exam_date": "Ngày thi dự kiến",
-      "exam_date_placeholder": "Chọn ngày thi",
-      "clear_date": "Xóa ngày",
-      "days_left": "Còn {days} ngày",
-      "exam_today": "Thi hôm nay"
+      "phone_placeholder": "VD: +84 912 345 678"
     },
     "tabs": {
       "profile": "Thông tin cá nhân",

@@ -2,6 +2,7 @@
 
 import {
   isActivePath,
+  PATH_NAV,
   PRACTICE_NAV,
   type NavItem,
 } from '@/components/layout/learner-nav'
@@ -16,6 +17,8 @@ const GUEST_NAV: NavItem[] = [
   { href: route.login, label: 'Đăng nhập', icon: LogIn },
 ]
 
+const MEMBER_NAV: NavItem[] = [...PATH_NAV, ...PRACTICE_NAV]
+
 interface BottomNavProps {
   isMember: boolean
   className?: string
@@ -23,7 +26,7 @@ interface BottomNavProps {
 
 export default function BottomNav({ isMember, className }: BottomNavProps) {
   const pathname = usePathname()
-  const items = isMember ? PRACTICE_NAV : GUEST_NAV
+  const items = isMember ? MEMBER_NAV : GUEST_NAV
 
   return (
     <nav

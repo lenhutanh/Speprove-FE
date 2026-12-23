@@ -10,4 +10,5 @@ export {
 } from './use-permission'
 export { default as useQueryParams } from './use-query-params'
 export * from './use-recorder'
+export { default as useRequiredUser } from './use-required-user'
 export { default as useValidatedSearchParams } from './use-validated-search-params'

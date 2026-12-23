@@ -1,5 +1,5 @@
 import route from '@/routes'
-import { BookOpen, Timer, Users, type LucideIcon } from 'lucide-react'
+import { BookOpen, Route, Timer, Users, type LucideIcon } from 'lucide-react'
 
 export interface NavItem {
   href: string
@@ -8,6 +8,10 @@ export interface NavItem {
   shortLabel?: string
   icon: LucideIcon
 }
+
+export const PATH_NAV: NavItem[] = [
+  { href: route.learningPath, label: 'Lộ trình', icon: Route },
+]
 
 export const PRACTICE_NAV: NavItem[] = [
   { href: route.forecast, label: 'Forecast', icon: BookOpen },

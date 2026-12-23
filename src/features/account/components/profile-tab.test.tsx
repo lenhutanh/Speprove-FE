@@ -18,8 +18,6 @@ const baseUser = {
   avatarUrl: '',
   createdAt: '2026-12-01T08:00:00.000Z',
   phone: null as string | null,
-  targetBand: null as number | null,
-  examDate: null as string | null,
 }
 
 let currentUser = { ...baseUser }
@@ -30,18 +28,17 @@ vi.mock('@/hooks', () => ({
   useMobile: () => false,
 }))
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string, values?: Record<string, unknown>) =>
-    values?.days !== undefined ? `Còn ${values.days} ngày` : key,
+  useTranslations: () => (key: string) => key,
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-function renderTab(props?: { showStudyGoal?: boolean }) {
+function renderTab() {
   const queryClient = new QueryClient({
     defaultOptions: { mutations: { retry: false } },
   })
   return render(
     <QueryClientProvider client={queryClient}>
-      <ProfileTab {...props} />
+      <ProfileTab />
     </QueryClientProvider>,
   )
 }
@@ -159,32 +156,12 @@ describe('ProfileTab', () => {
     )
   })
 
-  it('[AC7][AC10] fills saved values, shows days left for a future exam date and hides countdown when passed', () => {
-    const future = new Date()
-    future.setDate(future.getDate() + 10)
-    const futureIso = `${future.getFullYear()}-${String(future.getMonth() + 1).padStart(2, '0')}-${String(future.getDate()).padStart(2, '0')}`
-    currentUser = {
-      ...baseUser,
-      phone: '+84912345678',
-      targetBand: 7.5,
-      examDate: futureIso,
-    }
-    const { unmount } = renderTab()
+  it('[AC26] fills the saved phone and leaves the study goal to the learning path', () => {
+    currentUser = { ...baseUser, phone: '+84912345678' }
+    renderTab()
 
     expect(screen.getByDisplayValue('+84912345678')).toBeInTheDocument()
-    expect(screen.getByText('Còn 10 ngày')).toBeInTheDocument()
-    unmount()
-
-    currentUser = { ...baseUser, examDate: '2020-01-01' }
-    renderTab()
-    expect(screen.queryByText(/Còn \d+ ngày/)).toBeNull()
-  })
-
-  it('hides study goal fields when showStudyGoal is false', () => {
-    renderTab({ showStudyGoal: false })
-
-    expect(screen.getByLabelText('profile.phone')).toBeInTheDocument()
-    expect(screen.queryByLabelText('profile.target_band')).toBeNull()
+    expect(screen.queryByText('profile.target_band')).toBeNull()
     expect(screen.queryByText('profile.exam_date')).toBeNull()
   })
 })

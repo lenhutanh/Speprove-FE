@@ -6,6 +6,8 @@ const route = {
   verifyOtp: '/verify-otp',
   resetPassword: '/reset-password',
   authCallback: '/auth/callback',
+  onboarding: '/onboarding',
+  learningPath: '/learning-path',
   forecast: '/forecast',
   payment: '/payment',
   mockTest: '/mock-test',
