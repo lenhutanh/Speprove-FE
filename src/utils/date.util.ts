@@ -18,3 +18,13 @@ export function formatDateRange(
   if (!fromStr || !toStr) return null
   return `${fromStr} – ${toStr}`
 }
+
+export function formatDateTime(
+  value?: string | Date | null,
+  locale = 'vi-VN',
+): string {
+  if (!value) return ''
+  const date = value instanceof Date ? value : new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })
+}

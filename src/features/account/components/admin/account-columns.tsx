@@ -7,15 +7,17 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { PERMISSION } from '@/constants/permission'
 import { ACCOUNT_STATUS } from '@/features/account/account.constants'
 import { formatDate } from '@/utils'
-import { Lock, LockOpen, UsersRound } from 'lucide-react'
+import { Eye, Lock, LockOpen, UsersRound } from 'lucide-react'
 import type { AdminAccount } from '../../account.type'
 import { ADMIN_GROUP_NAME } from '../../group.constants'
+import { AccountIdentity } from './account-link'
 
 interface AccountColumnsParams {
   currentUserId?: string
   isSuperAdmin: boolean
   canListGroups: boolean
   firstIndex: number
+  onView: (account: AdminAccount) => void
   onToggleStatus: (account: AdminAccount) => void
   onChangeGroup: (account: AdminAccount) => void
 }
@@ -26,6 +28,7 @@ const getAccountActionItems = (
     currentUserId,
     isSuperAdmin,
     canListGroups,
+    onView,
     onToggleStatus,
     onChangeGroup,
   }: AccountColumnsParams,
@@ -37,6 +40,12 @@ const getAccountActionItems = (
   const isLocked = account.status === ACCOUNT_STATUS.LOCKED
 
   return [
+    {
+      label: 'Xem chi tiết',
+      icon: Eye,
+      permission: PERMISSION.ACCOUNT.VIEW,
+      onClick: () => onView(account),
+    },
     {
       label: isLocked ? 'Mở khóa' : 'Khóa tài khoản',
       icon: isLocked ? LockOpen : Lock,
@@ -75,12 +84,7 @@ export const getAccountColumns = (
             {account.fullName.charAt(0).toUpperCase()}
           </AvatarFallback>
         </Avatar>
-        <div className='min-w-0'>
-          <p className='truncate font-medium'>{account.fullName}</p>
-          <p className='text-muted-foreground truncate text-xs'>
-            {account.email}
-          </p>
-        </div>
+        <AccountIdentity account={account} />
       </div>
     ),
   },

@@ -1,6 +1,6 @@
 import { logo } from '@/assets'
+import { InfoRow } from '@/components/shared/info-row'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -15,7 +15,7 @@ import {
 } from '@/features/billing/payment.constants'
 import { PaymentResponse } from '@/features/billing/payment.type'
 import { cn } from 'cn'
-import { Clock, Copy } from 'lucide-react'
+import { Clock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import Image from 'next/image'
 import { QRCodeSVG } from 'qrcode.react'
@@ -154,36 +154,5 @@ export function QRModal({
         </div>
       </DialogContent>
     </Dialog>
-  )
-}
-
-interface InfoRowProps {
-  label: string
-  value: string
-  onCopy?: () => void
-  valueClassName?: string
-}
-
-function InfoRow({ label, value, onCopy, valueClassName }: InfoRowProps) {
-  return (
-    <div className='flex items-center justify-between border-b py-2 last:border-0'>
-      <span className='text-muted-foreground text-sm'>{label}</span>
-      <div className='flex items-center gap-1.5'>
-        <span className={cn('text-sm font-medium', valueClassName)}>
-          {value}
-        </span>
-        {onCopy && (
-          <Button
-            type='button'
-            variant='ghost'
-            size='icon-xs'
-            aria-label={label}
-            onClick={onCopy}
-          >
-            <Copy />
-          </Button>
-        )}
-      </div>
-    </div>
   )
 }

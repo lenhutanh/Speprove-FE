@@ -11,6 +11,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
+import type { ComponentProps } from 'react'
 import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AccountListView } from './account-list-view'
@@ -34,8 +35,11 @@ vi.mock('@/hooks', () => ({
     createQueryString: () => '',
   }),
 }))
+const push = vi.fn()
+
 vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+  useRouter: () => ({ replace: vi.fn(), push }),
+  Link: (props: ComponentProps<'a'>) => <a {...props} />,
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
@@ -228,6 +232,22 @@ describe('AccountListView', () => {
     expect(
       within(rowOf('Le Minh')).queryByRole('button', { name: /Thao tác/ }),
     ).toBeNull()
+  })
+
+  it('opens the page of any account, the own one and a super admin included, with ACCOUNT:VIEW', async () => {
+    const user = userEvent.setup()
+    permissions.add(PERMISSION.ACCOUNT.VIEW)
+    useAccounts()
+    renderView()
+
+    await openMenu(user, 'Super Admin')
+    expect(screen.getByText('Super Admin')).toHaveAttribute(
+      'href',
+      '/admin/accounts/acc-root',
+    )
+    expect(menuLabels()).toEqual(['Xem chi tiết'])
+    await user.click(screen.getByRole('menuitem', { name: 'Xem chi tiết' }))
+    expect(push).toHaveBeenCalledWith('/admin/accounts/acc-root')
   })
 
   it('hides the action the admin has no permission for', async () => {
