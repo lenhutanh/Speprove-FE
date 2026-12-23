@@ -8,6 +8,7 @@ import {
   type Criterion,
 } from '@/features/learning-path/learning-path.constants'
 import type {
+  LearningPath,
   PathSession,
   PathTask,
 } from '@/features/learning-path/learning-path.type'
@@ -129,6 +130,23 @@ export function nextTask({ tasks }: PathSession): PathTask | undefined {
       !task.scoring &&
       taskHref(task) !== null &&
       !(task.type === TASK_TYPE.REDO && isFirstAnswerOpen(task)),
+  )
+}
+
+/** Looks in the open session, then in the finished ones of the step. */
+export function findSession(
+  path: LearningPath | undefined,
+  taskId: string | null,
+): PathSession | undefined {
+  if (!path) return undefined
+  const sessions = [
+    path.session,
+    ...(path.step?.stops ?? []).map((stop) => stop.session),
+  ]
+  return (
+    sessions.find((session) =>
+      session?.tasks.some((task) => task.id === taskId),
+    ) ?? undefined
   )
 }
 

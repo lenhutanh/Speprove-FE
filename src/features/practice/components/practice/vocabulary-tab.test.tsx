@@ -4,6 +4,10 @@ import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it, vi } from 'vitest'
 import VocabularyTab from './vocabulary-tab'
 
+vi.mock(
+  '@/features/learning-path/components/practice/finish-words-button',
+  () => ({ default: () => null }),
+)
 vi.mock('@/features/vocabulary/vocabulary.query', () => ({
   useGetVocabularyQuery: () => ({ data: { data: [] }, isLoading: false }),
 }))

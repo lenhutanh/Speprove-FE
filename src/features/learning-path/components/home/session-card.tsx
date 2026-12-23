@@ -15,12 +15,25 @@ import {
 } from '@/features/learning-path/learning-path.util'
 import { Link } from '@/i18n/navigation'
 import { cn } from 'cn'
-import { Check, ChevronDown } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 
 function TaskValue({ task }: { task: PathTask }) {
   if (task.result) {
-    return <BandScore value={task.result.overall} className='text-lg' />
+    return (
+      <span className='flex items-center gap-1.5'>
+        {task.first && (
+          <>
+            <BandScore value={task.first.result.overall} />
+            <ArrowRight
+              className='text-muted-foreground size-4'
+              aria-label='thành'
+            />
+          </>
+        )}
+        <BandScore value={task.result.overall} className='text-lg' />
+      </span>
+    )
   }
   if (task.done) return 'Đã xong'
   if (task.scoring) return 'Đang chấm'

@@ -5,7 +5,7 @@ export interface CreditLogItem {
   description: string
   descriptionKey?: string
   descriptionMetadata?: Record<string, unknown>
-  refType: 'payment' | 'usage' | 'refund' | 'manual'
+  refType: 'payment' | 'usage' | 'refund' | 'reward' | 'manual'
   refId?: string
   balanceBefore: number
   balanceAfter: number

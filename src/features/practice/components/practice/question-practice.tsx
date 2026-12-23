@@ -6,6 +6,9 @@ import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsTrigger } from '@/components/ui/tabs'
 import { HEADER_HEIGHT, PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
+import PathTaskBar from '@/features/learning-path/components/practice/path-task-bar'
+import { FROM_PATH } from '@/features/learning-path/learning-path.constants'
+import { learningPathKeys } from '@/features/learning-path/learning-path.query'
 import PracticeBottomBar from '@/features/practice/components/practice/practice-bottom-bar'
 import PracticeLeft, {
   LeftTab,
@@ -15,24 +18,46 @@ import { useForecastQuestionQuery, useGetQuestionAudioQuery } from '@/queries'
 import route from '@/routes'
 import { useAppPreference } from '@/store'
 import { getOptionLabel, toSlug } from '@/utils'
+import { useQueryClient } from '@tanstack/react-query'
 import { cn } from 'cn'
 import { useTranslations } from 'next-intl'
-import { notFound, useParams } from 'next/navigation'
+import { notFound, useParams, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
 type MobileTab = LeftTab | 'ai' | 'leaderboard'
 
 export default function QuestionPractice() {
-  const { questionId } = useParams<{
-    questionId: string
-  }>()
+  const { questionId } = useParams<{ questionId: string }>()
+  const searchParams = useSearchParams()
+  const isFromPath = searchParams.get('from') === FROM_PATH
 
+  return (
+    <Practice
+      // Two tasks of a session can have the same question
+      key={`${questionId}-${searchParams.get('task')}`}
+      questionId={questionId}
+      isFromPath={isFromPath}
+      initialTab={
+        searchParams.get('tab') === 'vocabulary' ? 'vocabulary' : 'question'
+      }
+    />
+  )
+}
+
+interface PracticeProps {
+  questionId: string
+  isFromPath: boolean
+  initialTab: LeftTab
+}
+
+function Practice({ questionId, isFromPath, initialTab }: PracticeProps) {
   const { voiceId } = useAppPreference()
   const tTabs = useTranslations('practice.tabs')
-  const [leftTab, setLeftTab] = useState<LeftTab>('question')
+  const [leftTab, setLeftTab] = useState<LeftTab>(initialTab)
   const [rightTab, setRightTab] = useState<'ai' | 'leaderboard'>('leaderboard')
-  const [mobileTab, setMobileTab] = useState<MobileTab>('question')
+  const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
   const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
+  const queryClient = useQueryClient()
 
   const handleMobileTabChange = (tab: MobileTab) => {
     setMobileTab(tab)
@@ -104,6 +129,7 @@ export default function QuestionPractice() {
     setLeftTab('history')
     setMobileTab('history')
     setHistoryRefreshSignal((signal) => signal + 1)
+    void queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() })
   }
 
   const mobileTabs = [
@@ -120,7 +146,7 @@ export default function QuestionPractice() {
       contentClassName='flex flex-1 flex-col overflow-hidden'
       style={{ height: `calc(100vh - ${HEADER_HEIGHT}px)` }}
     >
-      <Breadcrumb items={breadcrumbItems} />
+      {isFromPath ? <PathTaskBar /> : <Breadcrumb items={breadcrumbItems} />}
 
       {/* Mobile Tab Selector */}
       <Tabs
@@ -175,8 +201,8 @@ export default function QuestionPractice() {
         forecastSlug={resolvedForecastSlug}
         questionId={question.questionId}
         part={question.part}
-        prev={question.prev!}
-        next={question.next!}
+        prev={isFromPath ? undefined : question.prev!}
+        next={isFromPath ? undefined : question.next!}
         onAttemptCreated={handleAttemptCreated}
       />
     </Container>

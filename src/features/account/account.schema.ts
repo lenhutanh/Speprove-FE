@@ -12,7 +12,9 @@ export const accountPageSchema = z.object({
 
 export const creditLogPageSchema = accountPageSchema.extend({
   search: z.string().optional(),
-  refType: z.enum(['payment', 'usage', 'refund', 'manual']).optional(),
+  refType: z
+    .enum(['payment', 'usage', 'refund', 'reward', 'manual'])
+    .optional(),
   page: z.string().optional(),
 })
 
