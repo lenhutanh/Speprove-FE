@@ -8,6 +8,7 @@ const route = {
   authCallback: '/auth/callback',
   onboarding: '/onboarding',
   learningPath: '/learning-path',
+  progress: '/learning-path/progress',
   forecast: '/forecast',
   payment: '/payment',
   mockTest: '/mock-test',

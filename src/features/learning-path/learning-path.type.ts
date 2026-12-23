@@ -6,9 +6,11 @@ import type {
   NewsType,
   Pace,
   PathStage,
+  SessionState,
   StopState,
   TaskType,
   TestState,
+  WeekKind,
 } from '@/features/learning-path/learning-path.constants'
 import type { saveGoalSchema } from '@/features/learning-path/learning-path.schema'
 import type {
@@ -143,6 +145,40 @@ export type LearningPath = {
   news: PathNews[]
   balance: number
 }
+
+/** Null when no answer gives the figure */
+export type CriteriaAverages = Record<Criterion, number | null>
+
+export type ProgressWeek = {
+  number: number
+  startDate: string
+  criteria: CriteriaAverages | null
+  speechRateWpm: number | null
+  pausesPerMinute: number | null
+}
+
+export type Progress = {
+  /** The level tests that counted, oldest first */
+  tests: { id: string; kind: LevelTestType; overall: number; at: string }[]
+  recent: { answers: number; criteria: CriteriaAverages } | null
+  weeks: ProgressWeek[]
+}
+
+export type HistorySession = PathSession & { state: SessionState }
+
+export type HistoryWeek = {
+  id: string
+  kind: WeekKind
+  /** Null for a starter week */
+  number: number | null
+  startDate: string
+  endDate: string
+  band: number | null
+  focus: PathWeek['focus']
+  sessions: HistorySession[]
+}
+
+export type HistoryParams = { page: number; limit: number }
 
 export type PaceOptionsParams = { from?: number; target?: number }
 

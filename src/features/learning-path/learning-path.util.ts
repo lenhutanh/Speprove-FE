@@ -2,6 +2,7 @@ import {
   BAND_STEP,
   CRITERION_NAMES,
   FROM_PATH,
+  MILESTONE_STATE,
   TARGET_BAND,
   TASK_TYPE,
   WEEKDAYS,
@@ -9,6 +10,7 @@ import {
 } from '@/features/learning-path/learning-path.constants'
 import type {
   LearningPath,
+  PathMilestone,
   PathSession,
   PathTask,
 } from '@/features/learning-path/learning-path.type'
@@ -70,6 +72,14 @@ const REDO_AIMS: Record<Criterion, string> = {
   lexical: 'dùng từ phong phú hơn',
   grammar: 'đúng ngữ pháp hơn',
   pronunciation: 'phát âm rõ hơn',
+}
+
+export function currentMilestone(
+  path: LearningPath | undefined,
+): PathMilestone | undefined {
+  return path?.journey?.milestones.find(
+    ({ state }) => state === MILESTONE_STATE.CURRENT,
+  )
 }
 
 export function focusReason(criterion: Criterion): string {

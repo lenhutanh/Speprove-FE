@@ -1,5 +1,12 @@
 import route from '@/routes'
-import { BookOpen, Route, Timer, Users, type LucideIcon } from 'lucide-react'
+import {
+  BookOpen,
+  ChartLine,
+  Route,
+  Timer,
+  Users,
+  type LucideIcon,
+} from 'lucide-react'
 
 export interface NavItem {
   href: string
@@ -11,6 +18,7 @@ export interface NavItem {
 
 export const PATH_NAV: NavItem[] = [
   { href: route.learningPath, label: 'Lộ trình', icon: Route },
+  { href: route.progress, label: 'Tiến bộ', icon: ChartLine },
 ]
 
 export const PRACTICE_NAV: NavItem[] = [
@@ -24,7 +32,10 @@ export const PRACTICE_NAV: NavItem[] = [
   },
 ]
 
+/** These pages have an entry of their own for what is below them. */
+const EXACT_PATHS: string[] = [route.home, route.learningPath]
+
 export function isActivePath(pathname: string, href: string): boolean {
-  if (href === route.home) return pathname === href
+  if (EXACT_PATHS.includes(href)) return pathname === href
   return pathname === href || pathname.startsWith(`${href}/`)
 }
