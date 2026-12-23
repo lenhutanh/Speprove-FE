@@ -21,6 +21,12 @@ export const FORECAST_LIMITS = {
   BULLETS_MAX: 10,
 } as const
 
+export const FORECAST_PERIOD_STATUS = {
+  CURRENT: 'CURRENT',
+  OUTDATED: 'OUTDATED',
+  MISSING: 'MISSING',
+} as const
+
 export const latestForecastYear = () =>
   new Date().getFullYear() + FORECAST_LIMITS.YEARS_AHEAD_MAX
 
