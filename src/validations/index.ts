@@ -1,4 +1,3 @@
-export * from './account.schema'
 export * from './auth.schema'
 export * from './base.query'
 export * from './forecast-question.schema'

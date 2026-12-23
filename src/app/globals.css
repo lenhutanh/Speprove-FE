@@ -129,11 +129,13 @@ html {
   /* overflow: hidden; */
 }
 
-*::-webkit-scrollbar {
-  display: none;
-}
+@layer base {
+  *::-webkit-scrollbar {
+    display: none;
+  }
 
-* {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
 }

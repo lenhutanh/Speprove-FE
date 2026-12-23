@@ -1,4 +1,4 @@
-import { CREDIT_PACKAGE_PERMISSION } from '@/features/billing/credit-package.constants'
+import { PERMISSION } from '@/constants/permission'
 import type { AdminCreditPackage } from '@/features/billing/credit-package.type'
 import { mockAdminPackages } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
@@ -59,7 +59,7 @@ const menuLabels = () =>
   screen.getAllByRole('menuitem').map((item) => item.textContent)
 
 const grantAll = () =>
-  Object.values(CREDIT_PACKAGE_PERMISSION).forEach((p) => permissions.add(p))
+  Object.values(PERMISSION.CREDIT_PACKAGE).forEach((p) => permissions.add(p))
 
 describe('CreditPackageListView', () => {
   beforeEach(() => {
@@ -158,7 +158,7 @@ describe('CreditPackageListView', () => {
   })
 
   it('[AC5] hides the delete action without DELETE', async () => {
-    permissions.delete(CREDIT_PACKAGE_PERMISSION.DELETE)
+    permissions.delete(PERMISSION.CREDIT_PACKAGE.DELETE)
     const user = userEvent.setup()
     useCatalog()
     renderView()

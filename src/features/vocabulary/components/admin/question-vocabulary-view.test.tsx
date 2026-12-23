@@ -1,5 +1,5 @@
 import { CONTENT_STATUS } from '@/constants'
-import { QUESTION_PERMISSION } from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import { mockPart1Question } from '@/testing/fixtures/question-bank'
 import { mockUnleveledWord, mockWord } from '@/testing/fixtures/vocabulary'
@@ -11,7 +11,6 @@ import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
 import type { ReactElement } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VOCABULARY_PERMISSION } from '../../vocabulary.constants'
 import { QuestionVocabularyView } from './question-vocabulary-view'
 
 const permissions = new Set<string>()
@@ -77,8 +76,8 @@ beforeEach(() => {
   bodies.length = 0
   urlParams = {}
   permissions.clear()
-  Object.values(VOCABULARY_PERMISSION).forEach((code) => permissions.add(code))
-  permissions.add(QUESTION_PERMISSION.LIST)
+  Object.values(PERMISSION.VOCABULARY).forEach((code) => permissions.add(code))
+  permissions.add(PERMISSION.QUESTION.LIST)
   server.use(
     http.get('*/v1/vocabulary/all', ({ request }) => {
       requests.push(new URL(request.url).searchParams)

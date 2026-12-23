@@ -42,6 +42,7 @@ interface DataTableProps<TData> {
   emptyTitle?: string
   emptyDescription?: string
   onRowClick?: (row: TData) => void
+  isRowSelected?: (row: TData) => boolean
   getRowId?: (row: TData, index: number) => string
 }
 
@@ -54,6 +55,7 @@ export function DataTable<TData>({
   emptyTitle = 'Không có dữ liệu',
   emptyDescription,
   onRowClick,
+  isRowSelected,
   getRowId,
 }: DataTableProps<TData>) {
   if (isLoading) {
@@ -128,6 +130,7 @@ export function DataTable<TData>({
               return (
                 <TableRow
                   key={key}
+                  data-state={isRowSelected?.(row) ? 'selected' : undefined}
                   className={cn(
                     onRowClick && 'hover:bg-accent/50 cursor-pointer',
                   )}

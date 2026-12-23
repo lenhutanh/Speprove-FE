@@ -1,3 +1,4 @@
+import type { AccountStatusType } from '@/features/account/account.constants'
 import {
   changePasswordSchema,
   forgotPasswordSchema,
@@ -9,7 +10,27 @@ import {
   verifyOtpSchema,
 } from '@/validations/auth.schema'
 import z from 'zod'
-import { UserResType } from './account.type'
+
+export type GroupResType = {
+  id: string
+  name: string
+  description?: string
+  permissions: string[]
+}
+
+export type UserResType = {
+  id: string
+  email: string
+  fullName: string
+  avatarUrl?: string
+  isSuperAdmin: boolean
+  group: GroupResType
+  status: AccountStatusType
+  createdAt: string
+  selectedVoiceId?: string
+  balance: number
+  hasPassword: boolean
+}
 
 export type LoginBodyType = z.infer<typeof loginSchema>
 export type RegisterBodyType = z.infer<typeof registerSchema>

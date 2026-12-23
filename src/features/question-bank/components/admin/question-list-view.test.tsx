@@ -1,9 +1,5 @@
 import { CONTENT_STATUS } from '@/constants'
-import {
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
-} from '@/features/question-bank/question-bank.constants'
-import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import {
   mockCueCard,
@@ -110,10 +106,11 @@ describe('QuestionListView', () => {
     requests.length = 0
     urlParams = {}
     push.mockReset()
-    permissions.add(QUESTION_PERMISSION.CREATE)
-    permissions.add(QUESTION_PERMISSION.UPDATE)
-    permissions.add(QUESTION_PERMISSION.LIST)
-    permissions.add(TOPIC_PERMISSION.LIST)
+    permissions.add(PERMISSION.QUESTION.CREATE)
+    permissions.add(PERMISSION.QUESTION.UPDATE)
+    permissions.add(PERMISSION.QUESTION.DELETE)
+    permissions.add(PERMISSION.QUESTION.LIST)
+    permissions.add(PERMISSION.TOPIC.LIST)
   })
 
   it('opens on Part 1 with its columns when the URL has no part', async () => {
@@ -273,7 +270,7 @@ describe('QuestionListView', () => {
   })
 
   it('hides the topic filter when the admin cannot list topics', async () => {
-    permissions.delete(TOPIC_PERMISSION.LIST)
+    permissions.delete(PERMISSION.TOPIC.LIST)
     useQuestions()
     renderView()
 
@@ -318,7 +315,7 @@ describe('QuestionListView', () => {
 
   it('shows a reader no add button and no row menu', async () => {
     permissions.clear()
-    permissions.add(QUESTION_PERMISSION.LIST)
+    permissions.add(PERMISSION.QUESTION.LIST)
     useQuestions()
     renderView()
 
@@ -593,7 +590,7 @@ describe('QuestionListView', () => {
   })
 
   it('[AC10, AC14] shows the word count and opens the vocabulary page', async () => {
-    permissions.add(VOCABULARY_PERMISSION.LIST)
+    permissions.add(PERMISSION.VOCABULARY.LIST)
     server.use(
       http.get('*/v1/vocabulary/counts', ({ request }) => {
         const ids = new URL(request.url).searchParams.get('questionIds') ?? ''

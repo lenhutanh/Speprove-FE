@@ -22,7 +22,7 @@ import {
   PART_KIND,
   type PartKind,
 } from '@/constants'
-import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
+import { PERMISSION } from '@/constants/permission'
 import { useVocabularyCountsQuery } from '@/features/vocabulary/vocabulary.query'
 import { useDebounce, usePermission } from '@/hooks'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
@@ -34,8 +34,6 @@ import { useQuestionFilters } from '../../hooks/use-question-filters'
 import {
   BANK_PICKER_LIMIT,
   CONTENT_STATUS_LABEL,
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
 } from '../../question-bank.constants'
 import {
   useActivateDraftsMutation,
@@ -81,7 +79,7 @@ export function QuestionListView({
   const debouncedTopicSearch = useDebounce(topicSearch, 500)
 
   const showTopicFilter =
-    !scope && query.part === PART_KIND.ONE && can(TOPIC_PERMISSION.LIST)
+    !scope && query.part === PART_KIND.ONE && can(PERMISSION.TOPIC.LIST)
   const topicsQuery = useTopicListQuery(
     { search: debouncedTopicSearch || undefined, limit: BANK_PICKER_LIMIT },
     showTopicFilter,
@@ -147,7 +145,7 @@ export function QuestionListView({
   const questions = data?.data ?? []
   const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const firstRow = questions[0]
-  const canSeeVocabulary = can(VOCABULARY_PERMISSION.LIST)
+  const canSeeVocabulary = can(PERMISSION.VOCABULARY.LIST)
   const countsQuery = useVocabularyCountsQuery(
     questions.map((question) => question.id),
     canSeeVocabulary,
@@ -217,7 +215,7 @@ export function QuestionListView({
         actions={
           <>
             {scope && (
-              <HasPermission permission={QUESTION_PERMISSION.UPDATE}>
+              <HasPermission permission={PERMISSION.QUESTION.UPDATE}>
                 <Button
                   variant='outline'
                   onClick={() => requestActivateAll(scope)}
@@ -227,7 +225,7 @@ export function QuestionListView({
                 </Button>
               </HasPermission>
             )}
-            <HasPermission permission={QUESTION_PERMISSION.CREATE}>
+            <HasPermission permission={PERMISSION.QUESTION.CREATE}>
               <Button
                 onClick={openCreate}
                 disabled={addDisabledReason !== undefined}

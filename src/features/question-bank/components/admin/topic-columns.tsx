@@ -3,13 +3,10 @@
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
+import { PERMISSION } from '@/constants/permission'
 import { formatDate } from '@/utils/date.util'
 import { ListTree, Pencil } from 'lucide-react'
-import {
-  CONTENT_STATUS_LABEL,
-  QUESTION_PERMISSION,
-  TOPIC_PERMISSION,
-} from '../../question-bank.constants'
+import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
 import type { TopicType } from '../../question-bank.type'
 import { getLifecycleItems } from './lifecycle-actions'
 
@@ -28,17 +25,17 @@ const getTopicActionItems = (
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
-      permission: TOPIC_PERMISSION.UPDATE,
+      permission: PERMISSION.TOPIC.UPDATE,
       onClick: () => handlers.onEdit(topic),
     },
-    ...getLifecycleItems(topic.status, TOPIC_PERMISSION.UPDATE, {
+    ...getLifecycleItems(topic.status, PERMISSION.TOPIC, {
       onToggleStatus: () => handlers.onToggleStatus(topic),
       onDelete: () => handlers.onDelete(topic),
     }),
     {
       label: 'Xem câu hỏi',
       icon: ListTree,
-      permission: QUESTION_PERMISSION.LIST,
+      permission: PERMISSION.QUESTION.LIST,
       separatorBefore: true,
       onClick: () => handlers.onViewQuestions(topic),
     },

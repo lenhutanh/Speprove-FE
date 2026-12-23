@@ -148,12 +148,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                         size='lg'
                         className='data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground'
                       >
-                        <Avatar className='size-8 rounded-lg'>
+                        <Avatar className='size-8'>
                           <AvatarImage
                             src={user?.avatarUrl}
                             alt={user?.fullName ?? 'Admin'}
                           />
-                          <AvatarFallback className='rounded-lg'>
+                          <AvatarFallback>
                             {getInitials(user?.fullName ?? 'AD')}
                           </AvatarFallback>
                         </Avatar>
@@ -176,12 +176,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     >
                       <DropdownMenuLabel className='p-0 font-normal'>
                         <div className='flex items-center gap-2 px-1 py-1.5 text-left text-sm'>
-                          <Avatar className='size-8 rounded-lg'>
+                          <Avatar className='size-8'>
                             <AvatarImage
                               src={user?.avatarUrl}
                               alt={user?.fullName ?? 'Admin'}
                             />
-                            <AvatarFallback className='rounded-lg'>
+                            <AvatarFallback>
                               {getInitials(user?.fullName ?? 'AD')}
                             </AvatarFallback>
                           </Avatar>
@@ -289,7 +289,7 @@ function AdminShellSkeleton() {
         </div>
 
         <div className='flex items-center gap-2.5 px-2 py-1'>
-          <Skeleton className='size-8 rounded-lg' />
+          <Skeleton className='size-8 rounded-full' />
           <div className='flex-1 space-y-1.5'>
             <Skeleton className='h-3.5 w-24' />
             <Skeleton className='h-3 w-32' />

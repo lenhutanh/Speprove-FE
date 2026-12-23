@@ -20,6 +20,7 @@ import {
 } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONTENT_STATUS, DEFAULT_PAGE_SIZE, PART_KIND } from '@/constants'
+import { PERMISSION } from '@/constants/permission'
 import {
   BANK_PICKER_LIMIT,
   CONTENT_STATUS_LABEL,
@@ -31,10 +32,7 @@ import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { Plus, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import {
-  VOCABULARY_PERMISSION,
-  VOCABULARY_STATUS_LABEL,
-} from '../../vocabulary.constants'
+import { VOCABULARY_STATUS_LABEL } from '../../vocabulary.constants'
 import {
   useLinkWordsMutation,
   useUnlinkWordMutation,
@@ -171,7 +169,7 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
             {
               label: 'Gỡ khỏi từ này',
               icon: Unlink,
-              permission: VOCABULARY_PERMISSION.UPDATE,
+              permission: PERMISSION.VOCABULARY.UPDATE,
               onClick: () => requestRemove(question),
             },
           ]}
@@ -205,7 +203,7 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
       <FilterBar
         searchPlaceholder='Tìm theo nội dung câu hỏi...'
         actions={
-          <HasPermission permission={VOCABULARY_PERMISSION.UPDATE}>
+          <HasPermission permission={PERMISSION.VOCABULARY.UPDATE}>
             <Button
               onClick={() => {
                 setPickerSearch('')

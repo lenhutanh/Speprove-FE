@@ -1,10 +1,10 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
+import { PERMISSION } from '@/constants/permission'
 import { ForecastListView } from '@/features/forecast/components/admin/forecast-list-view'
-import { FORECAST_PERMISSION } from '@/features/forecast/forecast.constants'
 
 export default function AdminForecastsPage() {
   return (
-    <PermissionGuard permission={FORECAST_PERMISSION.LIST}>
+    <PermissionGuard permission={PERMISSION.FORECAST.LIST}>
       <ForecastListView />
     </PermissionGuard>
   )

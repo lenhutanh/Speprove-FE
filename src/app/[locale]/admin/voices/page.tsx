@@ -1,10 +1,10 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
+import { PERMISSION } from '@/constants/permission'
 import { VoiceListView } from '@/features/voice/components/admin/voice-list-view'
-import { VOICE_PERMISSION } from '@/features/voice/voice.constants'
 
 export default function AdminVoicesPage() {
   return (
-    <PermissionGuard permission={VOICE_PERMISSION.LIST}>
+    <PermissionGuard permission={PERMISSION.VOICE.LIST}>
       <VoiceListView />
     </PermissionGuard>
   )

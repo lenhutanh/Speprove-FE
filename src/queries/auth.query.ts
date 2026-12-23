@@ -10,8 +10,18 @@ import {
   SetPasswordType,
   VerifyOtpBodyType,
 } from '@/types'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accountKeys } from './query-keys'
+
+export const useProfileQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: accountKeys.profile(),
+    queryFn: () => authApiRequest.getMe(),
+    enabled,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+}
 
 export const useRegisterMutation = () => {
   return useMutation({

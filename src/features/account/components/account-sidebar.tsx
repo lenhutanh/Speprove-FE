@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@/components/ui/button'
-import type { AccountTabKey } from '@/constants'
+import type { AccountTabKey } from '@/features/account/account.constants'
 import {
   Bell,
   CircleUserRound,

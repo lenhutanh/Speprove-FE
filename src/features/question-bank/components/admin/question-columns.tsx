@@ -10,12 +10,9 @@ import {
   PART_KIND,
   type PartKind,
 } from '@/constants'
-import { VOCABULARY_PERMISSION } from '@/features/vocabulary/vocabulary.constants'
+import { PERMISSION } from '@/constants/permission'
 import { BookText, ListTree, Pencil } from 'lucide-react'
-import {
-  CONTENT_STATUS_LABEL,
-  QUESTION_PERMISSION,
-} from '../../question-bank.constants'
+import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
 import type { QuestionType } from '../../question-bank.type'
 import { getLifecycleItems } from './lifecycle-actions'
 
@@ -37,10 +34,10 @@ const getQuestionActionItems = (
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
-      permission: QUESTION_PERMISSION.UPDATE,
+      permission: PERMISSION.QUESTION.UPDATE,
       onClick: () => handlers.onEdit(question),
     },
-    ...getLifecycleItems(question.status, QUESTION_PERMISSION.UPDATE, {
+    ...getLifecycleItems(question.status, PERMISSION.QUESTION, {
       onToggleStatus: () => handlers.onToggleStatus(question),
       onDelete: () => handlers.onDelete(question),
     }),
@@ -54,7 +51,7 @@ const getQuestionActionItems = (
     {
       label: 'Xem từ vựng',
       icon: BookText,
-      permission: VOCABULARY_PERMISSION.LIST,
+      permission: PERMISSION.VOCABULARY.LIST,
       hidden: question.status === CONTENT_STATUS.DRAFT,
       separatorBefore: !isCueCard,
       onClick: () => handlers.onViewVocabulary(question),

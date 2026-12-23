@@ -1,10 +1,9 @@
-import { fullLogo, fullLogoDark } from '@/assets'
 import { Container } from '@/components/layout'
+import { BrandLogo } from '@/components/shared/brand-logo'
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
 import { getTranslations } from 'next-intl/server'
-import Image from 'next/image'
 
 export default async function LocaleNotFound() {
   const t = await getTranslations('errors')
@@ -15,20 +14,7 @@ export default async function LocaleNotFound() {
       contentClassName='flex flex-col items-center text-center'
     >
       <Link href={route.home} className='mb-8'>
-        <Image
-          src={fullLogo}
-          alt='Speprove'
-          height={32}
-          width={167}
-          className='dark:hidden'
-        />
-        <Image
-          src={fullLogoDark}
-          alt='Speprove'
-          height={32}
-          width={167}
-          className='hidden dark:block'
-        />
+        <BrandLogo />
       </Link>
       <span className='text-primary text-8xl leading-none font-bold tracking-tight'>
         404

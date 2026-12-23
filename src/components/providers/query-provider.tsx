@@ -1,8 +1,9 @@
 'use client'
 
+import { clearAuthCookies } from '@/lib/api-client'
 import { isApiError } from '@/lib/api-error'
 import { onSessionExpired } from '@/lib/auth-events'
-import { accountKeys } from '@/queries/query-keys'
+import { accountKeys } from '@/queries'
 import type { ApiResponse, UserResType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
@@ -31,7 +32,8 @@ export default function QueryProvider({
   const [queryClient] = useState(createQueryClient)
 
   useEffect(() => {
-    return onSessionExpired(() => {
+    return onSessionExpired(async () => {
+      await clearAuthCookies()
       const currentProfile =
         queryClient.getQueryData<ApiResponse<UserResType> | null>(
           accountKeys.profile(),

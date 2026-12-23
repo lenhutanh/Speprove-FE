@@ -29,9 +29,9 @@ export default function AccountDropdown() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild className='cursor-pointer self-center'>
         <div className='flex items-center gap-2'>
-          <Avatar className='size-9 cursor-pointer rounded-lg border shadow-xs'>
+          <Avatar className='size-9 cursor-pointer border shadow-xs'>
             <AvatarImage src={user?.avatarUrl} alt={displayName} />
-            <AvatarFallback className='rounded-lg text-xs font-semibold'>
+            <AvatarFallback className='text-xs font-semibold'>
               {getInitials(displayName)}
             </AvatarFallback>
           </Avatar>
@@ -47,9 +47,9 @@ export default function AccountDropdown() {
       >
         <DropdownMenuLabel className='p-0 font-normal'>
           <div className='flex items-center gap-2.5 px-2 py-1.5 text-left text-sm'>
-            <Avatar className='size-8 rounded-lg border'>
+            <Avatar className='size-8 border'>
               <AvatarImage src={user?.avatarUrl} alt={displayName} />
-              <AvatarFallback className='rounded-lg text-xs font-semibold'>
+              <AvatarFallback className='text-xs font-semibold'>
                 {getInitials(displayName)}
               </AvatarFallback>
             </Avatar>

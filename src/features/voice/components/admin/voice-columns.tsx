@@ -5,6 +5,7 @@ import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Badge } from '@/components/ui/badge'
+import { PERMISSION } from '@/constants/permission'
 import { CONTENT_STATUS_LABEL } from '@/features/question-bank/question-bank.constants'
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import {
@@ -12,10 +13,7 @@ import {
   type VoiceAction,
 } from '@/features/voice/hooks/use-voice-actions'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
-import {
-  VOICE_PERMISSION,
-  VOICE_STATUS,
-} from '@/features/voice/voice.constants'
+import { VOICE_STATUS } from '@/features/voice/voice.constants'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
 import { Pencil, Power, PowerOff, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -35,13 +33,13 @@ export const getVoiceActionItems = (
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
-      permission: VOICE_PERMISSION.UPDATE,
+      permission: PERMISSION.VOICE.UPDATE,
       onClick: () => onEdit(voice),
     },
     {
       label: isActive ? 'Tạm dừng' : 'Kích hoạt',
       icon: isActive ? PowerOff : Power,
-      permission: VOICE_PERMISSION.UPDATE,
+      permission: PERMISSION.VOICE.UPDATE,
       hidden: voice.isDefault,
       onClick: () =>
         onAction(isActive ? VOICE_ACTION.DISABLE : VOICE_ACTION.ENABLE, voice),
@@ -49,7 +47,7 @@ export const getVoiceActionItems = (
     {
       label: 'Xóa bản nháp',
       icon: Trash2,
-      permission: VOICE_PERMISSION.UPDATE,
+      permission: PERMISSION.VOICE.DELETE,
       variant: 'destructive',
       hidden: voice.status !== VOICE_STATUS.DRAFT,
       onClick: () => onAction(VOICE_ACTION.DELETE, voice),
@@ -57,7 +55,7 @@ export const getVoiceActionItems = (
     {
       label: 'Đặt mặc định',
       icon: Star,
-      permission: VOICE_PERMISSION.UPDATE,
+      permission: PERMISSION.VOICE.UPDATE,
       hidden: voice.isDefault || !isActive,
       onClick: () => onAction(VOICE_ACTION.MAKE_DEFAULT, voice),
     },

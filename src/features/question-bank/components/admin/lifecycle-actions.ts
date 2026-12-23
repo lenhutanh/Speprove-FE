@@ -9,7 +9,7 @@ interface LifecycleHandlers {
 
 export const getLifecycleItems = (
   status: ContentStatus,
-  permission: string,
+  permissions: { UPDATE: string; DELETE: string },
   handlers: LifecycleHandlers,
 ): RowActionItem[] => {
   const isActive = status === CONTENT_STATUS.ACTIVE
@@ -18,13 +18,13 @@ export const getLifecycleItems = (
     {
       label: isActive ? 'Tạm dừng' : 'Kích hoạt',
       icon: isActive ? PowerOff : Power,
-      permission,
+      permission: permissions.UPDATE,
       onClick: handlers.onToggleStatus,
     },
     {
       label: 'Xóa bản nháp',
       icon: Trash2,
-      permission,
+      permission: permissions.DELETE,
       variant: 'destructive',
       hidden: status !== CONTENT_STATUS.DRAFT,
       onClick: handlers.onDelete,

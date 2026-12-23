@@ -15,6 +15,7 @@ const currentUser = {
   email: 'learner@example.com',
   fullName: 'Learner',
   avatarUrl: '',
+  createdAt: '2026-12-01T08:00:00.000Z',
 }
 const setUser = vi.fn()
 
@@ -70,6 +71,14 @@ function mockProfileServer() {
 }
 
 describe('ProfileTab', () => {
+  it('shows the email as text and the join date, not as an input', () => {
+    renderTab()
+
+    expect(screen.getByText('learner@example.com')).toBeInTheDocument()
+    expect(screen.getByText('joined_at')).toBeInTheDocument()
+    expect(screen.queryByDisplayValue('learner@example.com')).toBeNull()
+  })
+
   beforeEach(() => {
     vi.clearAllMocks()
     vi.spyOn(fileApiRequest, 'uploadToPresignedUrl').mockResolvedValue()

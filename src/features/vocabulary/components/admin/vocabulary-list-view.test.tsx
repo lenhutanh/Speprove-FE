@@ -1,5 +1,5 @@
 import { CONTENT_STATUS } from '@/constants'
-import { QUESTION_PERMISSION } from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import { mockPart1Question } from '@/testing/fixtures/question-bank'
 import { mockUnleveledWord, mockWord } from '@/testing/fixtures/vocabulary'
@@ -12,7 +12,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import type { ReactElement } from 'react'
 import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VOCABULARY_PERMISSION } from '../../vocabulary.constants'
 import { VocabularyListView } from './vocabulary-list-view'
 
 const permissions = new Set<string>()
@@ -78,8 +77,8 @@ beforeEach(() => {
   bodies.length = 0
   urlParams = {}
   permissions.clear()
-  Object.values(VOCABULARY_PERMISSION).forEach((code) => permissions.add(code))
-  permissions.add(QUESTION_PERMISSION.LIST)
+  Object.values(PERMISSION.VOCABULARY).forEach((code) => permissions.add(code))
+  permissions.add(PERMISSION.QUESTION.LIST)
   server.use(
     http.get('*/v1/vocabulary/all', ({ request }) => {
       requests.push(new URL(request.url).searchParams)
@@ -118,8 +117,8 @@ describe('VocabularyListView', () => {
 
   it('[AC2, AC15] hides what the permissions do not allow', async () => {
     permissions.clear()
-    permissions.add(VOCABULARY_PERMISSION.LIST)
-    permissions.add(QUESTION_PERMISSION.LIST)
+    permissions.add(PERMISSION.VOCABULARY.LIST)
+    permissions.add(PERMISSION.QUESTION.LIST)
     const user = userEvent.setup()
     renderView(<VocabularyListView />)
     await screen.findByText('bustling')

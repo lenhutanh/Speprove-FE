@@ -5,9 +5,9 @@ import { DataTable } from '@/components/shared/data-table'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
 import { Button } from '@/components/ui/button'
+import { PERMISSION } from '@/constants/permission'
 import { useVoiceActions } from '@/features/voice/hooks/use-voice-actions'
 import { useVoiceFilters } from '@/features/voice/hooks/use-voice-filters'
-import { VOICE_PERMISSION } from '@/features/voice/voice.constants'
 import { useAdminVoiceListQuery } from '@/features/voice/voice.query'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
 import { Plus } from 'lucide-react'
@@ -51,7 +51,7 @@ export function VoiceListView() {
       <VoiceFilterBar
         filters={filters}
         actions={
-          <HasPermission permission={VOICE_PERMISSION.CREATE}>
+          <HasPermission permission={PERMISSION.VOICE.CREATE}>
             <Button onClick={openCreate}>
               <Plus className='size-4' />
               Thêm giọng

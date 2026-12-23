@@ -1,7 +1,7 @@
 'use client'
 
 import { Separator } from '@/components/ui/separator'
-import { AccountTabKey } from '@/constants'
+import { AccountTabKey } from '@/features/account/account.constants'
 import CreditLogTab from '@/features/billing/components/credit-log-tab'
 import NotificationTab from '@/features/notification/components/notification-tab'
 import MockTestHistoryTab from '@/features/practice/components/history/mock-test-history-tab'

@@ -350,6 +350,7 @@
     "no_part3_yet": "Chưa có câu hỏi Part 3 cho cue card này."
   },
   "account": {
+    "joined_at": "Tham gia từ {date}",
     "tabs": {
       "profile": "Thông tin cá nhân",
       "change_password": "Đổi mật khẩu",

@@ -1,5 +1,5 @@
 import { PART_KIND } from '@/constants'
-import { TOPIC_PERMISSION } from '@/features/question-bank/question-bank.constants'
+import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import {
   mockCueCard,
@@ -66,7 +66,7 @@ describe('QuestionFormDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     permissions.clear()
-    permissions.add(TOPIC_PERMISSION.LIST)
+    permissions.add(PERMISSION.TOPIC.LIST)
     server.use(
       http.get('*/v1/topic', () =>
         HttpResponse.json({ success: true, data: mockTopics }),

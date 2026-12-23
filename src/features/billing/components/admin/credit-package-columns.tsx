@@ -4,8 +4,8 @@ import { logo } from '@/assets'
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
+import { PERMISSION } from '@/constants/permission'
 import {
-  CREDIT_PACKAGE_PERMISSION,
   CREDIT_PACKAGE_STATUS,
   CREDIT_PACKAGE_STATUS_LABEL,
 } from '@/features/billing/credit-package.constants'
@@ -33,13 +33,13 @@ const getCreditPackageActionItems = (
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
-      permission: CREDIT_PACKAGE_PERMISSION.UPDATE,
+      permission: PERMISSION.CREDIT_PACKAGE.UPDATE,
       onClick: () => onEdit(item),
     },
     {
       label: isActive ? 'Tạm dừng' : 'Kích hoạt',
       icon: isActive ? PowerOff : Power,
-      permission: CREDIT_PACKAGE_PERMISSION.UPDATE,
+      permission: PERMISSION.CREDIT_PACKAGE.UPDATE,
       onClick: () =>
         onAction(
           isActive
@@ -51,7 +51,7 @@ const getCreditPackageActionItems = (
     {
       label: 'Xóa bản nháp',
       icon: Trash2,
-      permission: CREDIT_PACKAGE_PERMISSION.DELETE,
+      permission: PERMISSION.CREDIT_PACKAGE.DELETE,
       variant: 'destructive',
       hidden: item.status !== CREDIT_PACKAGE_STATUS.DRAFT,
       onClick: () => onAction(CREDIT_PACKAGE_ACTION.DELETE, item),

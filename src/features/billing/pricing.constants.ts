@@ -12,7 +12,3 @@ export const PRICING_LIMITS = {
   POINTS_MIN: 1,
   POINTS_MAX: 1000,
 } as const
-
-export const PRICING_PERMISSION = {
-  UPDATE: 'PRICING:UPDATE',
-} as const

@@ -6,6 +6,7 @@ import type { HttpMethod } from '@/types/api.type'
 
 const UPLOAD_MIN_TIMEOUT_MS = 60_000
 const REFRESH_ENDPOINT = '/v1/auth/refresh'
+const LOGOUT_ENDPOINT = '/v1/auth/logout'
 
 const SESSION_TERMINATING_CODES = new Set<string>([
   ErrorCodes.SESSION_EXPIRED,
@@ -139,6 +140,18 @@ async function parseErrorPayload(response: Response): Promise<ApiErrorPayload> {
     // Non-JSON error bodies fall back to an empty payload
   }
   return {}
+}
+
+export async function clearAuthCookies(): Promise<void> {
+  try {
+    await fetch(`${getApiBaseUrl()}${LOGOUT_ENDPOINT}`, {
+      method: 'POST',
+      credentials: 'include',
+      signal: AbortSignal.timeout(env.NEXT_PUBLIC_API_TIMEOUT_MS),
+    })
+  } catch {
+    // the cookies stay and the proxy keeps the person off the login page; nothing more to do here
+  }
 }
 
 async function refreshAccessToken(): Promise<boolean> {

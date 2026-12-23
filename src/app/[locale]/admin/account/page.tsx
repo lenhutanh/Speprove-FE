@@ -1,11 +1,11 @@
 'use client'
 
-import ChangePasswordTab from '@/app/[locale]/account/_components/change-password-tab'
-import ProfileTab from '@/app/[locale]/account/_components/profile-tab'
-import SetPasswordTab from '@/app/[locale]/account/_components/set-password'
 import { PageHeader } from '@/components/shared/page-header'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import ChangePasswordTab from '@/features/account/components/change-password-tab'
+import ProfileTab from '@/features/account/components/profile-tab'
+import SetPasswordTab from '@/features/account/components/set-password'
 import { useAuth, useQueryParams } from '@/hooks'
 import { useSearchParams } from 'next/navigation'
 

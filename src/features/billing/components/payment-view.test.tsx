@@ -1,5 +1,5 @@
 import { creditLogKeys } from '@/features/billing/credit-log.query'
-import { accountKeys } from '@/queries/query-keys'
+import { accountKeys } from '@/queries'
 import { mockPackages, mockPayment } from '@/testing/fixtures/billing'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

@@ -1,6 +1,6 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
+import { PERMISSION } from '@/constants/permission'
 import { ForecastDetailView } from '@/features/forecast/components/admin/forecast-detail-view'
-import { FORECAST_PERMISSION } from '@/features/forecast/forecast.constants'
 
 export default async function AdminForecastDetailPage({
   params,
@@ -10,7 +10,7 @@ export default async function AdminForecastDetailPage({
   const { id } = await params
 
   return (
-    <PermissionGuard permission={FORECAST_PERMISSION.LIST}>
+    <PermissionGuard permission={PERMISSION.FORECAST.LIST}>
       <ForecastDetailView forecastId={id} />
     </PermissionGuard>
   )

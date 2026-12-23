@@ -13,6 +13,7 @@ type ProfileAvatarFieldProps<T extends FieldValues> = {
   disabled?: boolean
   required?: boolean
   className?: string
+  align?: 'start' | 'center'
   avatarClassName?: string
   accept?: string
   uploadAvatar: (file: File) => Promise<UploadImageResult>

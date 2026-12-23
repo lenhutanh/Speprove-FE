@@ -1,5 +1,5 @@
 import { ErrorCodes, HTTP_STATUS } from '@/constants'
-import { apiClient } from '@/lib/api-client'
+import { apiClient, clearAuthCookies } from '@/lib/api-client'
 import { ApiError } from '@/lib/api-error'
 import { onSessionExpired } from '@/lib/auth-events'
 import { server } from '@/testing/server'
@@ -204,5 +204,29 @@ describe('[AC14] apiClient', () => {
     await expect(apiClient.get('/v1/me')).rejects.toBeInstanceOf(ApiError)
     expect(listener).toHaveBeenCalledTimes(1)
     unsubscribe()
+  })
+})
+
+describe('clearAuthCookies', () => {
+  it('calls logout with the cookies so the server removes them', async () => {
+    let sent = false
+    server.use(
+      http.post(`${API_BASE}/v1/auth/logout`, () => {
+        sent = true
+        return HttpResponse.json({ success: true })
+      }),
+    )
+
+    await clearAuthCookies()
+
+    expect(sent).toBe(true)
+  })
+
+  it('does not throw when the call fails', async () => {
+    server.use(
+      http.post(`${API_BASE}/v1/auth/logout`, () => HttpResponse.error()),
+    )
+
+    await expect(clearAuthCookies()).resolves.toBeUndefined()
   })
 })

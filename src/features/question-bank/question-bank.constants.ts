@@ -1,17 +1,5 @@
 import { CONTENT_STATUS } from '@/constants'
 
-export const TOPIC_PERMISSION = {
-  LIST: 'TOPIC:LIST',
-  CREATE: 'TOPIC:CREATE',
-  UPDATE: 'TOPIC:UPDATE',
-} as const
-
-export const QUESTION_PERMISSION = {
-  LIST: 'QUESTION:LIST',
-  CREATE: 'QUESTION:CREATE',
-  UPDATE: 'QUESTION:UPDATE',
-} as const
-
 export const TOPIC_LIMITS = {
   NAME_MIN: 1,
   NAME_MAX: 150,

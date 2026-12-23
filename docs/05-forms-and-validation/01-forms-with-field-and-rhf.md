@@ -19,5 +19,3 @@ Forms use `react-hook-form` (`useForm` + `zodResolver`) directly with five thin 
 ## 2. Direct `Controller` + `Field` Pattern
 
 One-off or specialized controls (`InputOTP`, `Checkbox`, `Switch`, `ProfileAvatarField`) are **not** wrapped in `src/components/form/`. Instead, render them directly with `Controller` + `Field` / `FieldLabel` / `FieldError` inside the feature component.
-
-Legacy `BaseForm`, `Row`/`Col`, `flex.tsx`, `ui/form.tsx`, and feature-specific wrappers (`ProfileAvatarField` moved to `account/_components/`) have been removed.

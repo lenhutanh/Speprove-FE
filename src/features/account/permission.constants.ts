@@ -1,0 +1,10 @@
+export const PERMISSION_LIMITS = {
+  GROUP_NAME_MIN: 3,
+  GROUP_NAME_MAX: 50,
+  NAME_MIN: 3,
+  NAME_MAX: 50,
+  CODE_MAX: 50,
+  DESCRIPTION_MAX: 255,
+} as const
+
+export const PERMISSION_CODE_PATTERN = /^[A-Z][A-Z0-9_]*:[A-Z][A-Z0-9_]*$/

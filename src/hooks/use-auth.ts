@@ -1,7 +1,7 @@
 'use client'
 
 import { accountKeys, useProfileQuery } from '@/queries'
-import { UserResType } from '@/types/account.type'
+import { UserResType } from '@/types'
 import { ApiResponse } from '@/types/api.type'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useSyncExternalStore } from 'react'
