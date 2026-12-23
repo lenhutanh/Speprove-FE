@@ -1,5 +1,4 @@
 import { adminAccountKeys } from '@/features/account/account.query'
-import { creditLogKeys } from '@/features/billing/credit-log.query'
 import paymentApiRequest, {
   paymentAdminApi,
 } from '@/features/billing/payment.api'
@@ -80,8 +79,8 @@ export const useRecheckPaymentMutation = () => {
     mutationFn: (id: string) => paymentAdminApi.recheck(id),
     onSettled: () =>
       Promise.all(
-        [adminPaymentKeys.all, creditLogKeys.admin, adminAccountKeys.all].map(
-          (queryKey) => queryClient.invalidateQueries({ queryKey }),
+        [adminPaymentKeys.all, adminAccountKeys.all].map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
         ),
       ),
   })

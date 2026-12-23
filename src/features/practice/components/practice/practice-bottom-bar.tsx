@@ -38,6 +38,7 @@ import { toast } from 'sonner'
 type Phase = 'idle' | 'recording' | 'recorded'
 
 interface PracticeBottomBarProps {
+  forecastId?: string
   forecastSlug: string
   questionId: string
   part?: number
@@ -47,6 +48,7 @@ interface PracticeBottomBarProps {
 }
 
 export default function PracticeBottomBar({
+  forecastId,
   forecastSlug,
   questionId,
   part = 1,
@@ -203,7 +205,11 @@ export default function PracticeBottomBar({
       recordingRef.current = keyForRecording(recordingRef.current, blob)
 
       const attemptRes = await createAttemptMutation.mutateAsync({
-        body: { questionId, audioFileId: audioFileIdRef.current! },
+        body: {
+          questionId,
+          audioFileId: audioFileIdRef.current!,
+          ...(forecastId ? { forecastId } : {}),
+        },
         idempotencyKey: recordingRef.current.key,
       })
 

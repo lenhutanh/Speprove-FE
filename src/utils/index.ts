@@ -1,5 +1,6 @@
 export * from './date.util'
 export * from './file.util'
 export * from './get-initials.util'
+export * from './number.util'
 export * from './option.util'
 export * from './slug.util'

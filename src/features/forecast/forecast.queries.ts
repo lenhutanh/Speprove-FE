@@ -32,6 +32,7 @@ export const forecastAdminKeys = {
   lists: () => [...forecastAdminKeys.all, 'list'] as const,
   list: (params?: ForecastAdminListQuery) =>
     [...forecastAdminKeys.lists(), params] as const,
+  periodStatus: () => [...forecastAdminKeys.lists(), 'period-status'] as const,
   details: () => [...forecastAdminKeys.all, 'detail'] as const,
   detail: (id: string) => [...forecastAdminKeys.details(), id] as const,
 }
@@ -40,6 +41,14 @@ export function useAdminForecastList(params?: ForecastAdminListQuery) {
   return useQuery({
     queryKey: forecastAdminKeys.list(params),
     queryFn: () => forecastAdminApi.getAll(params),
+  })
+}
+
+export function useForecastPeriodStatusQuery(enabled = true) {
+  return useQuery({
+    queryKey: forecastAdminKeys.periodStatus(),
+    queryFn: () => forecastAdminApi.getPeriodStatus(),
+    enabled,
   })
 }
 

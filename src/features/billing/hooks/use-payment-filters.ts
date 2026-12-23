@@ -5,10 +5,14 @@ import type {
   PaymentSummaryQuery,
 } from '@/features/billing/payment.type'
 import { useQueryParams } from '@/hooks'
+import { format } from 'date-fns'
+import type { DateRange } from 'react-day-picker'
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const DAY_START = 'T00:00:00.000'
 const DAY_END = 'T23:59:59.999'
+
+const toDay = (date?: Date) => (date ? format(date, 'yyyy-MM-dd') : null)
 
 const toInstant = (day: string | undefined, time: string) => {
   if (!day || !DAY.test(day)) return undefined
@@ -38,11 +42,18 @@ export const usePaymentFilters = () => {
   return {
     query,
     summaryQuery,
-    fromDay: from ? (paramsObj.from ?? '') : '',
-    toDay: to ? (paramsObj.to ?? '') : '',
+    range: {
+      from: from ? new Date(from) : undefined,
+      to: to ? new Date(to) : undefined,
+    },
     isRangeInvalid: Boolean(from && to && from > to),
     hasFilter: Boolean(search || status || from || to),
-    setFilter: (key: 'status' | 'from' | 'to', value: string | null) =>
-      setQueryParams({ [key]: value || null }, { replace: true }),
+    setStatus: (value: string | null) =>
+      setQueryParams({ status: value }, { replace: true }),
+    setRange: (range: Partial<DateRange>) =>
+      setQueryParams(
+        { from: toDay(range.from), to: toDay(range.to) },
+        { replace: true },
+      ),
   }
 }

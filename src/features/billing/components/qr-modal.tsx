@@ -14,6 +14,7 @@ import {
   PAYMENT_STATUS,
 } from '@/features/billing/payment.constants'
 import { PaymentResponse } from '@/features/billing/payment.type'
+import { formatVnd } from '@/utils'
 import { cn } from 'cn'
 import { Clock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
@@ -82,7 +83,7 @@ export function QRModal({
             {t('dialog_title')}
           </DialogTitle>
           <div className='mt-1 flex items-center justify-center text-sm sm:justify-start'>
-            {payment.amount.toLocaleString('vi-VN')}đ
+            {formatVnd(payment.amount)}
             <span className='text-muted-foreground/40 mx-1.5'>·</span>
             <span className='flex items-center gap-1.5 text-sm'>
               <Image src={logo} alt='Points' width={14} height={14} />
@@ -133,7 +134,7 @@ export function QRModal({
             />
             <InfoRow
               label={t('amount')}
-              value={`${payment.amount.toLocaleString('vi-VN')}đ`}
+              value={formatVnd(payment.amount)}
               valueClassName='text-primary font-semibold'
             />
             <InfoRow

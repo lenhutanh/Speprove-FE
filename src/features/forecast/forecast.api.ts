@@ -3,6 +3,7 @@ import type { ApiResponse, ForecastType } from '@/types'
 import type {
   CreateForecastPayload,
   ForecastAdminListQuery,
+  ForecastPeriodStatus,
   ImportForecastPayload,
   ImportQuestionsPayload,
   ImportTopicsPayload,
@@ -13,6 +14,11 @@ import type {
 export const forecastAdminApi = {
   getAll: (params?: ForecastAdminListQuery) =>
     apiClient.get<ApiResponse<ForecastType[]>>('/v1/forecast/all', { params }),
+
+  getPeriodStatus: () =>
+    apiClient.get<ApiResponse<ForecastPeriodStatus>>(
+      '/v1/forecast/period-status',
+    ),
 
   getById: (id: string) =>
     apiClient.get<ApiResponse<ForecastType>>('/v1/forecast/:id', {

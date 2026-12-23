@@ -18,6 +18,7 @@ import { PaymentResponse } from '@/features/billing/payment.type'
 import { accountKeys } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
+import { formatNumber } from '@/utils'
 import { getSafeReturnPath } from '@/utils/safe-redirect.util'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslations } from 'next-intl'
@@ -139,7 +140,7 @@ export function PaymentView() {
           <div className='text-muted-foreground flex items-center justify-between text-sm'>
             <span>{t('total_payment')}</span>
             <span className='text-foreground text-base font-semibold'>
-              {selectedPackage?.amount.toLocaleString('vi-VN') || 0}
+              {formatNumber(selectedPackage?.amount ?? 0)}
               &#8363;
             </span>
           </div>

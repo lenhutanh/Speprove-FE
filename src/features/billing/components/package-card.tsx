@@ -1,6 +1,7 @@
 import { logo } from '@/assets'
 import { Button } from '@/components/ui/button'
 import { CreditPackage } from '@/features/billing/credit-package.type'
+import { formatVnd } from '@/utils'
 import { cn } from 'cn'
 import Image from 'next/image'
 
@@ -29,7 +30,7 @@ export function PackageCard({ pkg, selected, onSelect }: PackageCardProps) {
           selected ? 'text-primary' : 'text-foreground',
         )}
       >
-        {pkg.amount.toLocaleString('vi-VN')}đ
+        {formatVnd(pkg.amount)}
       </span>
       <span
         className={cn(

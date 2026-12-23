@@ -21,16 +21,3 @@ export type CreditLogQueryParams = {
   sortOrder?: 'asc' | 'desc'
   [key: string]: string | number | boolean | null | undefined
 }
-
-export interface AdminCreditLogItem extends CreditLogItem {
-  actor: { id: string; fullName: string | null } | null
-  orderCode: number | null
-}
-
-export type AdminCreditLogQuery = {
-  userId: string
-  search?: string
-  refType?: CreditLogItem['refType']
-  page?: number
-  limit?: number
-}

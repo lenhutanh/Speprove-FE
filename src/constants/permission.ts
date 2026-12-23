@@ -68,8 +68,8 @@ export const PERMISSION = {
     LIST: 'PAYMENT:LIST',
     UPDATE: 'PAYMENT:UPDATE',
   },
-  CREDIT_LOG: {
-    LIST: 'CREDIT_LOG:LIST',
+  ATTEMPT: {
+    LIST: 'ATTEMPT:LIST',
   },
   PRICING: {
     UPDATE: 'PRICING:UPDATE',

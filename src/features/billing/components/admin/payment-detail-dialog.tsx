@@ -12,56 +12,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { HTTP_STATUS } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import {
   PAYMENT_METHOD_LABEL,
   PAYMENT_STATUS,
-  RECHECK_RESULT,
 } from '@/features/billing/payment.constants'
 import { useRecheckPaymentMutation } from '@/features/billing/payment.query'
-import type {
-  AdminPayment,
-  PaymentRecheck,
-} from '@/features/billing/payment.type'
-import { Link } from '@/i18n/navigation'
-import { isApiError } from '@/lib/api-error'
-import route from '@/routes'
-import { formatDateTime } from '@/utils'
+import type { AdminPayment } from '@/features/billing/payment.type'
+import { formatDateTime, formatNumber, formatVnd } from '@/utils'
 import { Loader2, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-
-const PROVIDER_ERRORS: readonly number[] = [
-  HTTP_STATUS.BAD_GATEWAY,
-  HTTP_STATUS.GATEWAY_TIMEOUT,
-]
-
-const vnd = (amount: number) => `${amount.toLocaleString('vi-VN')}đ`
-
-const describeResult = ({ payment, result, provider }: PaymentRecheck) => {
-  if (result === RECHECK_RESULT.SETTLED) {
-    return `Đã cộng ${payment.points.toLocaleString('vi-VN')} credit cho tài khoản`
-  }
-  if (result === RECHECK_RESULT.CLOSED) {
-    return 'Giao dịch đã hủy hoặc hết hạn, đã cập nhật trạng thái'
-  }
-  if (payment.status === PAYMENT_STATUS.SUCCESS) {
-    return 'Giao dịch đã được cộng credit trước đó'
-  }
-  if (
-    provider &&
-    provider.amountPaid > 0 &&
-    provider.amountPaid < payment.amount
-  ) {
-    return `Chuyển thiếu: đã nhận ${vnd(provider.amountPaid)} / ${vnd(payment.amount)}`
-  }
-  return 'Cổng thanh toán chưa ghi nhận tiền cho giao dịch này'
-}
-
-const describeError = (error: unknown) =>
-  isApiError(error) && PROVIDER_ERRORS.includes(error.status)
-    ? 'Không kết nối được cổng thanh toán, thử lại sau'
-    : 'Không thể kiểm tra giao dịch, thử lại sau'
+import { PaymentRecheckAlert } from './payment-recheck-alert'
 
 const copy = async (label: string, value: string) => {
   try {
@@ -108,11 +69,8 @@ export function PaymentDetailDialog({
                 label='Trạng thái'
                 value={<StatusBadge status={payment.status} />}
               />
-              <InfoRow label='Số tiền' value={vnd(payment.amount)} />
-              <InfoRow
-                label='Credit'
-                value={payment.points.toLocaleString('vi-VN')}
-              />
+              <InfoRow label='Số tiền' value={formatVnd(payment.amount)} />
+              <InfoRow label='Credit' value={formatNumber(payment.points)} />
               <InfoRow
                 label='Phương thức'
                 value={PAYMENT_METHOD_LABEL[payment.method] ?? payment.method}
@@ -157,27 +115,11 @@ export function PaymentDetailDialog({
               />
             </div>
 
-            <div aria-live='polite' className='text-sm font-medium'>
-              {checked && <p>{describeResult(checked)}</p>}
-              {mutation.isError && (
-                <p className='text-destructive'>
-                  {describeError(mutation.error)}
-                </p>
-              )}
-            </div>
+            <PaymentRecheckAlert checked={checked} error={mutation.error} />
 
-            <DialogFooter>
-              {payment.user && (
-                <HasPermission permission={PERMISSION.ACCOUNT.VIEW}>
-                  <Button variant='outline' asChild>
-                    <Link href={`${route.adminAccounts}/${payment.user.id}`}>
-                      Xem tài khoản
-                    </Link>
-                  </Button>
-                </HasPermission>
-              )}
-              {payment.status !== PAYMENT_STATUS.SUCCESS && (
-                <HasPermission permission={PERMISSION.PAYMENT.UPDATE}>
+            {payment.status !== PAYMENT_STATUS.SUCCESS && (
+              <HasPermission permission={PERMISSION.PAYMENT.UPDATE}>
+                <DialogFooter>
                   <Button
                     type='button'
                     disabled={mutation.isPending}
@@ -190,9 +132,9 @@ export function PaymentDetailDialog({
                     )}
                     Kiểm tra lại
                   </Button>
-                </HasPermission>
-              )}
-            </DialogFooter>
+                </DialogFooter>
+              </HasPermission>
+            )}
           </>
         )}
       </DialogContent>

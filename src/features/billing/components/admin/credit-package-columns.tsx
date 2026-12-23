@@ -14,7 +14,7 @@ import {
   CREDIT_PACKAGE_ACTION,
   type CreditPackageAction,
 } from '@/features/billing/hooks/use-credit-package-actions'
-import { formatDate } from '@/utils'
+import { formatDate, formatNumber, formatVnd } from '@/utils'
 import { Pencil, Power, PowerOff, Trash2 } from 'lucide-react'
 import Image from 'next/image'
 
@@ -73,7 +73,7 @@ export const getCreditPackageColumns = (
     id: 'amount',
     header: 'Giá',
     cellClassName: 'font-semibold tabular-nums',
-    cell: (item) => `${item.amount.toLocaleString('vi-VN')}đ`,
+    cell: (item) => formatVnd(item.amount),
   },
   {
     id: 'bonus',
@@ -88,7 +88,7 @@ export const getCreditPackageColumns = (
     cell: (item) => (
       <span className='inline-flex items-center gap-1.5'>
         <Image src={logo} alt='Credit' width={14} height={14} />
-        {item.points.toLocaleString('vi-VN')}
+        {formatNumber(item.points)}
       </span>
     ),
   },

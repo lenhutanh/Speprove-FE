@@ -1,4 +1,5 @@
 import type { Part2Category, PartKind } from '@/constants'
+import type { FORECAST_PERIOD_STATUS } from '@/features/forecast/forecast.constants'
 import type { ForecastStatus } from '@/types'
 
 export interface ForecastAdminListQuery {
@@ -52,4 +53,12 @@ export interface ImportQuestionsPayload {
   part: PartKind
   questionIds: string[]
   forecastTopicId?: string
+}
+
+export type ForecastPeriod = { quarter: number; year: number }
+
+export type ForecastPeriodStatus = {
+  status: (typeof FORECAST_PERIOD_STATUS)[keyof typeof FORECAST_PERIOD_STATUS]
+  current: ForecastPeriod
+  published: ForecastPeriod | null
 }

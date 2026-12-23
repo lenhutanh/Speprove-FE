@@ -4,6 +4,7 @@ import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
 import { TabsTrigger } from '@/components/ui/tabs'
 import { PAYMENT_STATUS } from '@/features/billing/payment.constants'
 import type { PaymentSummary } from '@/features/billing/payment.type'
+import { formatNumber } from '@/utils'
 
 export const ALL_STATUSES = 'all'
 
@@ -39,7 +40,7 @@ export function PaymentStatusTabs({ summary }: { summary?: PaymentSummary }) {
           {label}{' '}
           {summary && (
             <span className='text-muted-foreground text-xs tabular-nums'>
-              {summary[count].toLocaleString('vi-VN')}
+              {formatNumber(summary[count])}
             </span>
           )}
         </TabsTrigger>

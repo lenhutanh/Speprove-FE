@@ -5,6 +5,7 @@ export const createAttemptSchema = z.object({
   questionId: z.string(),
   audioFileId: z.string(),
   mockTestId: z.string().optional(),
+  forecastId: z.string().optional(),
 })
 
 export const attemptQuerySchema = z.object({
