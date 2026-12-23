@@ -358,7 +358,7 @@ describe('PaymentListView', () => {
         const { user, dialog } = await openDetail(expired.orderCode)
         await user.click(dialog.getByRole('button', { name: 'Kiểm tra lại' }))
 
-        expect(await dialog.findByText(text)).toBeInTheDocument()
+        expect(await dialog.findByRole('alert')).toHaveTextContent(text)
       },
     )
 
@@ -373,7 +373,7 @@ describe('PaymentListView', () => {
       const { user, dialog } = await openDetail(expired.orderCode)
       await user.click(dialog.getByRole('button', { name: 'Kiểm tra lại' }))
 
-      expect(await dialog.findByText(text)).toBeInTheDocument()
+      expect(await dialog.findByRole('alert')).toHaveTextContent(text)
       expect(dialog.getByRole('button', { name: 'Kiểm tra lại' })).toBeEnabled()
     })
   })
