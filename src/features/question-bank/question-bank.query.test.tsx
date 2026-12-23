@@ -169,7 +169,9 @@ describe('bank mutations', () => {
       wrapper: Wrapper,
     })
 
-    await act(() => result.current.mutateAsync({ name: 'Music' }))
+    await act(() =>
+      result.current.mutateAsync({ name: 'Music', difficulty: 'MEDIUM' }),
+    )
 
     expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.topicsAll()])
   })
@@ -192,7 +194,10 @@ describe('bank mutations', () => {
     })
 
     await act(() =>
-      update.result.current.mutateAsync({ id: 't1', body: { name: 'Songs' } }),
+      update.result.current.mutateAsync({
+        id: 't1',
+        body: { name: 'Songs', difficulty: 'MEDIUM' },
+      }),
     )
     await act(() =>
       status.result.current.mutateAsync({
@@ -280,7 +285,7 @@ describe('bank mutations', () => {
 
     await act(async () => {
       await expect(
-        result.current.mutateAsync({ name: 'Music' }),
+        result.current.mutateAsync({ name: 'Music', difficulty: 'MEDIUM' }),
       ).rejects.toBeTruthy()
     })
 

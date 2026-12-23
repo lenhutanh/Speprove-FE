@@ -1,5 +1,6 @@
 import type {
   CONTENT_STATUS,
+  ContentDifficulty,
   ContentStatus,
   Part2Category,
   PART_KIND,
@@ -10,6 +11,7 @@ export interface TopicType {
   id: string
   name: string
   slug: string
+  difficulty: ContentDifficulty
   status: ContentStatus
   createdAt?: string
   updatedAt?: string
@@ -25,6 +27,7 @@ export interface QuestionType {
   parentId?: string
   parentContent?: string
   category?: Part2Category
+  difficulty?: ContentDifficulty
   bulletPoints?: string[]
   createdAt?: string
   updatedAt?: string
@@ -35,6 +38,7 @@ export interface TopicListQuery {
   limit?: number
   search?: string
   status?: ContentStatus
+  difficulty?: ContentDifficulty
 }
 
 export interface QuestionListQuery {
@@ -45,6 +49,7 @@ export interface QuestionListQuery {
   topicId?: string
   parentId?: string
   category?: Part2Category
+  difficulty?: ContentDifficulty
   status?: ContentStatus
 }
 
@@ -54,6 +59,7 @@ export type QuestionScope =
 
 export interface TopicPayload {
   name: string
+  difficulty: ContentDifficulty
 }
 
 export interface SetStatusPayload {
@@ -76,6 +82,7 @@ export type CreateQuestionPayload =
       part: 2
       content: string
       category: Part2Category
+      difficulty: ContentDifficulty
       bulletPoints: string[]
     }
   | { part: 3; content: string; parentId: string }
@@ -83,6 +90,7 @@ export type CreateQuestionPayload =
 export interface UpdateQuestionPayload {
   content?: string
   category?: Part2Category
+  difficulty?: ContentDifficulty
   bulletPoints?: string[]
 }
 
@@ -94,12 +102,14 @@ export type ImportQuestionsPayload =
       cueCards: {
         content: string
         category: Part2Category
+        difficulty?: ContentDifficulty
         bulletPoints: string[]
       }[]
     }
 
 export interface ImportTopicsPayload {
   names: string[]
+  difficulty: ContentDifficulty
 }
 
 export interface ImportQuestionsReport {

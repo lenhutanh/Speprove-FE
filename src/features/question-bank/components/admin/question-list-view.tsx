@@ -44,6 +44,7 @@ import {
 } from '../../question-bank.query'
 import type { QuestionScope, QuestionType } from '../../question-bank.type'
 import { ALL_FILTER, NEXT_STATUS } from '../../question-bank.util'
+import { DifficultyFilter } from './difficulty-filter'
 import { getQuestionColumns } from './question-columns'
 import { QuestionFormDialog } from './question-form-dialog'
 
@@ -279,6 +280,12 @@ export function QuestionListView({
               ))}
             </SelectContent>
           </Select>
+        )}
+        {showCategory && (
+          <DifficultyFilter
+            value={query.difficulty}
+            onChange={(value) => filters.setFilter('difficulty', value)}
+          />
         )}
         <Select
           value={query.status ?? ALL_FILTER}

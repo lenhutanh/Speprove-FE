@@ -141,7 +141,15 @@ describe('QuestionListView', () => {
     await screen.findByText(mockCueCard.content)
     expect(
       screen.getAllByRole('columnheader').map((h) => h.textContent),
-    ).toEqual(['#', 'Cue card', 'Nhóm', 'Gợi ý', 'Trạng thái', 'Thao tác'])
+    ).toEqual([
+      '#',
+      'Cue card',
+      'Nhóm',
+      'Độ khó',
+      'Gợi ý',
+      'Trạng thái',
+      'Thao tác',
+    ])
     expect(
       within(screen.getAllByRole('row')[1]).getByText('2'),
     ).toBeInTheDocument()
@@ -162,6 +170,7 @@ describe('QuestionListView', () => {
       search: ' place ',
       status: 'ACTIVE',
       category: 'PLACE',
+      difficulty: 'HARD',
       page: '2',
     }
     useQuestions([])
@@ -173,6 +182,7 @@ describe('QuestionListView', () => {
       search: 'place',
       status: 'ACTIVE',
       category: 'PLACE',
+      difficulty: 'HARD',
       page: '2',
       limit: '12',
     })
@@ -238,6 +248,7 @@ describe('QuestionListView', () => {
     expect(setQueryParams).toHaveBeenCalledWith({
       part: 3,
       category: null,
+      difficulty: null,
       topicId: null,
     })
   })

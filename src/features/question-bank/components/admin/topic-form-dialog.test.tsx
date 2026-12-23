@@ -5,10 +5,33 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TopicFormDialog } from './topic-form-dialog'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
+beforeAll(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  )
+  Element.prototype.scrollIntoView = vi.fn()
+  Element.prototype.hasPointerCapture = vi.fn()
+  Element.prototype.setPointerCapture = vi.fn()
+  Element.prototype.releasePointerCapture = vi.fn()
+})
+
+async function pickDifficulty(
+  user: ReturnType<typeof userEvent.setup>,
+  name: string,
+) {
+  await user.click(screen.getByRole('combobox', { name: /Độ khó/ }))
+  await user.click(await screen.findByRole('option', { name }))
+}
 
 function renderDialog(topic?: (typeof mockTopics)[number]) {
   const onOpenChange = vi.fn()
@@ -41,7 +64,10 @@ describe('TopicFormDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
-    expect(body).toHaveBeenCalledWith({ name: 'Weather' })
+    expect(body).toHaveBeenCalledWith({
+      name: 'Weather',
+      difficulty: 'MEDIUM',
+    })
     expect(toast.success).toHaveBeenCalledWith('Đã tạo')
   })
 
@@ -77,12 +103,14 @@ describe('TopicFormDialog', () => {
 
     await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
     const panel = screen.getByRole('tabpanel')
+    await pickDifficulty(user, 'Khó')
     await user.click(within(panel).getByRole('button', { name: 'Chèn mẫu' }))
     await user.click(within(panel).getByRole('button', { name: 'Nhập chủ đề' }))
 
     await waitFor(() =>
       expect(body).toHaveBeenCalledWith({
         names: ['Hometown', 'Music', 'Travel'],
+        difficulty: 'HARD',
       }),
     )
     expect(
@@ -127,7 +155,7 @@ describe('TopicFormDialog', () => {
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
 
-  it('edits only when the name changed', async () => {
+  it('edits only when the name or the difficulty changed', async () => {
     const body = vi.fn()
     server.use(
       http.put('*/v1/topic/:id', async ({ request }) => {
@@ -144,6 +172,29 @@ describe('TopicFormDialog', () => {
     await user.type(screen.getByLabelText(/Tên chủ đề/), 'Home')
     await user.click(save)
 
-    await waitFor(() => expect(body).toHaveBeenCalledWith({ name: 'Home' }))
+    await waitFor(() =>
+      expect(body).toHaveBeenCalledWith({ name: 'Home', difficulty: 'EASY' }),
+    )
+  })
+  it('changes the difficulty alone', async () => {
+    const body = vi.fn()
+    server.use(
+      http.put('*/v1/topic/:id', async ({ request }) => {
+        body(await request.json())
+        return HttpResponse.json({ success: true, message: 'Đã lưu', data: {} })
+      }),
+    )
+    renderDialog(mockTopics[0])
+    const user = userEvent.setup()
+
+    await pickDifficulty(user, 'Khó')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(body).toHaveBeenCalledWith({
+        name: 'Hometown',
+        difficulty: 'HARD',
+      }),
+    )
   })
 })

@@ -1,6 +1,6 @@
 'use client'
 
-import { Form, FormInput } from '@/components/form'
+import { Form, FormInput, FormSelect } from '@/components/form'
 import { ImportJsonPanel } from '@/components/shared/import-json-panel'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { CONTENT_DIFFICULTY } from '@/constants'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
@@ -20,6 +21,7 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import {
   ADD_MODE,
+  CONTENT_DIFFICULTY_OPTIONS,
   IMPORT_FILE_MAX_BYTES,
   TOPIC_LIMITS,
   type AddMode,
@@ -58,9 +60,12 @@ export function TopicFormDialog({
 
   const form = useForm<TopicFormValues>({
     resolver: zodResolver(topicSchema),
-    values: { name: topic?.name ?? '' },
+    values: {
+      name: topic?.name ?? '',
+      difficulty: topic?.difficulty ?? CONTENT_DIFFICULTY.MEDIUM,
+    },
   })
-  const { isDirty, dirtyFields } = form.formState
+  const { isDirty } = form.formState
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (isSubmitting) return
@@ -73,22 +78,28 @@ export function TopicFormDialog({
 
   const onSubmit = async (values: TopicFormValues) => {
     if (topic) {
-      const body = dirtyFields.name ? { name: values.name } : null
-      if (body) {
-        const res = await updateMutation.mutateAsync({ id: topic.id, body })
+      if (isDirty) {
+        const res = await updateMutation.mutateAsync({
+          id: topic.id,
+          body: values,
+        })
         toast.success(res.message || 'Cập nhật chủ đề thành công')
       }
     } else {
-      const res = await createMutation.mutateAsync({ name: values.name })
+      const res = await createMutation.mutateAsync(values)
       toast.success(res.message || 'Đã thêm chủ đề dưới dạng bản nháp')
     }
     handleOpenChange(false)
   }
 
   const importNames = async (names: string[]) => {
-    const { created, reused } = (await importMutation.mutateAsync({ names }))
-      .data
-    return `Đã tạo ${created} chủ đề nháp mới, dùng lại ${reused} chủ đề đã có (giữ nguyên trạng thái). Kích hoạt các chủ đề nháp để dùng.`
+    const { created, reused } = (
+      await importMutation.mutateAsync({
+        names,
+        difficulty: form.getValues('difficulty'),
+      })
+    ).data
+    return `Đã tạo ${created} chủ đề nháp mới, dùng lại ${reused} chủ đề đã có (giữ nguyên trạng thái và độ khó). Kích hoạt các chủ đề nháp để dùng.`
   }
 
   return (
@@ -100,7 +111,7 @@ export function TopicFormDialog({
           </DialogTitle>
           <DialogDescription>
             {isEdit
-              ? 'Đổi tên chủ đề. Các câu hỏi Part 1 của chủ đề được giữ nguyên.'
+              ? 'Đổi tên hoặc độ khó của chủ đề. Các câu hỏi Part 1 của chủ đề được giữ nguyên.'
               : 'Chủ đề mới là bản nháp. Kích hoạt chủ đề trong danh sách để dùng.'}
           </DialogDescription>
         </DialogHeader>
@@ -121,6 +132,13 @@ export function TopicFormDialog({
                 label='Tên chủ đề'
                 placeholder='VD: Hometown'
                 maxLength={TOPIC_LIMITS.NAME_MAX}
+                required
+              />
+              <FormSelect
+                control={form.control}
+                name='difficulty'
+                label='Độ khó'
+                options={CONTENT_DIFFICULTY_OPTIONS}
                 required
               />
 
@@ -145,7 +163,14 @@ export function TopicFormDialog({
           </TabsContent>
 
           {!isEdit && (
-            <TabsContent value={ADD_MODE.JSON} className='pt-2'>
+            <TabsContent value={ADD_MODE.JSON} className='space-y-4 pt-2'>
+              <FormSelect
+                control={form.control}
+                name='difficulty'
+                label='Độ khó của các chủ đề mới'
+                options={CONTENT_DIFFICULTY_OPTIONS}
+                required
+              />
               <ImportJsonPanel
                 onClose={() => handleOpenChange(false)}
                 sample={SAMPLE}

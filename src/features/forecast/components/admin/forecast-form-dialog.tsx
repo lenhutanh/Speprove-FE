@@ -59,6 +59,7 @@ const SAMPLE_JSON = JSON.stringify(
     part1: [
       {
         topicName: 'Work and Study',
+        difficulty: 'EASY',
         questions: ['Do you work or are you a student?'],
       },
     ],
@@ -66,6 +67,7 @@ const SAMPLE_JSON = JSON.stringify(
       {
         cueCard: 'Describe a book you recently read',
         category: 'OBJECT',
+        difficulty: 'MEDIUM',
         bullets: ['What the book was', 'Why you chose it'],
         part3Questions: ['Why do people enjoy reading fiction?'],
       },

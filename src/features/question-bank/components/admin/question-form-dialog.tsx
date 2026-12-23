@@ -15,8 +15,10 @@ import {
 } from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
+  CONTENT_DIFFICULTY,
   PART2_CATEGORY_OPTIONS,
   PART_KIND,
+  type ContentDifficulty,
   type Part2Category,
   type PartKind,
 } from '@/constants'
@@ -30,6 +32,7 @@ import { toast } from 'sonner'
 import {
   ADD_MODE,
   BANK_PICKER_LIMIT,
+  CONTENT_DIFFICULTY_OPTIONS,
   IMPORT_FILE_MAX_BYTES,
   QUESTION_LIMITS,
   type AddMode,
@@ -72,6 +75,7 @@ const SAMPLES = {
       {
         content: 'Describe a place you like to visit.',
         category: 'PLACE',
+        difficulty: 'MEDIUM',
         bulletPoints: ['where it is', 'what you do there'],
       },
     ],
@@ -91,6 +95,7 @@ interface FormFields {
   topicId: string
   parentId: string
   category?: Part2Category
+  difficulty: ContentDifficulty
   bulletPoints: string
 }
 
@@ -113,6 +118,7 @@ const emptyValues = (part: PartKind): FormFields => ({
   content: '',
   topicId: '',
   parentId: '',
+  difficulty: CONTENT_DIFFICULTY.MEDIUM,
   bulletPoints: '',
 })
 
@@ -126,6 +132,7 @@ const buildPayload = (values: FormFields): CreateQuestionPayload => {
       part: 2,
       content,
       category: values.category as Part2Category,
+      difficulty: values.difficulty,
       bulletPoints: splitBulletLines(values.bulletPoints),
     }
   }
@@ -166,6 +173,7 @@ export function QuestionFormDialog({
           topicId: question.topicId ?? '',
           parentId: question.parentId ?? '',
           category: question.category,
+          difficulty: question.difficulty ?? CONTENT_DIFFICULTY.MEDIUM,
           bulletPoints: joinBulletLines(question.bulletPoints),
         }
       : {
@@ -224,6 +232,7 @@ export function QuestionFormDialog({
       if (dirtyFields.category && values.category) {
         body.category = values.category
       }
+      if (dirtyFields.difficulty) body.difficulty = values.difficulty
       if (dirtyFields.bulletPoints) {
         body.bulletPoints = splitBulletLines(values.bulletPoints)
       }
@@ -238,7 +247,7 @@ export function QuestionFormDialog({
 
   const importAndReport = async (payload: ImportQuestionsPayload) => {
     const { created, reused } = (await importMutation.mutateAsync(payload)).data
-    return `Đã tạo ${created} câu nháp mới, dùng lại ${reused} câu đã có (giữ nguyên trạng thái). Kích hoạt các câu nháp để dùng.`
+    return `Đã tạo ${created} câu nháp mới, dùng lại ${reused} câu đã có (giữ nguyên trạng thái và độ khó). Kích hoạt các câu nháp để dùng.`
   }
 
   const importContents = (contents: string[]) =>
@@ -386,6 +395,13 @@ export function QuestionFormDialog({
                     options={Object.values(PART2_CATEGORY_OPTIONS)}
                     required
                   />
+                  <FormSelect
+                    control={form.control}
+                    name='difficulty'
+                    label='Độ khó'
+                    options={CONTENT_DIFFICULTY_OPTIONS}
+                    required
+                  />
                   <FormTextarea
                     control={form.control}
                     name='bulletPoints'
@@ -420,7 +436,7 @@ export function QuestionFormDialog({
                 <ImportJsonPanel
                   onClose={() => handleOpenChange(false)}
                   sample={SAMPLES[PART_KIND.TWO]}
-                  placeholder='[{ "content": "Describe a place...", "category": "PLACE", "bulletPoints": ["where it is"] }]'
+                  placeholder='[{ "content": "Describe a place...", "category": "PLACE", "difficulty": "MEDIUM", "bulletPoints": ["where it is"] }]'
                   submitLabel='Nhập cue card'
                   maxBytes={IMPORT_FILE_MAX_BYTES}
                   schema={importCueCardsSchema}

@@ -3,10 +3,14 @@
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
+import { Badge } from '@/components/ui/badge'
 import { PERMISSION } from '@/constants/permission'
 import { formatDate } from '@/utils/date.util'
 import { ListTree, Pencil } from 'lucide-react'
-import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
+import {
+  CONTENT_DIFFICULTY_LABEL,
+  CONTENT_STATUS_LABEL,
+} from '../../question-bank.constants'
 import type { TopicType } from '../../question-bank.type'
 import { getLifecycleItems } from './lifecycle-actions'
 
@@ -63,6 +67,15 @@ export const getTopicColumns = (
     header: 'Slug',
     cell: (topic) => (
       <span className='text-muted-foreground text-xs'>{topic.slug}</span>
+    ),
+  },
+  {
+    id: 'difficulty',
+    header: 'Độ khó',
+    cell: (topic) => (
+      <Badge variant='outline'>
+        {CONTENT_DIFFICULTY_LABEL[topic.difficulty]}
+      </Badge>
     ),
   },
   {

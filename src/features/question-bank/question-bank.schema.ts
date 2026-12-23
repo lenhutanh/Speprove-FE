@@ -1,4 +1,5 @@
 import {
+  CONTENT_DIFFICULTY,
   OBJECT_ID_RULE,
   OBJECT_ID_RULE_MESSAGE,
   PART2_CATEGORY,
@@ -7,6 +8,10 @@ import {
 import { z } from 'zod'
 import { QUESTION_LIMITS, TOPIC_LIMITS } from './question-bank.constants'
 import { findDuplicateIndexes, splitBulletLines } from './question-bank.util'
+
+export const difficultySchema = z.enum(CONTENT_DIFFICULTY, {
+  message: 'Độ khó phải là EASY, MEDIUM hoặc HARD',
+})
 
 const idSchema = (message: string) =>
   z.string({ message }).regex(OBJECT_ID_RULE, OBJECT_ID_RULE_MESSAGE)
@@ -20,6 +25,7 @@ export const topicSchema = z.object({
       TOPIC_LIMITS.NAME_MAX,
       `Tên chủ đề tối đa ${TOPIC_LIMITS.NAME_MAX} ký tự`,
     ),
+  difficulty: difficultySchema,
 })
 
 export const questionContentSchema = z
@@ -57,6 +63,7 @@ export const questionSchema = z.discriminatedUnion('part', [
     part: z.literal(PART_KIND.TWO),
     content: questionContentSchema,
     category: z.enum(PART2_CATEGORY, { message: 'Vui lòng chọn nhóm' }),
+    difficulty: difficultySchema,
     bulletPoints: bulletLinesSchema,
   }),
   z.object({
@@ -69,6 +76,7 @@ export const questionSchema = z.discriminatedUnion('part', [
 export const updateQuestionSchema = z.object({
   content: questionContentSchema,
   category: z.enum(PART2_CATEGORY).optional(),
+  difficulty: difficultySchema.optional(),
   bulletPoints: bulletLinesSchema.optional(),
 })
 
@@ -131,6 +139,7 @@ export const importTopicsSchema = z
 const importCueCardSchema = z.object({
   content: questionContentSchema,
   category: z.enum(PART2_CATEGORY, { message: 'Nhóm cue card không hợp lệ' }),
+  difficulty: difficultySchema.optional(),
   bulletPoints: z
     .array(
       z
