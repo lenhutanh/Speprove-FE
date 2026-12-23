@@ -2,8 +2,9 @@
 
 ## 1. Static vs Dynamic Rendering Root Cause (F46)
 
-- **Root cause found:** `Header` ([header.tsx](../../src/components/app/header/header.tsx)) was a Server Component rendering `next-intl`'s `<Link>` inside sub-layouts (`(home)/layout.tsx`, `(auth)/layout.tsx`, `forecast/layout.tsx`, `account/layout.tsx`, `payment/layout.tsx`, `voice-rooms/layout.tsx`). Because Next.js App Router renders parent and child layouts in parallel, child layouts evaluated `<Link>` outside `LocaleLayout`'s `setRequestLocale(locale)` execution, causing `next-intl` to fall back to request headers and force 10+ routes to `ƒ (Dynamic)`.
-- **Resolution:** Marked `Header` as `'use client'` (all its interactive children `NavBar`, `PointsBadge`, `ThemeToggle`, `Actions`, `MobileMenu` were already Client Components). All static/landing routes (`/`, `/forecast`, `/mock-test`, `/voice-rooms`, `/login`, `/register`, `/forgot-password`, `/reset-password`, `/verify-otp`, `/payment`, `/account`, `/auth/callback`) now prerender as `● (SSG)`.
+- **Root cause found:** `Header` ([header.tsx](../../src/components/layout/header/header.tsx)) was a Server Component rendering `next-intl`'s `<Link>` inside sub-layouts (`(home)/layout.tsx`, `(auth)/layout.tsx`, `forecast/layout.tsx`, `account/layout.tsx`, `payment/layout.tsx`, `voice-rooms/layout.tsx`). Because Next.js App Router renders parent and child layouts in parallel, child layouts evaluated `<Link>` outside `LocaleLayout`'s `setRequestLocale(locale)` execution, causing `next-intl` to fall back to request headers and force 10+ routes to `ƒ (Dynamic)`.
+- **Resolution:** Marked `Header` as `'use client'` (all its interactive children were already Client Components). The routes of `(home)`, `(auth)` and `/auth/callback` prerender as `● (SSG)`.
+- **Dynamic on purpose:** the routes of `(app)` (`/forecast`, `/mock-test`, `/voice-rooms`, `/payment`, `/account`) read the session cookie in [`(app)/layout.tsx`](../../src/app/%5Blocale%5D/%28app%29/layout.tsx) to choose the learner frame or the guest frame in the first paint. Rendered statically, a signed-in learner would see the guest header first and the page would jump by the width of the sidebar. Their data is loaded in the browser either way.
 
 ## 2. Error & Not-Found Boundaries (AC4)
 

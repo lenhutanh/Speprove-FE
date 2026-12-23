@@ -74,6 +74,10 @@ Speprove uses a semantic color tokens system registered in `src/app/globals.css`
   - Primary text: `text-foreground`
   - Muted/Supporting text: `text-muted-foreground`
   - Hover state background: `hover:bg-accent` / `hover:text-accent-foreground`
+  - Brand: `bg-primary` for the one main button of a screen, `text-primary` for links (lighter in the dark theme)
+  - Tinted surfaces: `bg-mint` (current item, good news), `bg-sun` (credits, rewards), `bg-rose` (errors), each with its `-foreground`
+- **Band scores:** always `<BandScore>`: a bold coloured number, never a badge or a background. Green from 6.0, amber from 5.0, red below 5.0. Only the size changes.
+- **Credits:** always `<Credit>`: a number with a coin.
 - **Accent Color Roles:** State indicators and semantic badges may use approved accent colors.
   - **Success** (High scores $\ge$ 7.0, successful attempts, active states)
   - **Warning** (Costs/Points, balance checks, pending actions)
@@ -84,9 +88,17 @@ Speprove uses a semantic color tokens system registered in `src/app/globals.css`
   - Success $\rightarrow$ **Emerald**
   - Warning $\rightarrow$ **Amber**
   - Error $\rightarrow$ **Red**
-  - Learning $\rightarrow$ **Indigo**
+  - Learning $\rightarrow$ **Emerald**
   - Exam $\rightarrow$ **Blue**
   - _Note:_ These mappings represent preferred application conventions and should be preferred when introducing new UI elements. Existing screens may contain historical variations.
+
+---
+
+### 4.1. Learner Screens
+
+- Buttons and fields are at least 44 px high: `Button` sizes `touch`, `xl` and `icon-touch`. Admin screens keep the default sizes.
+- Two to four sections use `<TabsList variant='segmented'>` (equal widths, no dragging). More sections are a list.
+- A page that only says something (result, error, nothing yet) uses `<ResultMessage>`, centred.
 
 ---
 

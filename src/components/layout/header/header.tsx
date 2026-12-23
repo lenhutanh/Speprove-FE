@@ -2,50 +2,42 @@
 
 import { Container } from '@/components/layout'
 import { BrandLogo } from '@/components/shared/brand-logo'
-import { HEADER_HEIGHT } from '@/constants'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
+import { cn } from 'cn'
 import type { ReactNode } from 'react'
 import Actions from './actions'
-import MobileMenu from './mobile-menu'
+import NavMenu from './nav-menu'
 import NavBar from './navbar'
-import PointsBadge from './points-badge'
-import ThemeToggle from './theme-toggle'
+
+interface HeaderProps {
+  notifications?: ReactNode
+  /** Pages without a bottom bar need the page links on phones too */
+  withNavMenu?: boolean
+  className?: string
+}
 
 export default function Header({
   notifications,
-}: {
-  notifications?: ReactNode
-}) {
+  withNavMenu = false,
+  className,
+}: HeaderProps) {
   return (
     <header
-      className='bg-background/95 supports-backdrop-filter:bg-background/60 sticky top-0 z-50 border-b backdrop-blur'
-      style={{ height: `${HEADER_HEIGHT}px` }}
+      className={cn(
+        'bg-card sticky top-0 z-50 h-15 shrink-0 border-b md:h-18',
+        className,
+      )}
     >
       <Container className='h-full py-0' contentClassName='h-full'>
         <div className='flex h-full items-center justify-between gap-2'>
-          <div className='flex items-center gap-12'>
-            <Link href={route.home}>
-              <BrandLogo />
-            </Link>
-            {/* Desktop nav */}
-            <div className='hidden md:block'>
-              <NavBar />
-            </div>
-          </div>
-
-          <div className='flex items-center gap-1.5 sm:gap-3'>
-            <PointsBadge />
-            {notifications}
-            <ThemeToggle />
-            {/* Desktop actions */}
-            <div className='hidden md:flex'>
-              <Actions />
-            </div>
-            {/* Mobile hamburger */}
-            <div className='md:hidden'>
-              <MobileMenu />
-            </div>
+          <Link href={route.home}>
+            <BrandLogo />
+          </Link>
+          <NavBar className='hidden md:flex' />
+          <div className='flex items-center gap-1.5'>
+            <Actions notifications={notifications} />
+            {withNavMenu && <NavMenu className='md:hidden' />}
           </div>
         </div>
       </Container>

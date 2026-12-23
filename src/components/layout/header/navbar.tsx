@@ -1,48 +1,33 @@
 'use client'
+
+import { isActivePath, PRACTICE_NAV } from '@/components/layout/learner-nav'
 import { Link, usePathname } from '@/i18n/navigation'
-import route from '@/routes'
 import { cn } from 'cn'
-import { motion } from 'framer-motion'
-import { useTranslations } from 'next-intl'
 
-export default function NavBar() {
-  const t = useTranslations('header.nav')
-  const pathName = usePathname()
-
-  const navItems = [
-    { name: t('home'), href: route.home },
-    { name: t('forecast'), href: route.forecast },
-    { name: t('mock_test'), href: route.mockTest },
-    { name: t('voice_rooms'), href: route.voiceRooms },
-  ]
+export default function NavBar({ className }: { className?: string }) {
+  const pathname = usePathname()
 
   return (
-    <div className='flex items-center gap-x-8'>
-      {navItems.map((item) => {
-        const isActive =
-          pathName === item.href ||
-          (item.href !== route.home && pathName.startsWith(item.href))
+    <nav
+      aria-label='Điều hướng chính'
+      className={cn('flex items-center gap-x-7', className)}
+    >
+      {PRACTICE_NAV.map(({ href, label }) => {
+        const active = isActivePath(pathname, href)
         return (
           <Link
-            key={item.name}
-            href={item.href}
+            key={href}
+            href={href}
+            aria-current={active ? 'page' : undefined}
             className={cn(
-              'text-muted-foreground hover:text-foreground relative pb-1.5 text-base font-medium transition-colors',
-              isActive && 'text-foreground',
+              'hover:text-foreground flex min-h-11 items-center text-[15px] font-medium transition-colors',
+              active ? 'text-primary font-semibold' : 'text-muted-foreground',
             )}
           >
-            {item.name}
-
-            {isActive && (
-              <motion.div
-                layoutId='activeUnderline'
-                className='bg-primary absolute right-0 bottom-0 left-0 h-0.5'
-                transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-              />
-            )}
+            {label}
           </Link>
         )
       })}
-    </div>
+    </nav>
   )
 }

@@ -2,7 +2,7 @@ import {
   forecastQuestionApiRequest,
   forecastTopicApiRequest,
 } from '@/api-requests'
-import TopicListSection from '@/app/[locale]/forecast/_components/topic-list'
+import TopicListSection from '@/app/[locale]/(app)/forecast/_components/topic-list'
 import { PART_GROUP } from '@/constants'
 import type { ForecastQuestionType, ForecastTopicType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

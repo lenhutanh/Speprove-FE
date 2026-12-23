@@ -14,10 +14,10 @@ export const BAND_SCORE_BADGE_VARIANTS: Record<BandScoreVariant, string> = {
 }
 
 export const BAND_SCORE_TEXT_VARIANTS: Record<BandScoreVariant, string> = {
-  success: 'text-emerald-600 dark:text-emerald-400',
-  caution: 'text-amber-600 dark:text-amber-400',
-  warning: 'text-orange-600 dark:text-orange-400',
-  destructive: 'text-red-600 dark:text-red-400',
+  success: 'text-band-high',
+  caution: 'text-band-high',
+  warning: 'text-band-mid',
+  destructive: 'text-band-low',
   default: 'text-muted-foreground',
 }
 

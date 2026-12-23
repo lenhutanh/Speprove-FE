@@ -4,7 +4,6 @@ import { Container } from '@/components/layout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
-import { HEADER_HEIGHT } from '@/constants'
 import { PackageCard } from '@/features/billing/components/package-card'
 import { PaymentMethodSelector } from '@/features/billing/components/payment-method'
 import { QRModal } from '@/features/billing/components/qr-modal'
@@ -95,11 +94,7 @@ export function PaymentView() {
   }
 
   return (
-    <Container
-      size='medium'
-      className='bg-background py-6'
-      style={{ minHeight: `calc(100vh - ${HEADER_HEIGHT}px)` }}
-    >
+    <Container size='medium' className='py-6'>
       <div className='mb-8'>
         <h1 className='text-foreground text-2xl font-bold'>{t('title')}</h1>
         <p className='text-muted-foreground mt-1 text-sm'>{t('subtitle')}</p>
