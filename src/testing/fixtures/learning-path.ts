@@ -44,6 +44,7 @@ export function buildTask(overrides: Partial<PathTask> = {}): PathTask {
     part: 2,
     points: 20,
     done: false,
+    scoring: false,
     wordCount: 0,
     question: CUE_CARD_QUESTION,
     mockType: null,

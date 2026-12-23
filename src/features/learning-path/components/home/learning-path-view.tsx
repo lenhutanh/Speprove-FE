@@ -1,0 +1,291 @@
+'use client'
+
+import { Container } from '@/components/layout'
+import { ErrorState } from '@/components/shared/error-state'
+import { ResultMessage } from '@/components/shared/result-message'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import GoalDialog from '@/features/learning-path/components/goal-dialog'
+import {
+  CRITERION_NAMES,
+  LEVEL_SOURCE,
+  MILESTONE_STATE,
+  STOP_STATE,
+  TEST_STATE,
+} from '@/features/learning-path/learning-path.constants'
+import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
+import type {
+  LearningPath,
+  PathStep,
+} from '@/features/learning-path/learning-path.type'
+import {
+  dayInSentence,
+  givenName,
+} from '@/features/learning-path/learning-path.util'
+import { useOpenLevelTest } from '@/features/learning-path/use-open-level-test'
+import { useRequiredUser } from '@/hooks'
+import { Link } from '@/i18n/navigation'
+import route from '@/routes'
+import { toIsoDate } from '@/utils'
+import { cn } from 'cn'
+import { Route, SlidersHorizontal } from 'lucide-react'
+import { useState } from 'react'
+import GoalCard from './goal-card'
+import JourneyRoad from './journey-road'
+import PathNews from './path-news'
+import PathNotices from './path-notices'
+import SessionCard from './session-card'
+import StarterView from './starter-view'
+import StepRoad from './step-road'
+import WeekCard from './week-card'
+
+const VIEW = { STEP: 'step', JOURNEY: 'journey' } as const
+type View = (typeof VIEW)[keyof typeof VIEW]
+
+function stepLead({ sessionsDone, sessionsPlanned }: PathStep): string {
+  return `Còn ${sessionsPlanned - sessionsDone} buổi nữa là tới hộp quà cuối chặng.`
+}
+
+function PathSkeleton() {
+  return (
+    <div className='space-y-6 p-4 lg:p-0' aria-busy>
+      <Skeleton className='h-105 rounded-2xl' />
+      <div className='grid gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]'>
+        <Skeleton className='h-80 rounded-xl' />
+        <Skeleton className='h-52 rounded-xl' />
+      </div>
+    </div>
+  )
+}
+
+interface ActivePathProps {
+  path: LearningPath
+  name: string
+  onAdjust: (band?: number) => void
+}
+
+function ActivePath({ path, name, onAdjust }: ActivePathProps) {
+  const { step, session, week, journey, goal, level, test } = path
+  const nextStop = step?.stops.find((stop) => stop.state === STOP_STATE.NEXT)
+  const [view, setView] = useState<View>(VIEW.STEP)
+  const [picked, setPicked] = useState<number | null>(null)
+  const { openLevelTest } = useOpenLevelTest()
+
+  const selected =
+    step?.stops.find((stop) => stop.number === picked) ?? nextStop
+  const isOther = selected !== nextStop
+  const focus = week?.focus?.criterion
+  const isToday = session ? session.date <= toIsoDate(new Date()) : false
+  const milestones = journey?.milestones ?? []
+  const nextMilestone = milestones.find(
+    ({ state }) => state === MILESTONE_STATE.CURRENT,
+  )
+  const canCheckBand =
+    level?.source === LEVEL_SOURCE.ENTERED &&
+    test?.kind === 'placement' &&
+    test.state === TEST_STATE.AVAILABLE
+
+  const backButton = (
+    <Button variant='outline' size='xl' onClick={() => setPicked(null)}>
+      Về buổi tiếp theo
+    </Button>
+  )
+
+  return (
+    <div className='flex flex-1 flex-col lg:gap-6'>
+      <section
+        aria-label='Con đường luyện tập'
+        className='bg-mint overflow-hidden lg:rounded-2xl'
+      >
+        <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-3 px-4 pt-4 pb-2 lg:px-7 lg:pt-6.5'>
+          <div className='space-y-1.5 lg:flex-1'>
+            <h1 className='text-xl font-bold tracking-tight text-balance lg:text-3xl'>
+              Chào {name},{' '}
+              {session && isToday && (
+                <span className='hidden lg:inline'>
+                  hôm nay mình đi tiếp buổi {session.order} nhé
+                </span>
+              )}
+              <span className={cn(session && isToday && 'lg:hidden')}>
+                mình đi tiếp nhé
+              </span>
+            </h1>
+            <p className='text-leaf hidden lg:block'>
+              {view === VIEW.STEP
+                ? step && stepLead(step)
+                : 'Mỗi mốc là nửa band, số tuần là ước tính. Tới mốc nào, bạn làm một bài kiểm tra miễn phí ở đó.'}
+            </p>
+          </div>
+          <div className='flex w-full items-center gap-2 lg:w-auto'>
+            <Tabs
+              value={view}
+              onValueChange={(value) => setView(value as View)}
+              className='flex-1'
+            >
+              <TabsList
+                variant='segmented'
+                aria-label='Chọn đoạn đường muốn xem'
+              >
+                <TabsTrigger value={VIEW.STEP} className='px-4'>
+                  Chặng này
+                </TabsTrigger>
+                <TabsTrigger value={VIEW.JOURNEY} className='px-4'>
+                  Cả hành trình
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <Button
+              variant='outline'
+              size='icon-touch'
+              aria-label='Điều chỉnh lộ trình'
+              className='lg:hidden'
+              onClick={() => onAdjust()}
+            >
+              <SlidersHorizontal />
+            </Button>
+          </div>
+        </div>
+        {view === VIEW.STEP && step && selected && (
+          <StepRoad
+            step={step}
+            nextBand={nextMilestone?.band}
+            selected={selected.number}
+            onSelect={setPicked}
+          />
+        )}
+        {view === VIEW.JOURNEY && goal && milestones.length > 0 && (
+          <JourneyRoad milestones={milestones} targetBand={goal.targetBand} />
+        )}
+      </section>
+
+      {/* On phones the next session is a bar that stays over the road */}
+      <div className='contents lg:flex lg:flex-col lg:gap-6'>
+        <div className='mx-4 mt-4 grid gap-4 empty:hidden lg:m-0 lg:gap-6'>
+          <PathNotices path={path} onAdjust={onAdjust} />
+        </div>
+        <div className='contents items-start gap-6 lg:grid lg:grid-cols-[minmax(0,1fr)_21rem]'>
+          <div className='sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] order-last m-3 lg:static lg:order-none lg:m-0'>
+            {isOther && selected?.session ? (
+              <SessionCard
+                key={selected.number}
+                title={`Buổi ${selected.number}, ${dayInSentence(selected.session.date)}`}
+                session={selected.session}
+                focus={undefined}
+                action={backButton}
+              />
+            ) : !isOther && session ? (
+              <SessionCard
+                title={
+                  isToday
+                    ? 'Buổi hôm nay'
+                    : `Buổi ${session.order}, ${dayInSentence(session.date)}`
+                }
+                reason={
+                  focus
+                    ? `Tuần này tập trung vào ${CRITERION_NAMES[focus]}, vì đó là tiêu chí đang thấp nhất của bạn.`
+                    : 'Tuần này luyện đều cả ba phần, để biết bạn nên tập trung vào đâu.'
+                }
+                session={session}
+                focus={focus}
+              />
+            ) : (
+              selected && (
+                <section className='bg-card grid gap-3.5 rounded-xl border px-6 py-5.5'>
+                  <h2 className='text-xl font-bold'>
+                    Buổi {selected.number}
+                    {selected.date && `, ${dayInSentence(selected.date)}`}
+                  </h2>
+                  <p className='text-[15px]'>
+                    {selected.state === STOP_STATE.DONE
+                      ? 'Bạn đã học xong buổi này.'
+                      : 'Bài của buổi này được chọn theo điểm của các buổi trước, nên sẽ hiện ra khi tới lượt.'}
+                  </p>
+                  {isOther && backButton}
+                </section>
+              )
+            )}
+          </div>
+          <div className='mx-4 mt-4 grid gap-4 lg:m-0 lg:gap-6'>
+            {week && <WeekCard week={week} order={nextStop?.number} />}
+            {goal && (
+              <GoalCard
+                goal={goal}
+                level={level}
+                onAdjust={() => onAdjust()}
+                onCheckBand={canCheckBand ? openLevelTest : undefined}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default function LearningPathView() {
+  const user = useRequiredUser()
+  const { data, isError, refetch } = useLearningPathQuery({
+    enabled: Boolean(user),
+  })
+  const [isAdjusting, setIsAdjusting] = useState(false)
+  const [offeredBand, setOfferedBand] = useState<number | null>(null)
+  const path = data?.data
+
+  const adjust = (band?: number) => {
+    setOfferedBand(band ?? null)
+    setIsAdjusting(true)
+  }
+
+  return (
+    <Container
+      className='flex flex-1 flex-col py-0 lg:py-7'
+      contentClassName='flex flex-1 flex-col px-0 sm:px-0'
+    >
+      {isError && !path ? (
+        <ErrorState
+          title='Chưa tải được lộ trình của bạn'
+          onRetry={() => void refetch()}
+        />
+      ) : !path || !user ? (
+        <PathSkeleton />
+      ) : !path.goal ? (
+        <ResultMessage
+          icon={<Route />}
+          tone='success'
+          title='Bạn chưa có lộ trình'
+          description='Trả lời 5 câu hỏi ngắn, mình sẽ xếp lộ trình theo mục tiêu của bạn.'
+          actions={
+            <Button asChild size='xl'>
+              <Link href={route.onboarding}>Làm khảo sát</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <PathNews news={path.news} />
+          {path.starter ? (
+            <StarterView
+              path={path}
+              starter={path.starter}
+              onEnterBand={() => adjust()}
+            />
+          ) : (
+            <ActivePath
+              path={path}
+              name={givenName(user.fullName)}
+              onAdjust={adjust}
+            />
+          )}
+          <GoalDialog
+            isOpen={isAdjusting}
+            onClose={() => setIsAdjusting(false)}
+            goal={path.goal}
+            band={offeredBand ?? path.level?.overall ?? null}
+            levelBand={path.level?.overall ?? null}
+          />
+        </>
+      )}
+    </Container>
+  )
+}

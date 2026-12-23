@@ -28,6 +28,8 @@ export type PathTask = {
   part: PathPart
   points: number
   done: boolean
+  /** An answer was sent and waits for its score */
+  scoring: boolean
   wordCount: number
   question: {
     id: string
