@@ -5,16 +5,15 @@ import { Credit } from '@/components/shared/credit'
 import { ErrorState } from '@/components/shared/error-state'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PART_GROUP, PART_KIND } from '@/constants'
+import { PART_KIND } from '@/constants'
 import { PRICING_TYPE } from '@/features/billing/pricing.constants'
 import { usePricingQuery } from '@/features/billing/pricing.query'
 import { findPoints } from '@/features/billing/pricing.util'
-import { FORECAST_LIMITS } from '@/features/forecast/forecast.constants'
 import { practiceHref } from '@/features/forecast/forecast.util'
 import type { SetUnit } from '@/features/forecast/use-set-units'
+import { useUnitQuestions } from '@/features/forecast/use-unit-questions'
 import type { PracticeSummary } from '@/features/practice/attempt.type'
 import { Link } from '@/i18n/navigation'
-import { useForecastQuestionListQuery } from '@/queries'
 import type { ForecastQuestionType } from '@/types'
 import { cn } from 'cn'
 import { ChevronLeft } from 'lucide-react'
@@ -40,17 +39,9 @@ export function UnitDetail({
   onBack,
   className,
 }: UnitDetailProps) {
-  const { data, isError, refetch } = useForecastQuestionListQuery({
-    enabled: true,
-    params: {
-      forecastId,
-      page: 1,
-      limit: FORECAST_LIMITS.QUESTIONS_PER_TOPIC_MAX,
-      sortOrder: 'asc',
-      ...(cueCard
-        ? { part: PART_GROUP.PART3, parentId: unitId }
-        : { part: PART_GROUP.PART1, forecastTopicId: id }),
-    },
+  const { data, isError, refetch } = useUnitQuestions({
+    forecastId,
+    ...(cueCard ? { cueCardId: unitId } : { topicLinkId: id }),
   })
   const { data: pricing } = usePricingQuery()
   const costOf = (part: number) =>

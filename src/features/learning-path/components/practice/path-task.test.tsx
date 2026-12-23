@@ -40,7 +40,7 @@ function open(taskId: string, path: LearningPath) {
   )
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <PathTaskBar />
+      <PathTaskBar action='5 credit' />
       <FinishWordsButton />
     </QueryClientProvider>,
   )
@@ -61,6 +61,7 @@ describe('a task of the learning path on the practice page', () => {
     expect(steps).toHaveLength(4)
     expect(steps[0]).toHaveAttribute('aria-current', 'step')
     expect(screen.queryByRole('link', { name: 'Việc tiếp theo' })).toBeNull()
+    expect(screen.getByText('5 credit')).toBeInTheDocument()
   })
 
   it('leads to the next task as soon as the answer is sent', async () => {
@@ -112,12 +113,5 @@ describe('a task of the learning path on the practice page', () => {
       expect(screen.getByRole('button', { name: 'Đã ôn xong' })).toBeDisabled(),
     )
     expect(completed).toHaveBeenCalledWith('task-2')
-  })
-
-  it('has no word button on a question to answer', async () => {
-    open('task-1', withTasks({}))
-
-    await screen.findAllByRole('listitem')
-    expect(screen.queryByRole('button')).toBeNull()
   })
 })

@@ -297,12 +297,6 @@
       "estimated": "Điểm ước tính"
     }
   },
-  "balance": {
-    "insufficient_title": "Không đủ số dư",
-    "insufficient_desc": "Số dư của bạn không đủ số dư để thực hiện chấm điểm. Vui lòng nạp thêm để tiếp tục.",
-    "recharge_now": "Nạp điểm ngay",
-    "later": "Để sau"
-  },
   "payment": {
     "title": "Nạp điểm",
     "subtitle": "Chọn gói phù hợp để bắt đầu luyện tập",
@@ -377,18 +371,7 @@
     "back_home": "Quay lại trang chủ"
   },
   "practice": {
-    "tabs": {
-      "question": "Câu hỏi",
-      "history": "Lịch sử luyện tập",
-      "ai": "Trợ lý AI",
-      "leaderboard": "Bảng vàng",
-      "vocabulary": "Từ vựng"
-    },
-    "question": {
-      "related_part_2_topic": "Câu hỏi Part 2"
-    },
     "vocabulary": {
-      "empty": "Chưa có gợi ý từ vựng cho cấp độ này.",
       "levels": {
         "BASIC": "Cơ bản",
         "INTERMEDIATE": "Trung cấp",
@@ -407,82 +390,15 @@
       }
     },
     "history": {
-      "login_prefix": "Vui lòng",
-      "login_link": "đăng nhập",
-      "login_suffix": "để xem",
-      "login_history": "lịch sử luyện tập của bạn.",
-      "empty": "Chưa có lịch sử luyện tập.",
-      "empty_hint": "Hãy ghi âm câu đầu tiên!",
-      "public": "Công khai",
-      "private": "Riêng tư",
-      "status_preparing": "Đang chuẩn bị",
       "status_processing": "Đang chấm",
-      "status_completed": "Hoàn thành",
       "status_failed": "Chấm lỗi",
-      "status_refunded": "Đã hoàn điểm",
-      "retry": "Thử lại",
       "loading_analysis": "Đang tải phân tích...",
-      "empty_detail": "Chưa có dữ liệu phân tích chi tiết.",
-      "make_private_title": "Chuyển sang riêng tư?",
-      "make_public_title": "Chuyển sang công khai?",
-      "make_private_desc": "Bài làm này sẽ không còn hiển thị với người dùng khác.",
-      "make_public_desc": "Bài làm này sẽ hiển thị với người dùng khác.",
-      "cancel": "Hủy",
-      "confirm": "Xác nhận",
-      "estimated": "Ước tính"
-    },
-    "ai": {
-      "improve": "Cải thiện câu trả lời",
-      "vocabulary": "Gợi ý từ vựng nâng cao",
-      "ideas": "Ý tưởng mở rộng câu trả lời",
-      "analyzing": "Đang phân tích..."
-    },
-    "leaderboard": {
-      "band_label": "Band {band}",
-      "empty": "Chưa có bài nào được chia sẻ.",
-      "empty_hint": "Hãy là người đầu tiên!"
-    },
-    "bottom_bar": {
-      "preparing": "Đang chuẩn bị...",
-      "processing": "Đang xử lý...",
-      "completed": "Hoàn thành!",
-      "failed": "Có lỗi xảy ra, vui lòng thử lại.",
-      "login_prefix": "Vui lòng",
-      "login_link": "đăng nhập",
-      "login_suffix": "để luyện tập",
-      "too_short": "Bài nói quá ngắn, vui lòng thử lại.",
-      "upload_failed": "Tải file lên thất bại, vui lòng thử lại.",
-      "submit_failed": "Gửi bài thất bại, vui lòng thử lại.",
-      "no_speech_detected": "Không phát hiện giọng nói trong bản ghi. Vui lòng kiểm tra micro và ghi âm lại.",
-      "unreadable_audio": "Không thể đọc được file ghi âm. Vui lòng ghi âm lại.",
-      "scoring_failed": "Chấm điểm thất bại. Vui lòng thử lại.",
-      "previous_question": "Câu trước",
-      "next_question": "Câu sau",
-      "min_speaking_time": "Nói ít nhất 10 giây"
-    },
-    "attempt": {
-      "criteria": {
-        "fluency": "Trôi chảy",
-        "pronunciation": "Phát âm",
-        "lexical": "Từ vựng",
-        "grammar": "Ngữ pháp"
-      },
-      "transcript": "Bài nói",
-      "strengths": "Điểm tốt",
-      "limitations": "Điểm cần cải thiện",
-      "feedback": "Nhận xét",
-      "minor_error": "Lỗi nhẹ",
-      "major_error": "Lỗi",
-      "popover": {
-        "expected": "Mẫu",
-        "spoken": "Bạn nói",
-        "pause": "Ngắt nghỉ"
-      }
+      "empty_detail": "Chưa có dữ liệu phân tích chi tiết."
     },
     "stage": {
-      "ASR": "Chuyển giọng nói thành văn bản",
-      "PRONUNCIATION": "Đánh giá phát âm",
-      "JUDGE": "Chấm điểm bốn tiêu chí"
+      "ASR": "Chuyển giọng nói thành chữ",
+      "PRONUNCIATION": "Nghe phát âm",
+      "JUDGE": "Chấm bốn tiêu chí"
     },
     "failure": {
       "provider_timeout": "Hệ thống chấm điểm phản hồi quá chậm.",
@@ -495,7 +411,7 @@
       "job_lost": "Việc chấm điểm bị gián đoạn.",
       "internal": "Đã có lỗi hệ thống khi chấm điểm.",
       "generic": "Chấm điểm không thành công.",
-      "refunded": "Điểm của bạn đã được hoàn lại.",
+      "refunded": "Credit của bạn đã về lại tài khoản.",
       "part_label": "Part {part}",
       "question_label": "Câu {order}"
     }

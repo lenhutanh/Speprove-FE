@@ -1,6 +1,6 @@
 import { StageSteps } from '@/features/practice/components/practice/stage-steps'
 import messages from '@/messages/vi.json'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 
@@ -17,7 +17,7 @@ describe('StageSteps', () => {
     expect(screen.getByText(messages.practice.stage.JUDGE)).toBeTruthy()
   })
 
-  it('highlights the active PRONUNCIATION stage while running', () => {
+  it('ticks the steps that are over and points at the one that runs', () => {
     render(
       <NextIntlClientProvider locale='vi' messages={messages}>
         <StageSteps
@@ -30,7 +30,9 @@ describe('StageSteps', () => {
       </NextIntlClientProvider>,
     )
 
-    const pronLabel = screen.getByText(messages.practice.stage.PRONUNCIATION)
-    expect(pronLabel.closest('li')?.className).toContain('font-medium')
+    const steps = screen.getAllByRole('listitem')
+    expect(within(steps[0]).getByLabelText('Xong')).toBeInTheDocument()
+    expect(steps[1]).toHaveAttribute('aria-current', 'step')
+    expect(steps[2]).not.toHaveAttribute('aria-current')
   })
 })

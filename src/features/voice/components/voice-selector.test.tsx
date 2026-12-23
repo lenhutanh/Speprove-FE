@@ -35,7 +35,7 @@ function selector(value: string) {
 }
 
 const pressPlay = () =>
-  userEvent.click(screen.getByRole('button', { name: 'Play' }))
+  userEvent.click(screen.getByRole('button', { name: /Nghe thử giọng/ }))
 
 describe('VoiceSelector', () => {
   beforeEach(() => {

@@ -1,0 +1,146 @@
+'use client'
+
+import { logger } from '@/lib/logger'
+import { useCallback, useEffect, useRef, useState } from 'react'
+
+let playingAudio: HTMLAudioElement | null = null
+
+/** Only one sound plays at a time; the recorder also needs silence. */
+export const pausePlayingAudio = () => playingAudio?.pause()
+
+export interface UseAudioOptions {
+  url?: string
+  /** Gets the address on the first press, for sounds that are made on demand */
+  resolveUrl?: () => Promise<string | undefined>
+  /** Plays only a part of the file, in seconds */
+  startTime?: number
+  endTime?: number
+  /** Every press starts from the beginning again */
+  restarts?: boolean
+  /** Plays by itself after this many milliseconds */
+  autoPlayAfter?: number
+}
+
+export function useAudio({
+  url,
+  resolveUrl,
+  startTime = 0,
+  endTime,
+  restarts = false,
+  autoPlayAfter,
+}: UseAudioOptions) {
+  const [isPlaying, setIsPlaying] = useState(false)
+  const [isFetching, setIsFetching] = useState(false)
+  const [time, setTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const isMountedRef = useRef(false)
+
+  const open = useCallback((source: string) => {
+    const audio = new Audio(source)
+    audio.onplay = () => {
+      if (playingAudio !== audio) playingAudio?.pause()
+      playingAudio = audio
+      setIsPlaying(true)
+    }
+    audio.onpause = () => setIsPlaying(false)
+    audio.onended = () => {
+      setIsPlaying(false)
+      setTime(0)
+    }
+    audio.onloadedmetadata = () => setDuration(audio.duration)
+    audioRef.current = audio
+    return audio
+  }, [])
+
+  const close = useCallback(() => {
+    clearTimeout(timerRef.current)
+    audioRef.current?.pause()
+    audioRef.current = null
+  }, [])
+
+  useEffect(() => {
+    isMountedRef.current = true
+    return () => {
+      isMountedRef.current = false
+      close()
+    }
+  }, [close])
+
+  useEffect(() => {
+    if (!url) return
+
+    const audio = open(url)
+    if (autoPlayAfter !== undefined) {
+      timerRef.current = setTimeout(() => {
+        audio.play().catch((error) => logger.warn('Autoplay blocked:', error))
+      }, autoPlayAfter)
+    }
+    return () => {
+      close()
+      setTime(0)
+      setDuration(0)
+    }
+  }, [url, autoPlayAfter, open, close])
+
+  useEffect(() => {
+    if (!isPlaying) return
+
+    let frame = requestAnimationFrame(function follow() {
+      const audio = audioRef.current
+      if (audio) {
+        setTime(audio.currentTime)
+        if (endTime !== undefined && audio.currentTime >= endTime) audio.pause()
+      }
+      frame = requestAnimationFrame(follow)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [isPlaying, endTime])
+
+  const fetchAudio = async () => {
+    if (!resolveUrl) return null
+
+    setIsFetching(true)
+    try {
+      const source = await resolveUrl()
+      return source && isMountedRef.current ? open(source) : null
+    } catch (error) {
+      logger.warn('Failed to resolve audio URL:', error)
+      return null
+    } finally {
+      setIsFetching(false)
+    }
+  }
+
+  const toggle = async () => {
+    clearTimeout(timerRef.current)
+    if (isPlaying) {
+      audioRef.current?.pause()
+      return
+    }
+
+    const audio = audioRef.current ?? (await fetchAudio())
+    if (!audio) return
+    if (restarts || endTime !== undefined) audio.currentTime = startTime
+    audio.play().catch((error) => logger.warn('Playback failed:', error))
+  }
+
+  const seek = (seconds: number) => {
+    if (!audioRef.current) return
+    audioRef.current.currentTime = seconds
+    setTime(seconds)
+  }
+
+  return {
+    isPlaying,
+    isFetching,
+    canPlay: Boolean(url || resolveUrl),
+    time,
+    duration: Number.isFinite(duration) ? duration : 0,
+    toggle,
+    seek,
+  }
+}
+
+export type AudioControls = ReturnType<typeof useAudio>

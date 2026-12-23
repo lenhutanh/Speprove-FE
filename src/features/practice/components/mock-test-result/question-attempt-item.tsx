@@ -1,12 +1,11 @@
 'use client'
 
-import { AudioPlayer } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
 import { ATTEMPT_STATUS } from '@/features/practice/attempt.constants'
 import { useAttemptQuery } from '@/features/practice/attempt.query'
 import { AttemptListItem } from '@/features/practice/attempt.type'
-import { AttemptDetailTabs } from '@/features/practice/components/attempt-detail/attempt-detail-tabs'
+import { AnswerReview } from '@/features/practice/components/attempt-detail/answer-review'
 import { getBandScoreMeta } from '@/lib'
 import { cn } from 'cn'
 import { AlertCircle, ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
@@ -109,12 +108,6 @@ export function QuestionAttemptItem({
 
       {isOpen && (
         <div className='border-border/60 bg-muted/5/40 border-t pb-2'>
-          {attempt.audioUrl && (
-            <div className='bg-muted/15/30 px-4 py-3 sm:px-5'>
-              <AudioPlayer url={attempt.audioUrl} variant='full' />
-            </div>
-          )}
-
           {isCompleted && (
             <>
               {isDetailLoading && (
@@ -125,7 +118,9 @@ export function QuestionAttemptItem({
               )}
 
               {!isDetailLoading && detail && (
-                <AttemptDetailTabs detail={detail} />
+                <div className='p-4 sm:p-5'>
+                  <AnswerReview detail={detail} />
+                </div>
               )}
 
               {!isDetailLoading && !detail && (

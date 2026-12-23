@@ -1,5 +1,5 @@
-import { AudioPlayer } from '@/components/shared/audio-player'
-import { render, screen, waitFor } from '@testing-library/react'
+import { AudioPlayer, SoundButton } from '@/components/shared/audio-player'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -8,6 +8,8 @@ const audios: FakeAudio[] = []
 class FakeAudio {
   onplay?: () => void
   onpause?: () => void
+  onloadedmetadata?: () => void
+  duration = NaN
   playing = false
   currentTime = 0
 
@@ -46,7 +48,7 @@ describe('AudioPlayer', () => {
     await pressPlay()
 
     await waitFor(() =>
-      expect(screen.getByRole('button')).toHaveAccessibleName('Pause'),
+      expect(screen.getByRole('button')).toHaveAccessibleName('Tạm dừng'),
     )
     expect(audios[0].playing).toBe(true)
     expect(resolveUrl).toHaveBeenCalledTimes(1)
@@ -66,7 +68,7 @@ describe('AudioPlayer', () => {
 
     await waitFor(() => expect(audios[1]?.playing).toBe(true))
     expect(audios[0].playing).toBe(false)
-    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName('Play')
+    expect(screen.getAllByRole('button')[0]).toHaveAccessibleName('Nghe')
   })
 
   it('stops audio fetched on press when the player is removed', async () => {
@@ -97,24 +99,47 @@ describe('AudioPlayer', () => {
     expect(audios).toHaveLength(0)
   })
 
-  it.each([
-    ['a small button plays from the start again', 'minimal', 0],
-    ['the player with a seek bar resumes', 'full', 4],
-  ] as const)('%s', async (_, variant, expected) => {
-    render(
-      <AudioPlayer
-        variant={variant}
-        resolveUrl={async () => 'https://cdn.test/a.mp3'}
-      />,
-    )
+  const playPauseAt4AndPlay = async () => {
     await pressPlay()
     await waitFor(() => expect(audios[0]?.playing).toBe(true))
     audios[0].currentTime = 4
     await pressPlay()
-
     await pressPlay()
-
     expect(audios[0].playing).toBe(true)
-    expect(audios[0].currentTime).toBe(expected)
+  }
+
+  it('resumes a recording where it was paused', async () => {
+    render(<AudioPlayer resolveUrl={async () => 'https://cdn.test/a.mp3'} />)
+
+    await playPauseAt4AndPlay()
+
+    expect(audios[0].currentTime).toBe(4)
+  })
+
+  it('plays a short sound from its start again', async () => {
+    render(
+      <SoundButton
+        label='Nghe câu hỏi'
+        resolveUrl={async () => 'https://cdn.test/a.mp3'}
+      />,
+    )
+
+    await playPauseAt4AndPlay()
+
+    expect(audios[0].currentTime).toBe(0)
+  })
+
+  it('moves in the recording and tells the time', async () => {
+    render(<AudioPlayer url='https://cdn.test/a.mp3' />)
+    audios[0].duration = 42
+    act(() => audios[0].onloadedmetadata?.())
+
+    fireEvent.change(
+      screen.getByRole('slider', { name: 'Vị trí trong bản thu' }),
+      { target: { value: '7' } },
+    )
+
+    expect(audios[0].currentTime).toBe(7)
+    expect(screen.getByText('0:07 / 0:42')).toBeInTheDocument()
   })
 })

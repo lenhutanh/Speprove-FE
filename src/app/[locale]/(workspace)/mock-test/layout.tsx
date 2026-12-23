@@ -1,9 +1,10 @@
 import AppHeader from '@/app/[locale]/_components/app-header'
+import type { ReactNode } from 'react'
 
-export default function WorkspaceLayout({
+export default function WithHeaderLayout({
   children,
 }: {
-  children: React.ReactNode
+  children: ReactNode
 }) {
   return (
     <>

@@ -40,3 +40,6 @@ export const STAGE_STATUS = {
 export type StageStatus = (typeof STAGE_STATUS)[keyof typeof STAGE_STATUS]
 
 export const IDEMPOTENCY_KEY_HEADER = 'Idempotency-Key'
+
+export const LEADERBOARD_BANDS = [6, 7, 8] as const
+export const LEADERBOARD_FROM = LEADERBOARD_BANDS[0]

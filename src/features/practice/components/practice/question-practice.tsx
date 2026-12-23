@@ -1,42 +1,57 @@
 'use client'
 
-import { Container } from '@/components/layout'
-import { Breadcrumb } from '@/components/layout/breadcrumb'
-import { ScrollableTabsList } from '@/components/shared/scrollable-tabs-list'
+import { Credit } from '@/components/shared/credit'
+import { ErrorState } from '@/components/shared/error-state'
+import { IconTabsList } from '@/components/shared/icon-tabs-list'
+import { WorkspaceBar } from '@/components/shared/workspace-bar'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsTrigger } from '@/components/ui/tabs'
-import { HEADER_HEIGHT, PART2_CATEGORY_OPTIONS, PART_GROUP } from '@/constants'
+import { Tabs, TabsContent } from '@/components/ui/tabs'
+import { PART_GROUP } from '@/constants'
+import { InsufficientBalanceDialog } from '@/features/billing/components/insufficient-balance-dialog'
+import { PRICING_TYPE } from '@/features/billing/pricing.constants'
+import { usePricingQuery } from '@/features/billing/pricing.query'
+import { findPoints } from '@/features/billing/pricing.util'
+import { forecastHref } from '@/features/forecast/forecast.util'
+import FinishWordsButton from '@/features/learning-path/components/practice/finish-words-button'
 import PathTaskBar from '@/features/learning-path/components/practice/path-task-bar'
-import { FROM_PATH } from '@/features/learning-path/learning-path.constants'
+import { TASK_TYPE } from '@/features/learning-path/learning-path.constants'
 import { learningPathKeys } from '@/features/learning-path/learning-path.query'
-import PracticeBottomBar from '@/features/practice/components/practice/practice-bottom-bar'
-import PracticeLeft, {
-  LeftTab,
-} from '@/features/practice/components/practice/practice-left'
-import PracticeRight from '@/features/practice/components/practice/practice-right'
+import { usePathTask } from '@/features/learning-path/use-path-task'
+import { LeaderboardTab } from '@/features/practice/components/practice/leaderboard-tab'
+import { MyAnswers } from '@/features/practice/components/practice/my-answers'
+import { QuestionSteps } from '@/features/practice/components/practice/question-steps'
+import { QuestionTab } from '@/features/practice/components/practice/question-tab'
+import { RecorderPanel } from '@/features/practice/components/practice/recorder-panel'
+import VocabularyTab from '@/features/practice/components/practice/vocabulary-tab'
+import { useQuestionAnswers } from '@/features/practice/hooks/use-question-answers'
+import { usePathname } from '@/i18n/navigation'
+import { isApiError } from '@/lib/api-error'
 import { useForecastQuestionQuery, useGetQuestionAudioQuery } from '@/queries'
-import route from '@/routes'
 import { useAppPreference } from '@/store'
-import { getOptionLabel, toSlug } from '@/utils'
+import type { ForecastQuestionType } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
-import { cn } from 'cn'
-import { useTranslations } from 'next-intl'
+import { BookOpen, CircleHelp, History, Trophy } from 'lucide-react'
 import { notFound, useParams, useSearchParams } from 'next/navigation'
 import { useState } from 'react'
 
-type MobileTab = LeftTab | 'ai' | 'leaderboard'
+const TABS = [
+  { value: 'question', label: 'Câu hỏi', icon: CircleHelp },
+  { value: 'vocabulary', label: 'Từ vựng', icon: BookOpen },
+  { value: 'answers', label: 'Bài đã nói', icon: History },
+  { value: 'leaderboard', label: 'Bảng vàng', icon: Trophy },
+] as const
+
+type PracticeTab = (typeof TABS)[number]['value']
 
 export default function QuestionPractice() {
   const { questionId } = useParams<{ questionId: string }>()
   const searchParams = useSearchParams()
-  const isFromPath = searchParams.get('from') === FROM_PATH
 
   return (
     <Practice
       // Two tasks of a session can have the same question
       key={`${questionId}-${searchParams.get('task')}`}
       questionId={questionId}
-      isFromPath={isFromPath}
       initialTab={
         searchParams.get('tab') === 'vocabulary' ? 'vocabulary' : 'question'
       }
@@ -44,192 +59,155 @@ export default function QuestionPractice() {
   )
 }
 
-interface PracticeProps {
-  questionId: string
-  isFromPath: boolean
-  initialTab: LeftTab
+/** The set page, opened at the topic or cue card of this question. */
+function setHref(question: ForecastQuestionType) {
+  const isPartOne = question.part === 1
+  const unit = isPartOne
+    ? question.forecastTopic?.id
+    : question.part === 2
+      ? question.id
+      : question.parent?.id
+  return forecastHref(question.forecast, {
+    part: String(isPartOne ? PART_GROUP.PART1 : PART_GROUP.PART2),
+    ...(unit ? { unit } : {}),
+  })
 }
 
-function Practice({ questionId, isFromPath, initialTab }: PracticeProps) {
-  const { voiceId } = useAppPreference()
-  const tTabs = useTranslations('practice.tabs')
-  const [leftTab, setLeftTab] = useState<LeftTab>(initialTab)
-  const [rightTab, setRightTab] = useState<'ai' | 'leaderboard'>('leaderboard')
-  const [mobileTab, setMobileTab] = useState<MobileTab>(initialTab)
-  const [historyRefreshSignal, setHistoryRefreshSignal] = useState(0)
+interface PracticeProps {
+  questionId: string
+  initialTab: PracticeTab
+}
+
+function Practice({ questionId, initialTab }: PracticeProps) {
   const queryClient = useQueryClient()
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const { voiceId } = useAppPreference()
+  const { isFromPath, task } = usePathTask()
+  const [tab, setTab] = useState<PracticeTab>(initialTab)
+  const [isFirstLook, setIsFirstLook] = useState(true)
+  const [isShortOfCredit, setIsShortOfCredit] = useState(false)
 
-  const handleMobileTabChange = (tab: MobileTab) => {
-    setMobileTab(tab)
-    if (tab === 'question' || tab === 'vocabulary' || tab === 'history') {
-      setLeftTab(tab)
-    } else {
-      setRightTab(tab)
-    }
-  }
-
-  const handleLeftTabChange = (tab: LeftTab) => {
-    setLeftTab(tab)
-    setMobileTab(tab)
-  }
-
-  const handleRightTabChange = (tab: 'ai' | 'leaderboard') => {
-    setRightTab(tab)
-    setMobileTab(tab)
-  }
-
-  const questionQuery = useForecastQuestionQuery(questionId)
-  const question = questionQuery.data?.data
-  const questionAudioQuery = useGetQuestionAudioQuery(
+  const { data, error, isError, refetch } = useForecastQuestionQuery(questionId)
+  const question = data?.data
+  const audio = useGetQuestionAudioQuery(
     question?.questionId,
     voiceId ?? undefined,
   )
-  const questionAudioUrl = questionAudioQuery.data?.data.audioUrl
+  const { data: pricing } = usePricingQuery()
+  const { answers, ...answersQuery } = useQuestionAnswers(question?.questionId)
 
-  if (questionQuery.isLoading) return <PracticeSkeleton />
-  if (questionQuery.isError || !question) notFound()
-
-  const resolvedForecastSlug = `${question.forecast.slug}.${question.forecast.id}`
-  const topic = question.forecastTopic?.topic
-  const cueCard =
-    question.part === 2
-      ? {
-          id: question.id,
-          content: question.content,
-          category: question.category,
-        }
-      : question.part === 3 && question.parent?.id
-        ? { ...question.parent, id: question.parent.id }
-        : undefined
-  const forecastHref = `${route.forecast}/${resolvedForecastSlug}`
-  const contextItem =
-    question.part === 1
-      ? {
-          label: `Part ${question.part} - ${topic!.name}`,
-          href: `${route.forecast}/${resolvedForecastSlug}/${topic!.slug}.${question.forecastTopic!.id}`,
-        }
-      : {
-          label: `Part 2 & 3 - ${getOptionLabel(PART2_CATEGORY_OPTIONS, cueCard?.category)}`,
-          href: cueCard
-            ? `${forecastHref}/cue-card/${toSlug(cueCard.content)}.${cueCard.id}`
-            : `${forecastHref}?part=${PART_GROUP.PART2}`,
-        }
-
-  const breadcrumbItems = [
-    { label: 'Forecast', href: route.forecast },
-    {
-      label: question.forecast.name,
-      href: forecastHref,
-    },
-    contextItem,
-    { label: question.content },
-  ]
-
-  const handleAttemptCreated = () => {
-    setLeftTab('history')
-    setMobileTab('history')
-    setHistoryRefreshSignal((signal) => signal + 1)
-    void queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() })
+  if (isApiError(error) && error.status < 500) notFound()
+  if (isError) {
+    return (
+      <ErrorState
+        title='Chưa tải được câu hỏi'
+        onRetry={() => void refetch()}
+      />
+    )
   }
+  if (!question) return <PracticeSkeleton />
 
-  const mobileTabs = [
-    { key: 'question', label: tTabs('question') },
-    { key: 'vocabulary', label: tTabs('vocabulary') },
-    { key: 'history', label: tTabs('history') },
-    // { key: 'ai', label: tTabs('ai') },
-    { key: 'leaderboard', label: tTabs('leaderboard') },
-  ]
+  const cost = findPoints(pricing?.data, PRICING_TYPE.PRACTICE, question.part)
+  const costLabel = cost !== undefined && <Credit amount={cost} />
+  const answerHref = (attemptId: string) =>
+    `${pathname}/answer/${attemptId}${searchParams.size > 0 ? `?${searchParams}` : ''}`
 
   return (
-    <Container
-      className='flex flex-col overflow-hidden'
-      contentClassName='flex flex-1 flex-col overflow-hidden'
-      style={{ height: `calc(100vh - ${HEADER_HEIGHT}px)` }}
-    >
-      {isFromPath ? <PathTaskBar /> : <Breadcrumb items={breadcrumbItems} />}
+    <div className='flex h-dvh flex-col'>
+      {isFromPath ? (
+        <PathTaskBar action={costLabel} />
+      ) : (
+        <WorkspaceBar
+          backHref={setHref(question)}
+          backLabel='Thoát'
+          action={costLabel}
+        >
+          <QuestionSteps
+            question={question}
+            forecastSlug={`${question.forecast.slug}.${question.forecast.id}`}
+          />
+        </WorkspaceBar>
+      )}
 
-      {/* Mobile Tab Selector */}
-      <Tabs
-        value={mobileTab}
-        onValueChange={(val) => handleMobileTabChange(val as MobileTab)}
-        className='mb-3 block flex-shrink-0 lg:hidden'
-      >
-        <ScrollableTabsList variant='default' containerClassName='w-full'>
-          {mobileTabs.map((tab) => (
-            <TabsTrigger
-              key={tab.key}
-              value={tab.key}
-              className='cursor-pointer px-4 py-1.5 text-sm font-medium'
-            >
-              {tab.label}
-            </TabsTrigger>
-          ))}
-        </ScrollableTabsList>
-      </Tabs>
+      <main className='min-h-0 flex-1 overflow-y-auto'>
+        <Tabs
+          value={tab}
+          onValueChange={(value) => {
+            setTab(value as PracticeTab)
+            setIsFirstLook(false)
+          }}
+          className='mx-auto w-full max-w-190 gap-6 px-4 pb-8 sm:px-6'
+        >
+          <div className='bg-background sticky top-0 z-10 sm:pt-2'>
+            <IconTabsList label='Nội dung luyện tập' tabs={TABS} />
+          </div>
+          <TabsContent value='question'>
+            <QuestionTab
+              question={question}
+              audioUrl={audio.data?.data.audioUrl}
+              isAudioLoading={audio.isLoading}
+              autoPlay={isFirstLook}
+            />
+          </TabsContent>
+          <TabsContent value='vocabulary'>
+            <VocabularyTab questionId={question.questionId} />
+          </TabsContent>
+          <TabsContent value='answers'>
+            <MyAnswers
+              answers={answers}
+              isError={answersQuery.isError}
+              onRetry={() => void answersQuery.refetch()}
+              answerHref={answerHref}
+            />
+          </TabsContent>
+          <TabsContent value='leaderboard'>
+            <LeaderboardTab questionId={question.questionId} />
+          </TabsContent>
+        </Tabs>
+      </main>
 
-      <div className='flex flex-1 flex-col gap-2 overflow-hidden lg:flex-row'>
-        <PracticeLeft
+      {task?.type === TASK_TYPE.VOCAB ? (
+        <footer className='bg-card grid shrink-0 place-items-center border-t p-4'>
+          <FinishWordsButton />
+        </footer>
+      ) : (
+        <RecorderPanel
           question={question}
-          audioUrl={questionAudioUrl}
-          isAudioLoading={questionAudioQuery.isLoading}
-          active={leftTab}
-          onActiveChange={handleLeftTabChange}
-          refreshSignal={historyRefreshSignal}
-          className={cn(
-            'flex h-full w-full flex-col lg:w-[60%]',
-            ['question', 'vocabulary', 'history'].includes(mobileTab)
-              ? 'flex'
-              : 'hidden lg:flex',
-          )}
+          cost={cost}
+          answers={answers}
+          answerHref={answerHref}
+          onSent={() =>
+            void queryClient.invalidateQueries({
+              queryKey: learningPathKeys.mine(),
+            })
+          }
+          onShortOfCredit={() => setIsShortOfCredit(true)}
         />
-        <PracticeRight
-          question={question}
-          active={rightTab}
-          onActiveChange={handleRightTabChange}
-          className={cn(
-            'flex h-full w-full flex-col lg:flex-1',
-            ['ai', 'leaderboard'].includes(mobileTab)
-              ? 'flex'
-              : 'hidden lg:flex',
-          )}
-        />
-      </div>
+      )}
 
-      <PracticeBottomBar
-        key={questionId}
-        forecastId={question.forecast.id}
-        forecastSlug={resolvedForecastSlug}
-        questionId={question.questionId}
-        part={question.part}
-        prev={isFromPath ? undefined : question.prev!}
-        next={isFromPath ? undefined : question.next!}
-        onAttemptCreated={handleAttemptCreated}
+      <InsufficientBalanceDialog
+        open={isShortOfCredit}
+        cost={cost}
+        returnUrl={pathname}
+        laterLabel='Để sau, ôn từ vựng miễn phí'
+        onLater={() => setTab('vocabulary')}
+        onClose={() => setIsShortOfCredit(false)}
       />
-    </Container>
+    </div>
   )
 }
 
 function PracticeSkeleton() {
   return (
-    <Container
-      className='flex flex-col overflow-hidden'
-      contentClassName='flex flex-1 flex-col overflow-hidden'
-      style={{ height: `calc(100vh - ${HEADER_HEIGHT}px)` }}
-    >
-      <div className='flex flex-1 flex-col gap-2 overflow-hidden'>
-        <Skeleton className='h-8 w-2/3 rounded-lg' />
-        <div className='flex flex-1 gap-2 overflow-hidden'>
-          <div className='flex w-[60%] flex-col gap-2'>
-            <Skeleton className='h-9 rounded-xl' />
-            <Skeleton className='h-full rounded-xl' />
-          </div>
-          <div className='flex flex-1 flex-col gap-2'>
-            <Skeleton className='h-9 rounded-xl' />
-            <Skeleton className='h-full rounded-xl' />
-          </div>
-        </div>
-        <Skeleton className='h-16 rounded-xl' />
+    <div className='flex h-dvh flex-col'>
+      <div className='bg-card h-16 border-b' />
+      <div className='mx-auto w-full max-w-190 flex-1 space-y-6 px-4 pt-4 sm:px-6'>
+        <Skeleton className='h-13 rounded-xl' />
+        <Skeleton className='h-8 w-20 rounded-full' />
+        <Skeleton className='h-24 rounded-xl' />
       </div>
-    </Container>
+      <div className='bg-card h-48 border-t' />
+    </div>
   )
 }
