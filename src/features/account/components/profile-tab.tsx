@@ -20,7 +20,7 @@ import {
 import { useAuth } from '@/hooks'
 import { useUploadFileMutation } from '@/queries/file.query'
 import { useAppLoadingStore } from '@/store'
-import { formatDate, getInitials } from '@/utils'
+import { formatDate, formatNumber, getInitials } from '@/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
@@ -174,7 +174,7 @@ export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
                 <Badge variant='secondary'>
                   {daysLeft === 0
                     ? t('profile.exam_today')
-                    : t('profile.days_left', { days: daysLeft })}
+                    : t('profile.days_left', { days: formatNumber(daysLeft) })}
                 </Badge>
               )}
             </div>
