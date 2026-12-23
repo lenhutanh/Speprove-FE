@@ -19,12 +19,12 @@ import { Suspense } from 'react'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
-  subsets: ['latin'],
+  subsets: ['latin', 'vietnamese'],
 })
 
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
-  subsets: ['latin'],
+  subsets: ['latin', 'vietnamese'],
 })
 
 export const metadata: Metadata = {
@@ -66,10 +66,12 @@ export default async function LocaleLayout({ children, params }: Props) {
   const messages = await getMessages()
 
   return (
-    <html suppressHydrationWarning lang={locale}>
-      <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-      >
+    <html
+      suppressHydrationWarning
+      lang={locale}
+      className={`${geistSans.variable} ${geistMono.variable}`}
+    >
+      <body className='antialiased'>
         <NextIntlClientProvider messages={messages}>
           <QueryProvider>
             <ThemeProvider
