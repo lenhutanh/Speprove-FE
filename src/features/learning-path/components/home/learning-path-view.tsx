@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import GoalDialog from '@/features/learning-path/components/goal-dialog'
 import {
-  CRITERION_NAMES,
   LEVEL_SOURCE,
   MILESTONE_STATE,
   STOP_STATE,
@@ -21,9 +20,11 @@ import type {
 } from '@/features/learning-path/learning-path.type'
 import {
   dayInSentence,
+  focusReason,
   givenName,
 } from '@/features/learning-path/learning-path.util'
 import { useOpenLevelTest } from '@/features/learning-path/use-open-level-test'
+import { LEVEL_TEST_TYPE } from '@/features/practice/mock-test.constants'
 import { useRequiredUser } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
@@ -83,7 +84,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
   )
   const canCheckBand =
     level?.source === LEVEL_SOURCE.ENTERED &&
-    test?.kind === 'placement' &&
+    test?.kind === LEVEL_TEST_TYPE.PLACEMENT &&
     test.state === TEST_STATE.AVAILABLE
 
   const backButton = (
@@ -183,7 +184,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                 }
                 reason={
                   focus
-                    ? `Tuần này tập trung vào ${CRITERION_NAMES[focus]}, vì đó là tiêu chí đang thấp nhất của bạn.`
+                    ? focusReason(focus)
                     : 'Tuần này luyện đều cả ba phần, để biết bạn nên tập trung vào đâu.'
                 }
                 session={session}

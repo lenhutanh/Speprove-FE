@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import LevelTestResult from '@/features/learning-path/components/level-test-result'
 import { QuestionAttemptList } from '@/features/practice/components/mock-test-result/question-attempt-list'
 import { ResultScoreCard } from '@/features/practice/components/mock-test-result/result-score-card'
 import { failureMessageKey } from '@/features/practice/failure.constants'
@@ -11,6 +12,7 @@ import {
   useMockTestQuery,
 } from '@/features/practice/mock-test.query'
 import { MockTestResponseDto } from '@/features/practice/mock-test.type'
+import { isLevelTest } from '@/features/practice/mock-test.util'
 import { useVoiceListQuery } from '@/features/voice/voice.query'
 import { Link } from '@/i18n/navigation'
 import { ApiResponse } from '@/types'
@@ -70,6 +72,10 @@ export default function MockTestResult({ mockTestId }: MockTestResultProps) {
         </Button>
       </div>
     )
+  }
+
+  if (isLevelTest(session.type)) {
+    return <LevelTestResult session={session} kind={session.type} />
   }
 
   if (

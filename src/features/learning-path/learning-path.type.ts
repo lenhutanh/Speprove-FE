@@ -11,7 +11,10 @@ import type {
   TestState,
 } from '@/features/learning-path/learning-path.constants'
 import type { saveGoalSchema } from '@/features/learning-path/learning-path.schema'
-import type { MockTestType } from '@/features/practice/mock-test.constants'
+import type {
+  LevelTestType,
+  MockTestType,
+} from '@/features/practice/mock-test.constants'
 import type { z } from 'zod'
 
 export type SaveGoalBody = z.infer<typeof saveGoalSchema>
@@ -71,7 +74,7 @@ export type PathLevel = {
 }
 
 export type LevelTest = {
-  kind: 'placement' | 'milestone'
+  kind: LevelTestType
   state: TestState
   mockTestId: string | null
 }

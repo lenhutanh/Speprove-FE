@@ -20,7 +20,10 @@ export const learningPathKeys = {
     ['learning-path', 'pace-options', params] as const,
 }
 
-export const useLearningPathQuery = (options?: { enabled?: boolean }) => {
+export const useLearningPathQuery = (options?: {
+  enabled?: boolean
+  refetchOnMount?: 'always'
+}) => {
   return useQuery({
     queryKey: learningPathKeys.mine(),
     queryFn: () => learningPathApiRequest.getMine(),

@@ -1,5 +1,6 @@
 import {
   BAND_STEP,
+  CRITERION_NAMES,
   FROM_PATH,
   TARGET_BAND,
   TASK_TYPE,
@@ -68,6 +69,10 @@ const REDO_AIMS: Record<Criterion, string> = {
   lexical: 'dùng từ phong phú hơn',
   grammar: 'đúng ngữ pháp hơn',
   pronunciation: 'phát âm rõ hơn',
+}
+
+export function focusReason(criterion: Criterion): string {
+  return `Tuần này tập trung vào ${CRITERION_NAMES[criterion]}, vì đó là tiêu chí đang thấp nhất của bạn.`
 }
 
 export function describeTask(

@@ -10,6 +10,22 @@ export const MOCK_TEST_TYPE = {
 
 export type MockTestType = (typeof MOCK_TEST_TYPE)[keyof typeof MOCK_TEST_TYPE]
 
+/** Free tests of the learning path. They use the same room and are not in the test history. */
+export const LEVEL_TEST_TYPE = {
+  PLACEMENT: 'placement',
+  MILESTONE: 'milestone',
+} as const
+
+export type LevelTestType =
+  (typeof LEVEL_TEST_TYPE)[keyof typeof LEVEL_TEST_TYPE]
+
+export const LEVEL_TEST_NAMES: Record<LevelTestType, string> = {
+  placement: 'Bài đo trình độ',
+  milestone: 'Bài kiểm tra mốc',
+}
+
+export const LEVEL_TEST_MINUTES = 7
+
 export const MOCK_TEST_PRICING_KEY: Record<
   MockTestType,
   { type: PricingType; part: number | null }

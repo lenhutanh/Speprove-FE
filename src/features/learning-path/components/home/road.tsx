@@ -36,6 +36,8 @@ interface RoadProps {
   end?: { icon: ReactNode; label: ReactNode }
   /** Something far away on the wide picture */
   horizon?: ReactNode
+  /** The low, wide picture on every screen: titles only, and none on phones */
+  isCompact?: boolean
 }
 
 // With more stops than this on one line, only the next one keeps its label
@@ -81,6 +83,7 @@ function RoadStop({
     CIRCLE_CLASS[state],
     isGoal && state !== STOP_STATE.DONE && 'bg-coin border-card text-[#451a03]',
     isSelected && 'ring-primary/30 ring-5',
+    size < 40 && 'border-2 text-xs',
   )
   const style: CSSProperties = { width: size, height: size }
 
@@ -129,8 +132,16 @@ function RoadStop({
   )
 }
 
-export default function Road({ kind, label, marks, end, horizon }: RoadProps) {
-  const isRow = useMediaQuery('(min-width: 1024px)')
+export default function Road({
+  kind,
+  label,
+  marks,
+  end,
+  horizon,
+  isCompact = false,
+}: RoadProps) {
+  const isWide = useMediaQuery('(min-width: 1024px)')
+  const isRow = isWide || isCompact
   const current = useRef<HTMLLIElement>(null)
   const shape = isRow
     ? rowShape(kind, marks.length)
@@ -140,8 +151,8 @@ export default function Road({ kind, label, marks, end, horizon }: RoadProps) {
   const next = marks.findIndex((mark) => mark.state === STOP_STATE.NEXT)
   const lastDone = marks.findLastIndex((mark) => mark.state === STOP_STATE.DONE)
   const position = kind === 'step' && next >= 0 ? next : lastDone
-  const isCrowded = isRow && marks.length > LABELS_MAX
-  const size = isCrowded ? (marks.length > 10 ? 36 : 44) : 54
+  const isCrowded = isRow && marks.length > (isWide ? LABELS_MAX : 5)
+  const size = !isCrowded ? 54 : !isWide ? 28 : marks.length > 10 ? 36 : 44
 
   const whole = roadPath(
     [start, ...stops, ...(endPoint ? [endPoint] : [])],
@@ -195,7 +206,9 @@ export default function Road({ kind, label, marks, end, horizon }: RoadProps) {
           {marks.map((mark, index) => {
             const isNext = mark.state === STOP_STATE.NEXT
             const outerSide = index % 2 === 0 ? 'left' : 'right'
-            const hasLabel = !isCrowded || isNext || Boolean(mark.isGoal)
+            const hasLabel =
+              (isWide || !isCompact) &&
+              (!isCrowded || isNext || Boolean(mark.isGoal))
             return (
               <li
                 key={mark.key}
@@ -205,7 +218,7 @@ export default function Road({ kind, label, marks, end, horizon }: RoadProps) {
                 style={place(stops[index])}
               >
                 <RoadStop
-                  mark={mark}
+                  mark={isCompact ? { ...mark, caption: undefined } : mark}
                   hasPin={index === position}
                   size={isNext && kind === 'step' ? size + 8 : size}
                   labelSide={hasLabel ? (isRow ? 'below' : outerSide) : null}

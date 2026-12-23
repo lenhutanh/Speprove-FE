@@ -93,11 +93,15 @@ function InfoCard({
   )
 }
 
-export default function MockTest() {
+interface MockTestProps {
+  initialMode?: MockTestType
+}
+
+export default function MockTest({ initialMode = 'mock_p1' }: MockTestProps) {
   const t = useTranslations('mock_test.setup')
   const tCommon = useTranslations('common')
   const tMsg = useTranslations('mock_test.messages')
-  const [mode, setMode] = useState<MockTestType>('mock_p1')
+  const [mode, setMode] = useState<MockTestType>(initialMode)
   const { data: voiceListRes } = useVoiceListQuery()
   const voices = voiceListRes?.data || []
   const [voiceId, setVoiceId] = useState<string>(' ')

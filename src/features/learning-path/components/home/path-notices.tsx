@@ -7,16 +7,12 @@ import {
   TEST_STATE,
   type TestState,
 } from '@/features/learning-path/learning-path.constants'
-import type {
-  LearningPath,
-  LevelTest,
-} from '@/features/learning-path/learning-path.type'
+import type { LearningPath } from '@/features/learning-path/learning-path.type'
+import {
+  LEVEL_TEST_NAMES,
+  LEVEL_TEST_TYPE,
+} from '@/features/practice/mock-test.constants'
 import type { ReactNode } from 'react'
-
-const TEST_KIND_NAMES: Record<LevelTest['kind'], string> = {
-  placement: 'Bài đo trình độ',
-  milestone: 'Bài kiểm tra mốc',
-}
 
 const TEST_MESSAGES: Record<TestState, string> = {
   AVAILABLE: 'đã mở, miễn phí. Bạn làm lúc nào sẵn sàng cũng được.',
@@ -57,7 +53,9 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
   const { stage, goal, level, levelHint, tight, test } = path
   const target = goal?.targetBand.toFixed(1)
   const isTestShown =
-    test && (test.kind === 'milestone' || test.state !== TEST_STATE.AVAILABLE)
+    test &&
+    (test.kind === LEVEL_TEST_TYPE.MILESTONE ||
+      test.state !== TEST_STATE.AVAILABLE)
   const adjustButton = (label: string, band?: number) => (
     <Button size='touch' onClick={() => onAdjust(band)}>
       {label}
@@ -96,7 +94,7 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
       )}
       {isTestShown && (
         <Notice
-          title={TEST_KIND_NAMES[test.kind]}
+          title={LEVEL_TEST_NAMES[test.kind]}
           action={
             <LevelTestAction
               test={test}
@@ -105,7 +103,7 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
             />
           }
         >
-          {TEST_KIND_NAMES[test.kind]} {TEST_MESSAGES[test.state]}
+          {LEVEL_TEST_NAMES[test.kind]} {TEST_MESSAGES[test.state]}
         </Notice>
       )}
       {levelHint && level && (

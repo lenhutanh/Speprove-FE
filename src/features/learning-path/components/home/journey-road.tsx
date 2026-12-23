@@ -42,11 +42,13 @@ function toMark(
 interface JourneyRoadProps {
   milestones: PathMilestone[]
   targetBand: number
+  isCompact?: boolean
 }
 
 export default function JourneyRoad({
   milestones,
   targetBand,
+  isCompact,
 }: JourneyRoadProps) {
   const start = milestones[0].band - BAND_STEP
 
@@ -54,6 +56,7 @@ export default function JourneyRoad({
     <Road
       kind='journey'
       label='Các mốc tới mục tiêu'
+      isCompact={isCompact}
       marks={[
         {
           key: 'start',
