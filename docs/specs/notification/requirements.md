@@ -50,7 +50,7 @@ All criteria are `[FE]` unless marked otherwise.
 
 ### 4.3. Reading
 
-- **AC6**: WHEN the user clicks a notification THEN it is marked as read and, if it refers to a payment, the app opens the credit log. Other references only mark it as read.
+- **AC6**: WHEN the user clicks a notification THEN it is marked as read and the app opens the page of its `type` (section 4.7). A type the app does not know is only marked as read.
 - **AC7**: WHEN the user chooses "Mark all as read" THEN every notification is read and the badge disappears.
 
 ### 4.4. Web Push
@@ -72,6 +72,19 @@ All criteria are `[FE]` unless marked otherwise.
 - **AC16**: WHEN components re-render, the user navigates or the socket reconnects THEN no socket listener is added twice, none survives sign-out, and the device is not registered again in the same app load.
 - **AC17**: The code follows the existing chain and feature-slice pattern (`AGENTS.md`, `src/features/billing`), with no new state library and no copy of server data in Zustand.
 
+### 4.7. Staff and Click Targets (added 2026-12-24)
+
+- **AC18**: WHEN staff open the admin pages THEN the sidebar (the top bar on a phone) has the same bell, and "Xem tất cả" opens `/admin/notifications`, a page with the list of AC4.
+- **AC19**: WHEN a notification or a push is clicked THEN the target depends on its `type`:
+
+| `type`                                            | Opens                                |
+| :------------------------------------------------ | :----------------------------------- |
+| `payment_succeeded`, `assessment_failed_refunded` | The credit log                       |
+| `mock_test_completed`, `level_test_failed`        | The result page of that test         |
+| `payment_overdue`, `payment_underpaid`            | The payments, searched by order code |
+| `scoring_failing`                                 | The dashboard                        |
+| `forecast_missing`                                | The Forecast sets                    |
+
 ## 5. Out of Scope
 
 5.1. The Android app.
@@ -79,10 +92,9 @@ All criteria are `[FE]` unless marked otherwise.
 5.3. Deleting notifications; they expire after 90 days.
 5.4. A preferences screen or an in-app switch to turn push off (the browser's site settings do this).
 5.5. Admin announcements.
-5.6. Notifications for assessment results and refunds. The UI must display them correctly when the backend starts sending them.
 
 ## 6. Decisions
 
 6.1. The server text is written in Vietnamese by the backend (AC13).
 6.2. No toast on arrival.
-6.3. The full list is a tab of the account page, `/account?tab=notifications`, not a page of its own.
+6.3. For a learner the full list is a tab of the account page, `/account?tab=notifications`. Staff have no such page, so theirs is `/admin/notifications`.

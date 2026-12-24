@@ -25,6 +25,12 @@
 - [x] 10. [Owner] Add the five `NEXT_PUBLIC_FIREBASE_*` values to the frontend `.env`.
 - [ ] 11. [Owner + assistant] With both servers running: pay once and see the badge, the list and the push (hidden tab: system notification and its click; visible tab: none); Network tab on first load (AC15); light and dark, narrow and wide.
 
+## 3.1. Staff Notifications (branch `feat/staff-notification` in both repositories, 2026-12-24)
+
+- [x] 12. [FE] Admin bell and page (AC18): `src/app/[locale]/admin/_components/admin-bell.tsx`, `src/app/[locale]/admin/notifications/page.tsx`.
+- [x] 13. [FE] A target per type, in the app and in the service worker (AC6, AC10, AC19): `F/notification.constants.ts`, `F/notification.util.ts`, `F/push.service-worker.ts`.
+- [ ] 14. [Owner] With both servers running: leave a payment open past its time and see the notification of a staff account.
+
 ## 4. Manual Check Results
 
 4.1. Verified by the owner: payment, the badge updated over the socket, the push.

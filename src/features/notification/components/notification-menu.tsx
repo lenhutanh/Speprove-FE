@@ -8,10 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import EnablePushItem from '@/features/notification/components/enable-push-item'
 import NotificationItemContent from '@/features/notification/components/notification-item'
 import { useOpenNotification } from '@/features/notification/hooks/use-open-notification'
-import {
-  NOTIFICATION_DROPDOWN_LIMIT,
-  NOTIFICATION_LIST_PATH,
-} from '@/features/notification/notification.constants'
+import { NOTIFICATION_DROPDOWN_LIMIT } from '@/features/notification/notification.constants'
 import {
   useMarkAllAsReadMutation,
   useNotificationListQuery,
@@ -21,8 +18,10 @@ import { useTranslations } from 'next-intl'
 
 export default function NotificationMenu({
   unreadCount,
+  listPath,
 }: {
   unreadCount: number
+  listPath: string
 }) {
   const t = useTranslations('notification')
   const open = useOpenNotification()
@@ -88,7 +87,7 @@ export default function NotificationMenu({
       <DropdownMenuSeparator />
       <EnablePushItem />
       <DropdownMenuItem asChild className='cursor-pointer justify-center'>
-        <Link href={NOTIFICATION_LIST_PATH}>{t('view_all')}</Link>
+        <Link href={listPath}>{t('view_all')}</Link>
       </DropdownMenuItem>
     </>
   )

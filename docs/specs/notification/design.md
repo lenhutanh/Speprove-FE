@@ -20,7 +20,7 @@
 2.1.3. `src/queries/query-keys.ts`: `notificationKeys` = `all: ['notification']`, `list(params)`, `unreadCount()`, both prefixed by `all`.
 2.1.4. `notification.query.ts`: `useUnreadCountQuery(enabled)`, `useNotificationListQuery(params)` (keeps the previous page while the next loads), `useMarkAsReadMutation()`, `useMarkAllAsReadMutation()`. Both mutations invalidate `notificationKeys.all`.
 2.1.5. `src/validations/account.schema.ts`: `notificationPageSchema` extends `accountPageSchema` with `unread` (`true`, optional) and `page`, like `creditLogPageSchema`. The filter is not named `tab`, which the account page already uses.
-2.1.6. `notification.constants.ts`: `NOTIFICATION_TARGETS = { payment: '/account?tab=credit-log' }`, used by the app and by the service worker.
+2.1.6. `notification.constants.ts`: `NOTIFICATION_TARGETS` maps a `type` to a path (AC19). `{refId}` and `{refCode}` in a path are fields of the notification; `getNotificationPath` fills them in for the app, and the service worker does the same from the push data.
 
 ### 2.2. UI (AC1, AC2, AC4 to AC8)
 
@@ -30,6 +30,8 @@
 2.2.4. Account tab `notifications`: added to `ACCOUNT_TAB_KEYS`, `account-sidebar.tsx`, `account-content.tsx`. `account/page.tsx` needs no change: it only reads `tab`, and the notification tab parses its own parameters. `components/notification-tab.tsx` uses the panel width, like the credit log tab, and the existing `Tabs` (All, Unread), `AppPagination`, `Skeleton`, `Empty` and an error with retry. When marking items under "Unread" leaves the current page past the end, it moves to the last page.
 2.2.5. No new route: `/account` is already private. Texts go in `src/messages/vi.json`.
 2.2.6. Reused as they are, with no change to `src/components/ui/`: `DropdownMenu`, `Button`, `Badge`, `Tabs`, `Skeleton`, `Empty` from `components/ui`; `AppPagination` from `components/shared/pagination`; `useValidatedSearchParams`; `logger`. No new UI primitive is added.
+
+2.2.7. Admin (AC18): `AdminBell` in `src/app/[locale]/admin/_components/` is the same bell with `listPath='/admin/notifications'`; that page shows `NotificationTab` under a `PageHeader`.
 
 ### 2.3. Live Updates (AC3, AC14 to AC16)
 
@@ -42,7 +44,7 @@
 
 2.4.1. `src/config/env.ts` and `.env.example`: optional `NEXT_PUBLIC_FIREBASE_API_KEY`, `_PROJECT_ID`, `_MESSAGING_SENDER_ID`, `_APP_ID`, `_VAPID_KEY`. Push is off unless all five are set. The `Dockerfile` declares them as build arguments.
 2.4.2. `src/app/firebase-messaging-sw.js/route.ts` (`force-static`) returns the service worker with the configuration injected, since a file in `public/` cannot read the environment; 404 when push is off. It loads the compat SDK from `gstatic.com` at the version `SDK_VERSION` of the installed package.
-2.4.3. In that worker, a `notificationclick` listener is added **before** `firebase.messaging()`: the SDK's own listener stops the event and does nothing without a link. Ours closes the notification, then focuses an open tab and navigates it, or opens one, at `NOTIFICATION_TARGETS[refType]`, else `/account?tab=notifications`. Clicking a push does not mark it as read.
+2.4.3. In that worker, a `notificationclick` listener is added **before** `firebase.messaging()`: the SDK's own listener stops the event and does nothing without a link. Ours closes the notification, then focuses an open tab and navigates it, or opens one, at `NOTIFICATION_TARGETS[type]`, else `/account?tab=notifications`. Clicking a push does not mark it as read.
 2.4.4. AC11 needs no code: the SDK shows no system notification while a tab is visible, and the app does not subscribe to `onMessage`.
 2.4.5. `push.client.ts`: `getPushState()` (`unsupported`, `default`, `denied`, `granted`) and `registerDevice()` (subscribe `onRegistered` once, register the service worker, call `register` with the VAPID key).
 2.4.6. `NotificationSync` calls `registerDevice()` when the user is signed in **and** permission is already `granted`, because `register()` itself would otherwise prompt. A ref prevents a second call and is reset on sign-out, since the backend deleted the registration.
