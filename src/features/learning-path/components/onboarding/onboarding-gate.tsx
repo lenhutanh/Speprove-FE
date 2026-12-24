@@ -4,22 +4,18 @@ import { FullPageLoading } from '@/components/shared/loading'
 import { useAuth, useNavigate } from '@/hooks'
 import { usePathname } from '@/i18n/navigation'
 import route from '@/routes'
+import { AUTH_PATHS, isStaff } from '@/routes/workspace'
 import type { UserResType } from '@/types'
 import { useEffect, type ReactNode } from 'react'
 
 const OPEN_PATHS: readonly string[] = [
   route.onboarding,
   route.payment,
-  route.login,
-  route.register,
-  route.verifyOtp,
-  route.forgotPassword,
-  route.resetPassword,
-  route.authCallback,
+  ...AUTH_PATHS,
 ]
 
 function needsSurvey(user: UserResType | null): boolean {
-  return user?.onboardedAt === null && !user.group?.permissions?.length
+  return user?.onboardedAt === null && !isStaff(user)
 }
 
 /** Shows the survey before any other page to a learner who has not answered it. */

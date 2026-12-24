@@ -37,13 +37,7 @@ import { Link, usePathname } from '@/i18n/navigation'
 import { useLogoutMutation } from '@/queries'
 import route from '@/routes'
 import { getInitials } from '@/utils'
-import {
-  ArrowLeft,
-  Bell,
-  ChevronsUpDown,
-  LogOut,
-  UserCircle,
-} from 'lucide-react'
+import { Bell, ChevronsUpDown, LogOut, UserCircle } from 'lucide-react'
 import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { AdminBreadcrumb } from './admin-breadcrumb'
@@ -207,12 +201,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
                           <Link href={route.adminNotifications}>
                             <Bell className='size-4' />
                             <span>Thông báo</span>
-                          </Link>
-                        </DropdownMenuItem>
-                        <DropdownMenuItem asChild>
-                          <Link href={route.home}>
-                            <ArrowLeft className='size-4' />
-                            <span>Về trang học viên</span>
                           </Link>
                         </DropdownMenuItem>
                       </DropdownMenuGroup>

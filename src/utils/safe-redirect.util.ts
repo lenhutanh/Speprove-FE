@@ -1,17 +1,11 @@
 import { routing } from '@/i18n/routing'
 import route from '@/routes'
+import { AUTH_PATHS, getStartPath, isInWorkspace } from '@/routes/workspace'
 import type { UserResType } from '@/types'
 
 const PENDING_RETURN_URL_KEY = 'speprove_pending_return_url'
 
-const BLOCKED_AUTH_PATHS = new Set<string>([
-  route.login,
-  route.register,
-  route.verifyOtp,
-  route.resetPassword,
-  route.authCallback,
-  route.onboarding,
-])
+const BLOCKED_PATHS = new Set<string>([...AUTH_PATHS, route.onboarding])
 
 const LOCALES = new Set<string>(routing.locales)
 
@@ -59,7 +53,7 @@ export function getSafeReturnPath(
     if (parsed.origin !== 'http://localhost') return fallback
 
     const normalizedPath = stripLocalePrefix(parsed.pathname)
-    if (BLOCKED_AUTH_PATHS.has(normalizedPath)) return fallback
+    if (BLOCKED_PATHS.has(normalizedPath)) return fallback
 
     return `${parsed.pathname}${parsed.search}${parsed.hash}`
   } catch {
@@ -67,14 +61,18 @@ export function getSafeReturnPath(
   }
 }
 
-/** Where a person goes after signing in: the page they wanted, else their own start page. */
+/** Where a person goes after signing in: the page they wanted if it is in their workspace, else their start page. */
 export function getLandingPath(
   user: Pick<UserResType, 'group'>,
   returnUrl: string | null | undefined,
 ): string {
   const wanted = getSafeReturnPath(returnUrl)
-  if (wanted !== route.home) return wanted
-  return user.group?.permissions?.length ? route.admin : route.learningPath
+  const pathname = stripLocalePrefix(
+    new URL(wanted, 'http://localhost').pathname,
+  )
+  return pathname !== route.home && isInWorkspace(user, pathname)
+    ? wanted
+    : getStartPath(user)
 }
 
 export function storePendingReturnUrl(raw: string | null | undefined): void {

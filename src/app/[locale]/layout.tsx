@@ -1,4 +1,5 @@
 import SessionGate from '@/components/layout/session-gate'
+import WorkspaceGate from '@/components/layout/workspace-gate'
 import { QueryProvider, ThemeProvider } from '@/components/providers'
 import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
@@ -87,7 +88,9 @@ export default async function LocaleLayout({ children, params }: Props) {
                   {/* Outside Suspense, so it already listens when the first request fails */}
                   <SessionGate>
                     <Suspense>
-                      <OnboardingGate>{children}</OnboardingGate>
+                      <WorkspaceGate>
+                        <OnboardingGate>{children}</OnboardingGate>
+                      </WorkspaceGate>
                     </Suspense>
                   </SessionGate>
                   {/* On phones the bottom of the page holds a bar */}

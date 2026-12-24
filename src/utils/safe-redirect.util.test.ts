@@ -59,7 +59,7 @@ describe('getLandingPath', () => {
     group: { id: 'g2', name: 'Admin', permissions: ['ACCOUNT:LIST'] },
   }
 
-  it.each([null, '', '/', '//evil.com', '/login', '/onboarding'])(
+  it.each([null, '', '/', '/#bang-gia', '//evil.com', '/login', '/onboarding'])(
     '[AC21] without a page to return to (%s), opens the learning path or the admin pages',
     (returnUrl) => {
       expect(getLandingPath(learner, returnUrl)).toBe(route.learningPath)
@@ -67,11 +67,18 @@ describe('getLandingPath', () => {
     },
   )
 
-  it('opens the page the person wanted', () => {
+  it('opens the page the person wanted in their own workspace', () => {
     expect(getLandingPath(learner, '/account?tab=profile')).toBe(
       '/account?tab=profile',
     )
-    expect(getLandingPath(admin, '/forecast')).toBe('/forecast')
+    expect(getLandingPath(admin, '/admin/payments?page=2')).toBe(
+      '/admin/payments?page=2',
+    )
+  })
+
+  it('opens the start page instead of a page of the other workspace', () => {
+    expect(getLandingPath(learner, '/admin/payments')).toBe(route.learningPath)
+    expect(getLandingPath(admin, '/forecast')).toBe(route.admin)
   })
 })
 

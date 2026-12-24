@@ -33,10 +33,8 @@ export function PermissionGuard({
       router.replace(route.login)
       return
     }
-    if (!canAccessAdmin) {
-      router.replace(route.home)
-      return
-    }
+    // WorkspaceGate sends a learner back to the learning path
+    if (!canAccessAdmin) return
     if (permission && !can(permission, mode)) {
       router.replace(redirectTo ?? route.admin)
     }
