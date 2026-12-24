@@ -1,6 +1,7 @@
 'use client'
 
 import { useAuth } from '@/hooks'
+import { isStaff } from '@/routes/workspace'
 
 export type PermissionMode = 'all' | 'any'
 
@@ -33,7 +34,7 @@ export function usePermission() {
     permissions,
     isAuthenticated,
     isLoading,
-    canAccessAdmin: isAuthenticated && permissions.length > 0,
+    canAccessAdmin: isStaff(user),
     can,
   }
 }

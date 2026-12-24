@@ -4,8 +4,11 @@ import createMiddleware from 'next-intl/middleware'
 import { NextRequest, NextResponse } from 'next/server'
 import { storageKeys } from './constants'
 import { routing } from './i18n/routing'
+import { getSafeReturnPath } from './utils/safe-redirect.util'
 
-const publicPaths = [
+/** Pages for guests: someone with a session goes to their workspace */
+const GUEST_PATHS = [
+  route.home,
   route.login,
   route.register,
   route.verifyOtp,
@@ -28,7 +31,7 @@ export function proxy(request: NextRequest) {
   const pathnameWithoutLocale =
     pathname.replace(new RegExp(localePattern), '') || '/'
 
-  const isAuthRoute = publicPaths.some((path) =>
+  const isGuestRoute = GUEST_PATHS.some((path) =>
     matchesRoute(pathnameWithoutLocale, path),
   )
 
@@ -48,13 +51,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url)
   }
 
-  if (isAuthRoute && hasSession) {
+  if (isGuestRoute && hasSession) {
     const prefix =
       routing.localePrefix === 'as-needed' && locale === routing.defaultLocale
         ? ''
         : `/${locale}`
-    const url = new URL(`${prefix}${route.home}`, request.url)
-    return NextResponse.redirect(url)
+    const wanted = getSafeReturnPath(
+      request.nextUrl.searchParams.get('returnUrl'),
+      route.learningPath,
+    )
+    return NextResponse.redirect(new URL(`${prefix}${wanted}`, request.url))
   }
 
   return response

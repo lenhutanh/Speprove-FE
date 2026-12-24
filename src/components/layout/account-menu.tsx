@@ -8,12 +8,11 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Switch } from '@/components/ui/switch'
-import { usePermission } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import { useLogoutMutation } from '@/queries'
 import route from '@/routes'
 import { cn } from 'cn'
-import { LogOut, Moon, ShieldCheck, UserRound } from 'lucide-react'
+import { LogOut, Moon, UserRound } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -32,7 +31,6 @@ export default function AccountMenu({
   className,
   ...position
 }: AccountMenuProps) {
-  const { canAccessAdmin } = usePermission()
   const { resolvedTheme, setTheme } = useTheme()
   const { mutate: logout, isPending } = useLogoutMutation()
   const isDark = resolvedTheme === 'dark'
@@ -50,14 +48,6 @@ export default function AccountMenu({
             Tài khoản
           </Link>
         </DropdownMenuItem>
-        {canAccessAdmin && (
-          <DropdownMenuItem asChild className={ITEM_CLASS}>
-            <Link href={route.admin}>
-              <ShieldCheck />
-              Trang quản trị
-            </Link>
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem
           role='menuitemcheckbox'
           aria-checked={isDark}

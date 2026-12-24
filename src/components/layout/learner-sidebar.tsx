@@ -95,12 +95,6 @@ export default function LearnerSidebar({
       </SidebarContent>
 
       <SidebarFooter className='gap-3 p-0'>
-        <Link
-          href={route.home}
-          className='text-muted-foreground hover:text-foreground mx-3 flex min-h-11 items-center px-3 text-sm'
-        >
-          Giới thiệu Speprove
-        </Link>
         <div className='bg-sun text-sun-foreground mx-3 flex items-center justify-between gap-2 rounded-xl p-3.5'>
           <Credit
             amount={user?.balance ?? 0}

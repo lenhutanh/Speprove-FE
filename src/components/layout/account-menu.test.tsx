@@ -4,11 +4,9 @@ import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AccountMenu from './account-menu'
 
-const usePermission = vi.fn()
 const setTheme = vi.fn()
 const logout = vi.fn()
 
-vi.mock('@/hooks', () => ({ usePermission: () => usePermission() }))
 vi.mock('@/queries', () => ({
   useLogoutMutation: () => ({ mutate: logout, isPending: false }),
 }))
@@ -40,25 +38,14 @@ async function openMenu() {
 }
 
 describe('AccountMenu', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    usePermission.mockReturnValue({ canAccessAdmin: false })
-  })
+  beforeEach(() => vi.clearAllMocks())
 
-  it('links to the admin pages only with an admin permission', async () => {
+  it('links to the account page', async () => {
     await openMenu()
-    expect(screen.getByRole('menuitem', { name: 'Tài khoản' })).toBeTruthy()
-    expect(
-      screen.queryByRole('menuitem', { name: 'Trang quản trị' }),
-    ).toBeNull()
-  })
-
-  it('shows the admin link to staff', async () => {
-    usePermission.mockReturnValue({ canAccessAdmin: true })
-    await openMenu()
-    expect(
-      screen.getByRole('menuitem', { name: 'Trang quản trị' }),
-    ).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Tài khoản' })).toHaveAttribute(
+      'href',
+      '/account',
+    )
   })
 
   it('switches the theme without closing, and signs out', async () => {

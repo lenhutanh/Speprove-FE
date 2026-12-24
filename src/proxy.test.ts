@@ -47,13 +47,23 @@ describe('[AC18] proxy D5 route guards', () => {
     expect(res.status).toBe(200)
   })
 
-  it('redirects authenticated users away from /login to home', () => {
-    const req = new NextRequest('http://localhost:3000/login', {
+  it.each([
+    ['/', '/learning-path'],
+    ['/login', '/learning-path'],
+    ['/register', '/learning-path'],
+    ['/login?returnUrl=%2Fforecast%3Fyear%3D2026', '/forecast?year=2026'],
+    ['/login?returnUrl=https%3A%2F%2Fevil.example', '/learning-path'],
+  ])('sends a signed-in person from %s to %s', (path, target) => {
+    const req = new NextRequest(`http://localhost:3000${path}`, {
       headers: { cookie: `${storageKeys.ACCESS_TOKEN}=valid-cookie` },
     })
     const res = proxy(req)
 
     expect(res.status).toBe(307)
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/')
+    expect(res.headers.get('location')).toBe(`http://localhost:3000${target}`)
+  })
+
+  it('shows the landing page to a guest', () => {
+    expect(proxy(new NextRequest('http://localhost:3000/')).status).toBe(200)
   })
 })
