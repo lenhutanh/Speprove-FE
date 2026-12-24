@@ -27,9 +27,13 @@ import { WaveBars } from '@/features/practice/components/mock-test/wave-bars'
 import { useMockTestSession } from '@/features/practice/hooks/use-mock-test-session'
 import { useRecordingCountdown } from '@/features/practice/hooks/use-recording-countdown'
 import {
+  LEVEL_TEST_MINUTES,
+  LEVEL_TEST_NAMES,
   MOCK_TEST_STATUS,
   MockTestType,
 } from '@/features/practice/mock-test.constants'
+import { useMockTestQuery } from '@/features/practice/mock-test.query'
+import { isLevelTest } from '@/features/practice/mock-test.util'
 import { useNavigate, useRecorder } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import { logger } from '@/lib/logger'
@@ -44,6 +48,10 @@ export default function MockTestRoom() {
   const t = useTranslations('mock_test.room')
   const tCommon = useTranslations('common')
   const { mockTestId } = useParams<{ mockTestId: string }>()
+  const { data: mockTestRes } = useMockTestQuery(mockTestId)
+  const type = mockTestRes?.data?.type
+  const levelTest = isLevelTest(type) ? type : null
+  const exitTo = levelTest ? route.learningPath : route.mockTest
 
   const [hasEntered, setHasEntered] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -108,7 +116,11 @@ export default function MockTestRoom() {
       }
 
       stopRecording().catch(() => undefined)
-      toast.error(t('stopped_by_failure'))
+      toast.error(
+        levelTest
+          ? 'Bài làm đã dừng vì lỗi hệ thống. Bạn làm lại miễn phí nhé.'
+          : t('stopped_by_failure'),
+      )
       navigate(`${route.mockTest}/${mockTestId}/result`)
     }
 
@@ -117,7 +129,7 @@ export default function MockTestRoom() {
     return () => {
       socket.off(SOCKET_EVENTS.MOCK_TEST_UPDATED, onMockTestUpdated)
     }
-  }, [socket, mockTestId, stopRecording, navigate, t])
+  }, [socket, mockTestId, levelTest, stopRecording, navigate, t])
 
   const doStop = useCallback(async () => {
     try {
@@ -221,12 +233,12 @@ export default function MockTestRoom() {
 
   const handleExit = () => {
     if (!hasEntered || (state === 'fetching' && isError)) {
-      navigate(route.mockTest)
+      navigate(exitTo)
       return
     }
 
     if (state === 'done') {
-      navigate(route.mockTest)
+      navigate(exitTo)
       return
     }
 
@@ -238,10 +250,12 @@ export default function MockTestRoom() {
       <Card className='animate-in fade-in mx-auto my-8 w-full max-w-lg duration-300'>
         <CardHeader className='pb-2 text-center'>
           <CardTitle className='text-foreground text-2xl font-bold tracking-tight'>
-            {t('lobby_title')}
+            {levelTest ? LEVEL_TEST_NAMES[levelTest] : t('lobby_title')}
           </CardTitle>
           <CardDescription className='text-muted-foreground text-sm leading-relaxed'>
-            {t('lobby_desc')}
+            {levelTest
+              ? `Miễn phí, khoảng ${LEVEL_TEST_MINUTES} phút, gồm ${mockTestRes?.data?.totalQuestions} câu. Bạn nói thử vào micro và nghe lại trước khi bắt đầu nhé.`
+              : t('lobby_desc')}
           </CardDescription>
         </CardHeader>
 
@@ -481,7 +495,9 @@ export default function MockTestRoom() {
 
         <div className='space-y-2'>
           <h2 className='text-foreground text-2xl font-bold tracking-tight sm:text-3xl'>
-            {t('done_title')}
+            {levelTest
+              ? `Đã nộp ${LEVEL_TEST_NAMES[levelTest].toLowerCase()}`
+              : t('done_title')}
           </h2>
           <p className='text-muted-foreground max-w-md text-sm leading-relaxed whitespace-pre-line sm:text-base'>
             {t('done_desc')}
@@ -501,9 +517,15 @@ export default function MockTestRoom() {
           </Link>
         </Button>
         <Button asChild className='h-10 w-full gap-2 rounded-xl px-5 sm:w-auto'>
-          <Link href={route.mockTest}>
-            <Plus className='size-4' />
-            {t('start_new_test')}
+          <Link href={exitTo}>
+            {levelTest ? (
+              'Về lộ trình'
+            ) : (
+              <>
+                <Plus className='size-4' />
+                {t('start_new_test')}
+              </>
+            )}
           </Link>
         </Button>
       </CardFooter>
@@ -560,7 +582,7 @@ export default function MockTestRoom() {
         description={t('exit_dialog_desc')}
         cancelLabel={t('exit_dialog_cancel')}
         confirmLabel={t('exit_dialog_confirm')}
-        onConfirm={() => navigate(route.mockTest)}
+        onConfirm={() => navigate(exitTo)}
       />
 
       <ConfirmDialog

@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest'
-import { formatDate, formatDateRange } from './date.util'
+import {
+  formatDate,
+  formatDateRange,
+  parseIsoDate,
+  toIsoDate,
+} from './date.util'
 
 describe('date.util', () => {
+  it('parses and formats ISO calendar dates without timezone drift', () => {
+    expect(toIsoDate(parseIsoDate('2027-03-15')!)).toBe('2027-03-15')
+    expect(parseIsoDate('2027-02-30')).toBeUndefined()
+    expect(parseIsoDate('15/03/2027')).toBeUndefined()
+    expect(parseIsoDate(null)).toBeUndefined()
+  })
+
   describe('formatDate', () => {
     it('returns empty string for missing or invalid values', () => {
       expect(formatDate(undefined)).toBe('')

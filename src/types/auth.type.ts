@@ -33,6 +33,8 @@ export type UserResType = {
   phone?: string | null
   targetBand?: number | null
   examDate?: string | null
+  /** Null until the learner answered the survey */
+  onboardedAt?: string | null
 }
 
 export type LoginBodyType = z.infer<typeof loginSchema>

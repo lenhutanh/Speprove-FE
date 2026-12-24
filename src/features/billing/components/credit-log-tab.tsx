@@ -27,6 +27,7 @@ import {
   ArrowDownRight,
   ArrowUpRight,
   Coins,
+  Gift,
   History,
   RotateCcw,
 } from 'lucide-react'
@@ -126,6 +127,14 @@ export default function CreditLogTab() {
       )
     }
 
+    if (rType === 'reward') {
+      return (
+        <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'>
+          <Gift className='size-5' />
+        </div>
+      )
+    }
+
     if (type === 'plus') {
       return (
         <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'>
@@ -159,6 +168,7 @@ export default function CreditLogTab() {
             <SelectItem value='payment'>{t('filter_payment')}</SelectItem>
             <SelectItem value='usage'>{t('filter_usage')}</SelectItem>
             <SelectItem value='refund'>{t('filter_refund')}</SelectItem>
+            <SelectItem value='reward'>Thưởng</SelectItem>
             <SelectItem value='manual'>{t('filter_manual')}</SelectItem>
           </SelectContent>
         </Select>

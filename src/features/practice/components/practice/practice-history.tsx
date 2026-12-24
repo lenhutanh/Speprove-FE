@@ -3,6 +3,7 @@
 import { useSocket } from '@/components/providers/socket-provider'
 import { Skeleton } from '@/components/ui/skeleton'
 import { SOCKET_EVENTS } from '@/constants'
+import RedoComparison from '@/features/learning-path/components/redo-comparison'
 import { ATTEMPT_STATUS } from '@/features/practice/attempt.constants'
 import {
   attemptKeys,
@@ -48,6 +49,10 @@ export default function PracticeHistory({
     },
   })
   const histories = data?.data || []
+  const [latest, first] = histories.filter(
+    (item) => item.status === ATTEMPT_STATUS.DONE,
+  )
+  const isLatestScored = Boolean(latest) && latest === histories[0]
 
   const pathname = usePathname()
 
@@ -117,6 +122,10 @@ export default function PracticeHistory({
             {t('empty_hint')}
           </p>
         </div>
+      )}
+
+      {isLatestScored && latest.summary && first?.summary && (
+        <RedoComparison first={first.summary} latest={latest.summary} />
       )}
 
       {!isLoading &&

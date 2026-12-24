@@ -3,6 +3,7 @@
 import AccountMenu from '@/components/layout/account-menu'
 import {
   isActivePath,
+  PATH_NAV,
   PRACTICE_NAV,
   type NavItem,
 } from '@/components/layout/learner-nav'
@@ -69,7 +70,7 @@ export default function LearnerSidebar({
       className='border-sidebar-border sticky top-0 hidden h-svh shrink-0 border-r md:flex'
     >
       <SidebarHeader className='flex-row items-center justify-between px-4 pt-5'>
-        <Link href={route.forecast}>
+        <Link href={route.learningPath}>
           <BrandLogo />
         </Link>
         {notifications}
@@ -77,6 +78,11 @@ export default function LearnerSidebar({
 
       <SidebarContent>
         <nav aria-label='Điều hướng chính'>
+          <SidebarGroup className='px-3'>
+            <SidebarGroupContent>
+              <NavLinks items={PATH_NAV} />
+            </SidebarGroupContent>
+          </SidebarGroup>
           <SidebarGroup className='px-3'>
             <SidebarGroupLabel className='px-3 text-[13px]'>
               Luyện tự do

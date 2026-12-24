@@ -5,6 +5,8 @@ import { proxy } from './proxy'
 
 describe('[AC18] proxy D5 route guards', () => {
   it.each([
+    '/onboarding',
+    '/learning-path',
     '/account',
     '/account?tab=profile',
     '/payment',

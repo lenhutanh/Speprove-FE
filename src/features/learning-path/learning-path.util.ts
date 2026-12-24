@@ -1,0 +1,164 @@
+import {
+  BAND_STEP,
+  CRITERION_NAMES,
+  FROM_PATH,
+  TARGET_BAND,
+  TASK_TYPE,
+  WEEKDAYS,
+  type Criterion,
+} from '@/features/learning-path/learning-path.constants'
+import type {
+  LearningPath,
+  PathSession,
+  PathTask,
+} from '@/features/learning-path/learning-path.type'
+import route from '@/routes'
+import { parseIsoDate } from '@/utils'
+import { format, isSameDay, startOfDay } from 'date-fns'
+
+export function bandRange(from: number, to: number): number[] {
+  return Array.from(
+    { length: Math.round((to - from) / BAND_STEP) + 1 },
+    (_, index) => from + index * BAND_STEP,
+  )
+}
+
+/** One band above the current one, or the usual target when it is unknown. */
+export function suggestTarget(speakingBand: number | null): number {
+  if (speakingBand === null) return TARGET_BAND.DEFAULT
+  return Math.min(TARGET_BAND.MAX, Math.max(TARGET_BAND.MIN, speakingBand + 1))
+}
+
+const MS_PER_DAY = 86_400_000
+const SUNDAY = 7
+
+const weekdayOf = (date: Date) => WEEKDAYS[(date.getDay() || SUNDAY) - 1].label
+
+export function weekdayName(iso: string): string {
+  const day = parseIsoDate(iso)
+  return day ? weekdayOf(day) : ''
+}
+
+/** "Hôm nay", a weekday of this week, "Thứ Hai tới" for next week, else the date. */
+export function dayLabel(iso: string, now = new Date()): string {
+  const day = parseIsoDate(iso)
+  if (!day) return ''
+  const today = startOfDay(now)
+  if (isSameDay(day, today)) return 'Hôm nay'
+
+  const daysToSunday = SUNDAY - (today.getDay() || SUNDAY)
+  const distance = Math.round((day.getTime() - today.getTime()) / MS_PER_DAY)
+  if (distance <= daysToSunday - SUNDAY) return format(day, 'dd/MM')
+  if (distance <= daysToSunday) return weekdayOf(day)
+  if (distance <= daysToSunday + SUNDAY) return `${weekdayOf(day)} tới`
+  return format(day, 'dd/MM')
+}
+
+/** The same label after other words: "Buổi 3, thứ Sáu". */
+export function dayInSentence(iso: string, now?: Date): string {
+  const label = dayLabel(iso, now)
+  return label.charAt(0).toLowerCase() + label.slice(1)
+}
+
+/** The name to greet a person with: the last word of a Vietnamese full name. */
+export function givenName(fullName: string | undefined): string {
+  return fullName?.trim().split(/\s+/).at(-1) ?? ''
+}
+
+const REDO_AIMS: Record<Criterion, string> = {
+  fluency: 'ít ngắt quãng hơn',
+  lexical: 'dùng từ phong phú hơn',
+  grammar: 'đúng ngữ pháp hơn',
+  pronunciation: 'phát âm rõ hơn',
+}
+
+export function focusReason(criterion: Criterion): string {
+  return `Tuần này tập trung vào ${CRITERION_NAMES[criterion]}, vì đó là tiêu chí đang thấp nhất của bạn.`
+}
+
+export function describeTask(
+  task: PathTask,
+  session: PathSession,
+  focus: Criterion | undefined,
+): { name: string; detail: string } {
+  const isCueCard = task.part === 2
+  const question = `Part ${task.part}: ${task.question?.content ?? ''}`
+
+  switch (task.type) {
+    case TASK_TYPE.ANSWER:
+      return {
+        name: isCueCard ? 'Trả lời cue card' : 'Trả lời câu hỏi',
+        detail: question,
+      }
+    case TASK_TYPE.REDO: {
+      const first = session.tasks.findIndex(
+        (item) =>
+          item.type === TASK_TYPE.ANSWER &&
+          item.question?.id === task.question?.id,
+      )
+      const again = first < 0 ? 'Nói lại' : `Nói lại câu ${first + 1}`
+      return {
+        name: focus ? `${again}, ${REDO_AIMS[focus]}` : again,
+        detail: first < 0 ? question : 'So sánh ngay với lần nói đầu',
+      }
+    }
+    case TASK_TYPE.VOCAB:
+      return {
+        name: `Ôn từ vựng của ${isCueCard ? 'cue card' : 'câu hỏi'}`,
+        detail: `${task.wordCount} từ, có phát âm và ví dụ`,
+      }
+    case TASK_TYPE.MOCK:
+      return {
+        name: `Thi thử Part ${task.part}`,
+        detail: 'Trả lời liền một phần như trong phòng thi',
+      }
+  }
+}
+
+/** The first task that can be started; a repeat waits for the score of the first answer. */
+export function nextTask({ tasks }: PathSession): PathTask | undefined {
+  const isFirstAnswerOpen = (redo: PathTask) =>
+    tasks.some(
+      (task) =>
+        task.type === TASK_TYPE.ANSWER &&
+        !task.done &&
+        task.question?.id === redo.question?.id,
+    )
+  return tasks.find(
+    (task) =>
+      !task.done &&
+      !task.scoring &&
+      taskHref(task) !== null &&
+      !(task.type === TASK_TYPE.REDO && isFirstAnswerOpen(task)),
+  )
+}
+
+/** Looks in the open session, then in the finished ones of the step. */
+export function findSession(
+  path: LearningPath | undefined,
+  taskId: string | null,
+): PathSession | undefined {
+  if (!path) return undefined
+  const sessions = [
+    path.session,
+    ...(path.step?.stops ?? []).map((stop) => stop.session),
+  ]
+  return (
+    sessions.find((session) =>
+      session?.tasks.some((task) => task.id === taskId),
+    ) ?? undefined
+  )
+}
+
+/** Null when the question has left the forecast. */
+export function taskHref(task: PathTask): string | null {
+  if (task.type === TASK_TYPE.MOCK) {
+    return `${route.mockTest}?type=${task.mockType}`
+  }
+  const { forecastSlug, forecastQuestionId } = task.question ?? {}
+  if (!forecastSlug || !forecastQuestionId) return null
+
+  const query = new URLSearchParams({ from: FROM_PATH, task: task.id })
+  if (task.type === TASK_TYPE.VOCAB) query.set('tab', 'vocabulary')
+  return `${route.forecast}/${forecastSlug}/practice/${forecastQuestionId}?${query}`
+}

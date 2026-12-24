@@ -12,7 +12,7 @@ import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { LoginBodyType } from '@/types'
 import {
-  getSafeReturnPath,
+  getLandingPath,
   storePendingReturnUrl,
 } from '@/utils/safe-redirect.util'
 import { loginSchema } from '@/validations'
@@ -62,14 +62,7 @@ export default function LoginPage() {
           const { data: profileRes } = await profileQuery.refetch()
           if (profileRes?.data) {
             setUser(profileRes.data)
-            const hasAdminAccess =
-              (profileRes.data.group?.permissions?.length ?? 0) > 0
-            const isDefaultLanding = !returnUrl || returnUrl === route.home
-            navigate(
-              isDefaultLanding && hasAdminAccess
-                ? route.admin
-                : getSafeReturnPath(returnUrl),
-            )
+            navigate(getLandingPath(profileRes.data, returnUrl))
           }
         }
 

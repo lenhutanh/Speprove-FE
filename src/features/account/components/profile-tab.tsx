@@ -1,42 +1,26 @@
 'use client'
 
-import { Form, FormInput, FormSelect } from '@/components/form'
-import { Badge } from '@/components/ui/badge'
+import { Form, FormInput } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { FILE_PURPOSE } from '@/constants'
-import {
-  CLEAR_BAND_VALUE,
-  TARGET_BAND_OPTIONS,
-} from '@/features/account/account.constants'
 import { useUpdateProfileMutation } from '@/features/account/account.query'
 import {
   profileFormSchema,
   type ProfileFormValues,
 } from '@/features/account/account.schema'
-import {
-  buildProfileChanges,
-  daysUntilExam,
-} from '@/features/account/account.util'
+import { buildProfileChanges } from '@/features/account/account.util'
 import { useAuth } from '@/hooks'
 import { useUploadFileMutation } from '@/queries/file.query'
 import { useAppLoadingStore } from '@/store'
-import { formatDate, formatNumber, getInitials } from '@/utils'
+import { formatDate, getInitials } from '@/utils'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
-import ExamDateField from './exam-date-field'
 import ProfileAvatarField from './profile-avatar-field'
 
-interface ProfileTabProps {
-  showStudyGoal?: boolean
-}
-
-const bandValueOf = (band: number | null | undefined) =>
-  band === null || band === undefined ? CLEAR_BAND_VALUE : String(band)
-
-export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
+export default function ProfileTab() {
   const common = useTranslations('common')
   const t = useTranslations('account')
   const updateProfileMutation = useUpdateProfileMutation()
@@ -50,8 +34,6 @@ export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
       fullName: user?.fullName || '',
       avatarId: undefined,
       phone: user?.phone || '',
-      targetBand: bandValueOf(user?.targetBand),
-      examDate: user?.examDate ?? null,
     },
   })
 
@@ -61,21 +43,11 @@ export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
         fullName: user.fullName || '',
         avatarId: undefined,
         phone: user.phone || '',
-        targetBand: bandValueOf(user.targetBand),
-        examDate: user.examDate ?? null,
       })
     }
-  }, [
-    user?.id,
-    user?.fullName,
-    user?.phone,
-    user?.targetBand,
-    user?.examDate,
-    form,
-  ])
+  }, [user?.id, user?.fullName, user?.phone, form])
 
   const watched = useWatch({ control: form.control })
-  const daysLeft = daysUntilExam(watched.examDate)
   const hasChanges =
     Object.keys(
       buildProfileChanges(
@@ -83,16 +55,10 @@ export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
           fullName: watched.fullName ?? '',
           avatarId: watched.avatarId,
           phone: watched.phone ?? '',
-          targetBand: watched.targetBand ?? CLEAR_BAND_VALUE,
-          examDate: watched.examDate ?? null,
         },
         user,
       ),
     ).length > 0
-  const bandOptions = [
-    { label: t('profile.clear_band'), value: CLEAR_BAND_VALUE },
-    ...TARGET_BAND_OPTIONS,
-  ]
 
   const onSubmit = async (values: ProfileFormValues) => {
     const changes = buildProfileChanges(values, user)
@@ -163,40 +129,6 @@ export default function ProfileTab({ showStudyGoal = true }: ProfileTabProps) {
             />
           </div>
         </div>
-
-        {showStudyGoal && (
-          <div className='space-y-4'>
-            <div className='flex flex-wrap items-center justify-between gap-2'>
-              <h2 className='text-sm font-semibold'>
-                {t('profile.study_goal_section')}
-              </h2>
-              {daysLeft !== null && (
-                <Badge variant='secondary'>
-                  {daysLeft === 0
-                    ? t('profile.exam_today')
-                    : t('profile.days_left', { days: formatNumber(daysLeft) })}
-                </Badge>
-              )}
-            </div>
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-2'>
-              <FormSelect
-                control={form.control}
-                name='targetBand'
-                label={t('profile.target_band')}
-                placeholder={t('profile.target_band_placeholder')}
-                options={bandOptions}
-                className='w-full'
-              />
-              <ExamDateField
-                control={form.control}
-                name='examDate'
-                label={t('profile.exam_date')}
-                placeholder={t('profile.exam_date_placeholder')}
-                clearLabel={t('profile.clear_date')}
-              />
-            </div>
-          </div>
-        )}
 
         <Button
           type='submit'

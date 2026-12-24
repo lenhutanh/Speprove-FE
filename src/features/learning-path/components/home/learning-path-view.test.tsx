@@ -1,0 +1,282 @@
+import type { LearningPath } from '@/features/learning-path/learning-path.type'
+import {
+  mockActivePath,
+  mockPaceOptions,
+  mockStarterPath,
+} from '@/testing/fixtures/learning-path'
+import { server } from '@/testing/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import type { ReactNode } from 'react'
+import { toast } from 'sonner'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import LearningPathView from './learning-path-view'
+
+const navigate = vi.fn()
+
+vi.mock('@/hooks', () => ({
+  useNavigate: () => navigate,
+  useRequiredUser: () => ({ id: 'u1', fullName: 'Nguyễn Văn An' }),
+  useMediaQuery: () => true,
+}))
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, href }: { children: ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
+
+function renderPage() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <LearningPathView />
+    </QueryClientProvider>,
+  )
+  return userEvent.setup()
+}
+
+function openPage(path: LearningPath) {
+  server.use(
+    http.get('*/v1/learning-path/me', () =>
+      HttpResponse.json({ success: true, data: path }),
+    ),
+    http.get('*/v1/learning-path/pace-options', () =>
+      HttpResponse.json({ success: true, data: mockPaceOptions }),
+    ),
+  )
+  return renderPage()
+}
+
+const heading = (name: string | RegExp) =>
+  screen.findByRole('heading', { name })
+
+describe('LearningPathView', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({
+      now: new Date(2026, 11, 25, 9),
+      toFake: ['Date'],
+    })
+    vi.clearAllMocks()
+    localStorage.clear()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('[AC21] shows the road, the session of today, the week and the goal', async () => {
+    openPage(mockActivePath)
+
+    expect(await heading('Buổi hôm nay')).toBeInTheDocument()
+    const road = screen.getByRole('list', { name: 'Các buổi của chặng 1' })
+    expect(within(road).getAllByRole('button')).toHaveLength(6)
+    expect(
+      within(road).getByRole('button', { name: 'Buổi 3, Hôm nay' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(
+      within(road).getByRole('img', { name: '+20 credit' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText(/Tuần này tập trung vào độ trôi chảy/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Bắt đầu buổi 3' }),
+    ).toHaveAttribute(
+      'href',
+      '/forecast/quy-4-2026/practice/fq-cue?from=learning-path&task=task-1',
+    )
+    expect(screen.getByText('2 trên 3 buổi')).toBeInTheDocument()
+    expect(screen.getByText(/chờ bạn tới hết Chủ nhật/)).toBeInTheDocument()
+    expect(await heading('Mục tiêu 6.5')).toBeInTheDocument()
+  })
+
+  it('[AC21] shows the results of a finished session, then goes back to the next one', async () => {
+    const user = openPage(mockActivePath)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Buổi 1, Đã xong' }),
+    )
+    expect(await heading('Buổi 1, thứ Hai')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Band 5\.5/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Về buổi tiếp theo' }))
+    expect(await heading('Buổi hôm nay')).toBeInTheDocument()
+  })
+
+  it('[AC21, AC45] shows the milestones with their weeks and rewards on the whole journey', async () => {
+    const user = openPage(mockActivePath)
+
+    await user.click(await screen.findByRole('tab', { name: 'Cả hành trình' }))
+
+    const road = screen.getByRole('list', { name: 'Các mốc tới mục tiêu' })
+    expect(within(road).getAllByRole('listitem')).toHaveLength(4)
+    expect(within(road).getByText('10 tuần')).toBeInTheDocument()
+    expect(
+      within(road).getAllByRole('img', { name: '+50 credit' }),
+    ).toHaveLength(3)
+  })
+
+  it('[AC38] shows the starter week as temporary, with the two faster ways', async () => {
+    const user = openPage(mockStarterPath)
+
+    expect(
+      await heading('Còn 2 câu nữa là có lộ trình của riêng bạn'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(
+      screen.getByRole('link', { name: 'Trả lời câu 4' }),
+    ).toBeInTheDocument()
+
+    server.use(
+      http.post('*/v1/learning-path/test', () =>
+        HttpResponse.json({ success: true, data: { mockTestId: 'm1' } }),
+      ),
+    )
+    await user.click(
+      screen.getByRole('button', { name: 'Làm bài đo 7 phút, miễn phí' }),
+    )
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/mock-test/m1'))
+
+    await user.click(screen.getByRole('button', { name: 'Mình biết band rồi' }))
+    expect(
+      await screen.findByRole('dialog', { name: 'Điều chỉnh lộ trình' }),
+    ).toBeInTheDocument()
+  })
+
+  it('[AC26] asks for a new date when the exam date has passed', async () => {
+    const user = openPage({ ...mockActivePath, stage: 'PAUSED' })
+
+    expect(await heading('Ngày thi của bạn đã qua')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Chọn ngày thi mới' }))
+    expect(await screen.findByRole('dialog')).toBeInTheDocument()
+  })
+
+  it('[AC41] suggests a higher target when this one is reached', async () => {
+    openPage({ ...mockActivePath, stage: 'COMPLETED', journey: null })
+
+    expect(await heading('Bạn đã tới mục tiêu 6.5')).toBeInTheDocument()
+  })
+
+  it('[AC2] leads to the survey when there is no path', async () => {
+    openPage({ ...mockActivePath, stage: 'SURVEY', goal: null })
+
+    expect(
+      await screen.findByRole('link', { name: 'Làm khảo sát' }),
+    ).toHaveAttribute('href', '/onboarding')
+  })
+
+  it('[AC14, AC10] says that the date is tight and that a silent test does not count', async () => {
+    openPage({
+      ...mockActivePath,
+      tight: { reachableBand: 5.5 },
+      test: { kind: 'placement', state: 'SILENT', mockTestId: 'm1' },
+    })
+
+    expect(await screen.findByText(/bạn kịp mốc 5\.5/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Làm lại miễn phí' }),
+    ).toBeInTheDocument()
+  })
+
+  it('[AC49] offers the measured band and saves it only when the learner agrees', async () => {
+    const bodies: unknown[] = []
+    const user = openPage({ ...mockActivePath, levelHint: { suggested: 6 } })
+    server.use(
+      http.put('*/v1/learning-path/goal', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ success: true, data: mockActivePath })
+      }),
+    )
+
+    await user.click(await screen.findByRole('button', { name: 'Dùng 6.0' }))
+    expect(bodies).toEqual([])
+    await user.click(
+      await screen.findByRole('button', { name: 'Lưu thay đổi' }),
+    )
+
+    await waitFor(() =>
+      expect(bodies).toEqual([expect.objectContaining({ speakingBand: 6 })]),
+    )
+  })
+
+  it('[AC26, AC47] shows the estimate and does not send an unchanged band', async () => {
+    const bodies: unknown[] = []
+    const user = openPage(mockActivePath)
+    server.use(
+      http.put('*/v1/learning-path/goal', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ success: true, data: mockActivePath })
+      }),
+    )
+
+    await user.click(await screen.findByText('Điều chỉnh'))
+    const dialog = await screen.findByRole('dialog')
+    expect(
+      await within(dialog).findByText('Tới 6.5 trong khoảng 34 tuần'),
+    ).toBeInTheDocument()
+
+    await user.click(within(dialog).getByRole('radio', { name: /Tăng tốc/ }))
+    expect(
+      within(dialog).getByText('Tới 6.5 trong khoảng 23 tuần'),
+    ).toBeInTheDocument()
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Lưu thay đổi' }),
+    )
+
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        {
+          targetBand: 6.5,
+          examDate: '2027-09-12',
+          studyDays: [1, 3, 5],
+          pace: 'FAST',
+        },
+      ]),
+    )
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+
+  it('[AC45] tells a new reward once', async () => {
+    const news = [
+      {
+        key: 'step-1',
+        type: 'STEP_DONE' as const,
+        points: 20,
+        at: '2026-12-25T01:00:00.000Z',
+        passed: null,
+      },
+    ]
+    openPage({ ...mockActivePath, news })
+    await waitFor(() => expect(toast.success).toHaveBeenCalledTimes(1))
+
+    openPage({ ...mockActivePath, news })
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('heading', { name: 'Buổi hôm nay' }),
+      ).toHaveLength(2),
+    )
+    expect(toast.success).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers to try again when the path could not be loaded', async () => {
+    let isDown = true
+    server.use(
+      http.get('*/v1/learning-path/me', () =>
+        isDown
+          ? HttpResponse.json({ success: false }, { status: 500 })
+          : HttpResponse.json({ success: true, data: mockActivePath }),
+      ),
+    )
+    const user = renderPage()
+
+    expect(
+      await screen.findByText('Chưa tải được lộ trình của bạn'),
+    ).toBeInTheDocument()
+    isDown = false
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await heading('Buổi hôm nay')).toBeInTheDocument()
+  })
+})

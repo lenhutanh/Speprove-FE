@@ -2,6 +2,7 @@ import { routing } from '@/i18n/routing'
 import route from '@/routes'
 import {
   consumePendingReturnUrl,
+  getLandingPath,
   getSafeReturnPath,
   storePendingReturnUrl,
 } from '@/utils/safe-redirect.util'
@@ -49,6 +50,28 @@ describe('[AC17] getSafeReturnPath', () => {
     expect(getSafeReturnPath('https://evil.com', route.account)).toBe(
       route.account,
     )
+  })
+})
+
+describe('getLandingPath', () => {
+  const learner = { group: { id: 'g1', name: 'User', permissions: [] } }
+  const admin = {
+    group: { id: 'g2', name: 'Admin', permissions: ['ACCOUNT:LIST'] },
+  }
+
+  it.each([null, '', '/', '//evil.com', '/login', '/onboarding'])(
+    '[AC21] without a page to return to (%s), opens the learning path or the admin pages',
+    (returnUrl) => {
+      expect(getLandingPath(learner, returnUrl)).toBe(route.learningPath)
+      expect(getLandingPath(admin, returnUrl)).toBe(route.admin)
+    },
+  )
+
+  it('opens the page the person wanted', () => {
+    expect(getLandingPath(learner, '/account?tab=profile')).toBe(
+      '/account?tab=profile',
+    )
+    expect(getLandingPath(admin, '/forecast')).toBe('/forecast')
   })
 })
 

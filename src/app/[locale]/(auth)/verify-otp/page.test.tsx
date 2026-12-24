@@ -50,7 +50,7 @@ async function submitOtp() {
 describe('VerifyOtpPage after sign-up', () => {
   beforeEach(() => vi.clearAllMocks())
 
-  it('loads the profile of the new session and goes home, not to the login page', async () => {
+  it('loads the profile of the new session and opens the learning path, not the login page', async () => {
     const profile = { id: 'u1', email: 'an@example.com' }
     server.use(
       http.post('*/v1/auth/verify-register', () =>
@@ -63,7 +63,7 @@ describe('VerifyOtpPage after sign-up', () => {
 
     await submitOtp()
 
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/'))
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/learning-path'))
     expect(setUser).toHaveBeenCalledWith(profile)
     expect(navigate).not.toHaveBeenCalledWith('/login')
   })

@@ -2,6 +2,7 @@
 
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import FinishWordsButton from '@/features/learning-path/components/practice/finish-words-button'
 import VocabularyItem from '@/features/vocabulary/components/vocabulary-item'
 import {
   VOCABULARY_LEVEL,
@@ -60,6 +61,8 @@ export default function VocabularyTab({ questionId }: VocabularyTabProps) {
             <VocabularyItem key={item.id} vocabulary={item} />
           ))}
       </div>
+
+      <FinishWordsButton />
     </div>
   )
 }

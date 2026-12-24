@@ -19,6 +19,8 @@ export type MockTestBands = {
 export type MockTestPartResult = MockTestBands & { part: number }
 
 export type MockTestResult = MockTestBands & {
+  /** Not rounded to a half band */
+  average?: number | null
   confidence: number | null
   estimated: boolean
   byPart: MockTestPartResult[]

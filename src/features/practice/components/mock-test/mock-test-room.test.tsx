@@ -1,6 +1,6 @@
 import MockTestRoom from '@/features/practice/components/mock-test/mock-test-room'
 import messages from '@/messages/vi.json'
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   navigate: vi.fn(),
   stopRecording: vi.fn(() => Promise.resolve(new Blob())),
   toastError: vi.fn(),
+  type: 'mock_p1',
 }))
 
 vi.mock('@/components/providers/socket-provider', () => ({
@@ -55,6 +56,16 @@ vi.mock('@/features/practice/hooks/use-mock-test-session', () => ({
   }),
 }))
 
+vi.mock('@/features/practice/mock-test.query', () => ({
+  useMockTestQuery: () => ({
+    data: { data: { type: mocks.type, totalQuestions: 6 } },
+  }),
+}))
+
+vi.mock('@/components/shared/mic-checker', () => ({
+  MicChecker: () => null,
+}))
+
 vi.mock('next/navigation', () => ({
   useParams: () => ({ mockTestId: MOCK_TEST_ID }),
 }))
@@ -66,8 +77,8 @@ vi.mock('@/i18n/navigation', () => ({
 
 vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 
-function renderRoom() {
-  sessionStorage.setItem(`mock_${MOCK_TEST_ID}_entered`, 'true')
+function renderRoom({ hasEntered = true } = {}) {
+  sessionStorage.setItem(`mock_${MOCK_TEST_ID}_entered`, String(hasEntered))
   return render(
     <NextIntlClientProvider locale='vi' messages={messages}>
       <MockTestRoom />
@@ -81,6 +92,7 @@ describe('MockTestRoom', () => {
     mocks.navigate.mockClear()
     mocks.stopRecording.mockClear()
     mocks.toastError.mockClear()
+    mocks.type = 'mock_p1'
   })
 
   it('[AC18] stops the recording, tells the learner and opens the result when its test fails', () => {
@@ -100,6 +112,39 @@ describe('MockTestRoom', () => {
     expect(mocks.navigate).toHaveBeenCalledWith(
       `/mock-test/${MOCK_TEST_ID}/result`,
     )
+  })
+
+  describe('level test of the learning path', () => {
+    beforeEach(() => {
+      mocks.type = 'placement'
+    })
+
+    it('[AC8] says before it starts that it is free and how long it takes', () => {
+      renderRoom({ hasEntered: false })
+
+      expect(screen.getByText('Bài đo trình độ')).toBeInTheDocument()
+      expect(
+        screen.getByText(/Miễn phí, khoảng 7 phút, gồm 6 câu/),
+      ).toBeInTheDocument()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Thoát' }))
+      expect(mocks.navigate).toHaveBeenCalledWith('/learning-path')
+    })
+
+    it('[AC9] does not speak of a refund when it fails', () => {
+      renderRoom()
+
+      act(() => {
+        mocks.handlers.get('mock-test:updated')?.({
+          mockTestId: MOCK_TEST_ID,
+          status: 'FAILED',
+        })
+      })
+
+      expect(mocks.toastError).toHaveBeenCalledWith(
+        'Bài làm đã dừng vì lỗi hệ thống. Bạn làm lại miễn phí nhé.',
+      )
+    })
   })
 
   it('[AC18] ignores an update of another test and a status that is not FAILED', () => {
