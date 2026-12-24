@@ -1,4 +1,5 @@
 import route from '@/routes'
+import { isPrivatePath, matchesRoute } from '@/routes/private-path'
 import createMiddleware from 'next-intl/middleware'
 import { NextRequest, NextResponse } from 'next/server'
 import { storageKeys } from './constants'
@@ -10,22 +11,7 @@ const publicPaths = [
   route.verifyOtp,
   route.resetPassword,
 ]
-const privatePaths = [
-  route.onboarding,
-  route.learningPath,
-  route.account,
-  route.payment,
-  route.admin,
-]
-const childOnlyProtectedPrefixes = [
-  `${route.mockTest}/`,
-  `${route.voiceRooms}/`,
-]
-
 const intlMiddleware = createMiddleware(routing)
-
-const matchesRoute = (pathname: string, basePath: string): boolean =>
-  pathname === basePath || pathname.startsWith(`${basePath}/`)
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
@@ -42,11 +28,6 @@ export function proxy(request: NextRequest) {
   const pathnameWithoutLocale =
     pathname.replace(new RegExp(localePattern), '') || '/'
 
-  const isProtectedRoute =
-    privatePaths.some((path) => matchesRoute(pathnameWithoutLocale, path)) ||
-    childOnlyProtectedPrefixes.some((prefix) =>
-      pathnameWithoutLocale.startsWith(prefix),
-    )
   const isAuthRoute = publicPaths.some((path) =>
     matchesRoute(pathnameWithoutLocale, path),
   )
@@ -54,7 +35,7 @@ export function proxy(request: NextRequest) {
   const locale =
     request.cookies.get('NEXT_LOCALE')?.value || routing.defaultLocale
 
-  if (isProtectedRoute && !hasSession) {
+  if (isPrivatePath(pathnameWithoutLocale) && !hasSession) {
     const prefix =
       routing.localePrefix === 'as-needed' && locale === routing.defaultLocale
         ? ''

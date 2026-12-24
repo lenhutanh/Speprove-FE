@@ -1,16 +1,15 @@
-import { fireEvent, render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
 import GlobalError from './global-error'
 
 describe('[AC4, AC7] GlobalError', () => {
-  it('renders GlobalError fallback and triggers reset', () => {
-    const reset = vi.fn()
-    render(
-      <GlobalError error={new Error('Fatal layout crash')} reset={reset} />,
-    )
+  it('offers a reload and hides the technical text', () => {
+    render(<GlobalError error={new Error('Fatal layout crash')} />)
 
-    expect(screen.getByText('Fatal layout crash')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Khôi phục ứng dụng' }))
-    expect(reset).toHaveBeenCalledTimes(1)
+    expect(
+      screen.getByRole('heading', { name: 'Speprove đang trục trặc' }),
+    ).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Tải lại trang' })).toBeVisible()
+    expect(screen.queryByText('Fatal layout crash')).not.toBeInTheDocument()
   })
 })

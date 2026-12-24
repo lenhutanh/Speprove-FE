@@ -7,9 +7,9 @@ export default function HomeLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className='flex min-h-screen flex-col'>
-      <AppHeader />
-      <main className='flex flex-1 flex-col'>{children}</main>
+    <div className='bg-card flex min-h-svh flex-col'>
+      <AppHeader className='bg-mint border-transparent' />
+      <main className='flex-1'>{children}</main>
       <Footer />
     </div>
   )

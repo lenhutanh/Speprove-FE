@@ -1,5 +1,6 @@
 'use client'
 
+import { MapPin } from '@/components/shared/map-pin'
 import {
   STOP_STATE,
   type StopState,
@@ -49,23 +50,6 @@ const CIRCLE_CLASS: Record<StopState, string> = {
   LATER: 'bg-card text-muted-foreground border-road-dash',
 }
 
-function MapPin() {
-  return (
-    <svg
-      role='img'
-      aria-label='Bạn đang ở đây'
-      viewBox='0 0 32 40'
-      className='absolute bottom-full left-1/2 mb-0.5 h-12 w-10 -translate-x-1/2'
-    >
-      <path
-        d='M16 39 C16 39 30 25 30 14.8 A14 14 0 1 0 2 14.8 C2 25 16 39 16 39Z'
-        className='fill-pin'
-      />
-      <circle cx='16' cy='14.8' r='5.4' fill='white' />
-    </svg>
-  )
-}
-
 function RoadStop({
   mark,
   hasPin,
@@ -89,7 +73,13 @@ function RoadStop({
 
   return (
     <>
-      {hasPin && <MapPin />}
+      {hasPin && (
+        <MapPin
+          role='img'
+          aria-label='Bạn đang ở đây'
+          className='absolute bottom-full left-1/2 mb-0.5 h-12 w-10 -translate-x-1/2'
+        />
+      )}
       {onSelect ? (
         <button
           type='button'

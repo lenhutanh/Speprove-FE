@@ -1,6 +1,10 @@
 'use client'
 
-import { isActivePath, PRACTICE_NAV } from '@/components/layout/learner-nav'
+import {
+  isActivePath,
+  PRACTICE_NAV,
+  PRICING_NAV,
+} from '@/components/layout/learner-nav'
 import { Link, usePathname } from '@/i18n/navigation'
 import { cn } from 'cn'
 
@@ -12,7 +16,7 @@ export default function NavBar({ className }: { className?: string }) {
       aria-label='Điều hướng chính'
       className={cn('flex items-center gap-x-7', className)}
     >
-      {PRACTICE_NAV.map(({ href, label }) => {
+      {[...PRACTICE_NAV, PRICING_NAV].map(({ href, label }) => {
         const active = isActivePath(pathname, href)
         return (
           <Link

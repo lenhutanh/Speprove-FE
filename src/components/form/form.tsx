@@ -1,9 +1,11 @@
 'use client'
 
-import { isApiError } from '@/lib/api-error'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { type ApiError, isApiError } from '@/lib/api-error'
 import { logger } from '@/lib/logger'
 import { cn } from 'cn'
-import type * as React from 'react'
+import { TriangleAlert } from 'lucide-react'
+import * as React from 'react'
 import {
   type FieldValues,
   FormProvider,
@@ -21,6 +23,8 @@ interface FormProps<
   children: React.ReactNode
   /** `touch` makes every field as tall as the large buttons, for learner pages */
   size?: 'default' | 'touch'
+  /** What to say above the fields when the request fails, in place of a toast */
+  describeError?: (error: ApiError) => React.ReactNode
 }
 
 const TOUCH_CLASS = cn(
@@ -37,11 +41,15 @@ export function Form<
   form,
   onSubmit,
   size = 'default',
+  describeError,
   className,
   children,
   ...props
 }: FormProps<TInput, TOutput>) {
+  const [problem, setProblem] = React.useState<React.ReactNode>()
+
   const handleFormSubmit = async (values: TOutput) => {
+    setProblem(undefined)
     try {
       await onSubmit(values)
     } catch (error) {
@@ -57,9 +65,9 @@ export function Form<
             }
           }
         }
-        if (!hasMatchedFieldError) {
-          toast.error(error.message)
-        }
+        if (hasMatchedFieldError) return
+        if (describeError) setProblem(describeError(error))
+        else toast.error(error.message)
         return
       }
       logger.error('Form submit error:', error)
@@ -74,6 +82,14 @@ export function Form<
         noValidate
         {...props}
       >
+        {problem && (
+          <Alert variant='error' className='rounded-xl text-[15px]'>
+            <TriangleAlert />
+            <AlertDescription className='block text-[15px]'>
+              {problem}
+            </AlertDescription>
+          </Alert>
+        )}
         {children}
       </form>
     </FormProvider>

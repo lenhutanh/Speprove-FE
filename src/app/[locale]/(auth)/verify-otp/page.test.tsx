@@ -1,10 +1,8 @@
-import messages from '@/messages/vi.json'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import VerifyOtpPage from './page'
 
@@ -35,16 +33,10 @@ beforeAll(() => {
 })
 
 async function submitOtp() {
-  render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={new QueryClient()}>
-        <VerifyOtpPage />
-      </QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
+  renderScreen(<VerifyOtpPage />)
   const user = userEvent.setup()
   await user.type(screen.getByRole('textbox'), '123456')
-  await user.click(screen.getByRole('button', { name: messages.common.verify }))
+  await user.click(screen.getByRole('button', { name: 'Xác minh' }))
 }
 
 describe('VerifyOtpPage after sign-up', () => {
@@ -73,7 +65,11 @@ describe('VerifyOtpPage after sign-up', () => {
     server.use(
       http.post('*/v1/auth/verify-register', () =>
         HttpResponse.json(
-          { success: false, message: 'OTP is invalid or has expired' },
+          {
+            success: false,
+            message: 'OTP is invalid or has expired',
+            errorCode: 'ACC_004',
+          },
           { status: 400 },
         ),
       ),
@@ -85,10 +81,8 @@ describe('VerifyOtpPage after sign-up', () => {
 
     await submitOtp()
 
-    await waitFor(() =>
-      expect(
-        screen.getByRole('button', { name: messages.common.verify }),
-      ).toBeEnabled(),
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Mã chưa đúng hoặc đã hết hạn',
     )
     expect(navigate).not.toHaveBeenCalled()
     expect(me).not.toHaveBeenCalled()

@@ -1,5 +1,7 @@
-import AppHeader from '@/app/[locale]/_components/app-header'
-import { Container } from '@/components/layout'
+import { BrandLogo } from '@/components/shared/brand-logo'
+import { Link } from '@/i18n/navigation'
+import route from '@/routes'
+import { SignInScene } from './_components/sign-in-scene'
 
 export default function AuthLayout({
   children,
@@ -7,14 +9,19 @@ export default function AuthLayout({
   children: React.ReactNode
 }) {
   return (
-    <div className='flex min-h-screen flex-col'>
-      <AppHeader />
-
-      <Container className='flex flex-1 items-center justify-center'>
-        <div className='sm:bg-card m-auto flex w-full max-w-md flex-col gap-5 px-4 py-6 sm:rounded-md sm:border sm:p-7.5 sm:shadow-md'>
+    <div className='bg-card flex min-h-svh'>
+      <main className='flex flex-1 flex-col gap-8 px-4 pt-7 pb-10 sm:px-16'>
+        <Link
+          href={route.home}
+          className='flex min-h-11 items-center self-start'
+        >
+          <BrandLogo />
+        </Link>
+        <div className='m-auto flex w-full max-w-105 flex-col gap-5.5'>
           {children}
         </div>
-      </Container>
+      </main>
+      <SignInScene className='flex-1 max-lg:hidden' />
     </div>
   )
 }

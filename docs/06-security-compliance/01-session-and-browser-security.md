@@ -4,8 +4,9 @@
 
 - **No persisted client auth store:** `useAuthStore` (`localStorage` key `auth-storage`) has been removed.
 - **Single source of truth:** `useAuth()` ([use-auth.ts](../../src/hooks/use-auth.ts)) reads `useProfileQuery(true)` (`accountKeys.profile()` with `retry: false`), deriving `isAuthenticated` directly from the HTTP-only session cookie validated by `GET /api/v1/account/me`.
-- **Smooth loading UI:** `AppProvider` no longer blocks the entire viewport with a full-page spinner for auth checks; `HeaderActions` renders a compact `<Skeleton />` while `isLoading` is `true`.
+- **Smooth loading UI:** no full-page spinner blocks the viewport for auth checks; `HeaderActions` renders a compact `<Skeleton />` while `isLoading` is `true`.
 - **Cache cleanup:** Explicit logout (`useLogoutMutation` `onSettled`) cancels queries, removes non-profile queries, and sets `accountKeys.profile()` to `null`; automatic session expiry (`onSessionExpired` in `QueryProvider`) runs the same cleanup without touching unauthenticated state.
+- **Session ends on a private page:** `SessionGate` ([session-gate.tsx](../../src/components/layout/session-gate.tsx)) replaces the page with a request to sign in again and a link that returns to the same address. The list of private paths is shared with the route guard ([private-path.ts](../../src/routes/private-path.ts)).
 
 ## 2. Open-Redirect Prevention & OAuth `returnUrl`
 

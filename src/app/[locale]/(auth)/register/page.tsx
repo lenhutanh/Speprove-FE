@@ -1,28 +1,42 @@
 'use client'
-import { googleIcon } from '@/assets/images'
+
 import { Form, FormInput, FormPasswordInput } from '@/components/form'
-import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
-import { VERIFY_TARGET } from '@/constants'
+import { Credit } from '@/components/shared/credit'
+import { ErrorCodes, VERIFY_TARGET } from '@/constants'
+import { WELCOME_CREDITS } from '@/features/billing/pricing.constants'
 import { useNavigate } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import { useRegisterMutation } from '@/queries'
 import route from '@/routes'
-import { useAppLoadingStore } from '@/store'
-import { RegisterBodyType } from '@/types'
+import type { RegisterBodyType } from '@/types'
 import { saveOtpCooldown } from '@/utils/otp-cooldown.util'
 import { registerSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
-import Image from 'next/image'
 import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
+import { AuthHeading } from '../_components/auth-heading'
+import { AuthLink } from '../_components/auth-link'
+import { verifyOtpPath } from '../_components/auth-path'
+import { describeError } from '../_components/describe-error'
+import { GoogleSignIn } from '../_components/google-sign-in'
+import { SubmitButton } from '../_components/submit-button'
+
+const describeRegisterError = describeError({
+  [ErrorCodes.DUPLICATE_ENTRY]: (
+    <>
+      Email này đã có tài khoản.{' '}
+      <Link
+        href={route.login}
+        className='font-semibold underline underline-offset-4'
+      >
+        Đăng nhập
+      </Link>{' '}
+      hoặc dùng email khác nhé.
+    </>
+  ),
+})
 
 export default function RegisterPage() {
-  const t = useTranslations('auth.register')
-  const common = useTranslations('common')
-  const registerMutation = useRegisterMutation()
-  const { withLoading } = useAppLoadingStore()
+  const { mutateAsync: register } = useRegisterMutation()
   const navigate = useNavigate()
 
   const form = useForm<RegisterBodyType>({
@@ -36,91 +50,54 @@ export default function RegisterPage() {
   })
 
   const onSubmit = async (values: RegisterBodyType) => {
-    await withLoading(
-      registerMutation.mutateAsync(values, {
-        onSuccess: (res) => {
-          if (res.success) {
-            if (res.data?.cooldownSeconds) {
-              saveOtpCooldown(
-                VERIFY_TARGET.REGISTER,
-                values.email,
-                res.data.cooldownSeconds,
-              )
-            }
-            toast.success(res.message)
-            navigate(
-              `${route.verifyOtp}?email=${values.email}&target=${VERIFY_TARGET.REGISTER}`,
-            )
-          } else {
-            toast.error(res.message)
-          }
-        },
-      }),
-    )
+    const { data } = await register(values)
+    saveOtpCooldown(VERIFY_TARGET.REGISTER, values.email, data.cooldownSeconds)
+    navigate(verifyOtpPath(values.email, VERIFY_TARGET.REGISTER))
   }
 
   return (
     <>
-      <div className='text-center'>
-        <h1 className='text-2xl font-bold'>{t('title')}</h1>
-        <span className='text-muted-foreground text-sm'>
-          {t('description')}
-        </span>
-      </div>
-      <Form form={form} onSubmit={onSubmit}>
+      <AuthHeading title='Tạo tài khoản'>
+        Tặng <Credit amount={WELCOME_CREDITS} />, đủ cho 3 buổi luyện đầu tiên.
+      </AuthHeading>
+      <Form
+        form={form}
+        onSubmit={onSubmit}
+        size='touch'
+        describeError={describeRegisterError}
+      >
         <FormInput
           control={form.control}
-          label={common('full_name')}
+          label='Họ tên'
           name='fullName'
-          placeholder={common('full_name')}
-          required
+          autoComplete='name'
         />
         <FormInput
           control={form.control}
-          label={common('email')}
+          label='Email'
           name='email'
-          placeholder={common('email_placeholder')}
+          placeholder='ban@gmail.com'
           type='email'
-          required
+          autoComplete='email'
         />
         <FormPasswordInput
           control={form.control}
-          label={common('password')}
+          label='Mật khẩu'
           name='password'
-          placeholder={common('password_placeholder')}
-          required
+          autoComplete='new-password'
         />
         <FormPasswordInput
           control={form.control}
-          label={common('confirm_password')}
+          label='Nhập lại mật khẩu'
           name='confirmPassword'
-          placeholder={common('password_placeholder')}
-          required
+          autoComplete='new-password'
         />
-        <Button type='submit' className='w-full'>
-          {common('sign_up')}
-        </Button>
+        <SubmitButton>Tạo tài khoản</SubmitButton>
       </Form>
-      <div className='flex items-center gap-2'>
-        <Separator className='flex-1' />
-        <span className='text-muted-foreground text-sm whitespace-nowrap'>
-          {common('or_continue_with')}
-        </span>
-        <Separator className='flex-1' />
-      </div>
-      <Button type='button' variant={'outline'} className='w-full'>
-        <Image src={googleIcon} alt='Google Icon' width={20} height={20} />
-        {t('sign_up_with', { name: 'Google' })}
-      </Button>
-      <div className='text-center text-sm'>
-        <span>{common('already_have_account')} </span>
-        <Link
-          href={route.login}
-          className='text-primary font-medium underline-offset-4 hover:underline'
-        >
-          {common('login')}
-        </Link>
-      </div>
+      <GoogleSignIn returnUrl={null} />
+      <AuthLink question='Đã có tài khoản?' href={route.login}>
+        Đăng nhập
+      </AuthLink>
     </>
   )
 }

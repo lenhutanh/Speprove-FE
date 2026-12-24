@@ -1,8 +1,8 @@
 'use client'
+
 import { Form, FormCodeInput } from '@/components/form'
 import { ResendCode } from '@/components/shared/resend-code'
-import { Button } from '@/components/ui/button'
-import { OTP_TYPE, VERIFY_TARGET } from '@/constants'
+import { ErrorCodes, OTP_TYPE, VERIFY_TARGET } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import {
   useProfileQuery,
@@ -11,113 +11,85 @@ import {
   useVerifyRegisterMutation,
 } from '@/queries'
 import route from '@/routes'
-import { useAppLoadingStore } from '@/store'
-import { VerifyOtpBodyType } from '@/types'
+import type { VerifyOtpBodyType } from '@/types'
 import { verifyOtpSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
-import { toast } from 'sonner'
+import { AuthHeading } from '../_components/auth-heading'
+import { describeError } from '../_components/describe-error'
+import { SubmitButton } from '../_components/submit-button'
+
+const OTP_TYPES: Record<string, (typeof OTP_TYPE)[keyof typeof OTP_TYPE]> = {
+  [VERIFY_TARGET.REGISTER]: OTP_TYPE.REGISTER,
+  [VERIFY_TARGET.FORGOT_PASSWORD]: OTP_TYPE.FORGOT_PASSWORD,
+}
+
+const describeCodeError = describeError({
+  [ErrorCodes.OTP_INVALID]:
+    'Mã chưa đúng hoặc đã hết hạn. Kiểm tra lại, hoặc bấm "Gửi lại mã" để nhận mã mới.',
+  [ErrorCodes.NOT_FOUND]:
+    'Lần đăng ký này đã hết hạn. Bạn tạo tài khoản lại giúp mình nhé.',
+  [ErrorCodes.CONFLICT]: 'Email này đã xác minh rồi. Bạn đăng nhập là được.',
+})
 
 export default function VerifyOtpPage() {
-  const t = useTranslations('auth.verify_otp')
-  const common = useTranslations('common')
-  const verifyRegisterMutation = useVerifyRegisterMutation()
+  const { mutateAsync: verifyRegister } = useVerifyRegisterMutation()
+  const { mutateAsync: verifyForgotPassword } =
+    useVerifyForgotPasswordMutation()
+  const { mutateAsync: resendOtp } = useResendOtpMutation()
   const profileQuery = useProfileQuery(false)
   const { setUser } = useAuth()
-  const verifyForgotPasswordMutation = useVerifyForgotPasswordMutation()
-  const resendOtpMutation = useResendOtpMutation()
-  const { withLoading } = useAppLoadingStore()
-  const searchParams = useSearchParams()
-  const email = searchParams.get('email')
-  const target = searchParams.get('target')
-
   const navigate = useNavigate()
+  const searchParams = useSearchParams()
+  const email = searchParams.get('email') ?? ''
+  const target = searchParams.get('target') ?? ''
+  const type = OTP_TYPES[target]
+  const isLinkBroken = !email || !type
 
   useEffect(() => {
-    if (!email || !target) {
-      navigate(route.forgotPassword)
-    }
-  }, [email, target])
+    if (isLinkBroken) navigate(route.forgotPassword, { replace: true })
+  }, [isLinkBroken, navigate])
 
   const form = useForm<VerifyOtpBodyType>({
     resolver: zodResolver(verifyOtpSchema),
-    defaultValues: {
-      email: email ?? '',
-      otp: '',
-    },
+    defaultValues: { email, otp: '' },
   })
 
   const onSubmit = async (values: VerifyOtpBodyType) => {
-    switch (target) {
-      case VERIFY_TARGET.REGISTER:
-        await withLoading(
-          (async () => {
-            const res = await verifyRegisterMutation.mutateAsync(values)
-            if (!res.success) {
-              toast.error(res.message)
-              return
-            }
-            const { data: profileRes } = await profileQuery.refetch()
-            if (profileRes?.data) setUser(profileRes.data)
-            toast.success(res.message)
-            navigate(route.learningPath)
-          })(),
-        )
-        break
-      case VERIFY_TARGET.FORGOT_PASSWORD:
-        await withLoading(
-          verifyForgotPasswordMutation.mutateAsync(values, {
-            onSuccess: (res) => {
-              if (res.success && res.data.resetToken) {
-                toast.success(res.message)
-                navigate(`${route.resetPassword}?token=${res.data.resetToken}`)
-              } else {
-                toast.error(res.message)
-              }
-            },
-          }),
-        )
-        break
-      default:
-        toast.error(t('invalid_target'))
-        return
+    if (type === OTP_TYPE.FORGOT_PASSWORD) {
+      const { data } = await verifyForgotPassword(values)
+      navigate(`${route.resetPassword}?token=${data.resetToken}`)
+      return
     }
+    await verifyRegister(values)
+    const { data: profile } = await profileQuery.refetch()
+    if (profile?.data) setUser(profile.data)
+    navigate(route.learningPath)
   }
+
+  if (isLinkBroken) return null
 
   return (
     <>
-      <div className='text-center'>
-        <h1 className='text-2xl font-bold'>{t('title')}</h1>
-        <span className='text-muted-foreground text-sm'>
-          {t('description')}
-        </span>
-      </div>
-      <Form form={form} onSubmit={onSubmit}>
+      <AuthHeading title='Nhập mã xác minh'>
+        Mình vừa gửi mã 6 số tới {email}. Mã dùng được trong 3 phút.
+      </AuthHeading>
+      <Form
+        form={form}
+        onSubmit={onSubmit}
+        size='touch'
+        describeError={describeCodeError}
+      >
         <FormCodeInput control={form.control} name='otp' />
-        <Button type='submit' className='w-full'>
-          {common('verify')}
-        </Button>
+        <SubmitButton>Xác minh</SubmitButton>
       </Form>
-      {email && target && (
-        <div className='text-center'>
-          <ResendCode
-            target={target}
-            email={email}
-            resend={() =>
-              resendOtpMutation.mutateAsync({
-                email,
-                type:
-                  target === VERIFY_TARGET.REGISTER
-                    ? OTP_TYPE.REGISTER
-                    : OTP_TYPE.FORGOT_PASSWORD,
-              })
-            }
-          />
-        </div>
-      )}
+      <ResendCode
+        target={target}
+        email={email}
+        resend={() => resendOtp({ email, type })}
+      />
     </>
   )
 }
