@@ -11,18 +11,10 @@ import {
 import type { AdminVocabulary } from '../../vocabulary.type'
 
 export const getVocabularyColumns = (
-  firstIndex: number,
   getActions: (word: AdminVocabulary) => RowActionItem[],
   { showQuestionCount = false }: { showQuestionCount?: boolean } = {},
 ): DataTableColumn<AdminVocabulary>[] => {
   const columns: (DataTableColumn<AdminVocabulary> | false)[] = [
-    {
-      id: 'index',
-      header: '#',
-      headerClassName: 'w-12 text-center',
-      cellClassName: 'text-muted-foreground text-center',
-      cell: (_, index) => firstIndex + index + 1,
-    },
     {
       id: 'word',
       header: 'Từ vựng',

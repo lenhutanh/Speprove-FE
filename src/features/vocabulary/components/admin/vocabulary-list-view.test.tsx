@@ -38,10 +38,6 @@ vi.mock('@/i18n/navigation', () => ({
   useRouter: () => ({ replace: vi.fn(), push }),
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('@/components/layout/breadcrumb-label', () => ({
-  useBreadcrumbLabel: vi.fn(),
-}))
-
 beforeAll(() => {
   vi.stubGlobal(
     'ResizeObserver',

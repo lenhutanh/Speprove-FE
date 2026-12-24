@@ -98,10 +98,6 @@ describe('VoiceListView', () => {
 
     expect(await screen.findByText('Aria')).toBeInTheDocument()
     const aria = rowOf('Aria')
-    expect(within(aria).getAllByRole('cell')[0]).toHaveTextContent('1')
-    expect(within(rowOf('Connor')).getAllByRole('cell')[0]).toHaveTextContent(
-      '2',
-    )
     expect(within(aria).getByText('Mặc định')).toBeInTheDocument()
     expect(within(aria).getByText('Hoạt động')).toBeInTheDocument()
     expect(within(aria).getByText('Nữ')).toBeInTheDocument()
@@ -110,7 +106,7 @@ describe('VoiceListView', () => {
     const connor = rowOf('Connor')
     expect(within(connor).getByText('Tạm dừng')).toBeInTheDocument()
     expect(within(connor).getByText('1.1')).toBeInTheDocument()
-    expect(within(connor).getAllByText('2')).toHaveLength(2)
+    expect(within(connor).getByText('2')).toBeInTheDocument()
     expect(within(connor).queryByText('Mặc định')).not.toBeInTheDocument()
   })
 
@@ -462,7 +458,7 @@ describe('VoiceListView', () => {
       await openMenu(user, 'Libby')
       await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
       const dialog = await screen.findByRole('alertdialog')
-      await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Giữ lại' }))
 
       await waitFor(() =>
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),

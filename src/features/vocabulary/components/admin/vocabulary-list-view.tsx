@@ -75,9 +75,7 @@ export function VocabularyListView() {
       run: (word) => deleteMutation.mutateAsync(word.id),
     })
 
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const columns = getVocabularyColumns(
-    firstIndex,
     (word) => {
       const active = word.status === VOCABULARY_STATUS.ACTIVE
       return [

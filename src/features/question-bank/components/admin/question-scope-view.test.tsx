@@ -1,7 +1,3 @@
-import {
-  BreadcrumbLabelProvider,
-  useBreadcrumbLabelValue,
-} from '@/components/layout/breadcrumb-label'
 import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
 import {
@@ -47,10 +43,6 @@ beforeAll(() => {
   Element.prototype.scrollIntoView = vi.fn()
 })
 
-function Label() {
-  return <span data-testid='crumb'>{useBreadcrumbLabelValue()}</span>
-}
-
 function renderView(kind: 'topic' | 'cue-card', id: string) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
@@ -58,10 +50,7 @@ function renderView(kind: 'topic' | 'cue-card', id: string) {
   return render(
     <NextIntlClientProvider locale='vi' messages={messages}>
       <QueryClientProvider client={queryClient}>
-        <BreadcrumbLabelProvider>
-          <Label />
-          <QuestionScopeView kind={kind} id={id} />
-        </BreadcrumbLabelProvider>
+        <QuestionScopeView kind={kind} id={id} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   )
@@ -75,7 +64,7 @@ describe('QuestionScopeView', () => {
     permissions.add(PERMISSION.TOPIC.LIST)
   })
 
-  it('shows the topic, its status and its Part 1 questions, and names it in the breadcrumb', async () => {
+  it('shows the topic, its status and its Part 1 questions', async () => {
     const asked = vi.fn()
     server.use(
       http.get('*/v1/topic/:id', () =>
@@ -96,7 +85,10 @@ describe('QuestionScopeView', () => {
       await screen.findByText(mockPart1Question.content),
     ).toBeInTheDocument()
     expect(screen.getAllByText('Hoạt động').length).toBeGreaterThan(0)
-    expect(screen.getByTestId('crumb')).toHaveTextContent('Hometown')
+    expect(screen.getByRole('link', { name: 'Mọi chủ đề' })).toHaveAttribute(
+      'href',
+      '/admin/topics',
+    )
     expect(asked).toHaveBeenCalledWith(mockTopics[0].id)
   })
 
@@ -144,7 +136,7 @@ describe('QuestionScopeView', () => {
     expect(asked).toHaveBeenCalledWith(mockCueCard.id)
   })
 
-  it('says the topic is missing, and names it so in the breadcrumb', async () => {
+  it('says the topic is missing', async () => {
     server.use(
       http.get('*/v1/topic/:id', () =>
         HttpResponse.json({ success: false }, { status: 404 }),
@@ -154,9 +146,6 @@ describe('QuestionScopeView', () => {
     renderView('topic', mockTopics[0].id)
 
     expect(await screen.findByText('Không tìm thấy chủ đề')).toBeInTheDocument()
-    expect(screen.getByTestId('crumb')).toHaveTextContent(
-      'Không tìm thấy chủ đề',
-    )
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 

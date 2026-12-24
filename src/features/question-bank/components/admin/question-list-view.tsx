@@ -144,7 +144,6 @@ export function QuestionListView({
     })
 
   const questions = data?.data ?? []
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const firstRow = questions[0]
   const canSeeVocabulary = can(PERMISSION.VOCABULARY.LIST)
   const countsQuery = useVocabularyCountsQuery(
@@ -153,7 +152,6 @@ export function QuestionListView({
   )
   const columns = getQuestionColumns(
     filters.part,
-    firstIndex,
     {
       onEdit: (item) => {
         setEditing(item)

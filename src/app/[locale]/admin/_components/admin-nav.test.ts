@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ADMIN_NAV_GROUPS } from './admin-nav'
+import { ADMIN_NAV_GROUPS, isActiveNavItem } from './admin-nav'
 
 describe('ADMIN_NAV_GROUPS', () => {
   it.each([
@@ -11,6 +11,16 @@ describe('ADMIN_NAV_GROUPS', () => {
     )
 
     expect(item).toMatchObject({ title, permission })
-    expect(item?.disabled).toBeFalsy()
+  })
+})
+
+describe('isActiveNavItem', () => {
+  it.each([
+    ['/admin', '/admin', true],
+    ['/admin/topics', '/admin', false],
+    ['/admin/topics/1', '/admin/topics', true],
+    ['/admin/accounts', '/admin/account', false],
+  ])('on %s, %s is %s', (pathname, href, expected) => {
+    expect(isActiveNavItem(pathname, href)).toBe(expected)
   })
 })

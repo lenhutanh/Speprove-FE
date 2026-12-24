@@ -74,7 +74,6 @@ describe('CreditPackageListView', () => {
 
     expect(await screen.findByText('30.000đ')).toBeInTheDocument()
     const draft = rowOf('30.000đ')
-    expect(within(draft).getAllByRole('cell')[0]).toHaveTextContent('1')
     expect(within(draft).getByText('+10%')).toBeInTheDocument()
     expect(within(draft).getByText('330')).toBeInTheDocument()
     expect(within(draft).getByText('Bản nháp')).toBeInTheDocument()
@@ -100,7 +99,7 @@ describe('CreditPackageListView', () => {
     const { container } = renderView()
 
     expect(container.querySelectorAll('[data-slot="skeleton"]').length).toBe(
-      4 * 7,
+      4 * 6,
     )
     expect(screen.queryByText('Chưa có gói credit nào')).toBeNull()
     await vi.waitFor(() => expect(requested).toBe(true))
@@ -458,7 +457,7 @@ describe('CreditPackageListView success paths', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Kích hoạt' }))
     await user.click(
       within(screen.getByRole('alertdialog')).getByRole('button', {
-        name: 'Hủy',
+        name: 'Để sau',
       }),
     )
 

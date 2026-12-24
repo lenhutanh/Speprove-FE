@@ -40,13 +40,6 @@ export const getGroupColumns = (
   params: GroupColumnsParams,
 ): DataTableColumn<AdminGroup>[] => [
   {
-    id: 'index',
-    header: '#',
-    headerClassName: 'w-12 text-center',
-    cellClassName: 'text-muted-foreground text-center',
-    cell: (_, index) => index + 1,
-  },
-  {
     id: 'name',
     header: 'Nhóm',
     cell: (group) => <span className='font-medium'>{group.name}</span>,

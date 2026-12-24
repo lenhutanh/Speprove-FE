@@ -1,11 +1,11 @@
 'use client'
 
-import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { EmptyState } from '@/components/shared/empty-state'
 import { PageHeader } from '@/components/shared/page-header'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CONTENT_STATUS, PART_KIND } from '@/constants'
+import route from '@/routes'
 import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
 import { useQuestionQuery, useTopicQuery } from '../../question-bank.query'
 import type { QuestionScope } from '../../question-bank.type'
@@ -37,8 +37,6 @@ export function QuestionScopeView({ kind, id }: QuestionScopeViewProps) {
       ? { label: cueCard.content, status: cueCard.status }
       : undefined
 
-  useBreadcrumbLabel(parent?.label ?? (isLoading ? undefined : NOT_FOUND[kind]))
-
   const scope: QuestionScope = isTopic
     ? { part: PART_KIND.ONE, topicId: id }
     : { part: PART_KIND.THREE, parentId: id }
@@ -60,6 +58,14 @@ export function QuestionScopeView({ kind, id }: QuestionScopeViewProps) {
     <div className='min-w-0 space-y-6'>
       <PageHeader
         title={parent.label}
+        back={
+          isTopic
+            ? { href: route.adminTopics, label: 'Mọi chủ đề' }
+            : {
+                href: `${route.adminQuestions}?part=${PART_KIND.TWO}`,
+                label: 'Mọi cue card',
+              }
+        }
         actions={
           <StatusBadge
             status={parent.status}

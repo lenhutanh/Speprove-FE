@@ -38,7 +38,7 @@ speprove-fe/
 │   ├── assets/                # Images imported in code
 │   ├── components/
 │   │   ├── form/              # Field + React Hook Form wrappers
-│   │   ├── layout/            # App shell (sidebar, bottom bar, account menu), header, footer, container, breadcrumb
+│   │   ├── layout/            # App shell (sidebar, bottom bar, account menu), header, footer, container
 │   │   ├── providers/         # Root client providers
 │   │   ├── shared/            # App-level shared components
 │   │   └── ui/                # shadcn/ui primitives

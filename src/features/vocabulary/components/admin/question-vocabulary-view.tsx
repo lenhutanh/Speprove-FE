@@ -1,6 +1,5 @@
 'use client'
 
-import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { DataTable } from '@/components/shared/data-table'
 import { EmptyState } from '@/components/shared/empty-state'
@@ -15,6 +14,7 @@ import { PERMISSION } from '@/constants/permission'
 import { CONTENT_STATUS_LABEL } from '@/features/question-bank/question-bank.constants'
 import { useQuestionQuery } from '@/features/question-bank/question-bank.query'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
+import route from '@/routes'
 import { Pencil, Plus, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { useVocabularyFilters } from '../../hooks/use-vocabulary-filters'
@@ -40,9 +40,6 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AdminVocabulary | null>(null)
-  useBreadcrumbLabel(
-    question?.content ?? (questionQuery.isLoading ? undefined : NOT_FOUND),
-  )
 
   const { request: requestRemove, confirmProps } =
     useConfirmAction<AdminVocabulary>({
@@ -73,8 +70,7 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
   const disabledReason = isDraft
     ? 'Kích hoạt câu hỏi trước khi thêm từ vựng'
     : undefined
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
-  const columns = getVocabularyColumns(firstIndex, (word) => [
+  const columns = getVocabularyColumns((word) => [
     {
       label: 'Chỉnh sửa',
       icon: Pencil,
@@ -97,6 +93,7 @@ export function QuestionVocabularyView({ questionId }: { questionId: string }) {
       <PageHeader
         title={question.content}
         description='Từ vựng gợi ý của câu hỏi này.'
+        back={{ href: route.adminQuestions, label: 'Mọi câu hỏi' }}
         actions={
           <StatusBadge
             status={question.status}

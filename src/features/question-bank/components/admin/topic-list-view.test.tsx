@@ -93,7 +93,7 @@ describe('TopicListView', () => {
     permissions.add(PERMISSION.QUESTION.CREATE)
   })
 
-  it('shows every topic with its number, slug, status and created date', async () => {
+  it('shows every topic with its slug, status and created date', async () => {
     useTopics()
     renderView()
 
@@ -102,8 +102,6 @@ describe('TopicListView', () => {
     expect(screen.getByText('hometown')).toBeInTheDocument()
     expect(screen.getByText('Hoạt động')).toBeInTheDocument()
     expect(screen.getByText('Tạm dừng')).toBeInTheDocument()
-    expect(screen.getByText('1')).toBeInTheDocument()
-    expect(screen.getByText('2')).toBeInTheDocument()
     expect(
       screen.getByText(
         new Date(mockTopics[0].createdAt!).toLocaleDateString('vi-VN'),
@@ -111,7 +109,7 @@ describe('TopicListView', () => {
     ).toBeInTheDocument()
   })
 
-  it('numbers the rows after the page it is on', async () => {
+  it('says which page it is on', async () => {
     urlParams = { page: '2' }
     useTopics(mockTopics, {
       page: 2,
@@ -123,8 +121,7 @@ describe('TopicListView', () => {
     })
     renderView()
 
-    expect(await screen.findByText('13')).toBeInTheDocument()
-    expect(screen.getByText('14')).toBeInTheDocument()
+    expect(await screen.findByText('Trang 2 trên 2')).toBeInTheDocument()
   })
 
   it('asks the backend for the search, the status and the page that are in the URL', async () => {
@@ -285,7 +282,7 @@ describe('TopicListView', () => {
     await user.click(screen.getByRole('menuitem', { name: 'Xóa bản nháp' }))
     let dialog = await screen.findByRole('alertdialog')
     expect(within(dialog).getByText(/"Hometown"/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Giữ lại' }))
     expect(deleteCalls).not.toHaveBeenCalled()
 
     await openMenu(user)
@@ -361,7 +358,7 @@ describe('TopicListView', () => {
     const dialog = await screen.findByRole('alertdialog')
     expect(within(dialog).getByText(/"Hometown"/)).toBeInTheDocument()
     expect(within(dialog).getByText(/forecast/)).toBeInTheDocument()
-    await user.click(within(dialog).getByRole('button', { name: 'Hủy' }))
+    await user.click(within(dialog).getByRole('button', { name: 'Giữ lại' }))
 
     expect(statusCalls).not.toHaveBeenCalled()
   })

@@ -28,12 +28,10 @@ export function AccountListView() {
   const { request, confirmProps } = useAccountStatusAction()
   const [movingAccount, setMovingAccount] = useState<AdminAccount | null>(null)
 
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const columns = getAccountColumns({
     currentUserId: user?.id,
     isSuperAdmin,
     canListGroups,
-    firstIndex,
     onToggleStatus: request,
     onChangeGroup: setMovingAccount,
   })

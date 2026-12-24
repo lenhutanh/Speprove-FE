@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import {
   Pagination,
   PaginationContent,
@@ -9,6 +10,7 @@ import {
 } from '@/components/ui/pagination'
 import { useQueryParams } from '@/hooks'
 import { useRouter } from '@/i18n/navigation'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 type PaginationProps = {
   meta?: {
@@ -20,9 +22,22 @@ type PaginationProps = {
   onPageChange?: (page: number) => void
 }
 
-export function AppPagination({ meta, onPageChange }: PaginationProps) {
+/** Turns the page through the callback, or through `page` in the address. */
+function useGoToPage(onPageChange?: (page: number) => void) {
   const { createQueryString } = useQueryParams()
   const router = useRouter()
+
+  return (
+    onPageChange ??
+    ((page: number) =>
+      router.push(createQueryString({ page }, { keepPage: true }), {
+        scroll: false,
+      }))
+  )
+}
+
+export function AppPagination({ meta, onPageChange }: PaginationProps) {
+  const goTo = useGoToPage(onPageChange)
 
   const currentPage = meta?.page ?? 1
   const totalPages = meta?.totalPages ?? 1
@@ -54,16 +69,6 @@ export function AppPagination({ meta, onPageChange }: PaginationProps) {
       '...',
       totalPages,
     ]
-  }
-
-  function goTo(page: number) {
-    if (onPageChange) {
-      onPageChange(page)
-      return
-    }
-    router.push(createQueryString({ page }, { keepPage: true }), {
-      scroll: false,
-    })
   }
 
   const pages = getVisiblePages()
@@ -118,5 +123,41 @@ export function AppPagination({ meta, onPageChange }: PaginationProps) {
         </PaginationContent>
       </Pagination>
     </div>
+  )
+}
+
+/** The last row of an admin table: where you are, one page back or on. */
+export function TablePager({ meta, onPageChange }: PaginationProps) {
+  const goTo = useGoToPage(onPageChange)
+
+  if (!meta || meta.totalPages <= 1) return null
+
+  return (
+    <nav
+      aria-label='Phân trang'
+      className='border-border flex items-center justify-end gap-2 border-t px-3.5 py-2 text-[15px]'
+    >
+      <span>
+        Trang {meta.page} trên {meta.totalPages}
+      </span>
+      <Button
+        variant='ghost'
+        size='icon-touch'
+        aria-label='Trang trước'
+        disabled={!meta.hasPrev}
+        onClick={() => goTo(meta.page - 1)}
+      >
+        <ChevronLeft />
+      </Button>
+      <Button
+        variant='ghost'
+        size='icon-touch'
+        aria-label='Trang sau'
+        disabled={!meta.hasNext}
+        onClick={() => goTo(meta.page + 1)}
+      >
+        <ChevronRight />
+      </Button>
+    </nav>
   )
 }

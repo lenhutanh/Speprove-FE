@@ -1,6 +1,5 @@
 'use client'
 
-import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { BankPickerDialog } from '@/components/shared/bank-picker-dialog'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
@@ -29,6 +28,7 @@ import { useQuestionListQuery } from '@/features/question-bank/question-bank.que
 import type { QuestionType } from '@/features/question-bank/question-bank.type'
 import { useDebounce, useQueryParams } from '@/hooks'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
+import route from '@/routes'
 import { Plus, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
@@ -80,10 +80,6 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
     pickerOpen,
   )
 
-  useBreadcrumbLabel(
-    word?.text ?? (wordQuery.isLoading ? undefined : NOT_FOUND),
-  )
-
   const { request: requestRemove, confirmProps } =
     useConfirmAction<QuestionType>({
       describe: () => ({
@@ -127,15 +123,7 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
     return <EmptyState title={NOT_FOUND} />
   }
 
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
   const columns: DataTableColumn<QuestionType>[] = [
-    {
-      id: 'index',
-      header: '#',
-      headerClassName: 'w-12 text-center',
-      cellClassName: 'text-muted-foreground text-center',
-      cell: (_, index) => firstIndex + index + 1,
-    },
     {
       id: 'content',
       header: 'Nội dung',
@@ -192,6 +180,7 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
       <PageHeader
         title={word.text}
         description={word.meaning}
+        back={{ href: route.adminVocabularies, label: 'Mọi từ' }}
         actions={
           <StatusBadge
             status={word.status}

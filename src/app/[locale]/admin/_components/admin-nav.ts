@@ -22,18 +22,12 @@ export interface AdminNavItem {
   href: string
   icon: LucideIcon
   permission?: string | readonly string[]
-  disabled?: boolean
 }
 
 export interface AdminNavGroup {
   label: string
   items: AdminNavItem[]
 }
-
-export const ADMIN_EXTRA_PAGES: Pick<AdminNavItem, 'title' | 'href'>[] = [
-  { title: 'Tài khoản', href: route.adminAccount },
-  { title: 'Thông báo', href: route.adminNotifications },
-]
 
 export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   {
@@ -88,7 +82,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    label: 'Người dùng & Quyền',
+    label: 'Người dùng và quyền',
     items: [
       {
         title: 'Tài khoản',
@@ -114,7 +108,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     label: 'Tài chính',
     items: [
       {
-        title: 'Gói Credit',
+        title: 'Gói credit',
         href: route.adminCreditPackages,
         icon: Coins,
         permission: PERMISSION.CREDIT_PACKAGE.LIST,
@@ -134,3 +128,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
 ]
+
+/** Dashboard is the root of every address, so it matches only itself. */
+export const isActiveNavItem = (pathname: string, href: string) =>
+  pathname === href || (href !== route.admin && pathname.startsWith(`${href}/`))

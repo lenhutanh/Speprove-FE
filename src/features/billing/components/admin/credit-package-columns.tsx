@@ -63,13 +63,6 @@ export const getCreditPackageColumns = (
   params: CreditPackageColumnsParams,
 ): DataTableColumn<AdminCreditPackage>[] => [
   {
-    id: 'index',
-    header: '#',
-    headerClassName: 'w-12 text-center',
-    cellClassName: 'text-muted-foreground text-center',
-    cell: (_, index) => index + 1,
-  },
-  {
     id: 'amount',
     header: 'Giá',
     cellClassName: 'font-semibold tabular-nums',

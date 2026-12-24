@@ -87,10 +87,7 @@ async function openMenuOf(
   await screen.findAllByText(content)
   const row = screen
     .getAllByRole('row')
-    .find(
-      (candidate) =>
-        candidate.querySelectorAll('td')[1]?.textContent === content,
-    )
+    .find((candidate) => candidate.querySelector('th')?.textContent === content)
   await user.click(
     within(row as HTMLElement).getByRole('button', { name: 'Thao tác' }),
   )
@@ -120,7 +117,7 @@ describe('QuestionListView', () => {
     await screen.findByText(mockPart1Question.content)
     expect(
       screen.getAllByRole('columnheader').map((h) => h.textContent),
-    ).toEqual(['#', 'Nội dung', 'Chủ đề', 'Trạng thái', 'Thao tác'])
+    ).toEqual(['Nội dung', 'Chủ đề', 'Trạng thái', 'Thao tác'])
     expect(screen.getByRole('tab', { name: 'Part 1' })).toHaveAttribute(
       'aria-selected',
       'true',
@@ -141,15 +138,7 @@ describe('QuestionListView', () => {
     await screen.findByText(mockCueCard.content)
     expect(
       screen.getAllByRole('columnheader').map((h) => h.textContent),
-    ).toEqual([
-      '#',
-      'Cue card',
-      'Nhóm',
-      'Độ khó',
-      'Gợi ý',
-      'Trạng thái',
-      'Thao tác',
-    ])
+    ).toEqual(['Cue card', 'Nhóm', 'Độ khó', 'Gợi ý', 'Trạng thái', 'Thao tác'])
     expect(
       within(screen.getAllByRole('row')[1]).getByText('2'),
     ).toBeInTheDocument()
@@ -161,7 +150,7 @@ describe('QuestionListView', () => {
     await screen.findByText(mockPart3Question.content)
     expect(
       screen.getAllByRole('columnheader').map((h) => h.textContent),
-    ).toEqual(['#', 'Nội dung', 'Cue card', 'Trạng thái', 'Thao tác'])
+    ).toEqual(['Nội dung', 'Cue card', 'Trạng thái', 'Thao tác'])
   })
 
   it('asks the backend for every filter that is in the URL', async () => {
@@ -452,7 +441,7 @@ describe('QuestionListView', () => {
       ).not.toBeInTheDocument()
       expect(
         screen.getAllByRole('columnheader').map((h) => h.textContent),
-      ).toEqual(['#', 'Nội dung', 'Trạng thái', 'Thao tác'])
+      ).toEqual(['Nội dung', 'Trạng thái', 'Thao tác'])
     })
 
     it('ignores the part and the ids in the URL', async () => {

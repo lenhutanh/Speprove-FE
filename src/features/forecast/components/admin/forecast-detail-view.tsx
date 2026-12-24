@@ -1,6 +1,5 @@
 'use client'
 
-import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { HasPermission } from '@/components/shared/has-permission'
 import { SplitViewSkeleton } from '@/components/shared/split-view'
@@ -44,10 +43,6 @@ export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
   const [deleteOpen, setDeleteOpen] = useState(false)
 
   const forecast = data?.data
-
-  useBreadcrumbLabel(
-    forecast?.name ?? (isLoading ? undefined : 'Không tìm thấy Forecast'),
-  )
 
   const handleStatusChange = async (nextStatus: ForecastStatus) => {
     if (!forecast) return

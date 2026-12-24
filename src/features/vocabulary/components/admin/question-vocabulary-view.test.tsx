@@ -9,7 +9,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
-import type { ReactElement } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QuestionVocabularyView } from './question-vocabulary-view'
 
@@ -34,13 +34,10 @@ vi.mock('@/hooks', () => ({
   useDebounce: (value: unknown) => value,
 }))
 vi.mock('@/i18n/navigation', () => ({
+  Link: (props: ComponentProps<'a'>) => <a {...props} />,
   useRouter: () => ({ replace: vi.fn(), push }),
 }))
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('@/components/layout/breadcrumb-label', () => ({
-  useBreadcrumbLabel: vi.fn(),
-}))
-
 beforeAll(() => {
   vi.stubGlobal(
     'ResizeObserver',

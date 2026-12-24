@@ -96,7 +96,7 @@ Speprove uses a semantic color tokens system registered in `src/app/globals.css`
 
 ### 4.1. Learner Screens
 
-- Buttons and fields are at least 44 px high: `Button` sizes `touch`, `xl` and `icon-touch`. Admin screens keep the default sizes.
+- Buttons and fields are at least 44 px high: `Button` sizes `touch`, `xl` and `icon-touch`.
 - Two to four sections use `<TabsList variant='segmented'>` (equal widths, no dragging). More sections are a list.
 - A page that only says something (result, error, nothing yet) uses `<ResultMessage>`, centred.
 - A second choice beside a main button uses `variant='soft'` (mint). A warning that asks for one action uses `<Alert variant='warning'>`.

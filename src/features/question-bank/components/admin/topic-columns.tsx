@@ -47,16 +47,8 @@ const getTopicActionItems = (
 }
 
 export const getTopicColumns = (
-  firstIndex: number,
   handlers: TopicColumnHandlers,
 ): DataTableColumn<TopicType>[] => [
-  {
-    id: 'index',
-    header: '#',
-    headerClassName: 'w-12 text-center',
-    cellClassName: 'text-muted-foreground text-center',
-    cell: (_, index) => firstIndex + index + 1,
-  },
   {
     id: 'name',
     header: 'Tên chủ đề',

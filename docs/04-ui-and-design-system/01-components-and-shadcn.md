@@ -6,13 +6,13 @@
 
 Shared UI is organized into five single-purpose directories:
 
-| Directory                   | Responsibility                                                                                                                                                                                                     | Rules                                                                                                                    |
-| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
-| `src/components/ui/`        | Pure shadcn/ui primitives (`button`, `dialog`, `field`, `carousel`, `tabs`, ...)                                                                                                                                   | No business logic or app-specific wrappers. Unified on `radix-ui` and `cn`.                                              |
-| `src/components/form/`      | 5 thin RHF + `ui/field` form wrappers (`Form`, `FormInput`, `FormPasswordInput`, `FormTextarea`, `FormSelect`)                                                                                                     | See [05-forms-and-validation/01-forms-with-field-and-rhf.md](../05-forms-and-validation/01-forms-with-field-and-rhf.md). |
-| `src/components/layout/`    | Shell & navigation (`app-shell.tsx`, `learner-sidebar.tsx`, `bottom-nav.tsx`, `account-menu.tsx`, `header/`, `footer/`, `container.tsx`, `breadcrumb.tsx`); the learner pages are listed once, in `learner-nav.ts` | Shared across route groups.                                                                                              |
-| `src/components/shared/`    | Reusable app-level UI (`ConfirmDialog`, `InsufficientBalanceDialog`, `ScrollableTabsList`, `AudioPlayer`, `SearchInput`, `AppPagination`, `recorder/`, `loading/`)                                                 | Must never import from `@/features/*` (enforced by ESLint).                                                              |
-| `src/components/providers/` | Root client providers (`QueryProvider`, `SocketProvider`, `ThemeProvider`)                                                                                                                                         | Mounted in `[locale]/layout.tsx`.                                                                                        |
+| Directory                   | Responsibility                                                                                                                                                                                   | Rules                                                                                                                    |
+| :-------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------- |
+| `src/components/ui/`        | Pure shadcn/ui primitives (`button`, `dialog`, `field`, `carousel`, `tabs`, ...)                                                                                                                 | No business logic or app-specific wrappers. Unified on `radix-ui` and `cn`.                                              |
+| `src/components/form/`      | 5 thin RHF + `ui/field` form wrappers (`Form`, `FormInput`, `FormPasswordInput`, `FormTextarea`, `FormSelect`)                                                                                   | See [05-forms-and-validation/01-forms-with-field-and-rhf.md](../05-forms-and-validation/01-forms-with-field-and-rhf.md). |
+| `src/components/layout/`    | Shell & navigation (`app-shell.tsx`, `learner-sidebar.tsx`, `bottom-nav.tsx`, `account-menu.tsx`, `header/`, `footer/`, `container.tsx`); the learner pages are listed once, in `learner-nav.ts` | Shared across route groups.                                                                                              |
+| `src/components/shared/`    | Reusable app-level UI (`ConfirmDialog`, `InsufficientBalanceDialog`, `ScrollableTabsList`, `AudioPlayer`, `SearchInput`, `AppPagination`, `recorder/`, `loading/`)                               | Must never import from `@/features/*` (enforced by ESLint).                                                              |
+| `src/components/providers/` | Root client providers (`QueryProvider`, `SocketProvider`, `ThemeProvider`)                                                                                                                       | Mounted in `[locale]/layout.tsx`.                                                                                        |
 
 ---
 
@@ -35,3 +35,19 @@ Shared UI is organized into five single-purpose directories:
 - **`PartTabs` and `CategorySelect` (`src/features/forecast/components/question-filters.tsx`):** The part and the type of cue card, used by the question set and by the pinned question of a voice room.
 - **`WorkspaceBar` (`src/components/shared/workspace-bar.tsx`):** The only bar of a full-screen page: way back, place, one action. `IconTabsList` holds the sections of such a page.
 - **`ConfirmDialog` (`src/components/shared/confirm-dialog.tsx`):** Standardizes confirmation prompts over `ui/alert-dialog` (supports `variant="destructive"` and `isLoading`). Business-specific modals such as `InsufficientBalanceDialog` remain separate and sanitize `returnUrl` via `getSafeReturnPath`.
+
+---
+
+## 4. Admin Pages
+
+The admin pages have their own frame and their own list; they do not borrow the screens of the learner.
+
+- **Frame** (`src/app/[locale]/admin/_components/`): `AdminSidebar` from the `md` width, `AdminTopBar` on a phone (the menu opens under the name of the page). Both show `AdminNavLinks` (pages listed once, in `admin-nav.ts`), the bell and the account menu (Hồ sơ, Giao diện tối, Đăng xuất).
+- **Bell:** `useAttentionItems` (`src/features/analytics/hooks/`) lists what waits for a staff member: overdue payments, failed scorings, a quarter without a published set. It asks only about the areas the group may read. Personal notifications belong to the learner pages.
+- **`PageHeader`:** title, one sentence, the way `back` to the list, and the main action last.
+- **`FilterBar` and `FilterSelect`:** search and selects of equal width above the table. A filter lives in the address, so `FilterSelect` only needs the name of its parameter.
+- **`DataTable`:** the only table of the admin pages. The first column names the row and links to its page when there is one; the status is second to last and the actions are last. `wideOnly` leaves a column out on a phone. The table also shows the loading, empty, no match (`filterKeys`) and error states, and "Trang 1 trên 8".
+- **`StatusBadge` and `ToneBadge`:** one colour per meaning: good, waiting, quiet, bad.
+- **`PermissionGuard`:** a page the group may not open says so, and names the group, instead of moving the person away.
+
+Only content that is not a list is not a table: charts, forms, the permission checkboxes and the account page.

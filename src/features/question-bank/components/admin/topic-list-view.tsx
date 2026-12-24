@@ -85,8 +85,7 @@ export function TopicListView() {
     })
 
   const topics = data?.data ?? []
-  const firstIndex = ((data?.meta?.page ?? 1) - 1) * (data?.meta?.limit ?? 0)
-  const columns = getTopicColumns(firstIndex, {
+  const columns = getTopicColumns({
     onEdit: (item) => {
       setEditing(item)
       setFormOpen(true)

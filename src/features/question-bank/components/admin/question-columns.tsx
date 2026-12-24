@@ -69,7 +69,6 @@ const PARENT_HEADER = {
 
 export const getQuestionColumns = (
   part: PartKind,
-  firstIndex: number,
   handlers: QuestionColumnHandlers,
   {
     hideParent = false,
@@ -79,13 +78,6 @@ export const getQuestionColumns = (
   const isCueCard = part === PART_KIND.TWO
 
   const columns: (DataTableColumn<QuestionType> | false)[] = [
-    {
-      id: 'index',
-      header: '#',
-      headerClassName: 'w-12 text-center',
-      cellClassName: 'text-muted-foreground text-center',
-      cell: (_, index) => firstIndex + index + 1,
-    },
     {
       id: 'content',
       header: isCueCard ? 'Cue card' : 'Nội dung',
