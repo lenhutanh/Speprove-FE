@@ -32,5 +32,6 @@ Shared UI is organized into five single-purpose directories:
 - **`RecordButton` (`src/components/shared/recorder/`):** The only button that records: microphone, stop, time left and voice level. The caller shows the errors of `useRecorder` (`errorKind`).
 - **`MicrophoneCheck` (`src/components/shared/sound-check/`):** The only test of a microphone: choose the device, speak, watch the level, listen back. The mock test room and the account page show it.
 - **`ChoiceRow` (`src/components/shared/choice-row.tsx`):** One answer of a radio group shown as a card: title, note and something at the end, such as a price.
+- **`PartTabs` and `CategorySelect` (`src/features/forecast/components/question-filters.tsx`):** The part and the type of cue card, used by the question set and by the pinned question of a voice room.
 - **`WorkspaceBar` (`src/components/shared/workspace-bar.tsx`):** The only bar of a full-screen page: way back, place, one action. `IconTabsList` holds the sections of such a page.
 - **`ConfirmDialog` (`src/components/shared/confirm-dialog.tsx`):** Standardizes confirmation prompts over `ui/alert-dialog` (supports `variant="destructive"` and `isLoading`). Business-specific modals such as `InsufficientBalanceDialog` remain separate and sanitize `returnUrl` via `getSafeReturnPath`.

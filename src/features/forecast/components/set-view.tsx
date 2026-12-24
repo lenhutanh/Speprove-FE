@@ -5,7 +5,7 @@ import { ErrorState } from '@/components/shared/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PART_GROUP } from '@/constants'
 import { quarterTitle } from '@/features/forecast/forecast.util'
-import { useSetUnits } from '@/features/forecast/use-set-units'
+import { matchesUnit, useSetUnits } from '@/features/forecast/use-set-units'
 import { usePracticeSummaryQuery } from '@/features/practice/attempt.query'
 import { useQueryParams, useValidatedSearchParams } from '@/hooks'
 import { Link } from '@/i18n/navigation'
@@ -53,13 +53,11 @@ export default function SetView() {
   }
 
   const marks = new Map(summary?.units.map((unit) => [unit.unitId, unit]))
-  const search = params.search?.trim().toLowerCase() ?? ''
   const isWaiting = !units || (onlyNew && summaryQuery.isLoading)
-  const shown = (units ?? []).filter(({ unitId, name, cueCard }) => {
-    const mark = marks.get(unitId)
+  const shown = (units ?? []).filter((unit) => {
+    const mark = marks.get(unit.unitId)
     return (
-      name.toLowerCase().includes(search) &&
-      (!params.category || !cueCard || cueCard.category === params.category) &&
+      matchesUnit(unit, params.search, params.category) &&
       !(onlyNew && mark && mark.practiced === mark.total)
     )
   })
@@ -105,7 +103,7 @@ export default function SetView() {
             units={shown}
             marks={marks}
             selectedId={selected?.id}
-            isFiltered={Boolean(search || params.category || onlyNew)}
+            isFiltered={Boolean(params.search || params.category || onlyNew)}
             isCueCard={isCueCard}
             onSelect={(unit) => setQueryParams({ unit })}
             className={cn(opened && 'max-lg:hidden')}

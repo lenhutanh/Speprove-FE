@@ -3,4 +3,3 @@ export { default as forecastQuestionApiRequest } from './forecast-question.api-r
 export { default as forecastTopicApiRequest } from './forecast-topic.api-request'
 export { default as forecastApiRequest } from './forecast.api-request'
 export { default as questionApiRequest } from './question.api-request'
-export { default as voiceRoomApiRequest } from './voice-room.api-request'

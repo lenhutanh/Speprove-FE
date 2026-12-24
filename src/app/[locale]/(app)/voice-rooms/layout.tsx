@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Voice Rooms',
+  title: 'Phòng luyện nói',
   description:
     'Phòng luyện nói tiếng Anh trực tiếp cùng cộng đồng, chia sẻ chủ đề và nâng cao phản xạ giao tiếp.',
 }

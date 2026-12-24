@@ -20,11 +20,11 @@
 
 ## 3. Route Guards (`src/proxy.ts` — D5)
 
-| Route Group                                                                            | Access               | Behavior                                                             |
-| :------------------------------------------------------------------------------------- | :------------------- | :------------------------------------------------------------------- |
-| `/`, `/forecast/**`, `/mock-test` (landing), `/voice-rooms` (list), auth routes        | Guest-accessible     | Allowed without `accessToken` cookie; protected actions prompt login |
-| `/account/**`, `/payment/**`, `/mock-test/[speakingSessionId]/**`, `/voice-rooms/[id]` | Protected            | Redirects unauthenticated users to `/login?returnUrl=...`            |
-| `/login`, `/register`, `/verify-otp`, `/reset-password`                                | Auth-only for guests | Redirects authenticated users (with `accessToken` cookie) to `/`     |
+| Route Group                                                                          | Access               | Behavior                                                             |
+| :----------------------------------------------------------------------------------- | :------------------- | :------------------------------------------------------------------- |
+| `/`, `/forecast/**`, `/mock-test` (landing), `/voice-rooms` (list), auth routes      | Guest-accessible     | Allowed without `accessToken` cookie; protected actions prompt login |
+| `/account/**`, `/payment/**`, `/mock-test/[speakingSessionId]/**`, `/voice-rooms/**` | Protected            | Redirects unauthenticated users to `/login?returnUrl=...`            |
+| `/login`, `/register`, `/verify-otp`, `/reset-password`                              | Auth-only for guests | Redirects authenticated users (with `accessToken` cookie) to `/`     |
 
 ## 4. Browser Security Headers & CSP (`next.config.ts`)
 
@@ -38,8 +38,8 @@
 
 ## 5. Voice-Room LiveKit Token Storage
 
-- LiveKit join tokens and server URLs are stored strictly in-memory via `src/lib/voice-room-token.ts` (`Map<string, VoiceRoomTokenInfo>`), replacing `sessionStorage` in `voice-rooms/page.tsx` and `voice-rooms/[id]/page.tsx`.
-- Tokens are cleared on room close, leave, kick, or closed-room detection. On full page reload, `/voice-rooms/[id]` re-fetches a fresh join token via the API.
+- LiveKit join tokens and server URLs live only in the query cache of the open room (`useRoomEntryQuery` in `src/features/voice-room/voice-room.query.ts`, `gcTime: 0`), never in `localStorage` or `sessionStorage`. They are gone as soon as the page of the room closes, and a reload asks the API for a fresh token.
+- The invite code of a private room is in its link (`/voice-rooms/[roomId]?invite=...`). The API sends the code only to the host, so only the host sees the button that shares it.
 
 ## 6. Upload Validation (Backend-Enforced)
 

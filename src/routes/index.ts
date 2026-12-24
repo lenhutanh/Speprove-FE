@@ -13,6 +13,7 @@ const route = {
   payment: '/payment',
   mockTest: '/mock-test',
   voiceRooms: '/voice-rooms',
+  newVoiceRoom: '/voice-rooms/new',
   account: '/account',
   admin: '/admin',
   adminAnalytics: '/admin/analytics',

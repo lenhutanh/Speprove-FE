@@ -15,9 +15,8 @@ export default function useRequiredUser(): UserResType | null {
 
   useEffect(() => {
     if (isLoading || user) return
-    navigate(`${route.login}?returnUrl=${encodeURIComponent(pathname)}`, {
-      replace: true,
-    })
+    const returnUrl = encodeURIComponent(pathname + window.location.search)
+    navigate(`${route.login}?returnUrl=${returnUrl}`, { replace: true })
   }, [isLoading, user, navigate, pathname])
 
   return user
