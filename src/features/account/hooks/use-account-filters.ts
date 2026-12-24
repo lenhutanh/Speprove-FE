@@ -1,37 +1,21 @@
 import { DEFAULT_PAGE_SIZE } from '@/constants'
 import { ACCOUNT_STATUS } from '@/features/account/account.constants'
+import { parsePage } from '@/features/question-bank/question-bank.util'
 import { useQueryParams } from '@/hooks'
 import type { AccountListQuery } from '../account.type'
 
-export const ALL_FILTER = 'ALL'
+export const ACCOUNT_FILTER_KEYS = ['search', 'groupId', 'status'] as const
 
-export const useAccountFilters = () => {
-  const { paramsObj, setQueryParams } = useQueryParams()
-
-  const search = paramsObj.search?.trim() || undefined
-  const status = Object.values(ACCOUNT_STATUS).find(
-    (item) => item === paramsObj.status,
-  )
-  const groupId = paramsObj.groupId || undefined
-  const page = Number(paramsObj.page)
-
-  const query: AccountListQuery = {
-    search,
-    status,
-    groupId,
-    page: Number.isInteger(page) && page > 1 ? page : undefined,
-    limit: DEFAULT_PAGE_SIZE,
-  }
-
-  const setFilter = (key: 'status' | 'groupId', value: string) =>
-    setQueryParams(
-      { [key]: value === ALL_FILTER ? null : value },
-      { replace: true },
-    )
+export const useAccountFilters = (): AccountListQuery => {
+  const { paramsObj } = useQueryParams()
 
   return {
-    query,
-    hasFilter: Boolean(search || status || groupId),
-    setFilter,
+    search: paramsObj.search?.trim() || undefined,
+    status: Object.values(ACCOUNT_STATUS).find(
+      (item) => item === paramsObj.status,
+    ),
+    groupId: paramsObj.groupId || undefined,
+    page: parsePage(paramsObj.page),
+    limit: DEFAULT_PAGE_SIZE,
   }
 }

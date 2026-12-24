@@ -1,251 +1,250 @@
+import { ErrorCodes } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
-import messages from '@/messages/vi.json'
+import { openAdminPage, stubPointerApis } from '@/testing/admin-page'
 import { mockPermissionGroups } from '@/testing/fixtures/account'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
 import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { PermissionListView } from './permission-list-view'
 
-const permissions = new Set<string>()
-
-vi.mock('@/hooks', () => ({
-  useAuth: () => ({ user: { id: 'acc-me', isSuperAdmin: true } }),
-  usePermission: () => ({
-    permissions: [...permissions],
-    can: (permission?: string | readonly string[]) =>
-      !permission || permissions.has(String(permission)),
-  }),
-  useQueryParams: () => ({ createQueryString: () => '' }),
-}))
-vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-}))
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-  Element.prototype.hasPointerCapture = vi.fn()
-  Element.prototype.setPointerCapture = vi.fn()
-  Element.prototype.releasePointerCapture = vi.fn()
-})
+beforeAll(stubPointerApis)
 
-const useCatalog = () =>
+const PERMISSIONS = [
+  ...Object.values(PERMISSION.PERMISSION),
+  ...Object.values(PERMISSION.PERMISSION_GROUP),
+]
+
+const press = async (name: string) =>
+  userEvent.click(await screen.findByRole('button', { name }))
+
+const choose = async (field: string, option: string) => {
+  await userEvent.click(screen.getByRole('combobox', { name: field }))
+  await userEvent.click(await screen.findByRole('option', { name: option }))
+}
+
+const codes = async () => {
+  await screen.findAllByRole('rowheader')
+  return screen
+    .getAllByText(/^[A-Z_]+:[A-Z_]+$/)
+    .map((element) => element.textContent)
+}
+
+/** Collects what is sent to one address, and answers with this error code. */
+const collect = (
+  method: 'post' | 'put' | 'delete',
+  path: string,
+  errorCode?: string,
+) => {
+  const requests: unknown[] = []
+  server.use(
+    http[method](path, async ({ request, params }) => {
+      requests.push([
+        params.id,
+        method === 'delete' ? null : await request.json(),
+      ])
+      return HttpResponse.json(
+        { success: !errorCode, errorCode, data: {} },
+        { status: errorCode ? 409 : 200 },
+      )
+    }),
+  )
+  return requests
+}
+
+beforeEach(() => {
+  openAdminPage(PERMISSIONS)
   server.use(
     http.get('*/v1/permission-group', () =>
       HttpResponse.json({ success: true, data: mockPermissionGroups }),
     ),
   )
+})
 
-function renderView() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  return render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>
-        <PermissionListView />
-      </QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
-}
+describe('the table', () => {
+  it('lists every permission with its section and whether it is in use', async () => {
+    renderScreen(<PermissionListView />)
 
-const rowOf = (name: string) =>
-  screen.getByRole('row', { name: new RegExp(name) })
-
-async function openMenu(
-  user: ReturnType<typeof userEvent.setup>,
-  name: string,
-) {
-  await screen.findByText(name)
-  await user.click(
-    within(rowOf(name)).getByRole('button', { name: /Thao tác/ }),
-  )
-}
-
-describe('PermissionListView', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    permissions.clear()
-    ;[
-      ...Object.values(PERMISSION.PERMISSION),
-      ...Object.values(PERMISSION.PERMISSION_GROUP),
-    ].forEach((code) => permissions.add(code))
-    useCatalog()
+    const row = within(await screen.findByRole('row', { name: /REPORT:VIEW/ }))
+    expect(row.getByText('Xem báo cáo')).toBeInTheDocument()
+    expect(row.getByText('Báo cáo')).toBeInTheDocument()
+    expect(row.getByText('Chưa dùng')).toBeInTheDocument()
+    expect(await codes()).toEqual(['ACCOUNT:LIST', 'REPORT:VIEW'])
   })
 
-  it('shows the groups and the permissions of the first one', async () => {
-    renderView()
+  it.each([
+    [{ search: 'danh sách' }, ['ACCOUNT:LIST']],
+    [{ search: 'report' }, ['REPORT:VIEW']],
+    [{ section: 'pg-report' }, ['REPORT:VIEW']],
+    [{ status: 'USED' }, ['ACCOUNT:LIST']],
+    [{ status: 'UNUSED' }, ['REPORT:VIEW']],
+  ])('keeps what matches %o', async (params, expected) => {
+    openAdminPage(PERMISSIONS, params as unknown as Record<string, string>)
+    renderScreen(<PermissionListView />)
 
-    expect(await screen.findByText('Báo cáo')).toBeInTheDocument()
-    expect(screen.getByText('ACCOUNT:LIST')).toBeInTheDocument()
-    expect(screen.queryByText('REPORT:VIEW')).not.toBeInTheDocument()
+    expect(await codes()).toEqual(expected)
   })
 
-  it('shows the permissions of the group that is clicked', async () => {
-    const user = userEvent.setup()
-    renderView()
+  it('deletes only a permission that is not in use', async () => {
+    const requests = collect('delete', '*/v1/permission/:id')
+    renderScreen(<PermissionListView />)
 
-    await user.click(await screen.findByText('Báo cáo'))
-
-    expect(screen.getByText('REPORT:VIEW')).toBeInTheDocument()
-    expect(screen.queryByText('ACCOUNT:LIST')).not.toBeInTheDocument()
-  })
-
-  it('lets a permission in use be edited but not its code, and disables its delete', async () => {
-    const user = userEvent.setup()
-    let body: unknown
-    server.use(
-      http.put('*/v1/permission/perm-account-list', async ({ request }) => {
-        body = await request.json()
-        return HttpResponse.json({ success: true, message: 'ok', data: {} })
-      }),
-    )
-    renderView()
-
-    await openMenu(user, 'ACCOUNT:LIST')
+    await press('Tùy chọn của ACCOUNT:LIST')
     expect(
-      screen.getByRole('menuitem', { name: 'Xóa quyền (đang dùng)' }),
+      screen.getByRole('menuitem', { name: 'Đang dùng, chưa xóa được' }),
     ).toHaveAttribute('aria-disabled', 'true')
-    await user.click(screen.getByRole('menuitem', { name: 'Chỉnh sửa' }))
-    expect(await screen.findByLabelText(/Mã quyền/)).toBeDisabled()
-    await user.type(screen.getByLabelText(/Tên quyền/), ' mới')
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    await userEvent.keyboard('{Escape}')
 
-    await waitFor(() =>
-      expect(body).toEqual({
-        name: 'Danh sách tài khoản mới',
-        description: 'List all accounts',
-        permissionGroupId: 'pg-account',
-      }),
-    )
-  })
-
-  it('changes the code of a permission that is not in use', async () => {
-    const user = userEvent.setup()
-    let body: unknown
-    server.use(
-      http.put('*/v1/permission/perm-report-view', async ({ request }) => {
-        body = await request.json()
-        return HttpResponse.json({ success: true, message: 'ok', data: {} })
-      }),
-    )
-    renderView()
-
-    await user.click(await screen.findByText('Báo cáo'))
-    await openMenu(user, 'REPORT:VIEW')
-    await user.click(screen.getByRole('menuitem', { name: 'Chỉnh sửa' }))
-    const code = await screen.findByLabelText(/Mã quyền/)
-    await user.clear(code)
-    await user.type(code, 'REPORT:READ')
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() => expect(body).toMatchObject({ code: 'REPORT:READ' }))
-  })
-
-  it('disables the delete of a group that still has permissions', async () => {
-    const user = userEvent.setup()
-    renderView()
-    await openMenu(user, 'Báo cáo')
-
-    expect(
-      screen.getByRole('menuitem', { name: /Xóa nhóm \(còn 1 quyền\)/ }),
-    ).toHaveAttribute('aria-disabled', 'true')
-  })
-
-  it('deletes an empty group after a confirm', async () => {
-    const user = userEvent.setup()
-    const remove = vi.fn(() =>
-      HttpResponse.json({ success: true, message: 'ok', data: null }),
-    )
-    server.use(http.delete('*/v1/permission-group/pg-empty', remove))
-    renderView()
-
-    await openMenu(user, 'Trống')
-    await user.click(screen.getByRole('menuitem', { name: 'Xóa nhóm' }))
-    await user.click(await screen.findByRole('button', { name: 'Xóa' }))
-
-    await waitFor(() => expect(remove).toHaveBeenCalled())
-  })
-
-  it('creates a permission in the selected group', async () => {
-    const user = userEvent.setup()
-    let body: unknown
-    server.use(
-      http.post('*/v1/permission', async ({ request }) => {
-        body = await request.json()
-        return HttpResponse.json(
-          { success: true, message: 'ok', data: {} },
-          { status: 201 },
-        )
-      }),
-    )
-    renderView()
-
-    await user.click(await screen.findByText('Báo cáo'))
-    await user.click(screen.getByRole('button', { name: /Thêm quyền/ }))
-    await user.type(await screen.findByLabelText(/Mã quyền/), 'REPORT:EXPORT')
-    await user.type(screen.getByLabelText(/Tên quyền/), 'Xuất báo cáo')
-    await user.click(screen.getByRole('button', { name: 'Thêm quyền' }))
-
-    await waitFor(() =>
-      expect(body).toEqual({
-        code: 'REPORT:EXPORT',
-        name: 'Xuất báo cáo',
-        description: '',
-        permissionGroupId: 'pg-report',
-      }),
-    )
-  })
-
-  it('tells how many groups lost a deleted permission', async () => {
-    const user = userEvent.setup()
-    server.use(
-      http.delete('*/v1/permission/perm-report-view', () =>
-        HttpResponse.json({
-          success: true,
-          data: { removedFromGroups: 2 },
-        }),
-      ),
-    )
-    renderView()
-
-    await user.click(await screen.findByText('Báo cáo'))
-    await openMenu(user, 'REPORT:VIEW')
-    await user.click(screen.getByRole('menuitem', { name: 'Xóa quyền' }))
-    expect(
-      await screen.findByText(/gỡ khỏi 2 nhóm đang giữ nó/),
-    ).toBeInTheDocument()
-    await user.click(await screen.findByRole('button', { name: 'Xóa' }))
+    await press('Tùy chọn của REPORT:VIEW')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Xóa quyền' }))
+    expect(screen.getByText(/2 nhóm đang có quyền này/)).toBeInTheDocument()
+    await press('Xóa quyền')
 
     await waitFor(() =>
       expect(toast.success).toHaveBeenCalledWith('Đã xóa quyền REPORT:VIEW'),
     )
+    expect(requests).toEqual([['perm-report-view', null]])
   })
 
-  it('shows an error with a retry button', async () => {
-    server.use(
-      http.get('*/v1/permission-group', () =>
-        HttpResponse.json({ success: false }, { status: 500 }),
+  it('only shows the list to an admin who may not change it', async () => {
+    openAdminPage([PERMISSION.PERMISSION_GROUP.LIST])
+    renderScreen(<PermissionListView />)
+
+    await codes()
+    expect(screen.queryByRole('button', { name: 'Thêm quyền' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sửa các mục' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Tùy chọn/ })).toBeNull()
+  })
+})
+
+describe('the form of a permission', () => {
+  const fill = async () => {
+    renderScreen(<PermissionListView />)
+    await codes()
+    await press('Thêm quyền')
+    await choose('Thuộc mục', 'Báo cáo')
+    await userEvent.type(screen.getByLabelText('Tên quyền'), 'Xuất báo cáo')
+    await userEvent.type(screen.getByLabelText('Mã quyền'), 'REPORT:EXPORT')
+    await press('Thêm quyền')
+  }
+
+  it('adds a permission to a section', async () => {
+    const requests = collect('post', '*/v1/permission')
+    await fill()
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Đã thêm quyền REPORT:EXPORT'),
+    )
+    expect(requests).toEqual([
+      [
+        undefined,
+        expect.objectContaining({
+          permissionGroupId: 'pg-report',
+          name: 'Xuất báo cáo',
+          code: 'REPORT:EXPORT',
+        }),
+      ],
+    ])
+  })
+
+  it('explains a code that is taken and keeps what was typed', async () => {
+    collect('post', '*/v1/permission', ErrorCodes.DUPLICATE_ENTRY)
+    await fill()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Đã có quyền khác dùng tên hoặc mã này.',
+    )
+    expect(screen.getByLabelText('Mã quyền')).toHaveValue('REPORT:EXPORT')
+  })
+
+  it('keeps the code of a permission in use', async () => {
+    const requests = collect('put', '*/v1/permission/:id')
+    renderScreen(<PermissionListView />)
+
+    await press('Tùy chọn của ACCOUNT:LIST')
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Sửa' }))
+    expect(screen.queryByLabelText('Mã quyền')).toBeNull()
+    await userEvent.type(screen.getByLabelText('Tên quyền'), ' học viên')
+    await press('Lưu thay đổi')
+
+    await waitFor(() => expect(toast.success).toHaveBeenCalled())
+    expect(requests).toEqual([
+      [
+        'perm-account-list',
+        {
+          permissionGroupId: 'pg-account',
+          name: 'Danh sách tài khoản học viên',
+          description: 'List all accounts',
+        },
+      ],
+    ])
+  })
+})
+
+describe('the sections', () => {
+  const open = async () => {
+    renderScreen(<PermissionListView />)
+    await codes()
+    await press('Sửa các mục')
+  }
+
+  it('adds a section', async () => {
+    const requests = collect('post', '*/v1/permission-group')
+    await open()
+
+    await userEvent.type(screen.getByLabelText('Thêm mục mới'), 'Hỗ trợ')
+    await press('Thêm mục')
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Đã thêm mục Hỗ trợ'),
+    )
+    expect(requests).toEqual([[undefined, { name: 'Hỗ trợ' }]])
+    expect(screen.getByLabelText('Thêm mục mới')).toHaveValue('')
+  })
+
+  it('renames a section in its row', async () => {
+    const requests = collect('put', '*/v1/permission-group/:id')
+    await open()
+
+    await press('Đổi tên mục Báo cáo')
+    await userEvent.type(
+      screen.getByLabelText('Tên mới của mục Báo cáo'),
+      ' tháng',
+    )
+    await press('Lưu tên')
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith(
+        'Đã đổi tên mục thành Báo cáo tháng',
       ),
     )
-    renderView()
+    expect(requests).toEqual([['pg-report', { name: 'Báo cáo tháng' }]])
+  })
 
-    expect(
-      await screen.findByText('Không tải được danh sách quyền'),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
+  it('deletes only an empty section', async () => {
+    const requests = collect('delete', '*/v1/permission-group/:id')
+    await open()
+
+    expect(screen.queryByRole('button', { name: 'Xóa mục Báo cáo' })).toBeNull()
+    await press('Xóa mục Trống')
+    await press('Xóa mục')
+
+    await waitFor(() =>
+      expect(toast.success).toHaveBeenCalledWith('Đã xóa mục Trống'),
+    )
+    expect(requests).toEqual([['pg-empty', null]])
   })
 })

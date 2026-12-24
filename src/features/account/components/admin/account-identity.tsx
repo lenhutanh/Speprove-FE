@@ -7,8 +7,10 @@ interface AccountIdentityProps {
 export function AccountIdentity({ account }: AccountIdentityProps) {
   return (
     <div className='min-w-0'>
-      <p className='truncate font-medium'>{account.fullName}</p>
-      <p className='text-muted-foreground truncate text-xs'>{account.email}</p>
+      <p className='wrap-anywhere'>{account.fullName}</p>
+      <p className='text-muted-foreground text-sm font-normal wrap-anywhere'>
+        {account.email}
+      </p>
     </div>
   )
 }

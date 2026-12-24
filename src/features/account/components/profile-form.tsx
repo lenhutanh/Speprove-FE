@@ -21,19 +21,23 @@ import { useAuth } from '@/hooks'
 import { useUploadFileMutation } from '@/queries/file.query'
 import type { UserResType } from '@/types'
 import { getInitials } from '@/utils'
+import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, type Control } from 'react-hook-form'
 import { toast } from 'sonner'
 import { ChipGroup } from './chip-group'
 
 interface ProfileFormProps {
   user: UserResType
+  /** What learners tell about themselves; staff have no use for it */
+  withIntroduction?: boolean
   onChangeEmail: () => void
   onClose: () => void
 }
 
 export function ProfileForm({
   user,
+  withIntroduction = true,
   onChangeEmail,
   onClose,
 }: ProfileFormProps) {
@@ -56,15 +60,23 @@ export function ProfileForm({
   const save = async (values: ProfileFormValues) => {
     const changes = buildProfileChanges(values, user)
     if (Object.keys(changes).length > 0) {
-      const { message, data } = await updateProfile.mutateAsync(changes)
+      const { data } = await updateProfile.mutateAsync(changes)
       setUser(data)
-      toast.success(message)
+      toast.success('Đã lưu hồ sơ')
     }
     onClose()
   }
 
   return (
-    <Form form={form} onSubmit={save} size='touch' className='space-y-5'>
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      className='space-y-5'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa lưu được hồ sơ. Bạn thử lại nhé.')
+      }
+    >
       <h2 className='text-lg font-bold'>Chỉnh sửa hồ sơ</h2>
       <FormImageField
         control={control}
@@ -105,6 +117,27 @@ export function ProfileForm({
         />
       </div>
 
+      {withIntroduction && <IntroductionFields control={control} />}
+
+      <div className='flex flex-wrap gap-3'>
+        <Button type='submit' size='xl' disabled={form.formState.isSubmitting}>
+          Lưu thay đổi
+        </Button>
+        <Button type='button' variant='outline' size='xl' onClick={onClose}>
+          Hủy
+        </Button>
+      </div>
+    </Form>
+  )
+}
+
+function IntroductionFields({
+  control,
+}: {
+  control: Control<ProfileFormValues>
+}) {
+  return (
+    <>
       <div className='border-t pt-5'>
         <h3 className='text-lg font-bold'>Giới thiệu về bạn</h3>
         <p className='text-muted-foreground text-[15px]'>
@@ -144,15 +177,6 @@ export function ProfileForm({
         label='Vài lời giới thiệu'
         maxLength={ACCOUNT_LIMITS.BIO_MAX}
       />
-
-      <div className='flex flex-wrap gap-3'>
-        <Button type='submit' size='xl' disabled={form.formState.isSubmitting}>
-          Lưu thay đổi
-        </Button>
-        <Button type='button' variant='outline' size='xl' onClick={onClose}>
-          Hủy
-        </Button>
-      </div>
-    </Form>
+    </>
   )
 }

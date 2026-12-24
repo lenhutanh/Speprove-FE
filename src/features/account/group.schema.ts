@@ -23,4 +23,7 @@ export const groupSchema = z.object({
   permissionIds: z.array(z.string()),
 })
 
+export const groupInfoSchema = groupSchema.omit({ permissionIds: true })
+
+export type GroupInfoValues = z.infer<typeof groupInfoSchema>
 export type GroupFormValues = z.infer<typeof groupSchema>

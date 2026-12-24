@@ -1,4 +1,5 @@
 import fileApiRequest from '@/api-requests/file.api-request'
+import { ErrorCodes } from '@/constants'
 import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
 import type { UserResType } from '@/types'
@@ -153,7 +154,7 @@ describe('profile, edit', () => {
         },
       ]),
     )
-    expect(toast.success).toHaveBeenCalledWith('Đã lưu')
+    expect(toast.success).toHaveBeenCalledWith('Đã lưu hồ sơ')
     expect(
       await screen.findByRole('button', { name: 'Chỉnh sửa' }),
     ).toBeInTheDocument()
@@ -269,15 +270,19 @@ describe('change of email', () => {
   })
 
   it('stays on the address when the password is wrong', async () => {
-    answer(400, { success: false, message: 'Mật khẩu chưa đúng' })
+    answer(400, {
+      success: false,
+      message: 'Current password is wrong',
+      errorCode: ErrorCodes.BAD_REQUEST,
+    })
     await open()
 
     await type('Email mới', 'new@example.com')
     await type('Mật khẩu hiện tại', 'Password1!')
     await press('Gửi mã')
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Mật khẩu chưa đúng'),
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Mật khẩu hiện tại chưa đúng.',
     )
     expect(screen.getByLabelText('Email mới')).toHaveValue('new@example.com')
   })

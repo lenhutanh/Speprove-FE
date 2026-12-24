@@ -2,6 +2,7 @@
 
 import { UserAvatar } from '@/components/shared/user-avatar'
 import { Button } from '@/components/ui/button'
+import { getGroupLabel } from '@/constants'
 import { useAuth } from '@/hooks'
 import { ChevronsUpDown } from 'lucide-react'
 import { AdminAccountMenu } from './admin-account-menu'
@@ -32,7 +33,7 @@ export function AdminSidebar() {
             <span className='grid min-w-0 flex-1 text-left leading-tight'>
               <span className='truncate text-[15px] font-semibold'>{name}</span>
               <span className='text-muted-foreground truncate text-[13px] font-normal'>
-                {user?.group?.name}
+                {user?.group && getGroupLabel(user.group.name)}
               </span>
             </span>
             <ChevronsUpDown />

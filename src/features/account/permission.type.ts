@@ -2,6 +2,7 @@ import type { Permission } from './group.type'
 
 export type PermissionItem = Omit<Permission, 'group'>
 
+/** Shown as "mục", so it is not mixed up with the groups of accounts */
 export type AdminPermissionGroup = {
   id: string
   name: string

@@ -54,11 +54,13 @@ The admin pages have their own frame and their own list; they do not borrow the 
 - **`BankPickerPanel` / `BankPickerDialog`:** picks many items from the bank. What is already there is ticked and locked, and an item that cannot be used says why.
 - **`ImportJsonPanel`:** checks the pasted JSON or the file against a Zod schema before it can be sent, and shows a report after it.
 - **`SearchSelect`:** a select with a search field, for a list that is too long for a menu (the topic of a question).
+- **A list the backend answers whole** (the permissions): filter it on the page and cut it with `paginate`, so it still reads as the same table.
 - **`useConfirmAction`:** every action that changes what learners see, or that cannot be undone, asks first.
 - **Wording of a result:** the backend answers in English, so the page words the result itself: `success` and `failure` in `useConfirmAction`, and `describeFailure(error, failure, byCode)` with one sentence for each error code the page knows. Never show `error.message`.
 
 What is linked can be unlinked where it is shown: a topic, a cue card or a question leaves a forecast, a word leaves a question. Only the link goes; the bank keeps the item.
 
 - **`PermissionGuard`:** a page the group may not open says so, and names the group, instead of moving the person away.
+- **System groups:** `getGroupLabel` (`src/constants/group.ts`) gives `Admin` and `User` their Vietnamese names. Nobody changes `Admin`, and `User` gets no permission: whoever holds one is staff and leaves the learner pages.
 
 Only content that is not a list is not a table: charts, forms, the permission checkboxes and the account page.

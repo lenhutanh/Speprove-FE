@@ -1,3 +1,4 @@
+import { ErrorCodes } from '@/constants'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { useDeleteGroupMutation } from '../account.query'
 import type { AdminGroup } from '../group.type'
@@ -6,14 +7,19 @@ export const useGroupDeleteAction = () => {
   const mutation = useDeleteGroupMutation()
 
   return useConfirmAction<AdminGroup>({
-    describe: (group) => ({
-      title: 'Xóa nhóm',
-      description: `Nhóm "${group.name}" sẽ bị xóa và không thể khôi phục.`,
-      confirmLabel: 'Xóa',
-      success: `Đã xóa nhóm ${group.name}`,
+    describe: ({ name }) => ({
+      title: `Xóa nhóm ${name}?`,
+      description:
+        'Nhóm này không còn thành viên nào nên xóa được. Các quyền vẫn còn trong danh mục.',
+      confirmLabel: 'Xóa nhóm',
+      success: `Đã xóa nhóm ${name}`,
       failure: 'Chưa xóa được nhóm. Bạn thử lại nhé.',
+      failureByCode: {
+        [ErrorCodes.CONFLICT]:
+          'Nhóm vừa có thêm thành viên nên chưa xóa được. Chuyển họ sang nhóm khác trước.',
+      },
       variant: 'destructive',
     }),
-    run: (group) => mutation.mutateAsync(group.id),
+    run: ({ id }) => mutation.mutateAsync(id),
   })
 }

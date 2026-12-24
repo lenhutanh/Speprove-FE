@@ -8,7 +8,7 @@ import {
 import type { UserResType } from '@/types'
 import { formatDate } from '@/utils'
 import { Pencil } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { PrivateFact } from './private-fact'
 
 interface ProfileViewProps {
   user: UserResType
@@ -77,21 +77,6 @@ export function ProfileView({ user, onEdit }: ProfileViewProps) {
           </PrivateFact>
         </dl>
       </section>
-    </div>
-  )
-}
-
-function PrivateFact({
-  name,
-  children,
-}: {
-  name: string
-  children: ReactNode
-}) {
-  return (
-    <div>
-      <dt className='text-muted-foreground text-[15px]'>{name}</dt>
-      <dd className='mt-0.5 wrap-anywhere'>{children}</dd>
     </div>
   )
 }

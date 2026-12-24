@@ -1,143 +1,158 @@
 'use client'
 
+import { Form, FormInput, FormSelect } from '@/components/form'
 import {
-  Form,
-  FormInput,
-  FormSelect,
-  FormTextarea,
-  type FormSelectOption,
-} from '@/components/form'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  FormDialog,
+  FormNote,
+  FormSubmit,
+} from '@/components/shared/form-dialog'
+import { ErrorCodes } from '@/constants'
+import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import {
   useCreatePermissionMutation,
   useUpdatePermissionMutation,
 } from '../../account.query'
+import { PERMISSION_LIMITS } from '../../permission.constants'
 import {
   permissionSchema,
   type PermissionFormValues,
 } from '../../permission.schema'
-import type { PermissionItem } from '../../permission.type'
+import type {
+  AdminPermissionGroup,
+  PermissionItem,
+} from '../../permission.type'
+
+type EditedPermission = PermissionItem & {
+  section: Pick<AdminPermissionGroup, 'id'>
+}
 
 interface PermissionFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
-  permission?: PermissionItem | null
-  permissionGroupId: string
-  groupOptions: FormSelectOption[]
+  /** The permission to edit; left out to add one */
+  permission?: EditedPermission | null
+  sections: AdminPermissionGroup[]
 }
 
 export function PermissionFormDialog({
   open,
   onOpenChange,
   permission,
-  permissionGroupId,
-  groupOptions,
+  sections,
 }: PermissionFormDialogProps) {
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={permission ? 'Sửa quyền' : 'Thêm quyền'}
+    >
+      <PermissionForm
+        permission={permission}
+        sections={sections}
+        onSaved={() => onOpenChange(false)}
+      />
+    </FormDialog>
+  )
+}
+
+interface PermissionFormProps extends Pick<
+  PermissionFormDialogProps,
+  'permission' | 'sections'
+> {
+  onSaved: () => void
+}
+
+function PermissionForm({
+  permission,
+  sections,
+  onSaved,
+}: PermissionFormProps) {
   const createMutation = useCreatePermissionMutation()
   const updateMutation = useUpdatePermissionMutation()
   const form = useForm<PermissionFormValues>({
     resolver: zodResolver(permissionSchema),
-    values: {
-      code: permission?.code ?? '',
+    defaultValues: {
+      permissionGroupId: permission?.section.id ?? '',
       name: permission?.name ?? '',
+      code: permission?.code ?? '',
       description: permission?.description ?? '',
-      permissionGroupId,
     },
   })
+  const { isDirty, isSubmitting } = form.formState
 
-  const isSubmitting = createMutation.isPending || updateMutation.isPending
-
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isSubmitting) return
-    if (!nextOpen) form.reset()
-    onOpenChange(nextOpen)
-  }
-
-  const onSubmit = async ({ code, ...rest }: PermissionFormValues) => {
-    const res = permission
-      ? await updateMutation.mutateAsync({
-          id: permission.id,
-          body: permission.inUse ? rest : { code, ...rest },
-        })
-      : await createMutation.mutateAsync({ code, ...rest })
-    toast.success(res.message || 'Lưu quyền thành công')
-    onOpenChange(false)
-    form.reset()
+  const save = async ({ code, ...rest }: PermissionFormValues) => {
+    if (permission) {
+      await updateMutation.mutateAsync({
+        id: permission.id,
+        body: permission.inUse ? rest : { code, ...rest },
+      })
+      toast.success('Đã lưu quyền')
+    } else {
+      await createMutation.mutateAsync({ code, ...rest })
+      toast.success(`Đã thêm quyền ${code}`)
+    }
+    onSaved()
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className='sm:max-w-md'>
-        <DialogHeader>
-          <DialogTitle>
-            {permission ? 'Chỉnh sửa quyền' : 'Thêm quyền'}
-          </DialogTitle>
-        </DialogHeader>
-
-        <Form form={form} onSubmit={onSubmit} className='space-y-4'>
-          <FormInput
-            control={form.control}
-            name='code'
-            label='Mã quyền'
-            placeholder='REPORT:VIEW'
-            disabled={permission?.inUse}
-            description={
-              permission?.inUse
-                ? 'API đang kiểm tra mã này nên không đổi được'
-                : 'Dạng TÀI_NGUYÊN:HÀNH_ĐỘNG, viết hoa'
-            }
-            required
-          />
-          <FormInput
-            control={form.control}
-            name='name'
-            label='Tên quyền'
-            required
-          />
-          <FormTextarea
-            control={form.control}
-            name='description'
-            label='Mô tả'
-          />
-          <FormSelect
-            control={form.control}
-            name='permissionGroupId'
-            label='Nhóm quyền'
-            options={groupOptions}
-            required
-          />
-          <DialogFooter>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={() => handleOpenChange(false)}
-              disabled={isSubmitting}
-            >
-              Huỷ
-            </Button>
-            <Button
-              type='submit'
-              disabled={
-                isSubmitting || (Boolean(permission) && !form.formState.isDirty)
-              }
-            >
-              {isSubmitting && <Loader2 className='size-4 animate-spin' />}
-              {permission ? 'Lưu thay đổi' : 'Thêm quyền'}
-            </Button>
-          </DialogFooter>
-        </Form>
-      </DialogContent>
-    </Dialog>
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa lưu được quyền. Bạn thử lại nhé.', {
+          [ErrorCodes.DUPLICATE_ENTRY]:
+            'Đã có quyền khác dùng tên hoặc mã này.',
+          [ErrorCodes.CONFLICT]:
+            'Hệ thống đang dùng mã này nên không đổi được.',
+          [ErrorCodes.FORBIDDEN]:
+            'Chỉ quản trị viên cấp cao nhất đổi được sang mã mà hệ thống đang dùng.',
+        })
+      }
+    >
+      <FormSelect
+        control={form.control}
+        name='permissionGroupId'
+        label='Thuộc mục'
+        placeholder='Chọn mục'
+        options={sections.map(({ id, name }) => ({ value: id, label: name }))}
+      />
+      <FormInput
+        control={form.control}
+        name='name'
+        label='Tên quyền'
+        placeholder='Ví dụ: Xuất danh sách tài khoản'
+        maxLength={PERMISSION_LIMITS.NAME_MAX}
+      />
+      {!permission?.inUse && (
+        <FormInput
+          control={form.control}
+          name='code'
+          label='Mã quyền'
+          placeholder='ACCOUNT:EXPORT'
+          maxLength={PERMISSION_LIMITS.CODE_MAX}
+        />
+      )}
+      <FormInput
+        control={form.control}
+        name='description'
+        label='Mô tả'
+        maxLength={PERMISSION_LIMITS.DESCRIPTION_MAX}
+      />
+      <FormNote>
+        {permission?.inUse
+          ? `Mã ${permission.code} đang dùng nên không đổi được.`
+          : 'Mã viết hoa, dạng TÀI_NGUYÊN:HÀNH_ĐỘNG. Quyền mới chỉ có tác dụng khi hệ thống có dùng mã này.'}
+      </FormNote>
+      <FormSubmit
+        isLoading={isSubmitting}
+        disabled={Boolean(permission) && !isDirty}
+      >
+        {permission ? 'Lưu thay đổi' : 'Thêm quyền'}
+      </FormSubmit>
+    </Form>
   )
 }

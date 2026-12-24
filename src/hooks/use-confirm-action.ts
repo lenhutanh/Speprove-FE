@@ -7,6 +7,7 @@ export interface ConfirmTexts {
   title: string
   description: string
   confirmLabel: string
+  cancelLabel?: string
   /** What to say when it worked */
   success: string
   /** What to say when it did not work */
@@ -52,6 +53,7 @@ export const useConfirmAction = <T>({
     title: texts?.title,
     description: texts?.description,
     confirmLabel: texts?.confirmLabel ?? '',
+    cancelLabel: texts?.cancelLabel,
     variant: texts?.variant,
     isLoading,
     onConfirm: confirm,
