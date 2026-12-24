@@ -14,6 +14,8 @@ Forms use `react-hook-form` (`useForm` + `zodResolver`) directly with five thin 
 | `FormTextarea`      | `Controller` + `Field` + `Textarea`                        | Multi-line text fields. Pass `control={form.control}`.                                                                                           |
 | `FormSelect`        | `Controller` + `Field` + `Select`                          | Select dropdowns (supports `valueAsNumber` for numeric enum options). Pass `control={form.control}`.                                             |
 
+A screen that must keep an error in view passes `describeError` to `Form`. It gets the `ApiError` and returns the text for an alert above the fields, in place of the toast. The backend answers in English, so the sign-in pages map error codes to Vietnamese texts (`(auth)/_components/describe-error.ts`).
+
 ---
 
 ## 2. Direct `Controller` + `Field` Pattern

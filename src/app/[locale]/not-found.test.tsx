@@ -2,24 +2,29 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import LocaleNotFound from './not-found'
 
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
-    <a href={href}>{children}</a>
-  ),
-}))
+const useAuth = vi.fn()
 
-vi.mock('next-intl/server', () => ({
-  getTranslations: async () => (key: string) => key,
-}))
+vi.mock('@/hooks', () => ({ useAuth: () => useAuth() }))
+vi.mock('@/i18n/navigation', async () => {
+  const { mockNavigation } = await import('@/testing/mock-url')
+  return mockNavigation
+})
 
 describe('[AC4, AC7] LocaleNotFound', () => {
-  it('renders localized 404 page with home link', async () => {
-    const ui = await LocaleNotFound()
-    render(ui)
+  it.each([
+    { isAuthenticated: false, name: 'Về trang chủ', href: '/' },
+    {
+      isAuthenticated: true,
+      name: 'Về lộ trình của mình',
+      href: '/learning-path',
+    },
+  ])('leads back with "$name"', ({ isAuthenticated, name, href }) => {
+    useAuth.mockReturnValue({ isAuthenticated })
+    render(<LocaleNotFound />)
 
-    expect(screen.getByText('404')).toBeTruthy()
     expect(
-      screen.getByRole('link', { name: 'back_home' }).getAttribute('href'),
-    ).toBe('/')
+      screen.getByRole('heading', { name: 'Đường này chưa mở' }),
+    ).toBeVisible()
+    expect(screen.getByRole('link', { name })).toHaveAttribute('href', href)
   })
 })

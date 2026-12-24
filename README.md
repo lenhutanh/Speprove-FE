@@ -113,7 +113,7 @@ _Unified review interface for both practice attempts and mock test responses, br
 ### State Management
 
 - **Server State**: Managed via **TanStack React Query** for automatic caching, revalidation, and state synchronization.
-- **Client State**: Global UI/app state managed via **Zustand** stores (`app-loading`, `app-preference`).
+- **Client State**: Global UI/app state managed via a **Zustand** store (`app-preference`).
 
 ### HTTP Layer
 

@@ -1,86 +1,75 @@
 'use client'
 
 import { Form, FormPasswordInput } from '@/components/form'
-import { Button } from '@/components/ui/button'
+import { ErrorCodes } from '@/constants'
 import { useNavigate } from '@/hooks'
 import { useResetPasswordMutation } from '@/queries'
 import route from '@/routes'
-import { useAppLoadingStore } from '@/store'
-import { ResetPasswordType } from '@/types'
+import type { ResetPasswordType } from '@/types'
 import { resetPasswordSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
 import { useSearchParams } from 'next/navigation'
 import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { AuthHeading } from '../_components/auth-heading'
+import { AuthLink } from '../_components/auth-link'
+import { describeError } from '../_components/describe-error'
+import { SubmitButton } from '../_components/submit-button'
+
+const describeResetError = describeError({
+  [ErrorCodes.BAD_REQUEST]:
+    'Lần đặt lại mật khẩu này đã hết hạn. Bạn lấy mã mới giúp mình nhé.',
+})
 
 export default function ResetPasswordPage() {
-  const t = useTranslations('auth.reset_password')
-  const common = useTranslations('common')
-  const resetPasswordMutation = useResetPasswordMutation()
-  const { withLoading } = useAppLoadingStore()
+  const { mutateAsync: resetPassword } = useResetPasswordMutation()
   const navigate = useNavigate()
-  const searchParams = useSearchParams()
-  const resetToken = searchParams.get('token')
+  const resetToken = useSearchParams().get('token') ?? ''
 
   useEffect(() => {
-    if (!resetToken) {
-      navigate(route.forgotPassword)
-    }
-  }, [resetToken])
+    if (!resetToken) navigate(route.forgotPassword, { replace: true })
+  }, [navigate, resetToken])
 
   const form = useForm<ResetPasswordType>({
     resolver: zodResolver(resetPasswordSchema),
-    defaultValues: {
-      resetToken: resetToken || '',
-      newPassword: '',
-      confirmPassword: '',
-    },
+    defaultValues: { resetToken, newPassword: '', confirmPassword: '' },
   })
 
   const onSubmit = async (values: ResetPasswordType) => {
-    await withLoading(
-      resetPasswordMutation.mutateAsync(values, {
-        onSuccess: (res) => {
-          if (res.success) {
-            toast.success(res.message)
-            navigate(route.login)
-          } else {
-            toast.error(res.message)
-          }
-        },
-      }),
-    )
+    await resetPassword(values)
+    toast.success('Đã đổi mật khẩu. Bạn đăng nhập lại nhé.')
+    navigate(route.login)
   }
 
   return (
     <>
-      <div className='text-center'>
-        <h1 className='text-2xl font-bold'>{t('title')}</h1>
-        <span className='text-muted-foreground text-sm'>
-          {t('description')}
-        </span>
-      </div>
-      <Form form={form} onSubmit={onSubmit}>
+      <AuthHeading title='Đặt mật khẩu mới'>
+        Xong bước này là bạn đăng nhập lại được ngay.
+      </AuthHeading>
+      <Form
+        form={form}
+        onSubmit={onSubmit}
+        size='touch'
+        describeError={describeResetError}
+      >
         <FormPasswordInput
           control={form.control}
-          label={common('new_password')}
+          label='Mật khẩu mới'
           name='newPassword'
-          placeholder={common('password_placeholder')}
-          required
+          autoComplete='new-password'
         />
         <FormPasswordInput
           control={form.control}
-          label={common('confirm_password')}
+          label='Nhập lại mật khẩu mới'
           name='confirmPassword'
-          placeholder={common('password_placeholder')}
-          required
+          autoComplete='new-password'
         />
-        <Button type='submit' className='w-full'>
-          {common('confirm')}
-        </Button>
+        <SubmitButton>Lưu mật khẩu</SubmitButton>
       </Form>
+      <AuthLink question='Nhớ mật khẩu rồi?' href={route.login}>
+        Đăng nhập
+      </AuthLink>
     </>
   )
 }

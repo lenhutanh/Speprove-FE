@@ -1,8 +1,5 @@
-import {
-  AppProvider,
-  QueryProvider,
-  ThemeProvider,
-} from '@/components/providers'
+import SessionGate from '@/components/layout/session-gate'
+import { QueryProvider, ThemeProvider } from '@/components/providers'
 import { SocketProvider } from '@/components/providers/socket-provider'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
@@ -32,17 +29,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(envConfig.NEXT_PUBLIC_URL),
   title: {
-    default: 'Speprove — Luyện thi IELTS Speaking thông minh',
+    default: 'Speprove: luyện IELTS Speaking theo lộ trình của bạn',
     template: '%s | Speprove',
   },
   description:
-    'Nền tảng luyện thi IELTS Speaking toàn diện với Forecast, Mock Test mô phỏng phòng thi thật và Voice Rooms luyện nói trực tiếp.',
+    'Speprove đo trình độ của bạn, xếp bài vào những ngày bạn rảnh, chấm từng câu trả lời và chỉ ra chỗ cần sửa.',
   openGraph: {
     type: 'website',
     siteName: 'Speprove',
-    title: 'Speprove — Luyện thi IELTS Speaking thông minh',
+    title: 'Speprove: luyện IELTS Speaking theo lộ trình của bạn',
     description:
-      'Luyện tập Forecast, thi thử Mock Test và giao lưu Voice Rooms mỗi ngày.',
+      'Đi từng đoạn ngắn tới band Speaking bạn cần, có chấm điểm từng câu trả lời.',
   },
 }
 
@@ -82,25 +79,26 @@ export default async function LocaleLayout({ children, params }: Props) {
               enableSystem
               disableTransitionOnChange
             >
-              <AppProvider>
-                <SocketProvider>
-                  <VoiceSync />
-                  <NotificationSync />
-                  <LearningPathSync />
-                  <TooltipProvider>
+              <SocketProvider>
+                <VoiceSync />
+                <NotificationSync />
+                <LearningPathSync />
+                <TooltipProvider>
+                  {/* Outside Suspense, so it already listens when the first request fails */}
+                  <SessionGate>
                     <Suspense>
                       <OnboardingGate>{children}</OnboardingGate>
                     </Suspense>
-                    {/* On phones the bottom of the page holds a bar */}
-                    <Toaster
-                      position='bottom-right'
-                      mobileOffset={{ bottom: 96 }}
-                      richColors
-                      closeButton
-                    />
-                  </TooltipProvider>
-                </SocketProvider>
-              </AppProvider>
+                  </SessionGate>
+                  {/* On phones the bottom of the page holds a bar */}
+                  <Toaster
+                    position='bottom-right'
+                    mobileOffset={{ bottom: 96 }}
+                    richColors
+                    closeButton
+                  />
+                </TooltipProvider>
+              </SocketProvider>
             </ThemeProvider>
           </QueryProvider>
         </NextIntlClientProvider>

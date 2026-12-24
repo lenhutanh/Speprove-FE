@@ -1,168 +1,17 @@
 {
   "common": {
-    "confirm": "Xác nhận",
-    "cancel": "Hủy",
-    "delete": "Xóa",
-    "edit": "Chỉnh sửa",
-    "create": "Tạo mới",
-    "email": "Email",
-    "password": "Mật khẩu",
-    "confirm_password": "Xác nhận mật khẩu",
-    "email_placeholder": "example@gmail.com",
-    "password_placeholder": "••••••••",
-    "login": "Đăng nhập",
-    "back_to_login": "Quay lại đăng nhập",
-    "or_continue_with": "Hoặc tiếp tục với",
-    "sign_up": "Đăng ký",
-    "send": "Gửi",
-    "verify": "Xác minh",
-    "logout": "Đăng xuất",
-    "recharge": "Nạp điểm",
-    "start": "Bắt đầu",
-    "stop": "Dừng",
-    "exit": "Thoát",
-    "part": "Phần thi",
-    "loading": "Đang tải...",
-    "error_occurred": "Có lỗi xảy ra",
-    "please_try_again": "Vui lòng thử lại",
-    "generic_error": "Có lỗi xảy ra, vui lòng thử lại",
-    "minutes": "phút",
-    "points": "điểm",
-    "questions": "câu hỏi",
-    "microphone": "Microphone",
-    "voice": "Giọng đọc",
-    "topics": "chủ đề",
-    "progress": "Tiến độ",
-    "practiced": "đã luyện",
-    "completed": "hoàn thành",
-    "no_questions": "Không có câu hỏi nào.",
     "previous": "Trước",
     "next": "Sau",
-    "forgot_password": "Quên mật khẩu?",
-    "already_have_account": "Đã có tài khoản?",
-    "dont_have_account": "Chưa có tài khoản?",
     "search": "Tìm kiếm...",
-    "clear_search": "Xoá tìm kiếm",
-    "new_password": "Mật khẩu mới",
-    "full_name": "Họ và tên"
-  },
-  "home": {
-    "title": "Trang chủ",
-    "description": "Nền tảng luyện thi IELTS Speaking với AI",
-    "hero": {
-      "title": "Luyện IELTS Speaking hiệu quả hơn cùng AI",
-      "subtitle": "Nền tảng tự luyện nói IELTS Speaking theo sát bộ đề Forecast thực tế. Hệ thống AI phân tích độ trôi chảy, phát âm chuẩn IPA và chỉ rõ lỗi từ vựng, ngữ pháp giúp bạn cải thiện ngay lập tức.",
-      "cta_practice": "Luyện tập ngay",
-      "cta_mock": "Thi thử Mock Test"
-    },
-    "stats": {
-      "analyzed_answers": "50,000+ Câu trả lời đã phân tích",
-      "criteria": "Chấm điểm theo 4 tiêu chí IELTS",
-      "forecast_sync": "Cập nhật theo xu hướng đề thi thật"
-    },
-    "features": {
-      "title": "Tính năng nổi bật",
-      "forecast": {
-        "title": "Forecast Topics",
-        "desc": "Luyện tập trực tiếp với danh sách câu hỏi Part 1, 2 & 3 cập nhật liên tục từ đề thi thật."
-      },
-      "mock": {
-        "title": "Simulated Mock Test",
-        "desc": "Phòng thi thử giả lập đầy đủ 3 part, có audio câu hỏi từ giám khảo AI và thời gian chuẩn bị (cho Part 2) tương tự như khi thi thật."
-      },
-      "diagnostic": {
-        "title": "Detailed AI Diagnostic",
-        "desc": "Nhận diện cụ thể lỗi phát âm sai IPA, lỗi từ vựng/ngữ pháp (lỗi nhẹ/lỗi nặng) kèm cách sửa chi tiết."
-      }
-    },
-    "how_it_works": {
-      "title": "Quy trình hoạt động",
-      "forecast_tab": "Luyện tập theo Forecast",
-      "mock_tab": "Thi thử Mock Test",
-      "forecast": {
-        "step1_title": "Chọn đề & Chủ đề",
-        "step1_desc": "Lựa chọn bộ đề Forecast hoạt động và chủ đề muốn luyện tập.",
-        "step2_title": "Chọn câu hỏi",
-        "step2_desc": "Lựa chọn câu hỏi cụ thể trong Part 1, Part 2, hoặc Part 3.",
-        "step3_title": "Ghi âm trả lời",
-        "step3_desc": "Nói và thu âm trực tiếp câu trả lời của bạn.",
-        "step4_title": "Nhận kết quả AI",
-        "step4_desc": "AI phân tích chi tiết và đề xuất sửa lỗi sau 1-2 phút."
-      },
-      "mock": {
-        "step1_title": "Chọn chế độ thi",
-        "step1_desc": "Lựa chọn làm bài thi thử Part 1, Part 2, Part 3 hoặc Full Test.",
-        "step2_title": "Giao tiếp với AI",
-        "step2_desc": "Nghe giám khảo AI đọc câu hỏi và trả lời (có chuẩn bị ở Part 2).",
-        "step3_title": "Xem đánh giá tổng thể",
-        "step3_desc": "Nhận điểm số Overall Band và feedback chi tiết sau khi nộp bài."
-      }
-    },
-    "final_cta": {
-      "title": "Sẵn sàng nâng band IELTS Speaking của bạn?",
-      "btn": "Bắt đầu luyện tập ngay"
-    }
-  },
-  "auth": {
-    "login": {
-      "title": "Đăng nhập vào tài khoản",
-      "description": "Nhập email của bạn bên dưới để đăng nhập vào tài khoản",
-      "forgot_password": "Quên mật khẩu?",
-      "login_with": "Đăng nhập với {name}",
-      "dont_have_account": "Chưa có tài khoản?"
-    },
-    "register": {
-      "title": "Tạo tài khoản",
-      "description": "Nhập email của bạn bên dưới để tạo tài khoản mới",
-      "already_have_account": "Đã có tài khoản?",
-      "sign_up_with": "Đăng ký với {name}"
-    },
-    "forgot_password": {
-      "title": "Quên mật khẩu?",
-      "description": "Nhập email của bạn và chúng tôi sẽ gửi mã OTP cho bạn."
-    },
-    "reset_password": {
-      "title": "Đặt lại mật khẩu",
-      "description": "Điền vào biểu mẫu bên dưới để đặt lại mật khẩu của bạn"
-    },
-    "verify_otp": {
-      "title": "Nhập mã xác minh",
-      "description": "Chúng tôi đã gửi mã gồm 6 chữ số đến email của bạn.",
-      "invalid_target": "Mục tiêu xác minh không hợp lệ"
-    }
+    "clear_search": "Xoá tìm kiếm"
   },
   "header": {
-    "nav": {
-      "home": "Trang chủ",
-      "forecast": "Forecast",
-      "mock_test": "Thi thử",
-      "voice_rooms": "Phòng luyện nói"
-    },
     "theme": {
       "title": "Giao diện",
       "light": "Giao diện sáng",
       "dark": "Giao diện tối",
       "system": "Theo hệ thống"
     }
-  },
-  "footer": {
-    "about": "Nền tảng tự luyện nói IELTS Speaking hàng đầu với công nghệ AI chấm điểm chi tiết và bộ đề Forecast cập nhật liên tục.",
-    "product": "Sản phẩm",
-    "support": "Hỗ trợ",
-    "legal": "Pháp lý",
-    "terms": "Điều khoản dịch vụ",
-    "privacy": "Chính sách bảo mật",
-    "instructions": "Hướng dẫn sử dụng",
-    "contact": "Liên hệ hỗ trợ",
-    "copyright": "© {year} Speprove. Bảo lưu mọi quyền."
-  },
-  "payment": {
-    "title": "Nạp điểm"
-  },
-  "not_found": {
-    "title": "Không tìm thấy trang",
-    "description": "Đường dẫn bạn truy cập không tồn tại hoặc đã bị xóa.",
-    "back_home": "Quay lại trang chủ"
   },
   "practice": {
     "vocabulary": {
@@ -211,14 +60,6 @@
     }
   },
   "errors": {
-    "route_title": "Đã xảy ra lỗi",
-    "route_fallback": "Không thể tải nội dung trang lúc này.",
-    "digest_label": "Mã lỗi:",
-    "reload": "Tải lại trang",
-    "retry": "Thử lại",
-    "not_found_title": "Không tìm thấy trang",
-    "not_found_description": "Đường dẫn bạn truy cập không tồn tại hoặc đã được thay đổi.",
-    "back_home": "Quay về trang chủ",
     "recorder": {
       "permission_denied": "Vui lòng cấp quyền truy cập micro để ghi âm.",
       "no_device": "Không tìm thấy thiết bị micro. Vui lòng kiểm tra kết nối.",

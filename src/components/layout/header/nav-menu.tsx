@@ -1,6 +1,10 @@
 'use client'
 
-import { PRACTICE_NAV } from '@/components/layout/learner-nav'
+import {
+  PRACTICE_NAV,
+  PRICING_NAV,
+  type NavLink,
+} from '@/components/layout/learner-nav'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -15,9 +19,10 @@ import { Menu } from 'lucide-react'
 
 export default function NavMenu({ className }: { className?: string }) {
   const { isAuthenticated } = useAuth()
-  const items = isAuthenticated
-    ? PRACTICE_NAV
-    : [...PRACTICE_NAV, { href: route.register, label: 'Tạo tài khoản' }]
+  const items: NavLink[] = [...PRACTICE_NAV, PRICING_NAV]
+  if (!isAuthenticated) {
+    items.push({ href: route.register, label: 'Tạo tài khoản' })
+  }
 
   return (
     <DropdownMenu>
