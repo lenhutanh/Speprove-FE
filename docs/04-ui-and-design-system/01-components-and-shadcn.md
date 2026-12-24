@@ -48,6 +48,7 @@ The admin pages have their own frame and their own list; they do not borrow the 
 - **`PageHeader`:** title, one sentence, the way `back` to the list, and the main action last.
 - **`FilterBar` and `FilterSelect`:** search and selects of equal width above the table. A filter lives in the address, so `FilterSelect` only needs the name of its parameter. `ChoiceSelect` is the select that always has one choice: a period, an order, a set.
 - **`StatsBlock`** (`src/features/analytics/components/`): a titled card for one number block, with its own loading, empty and error state. A table inside it is the same `DataTable`, without its frame.
+- **Numbers that grow:** the highest column always fills the chart, and `moneyUnitOf` picks one unit for the whole chart (nghìn, triệu, tỉ đồng). A number of `StatCard` gets smaller before it would break. A chart of one quantity uses `--chart-1`.
 - **Colours of a band:** `BandScore` for the number; `BAND_SCORE_FILL` (`src/constants/band-score.ts`) for a bar. The three fills are checked for colour blindness in both themes, so change them together.
 - **`DataTable`:** the only table of the admin pages. The first column names the row and links to its page when there is one; the status is second to last and the actions are last. `wideOnly` leaves a column out on a phone. The table also shows the loading, empty, no match (`filterKeys`) and error states, and "Trang 1 trên 8".
 - **`StatusBadge` and `ToneBadge`:** one colour per meaning: good, waiting, quiet, bad.

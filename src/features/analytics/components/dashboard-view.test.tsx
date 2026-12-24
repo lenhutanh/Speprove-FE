@@ -108,15 +108,15 @@ describe('DashboardView', () => {
   })
 
   it('[AC1] asks for the period of the address and changes it', async () => {
-    openAdminPage(ALL, { days: '7' })
+    openAdminPage(ALL, { days: '30' })
     renderScreen(<DashboardView />)
 
     await screen.findByText('1.120.000đ')
     await screen.findByText('45')
     expect(requests.filter((url) => url.includes('/stats')).sort()).toEqual([
-      'account/stats?days=7',
-      'attempt/stats?days=7',
-      'payment/stats?days=7',
+      'account/stats?days=30',
+      'attempt/stats?days=30',
+      'payment/stats?days=30',
     ])
 
     await userEvent.click(
@@ -137,12 +137,29 @@ describe('DashboardView', () => {
     )
     expect(await revenue.findByText('1.000')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Lượt trả lời' }))
-    const answers = block('Lượt trả lời đã chấm')
+    await userEvent.click(screen.getByRole('tab', { name: 'Số câu đã luyện' }))
+    const answers = block('Số câu đã luyện')
     expect(answers.getByText('100')).toBeInTheDocument()
     expect(
-      answers.getByText('Luyện tập 80 lượt, thi thử 20 lượt.'),
+      answers.getByText('Luyện tập 80 câu, thi thử 20 câu.'),
     ).toBeInTheDocument()
+  })
+
+  it('[AC7] counts the money in the unit that fits the highest day', async () => {
+    answer(PATHS.payment, {
+      ...mockPaymentStats,
+      days: [
+        { date: '2026-12-22', amount: 25_350_000 },
+        { date: '2026-12-23', amount: 400_000 },
+      ],
+    })
+    renderScreen(<DashboardView />)
+
+    const revenue = within(
+      await screen.findByRole('region', { name: 'Doanh thu, triệu đồng' }),
+    )
+    expect(await revenue.findByText('25,4')).toBeInTheDocument()
+    expect(revenue.getByText('0,4')).toBeInTheDocument()
   })
 
   it('[AC4] says when the chart has no data', async () => {
@@ -249,15 +266,10 @@ describe('DashboardView', () => {
 
     expect(await screen.findByText('320')).toBeInTheDocument()
     expect(screen.getAllByRole('region').map((item) => item.ariaLabel)).toEqual(
-      [
-        'Người đã luyện',
-        'Quay lại học',
-        'Lượt trả lời đã chấm',
-        'Việc cần xem',
-      ],
+      ['Người đã luyện', 'Quay lại học', 'Số câu đã luyện', 'Việc cần xem'],
     )
     expect(screen.queryByRole('tab')).toBeNull()
-    expect(new Set(requests)).toEqual(new Set(['attempt/stats?days=30']))
+    expect(new Set(requests)).toEqual(new Set(['attempt/stats?days=7']))
   })
 
   it('[AC22] welcomes an account that may read none of the numbers', () => {

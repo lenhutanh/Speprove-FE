@@ -44,3 +44,23 @@ export const bandChange = ({ current, previous }: ComparedBand) =>
 
 export const formatShare = (share: number | null) =>
   share === null ? 'Chưa có' : `${Math.round(share * 100)}%`
+
+const MONEY_UNITS = [
+  { name: 'tỉ đồng', value: 1_000_000_000 },
+  { name: 'triệu đồng', value: 1_000_000 },
+  { name: 'nghìn đồng', value: 1_000 },
+]
+
+/** One unit for a whole chart. It grows late, so that a low day beside a high one is still a readable number. */
+export const moneyUnitOf = (highest: number) =>
+  MONEY_UNITS.find(({ value }) => highest >= value * 10) ??
+  MONEY_UNITS[MONEY_UNITS.length - 1]
+
+export type MoneyUnit = ReturnType<typeof moneyUnitOf>
+
+export const formatInUnit = (amount: number, { value }: MoneyUnit) => {
+  const count = amount / value
+  return formatNumber(
+    Number(count < 1 ? count.toPrecision(2) : count.toFixed(1)),
+  )
+}

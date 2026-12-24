@@ -7,11 +7,15 @@ import {
   type ChartConfig,
 } from '@/components/ui/chart'
 import type { AnswerDay, RevenueDay } from '@/features/analytics/analytics.type'
+import {
+  formatInUnit,
+  type MoneyUnit,
+} from '@/features/analytics/analytics.util'
 import { formatNumber, formatVnd, parseIsoDate } from '@/utils'
 import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts'
 
 const CONFIG = {
-  value: { color: 'var(--primary-ink)' },
+  value: { color: 'var(--chart-1)' },
 } satisfies ChartConfig
 
 const WEEK = 7
@@ -24,11 +28,12 @@ const formatWeekday = (date: string) =>
 
 type Day = { date: string; value: number; note: string }
 
-/** Names the highest day, and in a week the lowest one too. */
+/** Names the highest day, and in a week the lowest one too. An empty day needs no number. */
 const withLabels = (days: Day[], formatLabel: (value: number) => string) => {
   const values = days.map(({ value }) => value)
+  const lowest = Math.min(...values)
   const named = new Set([values.indexOf(Math.max(...values))])
-  if (days.length <= WEEK) named.add(values.indexOf(Math.min(...values)))
+  if (days.length <= WEEK && lowest > 0) named.add(values.indexOf(lowest))
 
   return days.map((day, index) => ({
     ...day,
@@ -45,7 +50,8 @@ function DailyChart({ days, formatLabel }: DailyChartProps) {
   return (
     <ChartContainer
       config={CONFIG}
-      className='aspect-auto h-52 w-full text-[13px]'
+      // The number of a column at the edge may be wider than the column
+      className='aspect-auto h-56 w-full text-[13px] [&_.recharts-surface]:overflow-visible'
     >
       <BarChart
         data={withLabels(days, formatLabel)}
@@ -55,12 +61,12 @@ function DailyChart({ days, formatLabel }: DailyChartProps) {
         <XAxis
           dataKey='date'
           tickLine={false}
-          axisLine={{ stroke: 'var(--border)' }}
+          axisLine={{ stroke: 'var(--muted-foreground)', strokeOpacity: 0.5 }}
           tickMargin={8}
           minTickGap={16}
           tickFormatter={days.length <= WEEK ? formatWeekday : formatDay}
         />
-        <YAxis hide />
+        <YAxis hide domain={[0, 'dataMax']} />
         <ChartTooltip
           cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
           content={
@@ -96,7 +102,12 @@ function DailyChart({ days, formatLabel }: DailyChartProps) {
   )
 }
 
-export function RevenueChart({ days }: { days: RevenueDay[] }) {
+interface RevenueChartProps {
+  days: RevenueDay[]
+  unit: MoneyUnit
+}
+
+export function RevenueChart({ days, unit }: RevenueChartProps) {
   return (
     <DailyChart
       days={days.map(({ date, amount }) => ({
@@ -104,13 +115,13 @@ export function RevenueChart({ days }: { days: RevenueDay[] }) {
         value: amount,
         note: formatVnd(amount),
       }))}
-      formatLabel={(amount) => formatNumber(Math.round(amount / 1000))}
+      formatLabel={(amount) => formatInUnit(amount, unit)}
     />
   )
 }
 
 const describeAnswers = (practice: number, mock: number) =>
-  `Luyện tập ${formatNumber(practice)} lượt, thi thử ${formatNumber(mock)} lượt`
+  `Luyện tập ${formatNumber(practice)} câu, thi thử ${formatNumber(mock)} câu`
 
 export function AnswerChart({ days }: { days: AnswerDay[] }) {
   const practice = days.reduce((sum, day) => sum + day.practice, 0)
