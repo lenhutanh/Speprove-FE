@@ -8,7 +8,13 @@ import {
 } from '@/testing/fixtures/question-bank'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { NextIntlClientProvider } from 'next-intl'
@@ -151,6 +157,7 @@ describe('QuestionFormDialog', () => {
         part: 2,
         content: 'Describe a park',
         category: 'PLACE',
+        difficulty: 'MEDIUM',
         bulletPoints: ['where', 'why'],
       }),
     )
@@ -260,6 +267,7 @@ describe('QuestionFormDialog', () => {
           {
             content: 'Describe a place you like to visit.',
             category: 'PLACE',
+            difficulty: 'MEDIUM',
             bulletPoints: ['where it is', 'what you do there'],
           },
         ],
@@ -334,6 +342,34 @@ describe('QuestionFormDialog', () => {
         content: 'Where is your hometown? now',
       }),
     )
+  })
+
+  it('changes only the difficulty of a cue card, and shows none for a Part 1 question', async () => {
+    const body = vi.fn()
+    server.use(
+      http.put('*/v1/question/:id', async ({ request }) => {
+        body(await request.json())
+        return HttpResponse.json({ success: true, message: 'Đã lưu', data: {} })
+      }),
+    )
+    const user = userEvent.setup()
+    renderDialog({ question: mockCueCard })
+
+    const difficulty = screen.getByRole('combobox', { name: /Độ khó/ })
+    expect(difficulty).toHaveTextContent('Khó')
+    await user.click(difficulty)
+    await user.click(await screen.findByRole('option', { name: 'Dễ' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(body).toHaveBeenCalledWith({ difficulty: 'EASY' }),
+    )
+
+    cleanup()
+    renderDialog({ question: mockPart1Question })
+    expect(
+      screen.queryByRole('combobox', { name: /Độ khó/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('keeps the dialog open when the request fails', async () => {

@@ -13,9 +13,10 @@ import {
   OTP_TYPE,
   VERIFY_TARGET,
 } from '@/constants'
-import { useNavigate } from '@/hooks'
+import { useAuth, useNavigate } from '@/hooks'
 import { isApiError } from '@/lib/api-error'
 import {
+  useProfileQuery,
   useResendOtpMutation,
   useVerifyForgotPasswordMutation,
   useVerifyRegisterMutation,
@@ -40,6 +41,8 @@ export default function VerifyOtpPage() {
   const t = useTranslations('auth.verify_otp')
   const common = useTranslations('common')
   const verifyRegisterMutation = useVerifyRegisterMutation()
+  const profileQuery = useProfileQuery(false)
+  const { setUser } = useAuth()
   const verifyForgotPasswordMutation = useVerifyForgotPasswordMutation()
   const resendOtpMutation = useResendOtpMutation()
   const { withLoading } = useAppLoadingStore()
@@ -104,16 +107,17 @@ export default function VerifyOtpPage() {
     switch (target) {
       case VERIFY_TARGET.REGISTER:
         await withLoading(
-          verifyRegisterMutation.mutateAsync(values, {
-            onSuccess: (res) => {
-              if (res.success) {
-                navigate(route.login)
-                toast.success(res.message)
-              } else {
-                toast.error(res.message)
-              }
-            },
-          }),
+          (async () => {
+            const res = await verifyRegisterMutation.mutateAsync(values)
+            if (!res.success) {
+              toast.error(res.message)
+              return
+            }
+            const { data: profileRes } = await profileQuery.refetch()
+            if (profileRes?.data) setUser(profileRes.data)
+            toast.success(res.message)
+            navigate(route.home)
+          })(),
         )
         break
       case VERIFY_TARGET.FORGOT_PASSWORD:

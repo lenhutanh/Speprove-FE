@@ -166,6 +166,24 @@ describe('TopicListView', () => {
     )
   })
 
+  it('shows the difficulty, filters by it and puts the filter in the URL', async () => {
+    urlParams = { difficulty: 'EASY' }
+    useTopics([mockTopics[0]])
+    renderView()
+    const user = userEvent.setup()
+
+    const row = (await screen.findByText('Hometown')).closest('tr')!
+    expect(within(row).getByText('Dễ')).toBeInTheDocument()
+    expect(requests.at(-1)?.get('difficulty')).toBe('EASY')
+
+    await user.click(screen.getByRole('combobox', { name: 'Độ khó' }))
+    await user.click(await screen.findByRole('option', { name: 'Khó' }))
+    expect(setQueryParams).toHaveBeenCalledWith(
+      { difficulty: 'HARD' },
+      { replace: true },
+    )
+  })
+
   it('shows the empty state, and offers a retry on an error', async () => {
     useTopics([])
     const first = renderView()
@@ -421,7 +439,10 @@ describe('TopicListView', () => {
     await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
 
     await waitFor(() =>
-      expect(created).toHaveBeenCalledWith({ name: 'Travel' }),
+      expect(created).toHaveBeenCalledWith({
+        name: 'Travel',
+        difficulty: 'MEDIUM',
+      }),
     )
   })
 })

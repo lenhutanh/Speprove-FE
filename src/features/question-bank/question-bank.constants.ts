@@ -1,4 +1,4 @@
-import { CONTENT_STATUS } from '@/constants'
+import { CONTENT_DIFFICULTY, CONTENT_STATUS } from '@/constants'
 
 export const TOPIC_LIMITS = {
   NAME_MIN: 1,
@@ -26,5 +26,15 @@ export const CONTENT_STATUS_LABEL = {
   [CONTENT_STATUS.ACTIVE]: 'Hoạt động',
   [CONTENT_STATUS.INACTIVE]: 'Tạm dừng',
 } as const
+
+export const CONTENT_DIFFICULTY_LABEL = {
+  [CONTENT_DIFFICULTY.EASY]: 'Dễ',
+  [CONTENT_DIFFICULTY.MEDIUM]: 'Trung bình',
+  [CONTENT_DIFFICULTY.HARD]: 'Khó',
+} as const
+
+export const CONTENT_DIFFICULTY_OPTIONS = Object.values(CONTENT_DIFFICULTY).map(
+  (value) => ({ value, label: CONTENT_DIFFICULTY_LABEL[value] }),
+)
 
 export const BANK_PICKER_LIMIT = 20

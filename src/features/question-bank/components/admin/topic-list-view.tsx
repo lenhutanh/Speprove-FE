@@ -30,6 +30,7 @@ import {
 } from '../../question-bank.query'
 import type { TopicType } from '../../question-bank.type'
 import { ALL_FILTER, NEXT_STATUS } from '../../question-bank.util'
+import { DifficultyFilter } from './difficulty-filter'
 import { getTopicColumns } from './topic-columns'
 import { TopicFormDialog } from './topic-form-dialog'
 
@@ -99,7 +100,7 @@ export function TopicListView() {
     <div className='min-w-0 space-y-6'>
       <PageHeader
         title='Quản lý chủ đề'
-        description='Thêm chủ đề Part 1 dưới dạng bản nháp, kích hoạt khi đã soát lại, đổi tên, tạm dừng hoặc xóa bản nháp.'
+        description='Thêm chủ đề Part 1 dưới dạng bản nháp, kích hoạt khi đã soát lại, đổi tên hoặc độ khó, tạm dừng hoặc xóa bản nháp.'
       />
 
       <FilterBar
@@ -118,9 +119,13 @@ export function TopicListView() {
           </HasPermission>
         }
       >
+        <DifficultyFilter
+          value={filters.query.difficulty}
+          onChange={(value) => filters.setFilter('difficulty', value)}
+        />
         <Select
           value={filters.query.status ?? ALL_FILTER}
-          onValueChange={filters.setStatus}
+          onValueChange={(value) => filters.setFilter('status', value)}
         >
           <SelectTrigger className='w-40' aria-label='Trạng thái'>
             <SelectValue placeholder='Trạng thái' />

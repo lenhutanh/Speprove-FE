@@ -72,6 +72,15 @@ export const CONTENT_STATUS = {
 
 export type ContentStatus = (typeof CONTENT_STATUS)[keyof typeof CONTENT_STATUS]
 
+export const CONTENT_DIFFICULTY = {
+  EASY: 'EASY',
+  MEDIUM: 'MEDIUM',
+  HARD: 'HARD',
+} as const
+
+export type ContentDifficulty =
+  (typeof CONTENT_DIFFICULTY)[keyof typeof CONTENT_DIFFICULTY]
+
 export const PART3_PER_CUE_CARD_MAX = 20
 
 export const DEFAULT_PAGE_SIZE = 12

@@ -1,4 +1,9 @@
-import { CONTENT_STATUS, PART2_CATEGORY, PART_KIND } from '@/constants'
+import {
+  CONTENT_DIFFICULTY,
+  CONTENT_STATUS,
+  PART2_CATEGORY,
+  PART_KIND,
+} from '@/constants'
 import type {
   QuestionType,
   TopicType,
@@ -9,6 +14,7 @@ export const mockTopics: TopicType[] = [
     id: 'a'.repeat(24),
     name: 'Hometown',
     slug: 'hometown',
+    difficulty: CONTENT_DIFFICULTY.EASY,
     status: CONTENT_STATUS.ACTIVE,
     createdAt: '2026-03-04T00:00:00.000Z',
   },
@@ -16,6 +22,7 @@ export const mockTopics: TopicType[] = [
     id: 'b'.repeat(24),
     name: 'Music',
     slug: 'music',
+    difficulty: CONTENT_DIFFICULTY.MEDIUM,
     status: CONTENT_STATUS.INACTIVE,
     createdAt: '2026-03-05T00:00:00.000Z',
   },
@@ -27,6 +34,7 @@ export const mockCueCard: QuestionType = {
   part: PART_KIND.TWO,
   status: CONTENT_STATUS.ACTIVE,
   category: PART2_CATEGORY.PLACE,
+  difficulty: CONTENT_DIFFICULTY.HARD,
   bulletPoints: ['where it is', 'why you like it'],
   createdAt: '2026-03-06T00:00:00.000Z',
 }

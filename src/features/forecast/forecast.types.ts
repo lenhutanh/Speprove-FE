@@ -1,4 +1,4 @@
-import type { Part2Category, PartKind } from '@/constants'
+import type { ContentDifficulty, Part2Category, PartKind } from '@/constants'
 import type { FORECAST_PERIOD_STATUS } from '@/features/forecast/forecast.constants'
 import type { ForecastStatus } from '@/types'
 
@@ -34,11 +34,13 @@ export interface ImportForecastPayload {
   year: number
   part1: {
     topicName: string
+    difficulty?: ContentDifficulty
     questions: string[]
   }[]
   part23: {
     cueCard: string
     category: Part2Category
+    difficulty?: ContentDifficulty
     bullets: string[]
     part3Questions: string[]
   }[]

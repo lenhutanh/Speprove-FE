@@ -12,7 +12,10 @@ import {
 } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import { BookText, ListTree, Pencil } from 'lucide-react'
-import { CONTENT_STATUS_LABEL } from '../../question-bank.constants'
+import {
+  CONTENT_DIFFICULTY_LABEL,
+  CONTENT_STATUS_LABEL,
+} from '../../question-bank.constants'
 import type { QuestionType } from '../../question-bank.type'
 import { getLifecycleItems } from './lifecycle-actions'
 
@@ -113,6 +116,18 @@ export const getQuestionColumns = (
         question.category ? (
           <Badge variant='secondary'>
             {PART2_CATEGORY_OPTIONS[question.category].label}
+          </Badge>
+        ) : (
+          '—'
+        ),
+    },
+    isCueCard && {
+      id: 'difficulty',
+      header: 'Độ khó',
+      cell: (question) =>
+        question.difficulty ? (
+          <Badge variant='outline'>
+            {CONTENT_DIFFICULTY_LABEL[question.difficulty]}
           </Badge>
         ) : (
           '—'

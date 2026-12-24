@@ -1,4 +1,5 @@
 import {
+  CONTENT_DIFFICULTY,
   CONTENT_STATUS,
   DEFAULT_PAGE_SIZE,
   OBJECT_ID_RULE,
@@ -28,6 +29,10 @@ export const useQuestionFilters = (scope?: QuestionScope) => {
     (item) => item === paramsObj.category,
   )
 
+  const difficulty = Object.values(CONTENT_DIFFICULTY).find(
+    (item) => item === paramsObj.difficulty,
+  )
+
   const topicId =
     scope?.part === PART_KIND.ONE
       ? scope.topicId
@@ -40,26 +45,39 @@ export const useQuestionFilters = (scope?: QuestionScope) => {
     search,
     status,
     category: part === PART_KIND.TWO ? category : undefined,
+    difficulty: part === PART_KIND.TWO ? difficulty : undefined,
     topicId,
     parentId: scope?.part === PART_KIND.THREE ? scope.parentId : undefined,
     page: parsePage(paramsObj.page),
     limit: DEFAULT_PAGE_SIZE,
   }
 
-  const setFilter = (key: 'status' | 'category' | 'topicId', value: string) =>
+  const setFilter = (
+    key: 'status' | 'category' | 'difficulty' | 'topicId',
+    value: string,
+  ) =>
     setQueryParams(
       { [key]: value === ALL_FILTER ? null : value },
       { replace: true },
     )
 
   const setPart = (value: PartKind) =>
-    setQueryParams({ part: value, category: null, topicId: null })
+    setQueryParams({
+      part: value,
+      category: null,
+      difficulty: null,
+      topicId: null,
+    })
 
   return {
     query,
     part,
     hasFilter: Boolean(
-      search || status || query.category || (!scope && query.topicId),
+      search ||
+      status ||
+      query.category ||
+      query.difficulty ||
+      (!scope && query.topicId),
     ),
     setFilter,
     setPart,

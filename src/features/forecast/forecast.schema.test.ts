@@ -83,6 +83,29 @@ describe('forecast.schema', () => {
     expect(dupCueCard.success).toBe(false)
   })
 
+  it('keeps the optional difficulty of a topic and a cue card, and refuses an unknown one', () => {
+    const file = (difficulty: string) => ({
+      quarter: 1,
+      year: 2026,
+      part1: [{ topicName: 'Music', difficulty, questions: ['Can you sing?'] }],
+      part23: [
+        {
+          cueCard: 'Describe a place',
+          category: 'PLACE',
+          difficulty,
+          part3Questions: ['Why do people travel?'],
+        },
+      ],
+    })
+
+    const read = importForecastSchema.parse(file('HARD'))
+    expect([read.part1[0].difficulty, read.part23[0].difficulty]).toEqual([
+      'HARD',
+      'HARD',
+    ])
+    expect(importForecastSchema.safeParse(file('NOPE')).success).toBe(false)
+  })
+
   it('enforces FORECAST_STATUS_FLOW transitions', () => {
     expect(FORECAST_STATUS_FLOW.DRAFT).toEqual(['PUBLISHED'])
     expect(FORECAST_STATUS_FLOW.PUBLISHED).toEqual(['ARCHIVED'])

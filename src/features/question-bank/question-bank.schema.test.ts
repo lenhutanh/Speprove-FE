@@ -13,16 +13,13 @@ const id = 'a'.repeat(24)
 
 describe('topicSchema', () => {
   it('trims the name and bounds it', () => {
-    expect(topicSchema.parse({ name: '  Music ' }).name).toBe('Music')
-    expect(topicSchema.safeParse({ name: '   ' }).success).toBe(false)
-    expect(
-      topicSchema.safeParse({ name: 'a'.repeat(TOPIC_LIMITS.NAME_MAX) })
-        .success,
-    ).toBe(true)
-    expect(
-      topicSchema.safeParse({ name: 'a'.repeat(TOPIC_LIMITS.NAME_MAX + 1) })
-        .success,
-    ).toBe(false)
+    const read = (name: string) =>
+      topicSchema.safeParse({ name, difficulty: 'MEDIUM' })
+
+    expect(read('  Music ').data?.name).toBe('Music')
+    expect(read('   ').success).toBe(false)
+    expect(read('a'.repeat(TOPIC_LIMITS.NAME_MAX)).success).toBe(true)
+    expect(read('a'.repeat(TOPIC_LIMITS.NAME_MAX + 1)).success).toBe(false)
   })
 })
 
@@ -43,6 +40,7 @@ describe('questionSchema', () => {
         part: PART_KIND.TWO,
         content: 'Describe a place',
         category: PART2_CATEGORY.PLACE,
+        difficulty: 'MEDIUM',
         bulletPoints: '',
       }).success,
     ).toBe(true)
@@ -50,6 +48,7 @@ describe('questionSchema', () => {
       questionSchema.safeParse({
         part: PART_KIND.TWO,
         content: 'Describe a place',
+        difficulty: 'MEDIUM',
         bulletPoints: '',
       }).success,
     ).toBe(false)
@@ -66,6 +65,7 @@ describe('questionSchema', () => {
     const part2 = {
       part: PART_KIND.TWO,
       category: PART2_CATEGORY.PLACE,
+      difficulty: 'MEDIUM',
     }
     const send = (content: string, bulletPoints = '') =>
       questionSchema.safeParse({ ...part2, content, bulletPoints }).success
@@ -181,6 +181,14 @@ describe('importCueCardsSchema', () => {
     for (const item of bad) {
       expect(importCueCardsSchema.safeParse([item]).success).toBe(false)
     }
+  })
+
+  it('takes an optional difficulty and refuses an unknown one', () => {
+    const [read] = importCueCardsSchema.parse([{ ...card, difficulty: 'HARD' }])
+    expect(read.difficulty).toBe('HARD')
+    expect(
+      importCueCardsSchema.safeParse([{ ...card, difficulty: 'hard' }]).success,
+    ).toBe(false)
   })
 
   it('points at the repeated cue card after normalising', () => {
