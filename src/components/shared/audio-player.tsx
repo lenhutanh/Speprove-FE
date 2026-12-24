@@ -1,412 +1,152 @@
 'use client'
 
-import { logger } from '@/lib/logger'
+import { Button } from '@/components/ui/button'
+import { Spinner } from '@/components/ui/spinner'
+import {
+  useAudio,
+  type AudioControls,
+  type UseAudioOptions,
+} from '@/hooks/use-audio'
 import { cn } from 'cn'
-import { Loader2, Pause, Play, Volume2 } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Pause, Play, Volume2 } from 'lucide-react'
 
-type AudioIconVariant = 'play' | 'volume'
+const AUTO_PLAY_DELAY_MS = 2000
 
-interface AudioPlayerProps {
-  url?: string
-  resolveUrl?: () => Promise<string | undefined>
-  variant?: 'minimal' | 'full'
-  autoPlay?: boolean
-  delay?: number
-  className?: string
-  iconVariant?: AudioIconVariant
-  startTime?: number
-  endTime?: number
-  onEnded?: () => void
+const clock = (seconds: number) => {
+  const whole = Math.floor(seconds)
+  return `${Math.floor(whole / 60)}:${String(whole % 60).padStart(2, '0')}`
+}
+
+interface AudioPlayerProps extends Omit<
+  UseAudioOptions,
+  'restarts' | 'autoPlayAfter'
+> {
+  /** What is played, read out with the button */
+  label?: string
   loading?: boolean
+  className?: string
 }
 
-let playingAudio: HTMLAudioElement | null = null
-
-const iconMap: Record<
-  AudioIconVariant,
-  (isPlaying: boolean) => React.ReactNode
-> = {
-  play: (isPlaying) =>
-    isPlaying ? (
-      <Pause className='h-2.5 w-2.5 fill-current text-indigo-600' />
-    ) : (
-      <Play className='ml-0.5 h-2.5 w-2.5 fill-current text-indigo-600' />
-    ),
-  volume: (isPlaying) => (
-    <span className='relative flex h-3 w-3 items-center justify-center'>
-      <Volume2 className='h-3 w-3 text-indigo-600' />
-      {isPlaying && (
-        <span className='absolute inset-0 animate-ping rounded-full bg-indigo-400 opacity-20' />
-      )}
-    </span>
-  ),
-}
-
-export const AudioPlayer = ({
-  url,
-  resolveUrl,
-  variant = 'minimal',
-  autoPlay = false,
-  delay = 2000,
-  className,
-  iconVariant,
-  startTime,
-  endTime,
-  onEnded,
+/** A whole recording: play, move, time. */
+export function AudioPlayer({
+  label,
   loading,
-}: AudioPlayerProps) => {
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [isLoading, setIsLoading] = useState(false)
-  const [resolvedUrl, setResolvedUrl] = useState<string>()
-  const [duration, setDuration] = useState('0:00')
-
-  const audioUrl = url ?? resolvedUrl
-  const isPending = loading || isLoading
-
-  // Adjust state when URL changes to avoid cascading renders in useEffect
-  const [prevUrl, setPrevUrl] = useState(url)
-  if (url !== prevUrl) {
-    setPrevUrl(url)
-    setIsPlaying(false)
-    setDuration('0:00')
-  }
-
-  // Progress + currentTime driven by rAF — stored in refs to avoid re-render on every frame
-  const progressRef = useRef(0) // 0–100, live value
-  const fillRef = useRef<HTMLDivElement>(null) // progress bar fill
-  const thumbRef = useRef<HTMLDivElement>(null) // draggable thumb
-  const currentTimeRef = useRef<HTMLSpanElement>(null) // current time label
-
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const timerRef = useRef<NodeJS.Timeout | null>(null)
-  const rafRef = useRef<number | null>(null)
-  const seekBarRef = useRef<HTMLDivElement | null>(null)
-  const isDraggingRef = useRef(false)
-  const isMountedRef = useRef(false)
-
-  // ─── Helpers ─────────────────────────────────────────────────────────────────
-
-  const formatTime = (secs: number): string => {
-    if (!isFinite(secs) || isNaN(secs)) return '0:00'
-    const m = Math.floor(secs / 60)
-    const s = Math.floor(secs % 60)
-    return `${m}:${s < 10 ? '0' : ''}${s}`
-  }
-
-  /** Write progress directly to DOM — zero React re-renders */
-  const applyProgress = useCallback((pct: number) => {
-    progressRef.current = pct
-    if (fillRef.current) fillRef.current.style.width = `${pct}%`
-    if (thumbRef.current) thumbRef.current.style.left = `calc(${pct}% - 6px)`
-    if (seekBarRef.current)
-      seekBarRef.current.setAttribute(
-        'aria-valuenow',
-        Math.round(pct).toString(),
-      )
-  }, [])
-
-  const applyCurrentTime = useCallback((secs: number) => {
-    if (currentTimeRef.current)
-      currentTimeRef.current.textContent = formatTime(secs)
-  }, [])
-
-  const xToFraction = (clientX: number): number => {
-    const bar = seekBarRef.current
-    if (!bar) return 0
-    const { left, width } = bar.getBoundingClientRect()
-    return Math.max(0, Math.min(1, (clientX - left) / width))
-  }
-
-  const seekTo = useCallback(
-    (fraction: number) => {
-      const audio = audioRef.current
-      if (!audio || !isFinite(audio.duration)) return
-      audio.currentTime = fraction * audio.duration
-      applyProgress(fraction * 100)
-      applyCurrentTime(audio.currentTime)
-    },
-    [applyProgress, applyCurrentTime],
+  className,
+  ...source
+}: AudioPlayerProps) {
+  return (
+    <AudioBar
+      audio={useAudio(source)}
+      label={label}
+      loading={loading}
+      className={className}
+    />
   )
+}
 
-  // ─── rAF loop — runs only while playing ──────────────────────────────────────
+interface AudioBarProps {
+  audio: AudioControls
+  label?: string
+  loading?: boolean
+  className?: string
+}
 
-  const startRaf = useCallback(() => {
-    const tick = () => {
-      const audio = audioRef.current
-      if (
-        audio &&
-        !isDraggingRef.current &&
-        isFinite(audio.duration) &&
-        audio.duration > 0
-      ) {
-        if (endTime !== undefined && audio.currentTime >= endTime) {
-          audio.pause()
-          audio.currentTime = startTime ?? 0
-          if (onEnded) onEnded()
-          return
-        }
-        applyProgress((audio.currentTime / audio.duration) * 100)
-        applyCurrentTime(audio.currentTime)
-      }
-      rafRef.current = requestAnimationFrame(tick)
-    }
-    rafRef.current = requestAnimationFrame(tick)
-  }, [applyProgress, applyCurrentTime, startTime, endTime, onEnded])
-
-  const stopRaf = useCallback(() => {
-    if (rafRef.current !== null) {
-      cancelAnimationFrame(rafRef.current)
-      rafRef.current = null
-    }
-  }, [])
-
-  // ─── Audio initialisation ─────────────────────────────────────────────────────
-
-  const initAudio = useCallback(
-    (sourceUrl: string): HTMLAudioElement => {
-      const audio = new Audio(sourceUrl)
-      audioRef.current = audio
-
-      audio.onplay = () => {
-        if (playingAudio !== audio) playingAudio?.pause()
-        playingAudio = audio
-        setIsPlaying(true)
-        startRaf()
-      }
-      audio.onpause = () => {
-        setIsPlaying(false)
-        stopRaf()
-      }
-      audio.onended = () => {
-        setIsPlaying(false)
-        stopRaf()
-        applyProgress(0)
-        applyCurrentTime(0)
-        if (onEnded) onEnded()
-      }
-      audio.onloadstart = () => setIsLoading(true)
-      audio.oncanplaythrough = () => setIsLoading(false)
-      audio.onloadedmetadata = () => setDuration(formatTime(audio.duration))
-
-      return audio
-    },
-    [startRaf, stopRaf, applyProgress, applyCurrentTime, onEnded],
-  )
-
-  // ─── Seek bar pointer events ──────────────────────────────────────────────────
-
-  const onMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault()
-    isDraggingRef.current = true
-    applyProgress(xToFraction(e.clientX) * 100)
-
-    const onMove = (ev: MouseEvent) =>
-      applyProgress(xToFraction(ev.clientX) * 100)
-    const onUp = (ev: MouseEvent) => {
-      isDraggingRef.current = false
-      seekTo(xToFraction(ev.clientX))
-      window.removeEventListener('mousemove', onMove)
-      window.removeEventListener('mouseup', onUp)
-    }
-    window.addEventListener('mousemove', onMove)
-    window.addEventListener('mouseup', onUp)
-  }
-
-  const onTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    isDraggingRef.current = true
-    applyProgress(xToFraction(e.touches[0].clientX) * 100)
-
-    const onMove = (ev: TouchEvent) =>
-      applyProgress(xToFraction(ev.touches[0].clientX) * 100)
-    const onEnd = (ev: TouchEvent) => {
-      isDraggingRef.current = false
-      seekTo(xToFraction(ev.changedTouches[0].clientX))
-      window.removeEventListener('touchmove', onMove)
-      window.removeEventListener('touchend', onEnd)
-    }
-    window.addEventListener('touchmove', onMove, { passive: true })
-    window.addEventListener('touchend', onEnd)
-  }
-
-  // ─── Play / Pause ─────────────────────────────────────────────────────────────
-
-  const togglePlay = async () => {
-    if (isLoading) return
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-
-    let nextUrl = audioUrl
-    if (!nextUrl && resolveUrl) {
-      setIsLoading(true)
-      try {
-        nextUrl = await resolveUrl()
-        if (!isMountedRef.current) return
-        if (nextUrl) setResolvedUrl(nextUrl)
-      } catch (error) {
-        logger.warn('Failed to resolve audio URL:', error)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-
-    if (!nextUrl) return
-
-    if (!audioRef.current) {
-      const audio = initAudio(nextUrl)
-      if (startTime !== undefined) audio.currentTime = startTime
-      audio.play().catch(() => {})
-      return
-    }
-    if (isPlaying) audioRef.current.pause()
-    else {
-      if (startTime !== undefined) audioRef.current.currentTime = startTime
-      else if (variant === 'minimal') audioRef.current.currentTime = 0
-      audioRef.current.play().catch(() => {})
-    }
-  }
-
-  // ─── Effect: stop on removal ─────────────────────────────────────────────────
-
-  // Audio fetched on press has no `url`, so the effect below never cleans it up
-  useEffect(() => {
-    isMountedRef.current = true
-    return () => {
-      isMountedRef.current = false
-      stopRaf()
-      if (timerRef.current) clearTimeout(timerRef.current)
-      audioRef.current?.pause()
-      audioRef.current = null
-    }
-  }, [stopRaf])
-
-  // ─── Effect: reset on URL change ─────────────────────────────────────────────
-
-  // Only external URL changes reset the audio element. Lazy resolved URLs are
-  // initialized inside togglePlay so fetching does not immediately pause playback.
-  useEffect(() => {
-    stopRaf()
-    if (audioRef.current) {
-      audioRef.current.pause()
-      audioRef.current = null
-    }
-    if (timerRef.current) {
-      clearTimeout(timerRef.current)
-      timerRef.current = null
-    }
-
-    applyProgress(0)
-    applyCurrentTime(0)
-
-    if (!url) return
-
-    const audio = initAudio(url)
-
-    if (autoPlay) {
-      timerRef.current = setTimeout(() => {
-        audio.play().catch((err) => logger.warn('Autoplay blocked:', err))
-        timerRef.current = null
-      }, delay)
-    }
-
-    return () => {
-      stopRaf()
-      if (timerRef.current) clearTimeout(timerRef.current)
-      if (audioRef.current) {
-        audioRef.current.pause()
-        audioRef.current = null
-      }
-    }
-  }, [
-    url,
-    autoPlay,
-    delay,
-    applyCurrentTime,
-    applyProgress,
-    initAudio,
-    stopRaf,
-  ])
-
-  // ─── Render ───────────────────────────────────────────────────────────────────
-
-  const PlayBtn = (
-    <button
-      onClick={togglePlay}
-      disabled={isPending || (!audioUrl && !resolveUrl)}
-      aria-label={isPlaying ? 'Pause' : 'Play'}
-      className={cn(
-        'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-indigo-200 bg-indigo-50 transition-all hover:bg-indigo-100 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 dark:border-indigo-900/50 dark:bg-indigo-950/40 dark:hover:bg-indigo-900/50',
-      )}
-    >
-      {isPending ? (
-        <Loader2 className='h-5 w-5 animate-spin text-indigo-600' />
-      ) : (
-        iconMap[(iconVariant ?? 'play') as AudioIconVariant](isPlaying)
-      )}
-    </button>
-  )
-
-  if (variant === 'minimal') {
-    return <div className={cn('inline-block', className)}>{PlayBtn}</div>
-  }
+/** The look of {@link AudioPlayer}, for a screen that also follows the time of the sound. */
+export function AudioBar({
+  audio: { isPlaying, isFetching, canPlay, time, duration, toggle, seek },
+  label,
+  loading,
+  className,
+}: AudioBarProps) {
+  const isPending = loading || isFetching
 
   return (
-    <div className={cn('flex w-full items-center gap-4', className)}>
-      {PlayBtn}
-
-      {/* Seek bar */}
-      <div
-        ref={seekBarRef}
-        role='slider'
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={0}
-        aria-label='Audio seek bar'
-        tabIndex={0}
-        className='relative h-1.5 flex-1 cursor-pointer rounded-full bg-indigo-100 dark:bg-indigo-950/60'
-        onMouseDown={onMouseDown}
-        onTouchStart={onTouchStart}
-        onKeyDown={(e) => {
-          const audio = audioRef.current
-          if (!audio || !isFinite(audio.duration)) return
-          if (e.key === 'ArrowRight')
-            seekTo((audio.currentTime + 5) / audio.duration)
-          if (e.key === 'ArrowLeft')
-            seekTo(Math.max(0, audio.currentTime - 5) / audio.duration)
-        }}
+    <div
+      role='group'
+      aria-label={label}
+      className={cn(
+        'bg-muted flex w-full items-center gap-3.5 rounded-xl py-2 pr-4 pl-2',
+        className,
+      )}
+    >
+      <Button
+        type='button'
+        onClick={() => void toggle()}
+        disabled={isPending || !canPlay}
+        aria-label={isPlaying ? 'Tạm dừng' : 'Nghe'}
+        className='size-12 rounded-full'
       >
-        {/* Fill */}
-        <div
-          ref={fillRef}
-          className='pointer-events-none absolute inset-y-0 left-0 rounded-full bg-indigo-400'
-          style={{ width: '0%' }}
-        />
-        {/* Thumb — always visible */}
-        <div
-          ref={thumbRef}
-          className={cn(
-            'pointer-events-none absolute top-1/2 h-3 w-3 -translate-y-1/2 rounded-full',
-            'border-2 border-indigo-500 bg-white shadow-sm',
-            'transition-transform duration-100 hover:scale-125',
-          )}
-          style={{ left: 'calc(0% - 6px)' }}
-        />
-      </div>
-
-      <div className='text-muted-foreground flex items-center gap-1 text-xs font-medium tabular-nums'>
-        {/* Current time — updated via ref, no re-render */}
-        <span ref={currentTimeRef} className='w-fit text-right'>
-          0:00
-        </span>
-
-        <span className='text-center'>/</span>
-
-        {/* Total duration — fixed */}
-        <span className='w-fit text-left'>{duration}</span>
-      </div>
+        {isPending ? (
+          <Spinner className='size-5' />
+        ) : isPlaying ? (
+          <Pause className='size-5 fill-current' />
+        ) : (
+          <Play className='ml-0.5 size-5 fill-current' />
+        )}
+      </Button>
+      <input
+        type='range'
+        min={0}
+        max={duration}
+        step={0.1}
+        value={Math.min(time, duration)}
+        onChange={(event) => seek(event.target.valueAsNumber)}
+        disabled={duration === 0}
+        aria-label='Vị trí trong bản thu'
+        aria-valuetext={`${clock(time)} trên ${clock(duration)}`}
+        className='accent-primary h-11 min-w-0 flex-1 cursor-pointer disabled:cursor-default'
+      />
+      <span className='shrink-0 text-sm tabular-nums'>
+        {clock(time)} / {clock(duration)}
+      </span>
     </div>
+  )
+}
+
+interface SoundButtonProps extends Omit<
+  UseAudioOptions,
+  'restarts' | 'autoPlayAfter'
+> {
+  label: string
+  /** Shows the label beside the icon instead of only reading it out */
+  showLabel?: boolean
+  autoPlay?: boolean
+  loading?: boolean
+  className?: string
+}
+
+/** A short sound: a word, a question, a sample of a voice. Each press plays it again. */
+export function SoundButton({
+  label,
+  showLabel = false,
+  autoPlay = false,
+  loading,
+  className,
+  ...source
+}: SoundButtonProps) {
+  const { isPlaying, isFetching, canPlay, toggle } = useAudio({
+    ...source,
+    restarts: true,
+    autoPlayAfter: autoPlay ? AUTO_PLAY_DELAY_MS : undefined,
+  })
+  const isPending = loading || isFetching
+
+  return (
+    <Button
+      type='button'
+      variant={showLabel ? 'outline' : 'ghost'}
+      size={showLabel ? 'xl' : 'icon'}
+      onClick={() => void toggle()}
+      disabled={isPending || !canPlay}
+      aria-label={isPlaying ? `Dừng: ${label}` : label}
+      className={cn(!showLabel && 'text-primary-ink', className)}
+    >
+      {isPending ? (
+        <Spinner />
+      ) : (
+        <Volume2 className={cn(isPlaying && 'motion-safe:animate-pulse')} />
+      )}
+      {showLabel && label}
+    </Button>
   )
 }

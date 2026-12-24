@@ -1,4 +1,4 @@
-import { FORECAST_STATUS } from '@/constants'
+import { FORECAST_STATUS, type Part2Category } from '@/constants'
 import type { ForecastStatus } from '@/types'
 
 export const FORECAST_LIMITS = {
@@ -20,6 +20,17 @@ export const FORECAST_LIMITS = {
   BULLET_MAX: 200,
   BULLETS_MAX: 10,
 } as const
+
+export const MONTHS_PER_QUARTER = 4
+
+export const CUE_CARD_CATEGORY_LABELS: Record<Part2Category, string> = {
+  PERSON: 'Người',
+  PLACE: 'Nơi chốn',
+  OBJECT: 'Đồ vật',
+  EVENT: 'Sự kiện',
+  ACTIVITY: 'Hoạt động',
+  FAVOURITE: 'Yêu thích',
+}
 
 export const FORECAST_PERIOD_STATUS = {
   CURRENT: 'CURRENT',

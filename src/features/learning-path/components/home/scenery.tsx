@@ -1,21 +1,6 @@
+import { Tree } from '@/components/shared/hill-scene'
 import { cn } from 'cn'
 import type { Point, RoadKind, RoadShape } from './road.util'
-
-const TREE_COLORS = ['fill-tree-1', 'fill-tree-2', 'fill-tree-3'] as const
-
-function Tree({ x, y, size, tone }: Point & { size: number; tone: number }) {
-  return (
-    <g>
-      <path
-        d={`M${x} ${y} v${size * 1.7}`}
-        className='stroke-trunk'
-        strokeWidth={size / 4}
-        strokeLinecap='round'
-      />
-      <circle cx={x} cy={y} r={size} className={TREE_COLORS[tone]} />
-    </g>
-  )
-}
 
 const ROW_HILLS: Record<RoadKind, [far: string, near: string]> = {
   step: [

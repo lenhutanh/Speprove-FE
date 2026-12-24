@@ -4,53 +4,56 @@ import {
   STAGE_ORDER,
   STAGE_STATUS,
 } from '@/features/practice/attempt.constants'
-import { StageView } from '@/features/practice/attempt.type'
+import type { StageView } from '@/features/practice/attempt.type'
 import { cn } from 'cn'
-import { Check, Circle, Loader2, X } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-interface StageStepsProps {
-  stages?: StageView[]
-}
-
-function StageIcon({ status }: { status?: string }) {
-  switch (status) {
-    case STAGE_STATUS.RUNNING:
-      return <Loader2 className='size-3.5 animate-spin text-indigo-500' />
-    case STAGE_STATUS.DONE:
-    case STAGE_STATUS.SKIPPED:
-      return <Check className='size-3.5 text-emerald-600' />
-    case STAGE_STATUS.FAILED:
-      return <X className='text-destructive size-3.5' />
-    default:
-      return <Circle className='text-muted-foreground/60 size-3.5' />
-  }
-}
-
-export function StageSteps({ stages }: StageStepsProps) {
+/** The three steps of scoring; the first one runs until the server says otherwise. */
+export function StageSteps({ stages = [] }: { stages?: StageView[] }) {
   const t = useTranslations('practice.stage')
-  const byName = new Map((stages ?? []).map((s) => [s.name, s.status]))
+  const isOver = (name: string) =>
+    stages.some(
+      (stage) =>
+        stage.name === name &&
+        (stage.status === STAGE_STATUS.DONE ||
+          stage.status === STAGE_STATUS.SKIPPED),
+    )
+  const running = STAGE_ORDER.find((name) => !isOver(name))
 
   return (
-    <ul className='space-y-1'>
-      {STAGE_ORDER.map((name) => {
-        const status = byName.get(name)
-
+    <ol className='flex flex-col gap-2.5 text-left'>
+      {STAGE_ORDER.map((name, index) => {
+        const isRunning = name === running
         return (
           <li
             key={name}
+            aria-current={isRunning ? 'step' : undefined}
             className={cn(
-              'flex items-center gap-2 text-xs',
-              status === STAGE_STATUS.RUNNING
-                ? 'text-foreground font-medium'
-                : 'text-muted-foreground',
+              'flex items-center gap-3',
+              isRunning ? 'font-semibold' : 'text-muted-foreground',
             )}
           >
-            <StageIcon status={status} />
-            <span>{t(name)}</span>
+            <span
+              className={cn(
+                'grid size-7 shrink-0 place-items-center rounded-full text-sm font-bold',
+                isOver(name)
+                  ? 'bg-primary text-primary-foreground'
+                  : isRunning
+                    ? 'bg-sun text-sun-foreground motion-safe:animate-pulse'
+                    : 'bg-muted',
+              )}
+            >
+              {isOver(name) ? (
+                <Check className='size-4' strokeWidth={3} aria-label='Xong' />
+              ) : (
+                index + 1
+              )}
+            </span>
+            {t(name)}
           </li>
         )
       })}
-    </ul>
+    </ol>
   )
 }

@@ -252,7 +252,7 @@ export function MicChecker({ onDeviceChange, className }: MicCheckerProps) {
         </div>
       </div>
 
-      {audioUrl && <AudioPlayer url={audioUrl} variant='full' />}
+      {audioUrl && <AudioPlayer url={audioUrl} />}
     </div>
   )
 }

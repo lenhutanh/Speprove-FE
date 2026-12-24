@@ -1,3 +1,4 @@
+import { practiceHref } from '@/features/forecast/forecast.util'
 import {
   BAND_STEP,
   CRITERION_NAMES,
@@ -170,5 +171,5 @@ export function taskHref(task: PathTask): string | null {
 
   const query = new URLSearchParams({ from: FROM_PATH, task: task.id })
   if (task.type === TASK_TYPE.VOCAB) query.set('tab', 'vocabulary')
-  return `${route.forecast}/${forecastSlug}/practice/${forecastQuestionId}?${query}`
+  return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
 }

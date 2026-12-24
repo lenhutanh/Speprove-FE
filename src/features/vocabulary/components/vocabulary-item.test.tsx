@@ -15,14 +15,14 @@ vi.mock('@/store', () => ({
   useAppPreference: () => ({ voiceId: currentVoiceId }),
 }))
 
-function renderItem(vocabulary: Vocabulary, variant?: 'default' | 'compact') {
+function renderItem(vocabulary: Vocabulary) {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   })
   return render(
     <NextIntlClientProvider locale='vi' messages={messages}>
       <QueryClientProvider client={queryClient}>
-        <VocabularyItem vocabulary={vocabulary} variant={variant} />
+        <VocabularyItem vocabulary={vocabulary} />
       </QueryClientProvider>
     </NextIntlClientProvider>,
   )
@@ -47,14 +47,14 @@ describe('VocabularyItem', () => {
       level: 'BASIC',
     })
 
-    expect(screen.getByText('pick up')).toBeInTheDocument()
-    expect(screen.getByText('US /pɪk ʌp/')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'pick up' })).toBeInTheDocument()
+    expect(screen.getByText('Mỹ /pɪk ʌp/')).toBeInTheDocument()
     expect(screen.getByText('Cụm động từ')).toBeInTheDocument()
     expect(screen.getByText('Cơ bản')).toBeInTheDocument()
     expect(screen.getByText('học lỏm, tiếp thu nhanh')).toBeInTheDocument()
     expect(
-      screen.getByText('Children pick up languages quickly.'),
-    ).toBeInTheDocument()
+      screen.getByText('pick up', { selector: 'strong' }).parentElement,
+    ).toHaveTextContent('Children pick up languages quickly.')
   })
 
   it('[AC26] shows the CEFR code instead of the level name', () => {
@@ -73,24 +73,23 @@ describe('VocabularyItem', () => {
     expect(screen.queryByText('Trung cấp')).toBeNull()
   })
 
-  it('omits IPA when absent, falls back on unknown type, and quotes example in compact variant', () => {
-    renderItem(
-      {
-        id: 'v2',
-        questionId: 'q1',
-        text: 'resilient',
-        type: 'UNKNOWN_TYPE' as Vocabulary['type'],
-        meaning: 'kiên cường',
-        example: 'She is resilient.',
-        level: 'ADVANCED',
-      },
-      'compact',
-    )
+  it('omits IPA when absent and falls back on an unknown type', () => {
+    renderItem({
+      id: 'v2',
+      questionId: 'q1',
+      text: 'resilient',
+      type: 'UNKNOWN_TYPE' as Vocabulary['type'],
+      meaning: 'kiên cường',
+      example: 'She is resilient.',
+      level: 'ADVANCED',
+    })
 
-    expect(screen.getByText('resilient')).toBeInTheDocument()
+    expect(
+      screen.getByRole('heading', { name: 'resilient' }),
+    ).toBeInTheDocument()
     expect(screen.getByText('UNKNOWN_TYPE')).toBeInTheDocument()
     expect(screen.getByText('Nâng cao')).toBeInTheDocument()
-    expect(screen.getByText('“She is resilient.”')).toBeInTheDocument()
+    expect(screen.queryByText(/^Mỹ|^Anh/)).toBeNull()
   })
 
   it('fetches vocabulary audio when play is clicked and skips when voiceId is missing', async () => {

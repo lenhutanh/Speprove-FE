@@ -8,6 +8,7 @@ import {
   CreateAttemptBodyType,
   GetLeaderboardQueryType,
   GetWordAudioQueryType,
+  PracticeSummary,
 } from '@/features/practice/attempt.type'
 import { apiClient } from '@/lib/api-client'
 import { ApiResponse } from '@/types'
@@ -29,6 +30,13 @@ const attemptApiRequest = {
     apiClient.get<ApiResponse<AttemptLeaderBoardType[]>>(
       '/v1/attempt/leaderboard',
       { params },
+    ),
+  getPracticeSummary: (forecastId: string) =>
+    apiClient.get<ApiResponse<PracticeSummary>>(
+      '/v1/attempt/practice-summary',
+      {
+        params: { forecastId },
+      },
     ),
   toggleShare: (id: string, isPublic: boolean) =>
     apiClient.put<ApiResponse<AttemptResponseDto>>(

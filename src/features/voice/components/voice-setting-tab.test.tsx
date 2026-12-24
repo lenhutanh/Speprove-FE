@@ -68,7 +68,9 @@ describe('VoiceSettingTab', () => {
     renderTab()
     await screen.findByText(aria.name)
 
-    await userEvent.click(screen.getAllByRole('button', { name: 'Play' })[0])
+    await userEvent.click(
+      screen.getAllByRole('button', { name: /Nghe thử giọng/ })[0],
+    )
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(messages.voice.sample_error),

@@ -2,21 +2,10 @@ import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useRecorder } from './use-recorder'
 
-const toastErrorMock = vi.fn()
 const startRecordingMock = vi.fn()
 const stopRecordingMock = vi.fn()
 const destroyMock = vi.fn()
 const getBlobMock = vi.fn(() => new Blob(['audio'], { type: 'audio/wav' }))
-
-vi.mock('sonner', () => ({
-  toast: {
-    error: (...args: unknown[]) => toastErrorMock(...args),
-  },
-}))
-
-vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
-}))
 
 vi.mock('@/store', () => ({
   useAppPreference: {
@@ -46,7 +35,6 @@ describe('[AC9] useRecorder', () => {
   const closeAudioCtxMock = vi.fn(() => Promise.resolve())
 
   beforeEach(() => {
-    toastErrorMock.mockClear()
     startRecordingMock.mockClear()
     stopRecordingMock.mockClear()
     destroyMock.mockClear()
@@ -119,10 +107,9 @@ describe('[AC9] useRecorder', () => {
     expect(result.current.errorKind).toBe('unknown')
     expect(stopTrackMock).toHaveBeenCalledTimes(1)
     expect(closeAudioCtxMock).toHaveBeenCalledTimes(1)
-    expect(toastErrorMock).toHaveBeenCalledWith('unknown')
   })
 
-  it('classifies NotAllowedError as permission_denied with translated message', async () => {
+  it('classifies NotAllowedError as permission_denied', async () => {
     const err = new DOMException('Permission denied', 'NotAllowedError')
     vi.spyOn(navigator.mediaDevices, 'getUserMedia').mockRejectedValueOnce(err)
 
@@ -133,6 +120,5 @@ describe('[AC9] useRecorder', () => {
     })
 
     expect(result.current.errorKind).toBe('permission_denied')
-    expect(toastErrorMock).toHaveBeenCalledWith('permission_denied')
   })
 })

@@ -23,14 +23,11 @@ vi.mock('@/i18n/navigation', () => ({
 vi.mock('@/hooks', () => ({
   useQueryParams: () => ({ createQueryString: () => '' }),
 }))
-vi.mock(
-  '@/features/practice/components/attempt-detail/attempt-detail-tabs',
-  () => ({
-    AttemptDetailTabs: ({ detail }: { detail: { id: string } }) => (
-      <p>Nhận xét của {detail.id}</p>
-    ),
-  }),
-)
+vi.mock('@/features/practice/components/attempt-detail/answer-review', () => ({
+  AnswerReview: ({ detail }: { detail: { id: string } }) => (
+    <p>Nhận xét của {detail.id}</p>
+  ),
+}))
 
 function openPage({
   progress = mockProgress,

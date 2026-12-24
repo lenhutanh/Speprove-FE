@@ -28,4 +28,7 @@ Shared UI is organized into five single-purpose directories:
 ## 3. Reusable Shared Patterns
 
 - **`ScrollableTabsList` (`src/components/shared/scrollable-tabs-list.tsx`):** Wraps `TabsList` inside shadcn `Carousel` (`dragFree: true`, `onKeyDownCapture` cleared so Radix `Tabs` keeps Left/Right arrow navigation) with `CarouselPrevious` / `CarouselNext` (`disabled:hidden`) that appear automatically when the viewport narrows.
+- **`AudioPlayer` and `SoundButton` (`src/components/shared/audio-player.tsx`):** The player is for a whole recording (play, move, time); the button is for a short sound such as a word, a question or a sample, and starts again on every press. Both use the hook `useAudio`, which lets one sound play at a time. A screen that follows the sound (lit words) calls `useAudio` itself and shows `AudioBar`.
+- **`RecordButton` (`src/components/shared/recorder/`):** The only button that records: microphone, stop, time left and voice level. The caller shows the errors of `useRecorder` (`errorKind`).
+- **`WorkspaceBar` (`src/components/shared/workspace-bar.tsx`):** The only bar of a full-screen page: way back, place, one action. `IconTabsList` holds the sections of such a page.
 - **`ConfirmDialog` (`src/components/shared/confirm-dialog.tsx`):** Standardizes confirmation prompts over `ui/alert-dialog` (supports `variant="destructive"` and `isLoading`). Business-specific modals such as `InsufficientBalanceDialog` remain separate and sanitize `returnUrl` via `getSafeReturnPath`.

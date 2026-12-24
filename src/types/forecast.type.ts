@@ -18,13 +18,6 @@ export type ForecastType = {
   validTo: string
   isActive: boolean
   createdAt: string
-
-  stats?: {
-    totalQuestions: number
-    totalTopics: number
-    practicedQuestions: number
-    completedTopics: number
-  }
 }
 
 export type ForecastQueryType = z.infer<typeof forecastListQuerySchema>

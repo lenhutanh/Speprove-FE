@@ -1,7 +1,9 @@
+import { buildAnswer } from '@/testing/fixtures/attempt'
 import { describe, expect, it } from 'vitest'
 import {
   keyForRecording,
   newIdempotencyKey,
+  previousAnswer,
   recordingFile,
 } from './attempt.util'
 
@@ -34,5 +36,18 @@ describe('attempt.util', () => {
     const second = keyForRecording(first, new Blob(['a']))
 
     expect(second.key).not.toBe(first.key)
+  })
+
+  it('finds the scored answer just before a given one', () => {
+    const [newest, failed, older, oldest] = [4, 3, 2, 1].map((day) =>
+      buildAnswer(`day-${day}`, {
+        createdAt: `2026-12-0${day}T00:00:00.000Z`,
+        status: day === 3 ? 'FAILED' : 'DONE',
+      }),
+    )
+    const answers = [newest, failed, older, oldest]
+
+    expect(previousAnswer(answers, newest)).toBe(older)
+    expect(previousAnswer(answers, oldest)).toBeUndefined()
   })
 })

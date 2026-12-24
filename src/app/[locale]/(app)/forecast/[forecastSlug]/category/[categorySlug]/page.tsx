@@ -1,8 +1,5 @@
 import { PART_GROUP } from '@/constants'
-import { redirect } from '@/i18n/navigation'
-import { routing } from '@/i18n/routing'
-import route from '@/routes'
-import { hasLocale } from 'next-intl'
+import { redirectToSet } from '../../../_lib/redirect-to-set'
 
 interface PageProps {
   params: Promise<{
@@ -13,13 +10,9 @@ interface PageProps {
 }
 
 export default async function CategoryRedirectPage({ params }: PageProps) {
-  const { locale, forecastSlug, categorySlug } = await params
-  const query = new URLSearchParams({
+  const { categorySlug, ...set } = await params
+  redirectToSet(set, {
     part: PART_GROUP.PART2,
     category: categorySlug.toUpperCase(),
-  })
-  redirect({
-    href: `${route.forecast}/${forecastSlug}?${query.toString()}`,
-    locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale,
   })
 }

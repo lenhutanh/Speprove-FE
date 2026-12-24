@@ -1,6 +1,6 @@
 'use client'
 
-import { AudioPlayer } from '@/components/shared/audio-player'
+import { SoundButton } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import {
   Tooltip,
@@ -73,11 +73,7 @@ export const QuestionCardItem: React.FC<QuestionCardItemProps> = ({
       <div className='flex items-center justify-between gap-2'>
         <div className='flex items-center gap-2'>
           <div className='shrink-0' onClick={(e) => e.stopPropagation()}>
-            <AudioPlayer
-              variant='minimal'
-              iconVariant='volume'
-              resolveUrl={resolveAudioUrl}
-            />
+            <SoundButton label='Nghe câu hỏi' resolveUrl={resolveAudioUrl} />
           </div>
 
           {displayBadge && (

@@ -90,13 +90,13 @@ export default function MockTestRoom() {
   const autoRecordTriggered = useRef(false)
   const startRecordingLock = useRef(false)
 
-  const {
-    analyser,
-    recordingSeconds,
-    isRecording,
-    startRecording,
-    stopRecording,
-  } = useRecorder()
+  const { analyser, isRecording, errorKind, startRecording, stopRecording } =
+    useRecorder()
+  const tRecorder = useTranslations('errors.recorder')
+
+  useEffect(() => {
+    if (errorKind) toast.error(tRecorder(errorKind))
+  }, [errorKind, tRecorder])
 
   const partNum = questionData?.question?.part ?? 1
   const { socket } = useSocket()
@@ -397,17 +397,16 @@ export default function MockTestRoom() {
 
     const btnDisabled = isTransition || isPrep || (isUserSpeaking && !canStop)
 
-    let statusText: string | undefined
+    let hint = 'Nói xong thì bấm để dừng.'
     if (isPrep) {
-      statusText = t('prep_time', { seconds: String(prepSeconds) })
+      hint = t('prep_time', { seconds: String(prepSeconds) })
     } else if (isTransition) {
-      statusText = t('start_recording_in', {
+      hint = t('start_recording_in', {
         seconds: String(prepSeconds),
       })
+    } else if (isUserSpeaking && !canStop) {
+      hint = t('min_speaking_time')
     }
-
-    const disabledTooltip =
-      isUserSpeaking && !canStop ? t('min_speaking_time') : undefined
 
     const replayDisabled = !isTransition || hasReplayed || isReplayingQuestion
 
@@ -427,14 +426,12 @@ export default function MockTestRoom() {
         )}
 
         <RecordButton
-          phase={isRecording ? 'recording' : 'idle'}
+          isRecording={isRecording}
           analyser={analyser}
-          recordingSeconds={recordingSeconds}
-          onStart={handleStartRecording}
-          onStop={handleStopRecording}
+          onStart={() => void handleStartRecording()}
+          onStop={() => void handleStopRecording()}
           disabled={btnDisabled}
-          disabledTooltip={disabledTooltip}
-          statusText={statusText}
+          hint={hint}
         />
 
         {!isPartTwo && isTransition && (

@@ -1,6 +1,6 @@
 'use client'
 
-import { AudioPlayer } from '@/components/shared/audio-player'
+import { SoundButton } from '@/components/shared/audio-player'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -141,11 +141,7 @@ export const QuestionDetailView: React.FC<QuestionDetailViewProps> = ({
         <div className='flex items-center justify-between gap-2'>
           <div className='flex items-center gap-2'>
             <div className='shrink-0'>
-              <AudioPlayer
-                variant='minimal'
-                iconVariant='volume'
-                resolveUrl={resolveAudioUrl}
-              />
+              <SoundButton label='Nghe câu hỏi' resolveUrl={resolveAudioUrl} />
             </div>
 
             {displayBadge && (
@@ -226,11 +222,7 @@ export const QuestionDetailView: React.FC<QuestionDetailViewProps> = ({
         {!isVocabLoading && vocabularies.length > 0 && (
           <div className='space-y-2'>
             {vocabularies.map((vocab) => (
-              <VocabularyItem
-                key={vocab.id}
-                vocabulary={vocab}
-                variant='compact'
-              />
+              <VocabularyItem key={vocab.id} vocabulary={vocab} />
             ))}
           </div>
         )}

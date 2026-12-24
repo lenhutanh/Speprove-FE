@@ -20,7 +20,7 @@ import {
   useImportForecastQuestionsMutation,
   useImportForecastTopicsMutation,
 } from '../../forecast.queries'
-import { ForecastPart1View } from '../forecast-part1-view'
+import { ForecastPart1View } from './forecast-part1-view'
 
 interface ForecastPart1PanelProps {
   forecastId: string

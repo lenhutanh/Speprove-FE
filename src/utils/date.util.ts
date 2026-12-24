@@ -1,3 +1,5 @@
+import { differenceInCalendarDays, format } from 'date-fns'
+
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
 
 /** A calendar day ("2027-09-12") as local midnight, so no time zone moves it. */
@@ -51,4 +53,14 @@ export function formatDateTime(
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   return date.toLocaleString(locale, { dateStyle: 'short', timeStyle: 'short' })
+}
+
+/** "Hôm nay, 10:20", "Hôm qua, 20:05", then the date. */
+export function formatMoment(value: string | Date, now = new Date()): string {
+  const date = new Date(value)
+  const days = differenceInCalendarDays(now, date)
+  const time = format(date, 'HH:mm')
+  if (days === 0) return `Hôm nay, ${time}`
+  if (days === 1) return `Hôm qua, ${time}`
+  return `${format(date, 'dd/MM/yyyy')}, ${time}`
 }

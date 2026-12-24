@@ -12,3 +12,6 @@ export const PRICING_LIMITS = {
   POINTS_MIN: 1,
   POINTS_MAX: 1000,
 } as const
+
+/** What a new account gets, the same number as in the backend */
+export const WELCOME_CREDITS = 100

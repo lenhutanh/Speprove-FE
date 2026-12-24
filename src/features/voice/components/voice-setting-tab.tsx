@@ -1,4 +1,4 @@
-import { AudioPlayer } from '@/components/shared/audio-player'
+import { SoundButton } from '@/components/shared/audio-player'
 import { Button } from '@/components/ui/button'
 import { Field } from '@/components/ui/field'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
@@ -243,10 +243,9 @@ function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => event.stopPropagation()}
       >
-        <AudioPlayer
+        <SoundButton
+          label={`Nghe thử giọng ${voice.name}`}
           resolveUrl={() => resolveSample(voice.id)}
-          variant='minimal'
-          iconVariant='volume'
         />
       </div>
     </Field>

@@ -9,6 +9,7 @@ import {
   GetWordAudioQueryType,
   StageView,
 } from '@/features/practice/attempt.type'
+import { useAuth } from '@/hooks'
 import { isApiError } from '@/lib/api-error'
 import { ApiResponse } from '@/types'
 import {
@@ -22,7 +23,11 @@ export const attemptKeys = {
   all: ['attempt-list'] as const,
   list: (params?: unknown) => ['attempt-list', params] as const,
   detail: (id: string) => ['attempt', id] as const,
+  leaderboards: ['leaderboard'] as const,
   leaderboard: (params?: unknown) => ['leaderboard', params] as const,
+  practiceSummaries: ['practice-summary'] as const,
+  practiceSummary: (forecastId?: string) =>
+    ['practice-summary', forecastId] as const,
   stages: (id: string) => ['attempt-stages', id] as const,
 }
 
@@ -73,10 +78,16 @@ export const useAttemptListQuery = ({
 }
 
 export const useToggleShareMutation = () => {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationKey: ['toggle-share'],
     mutationFn: ({ id, isPublic }: { id: string; isPublic: boolean }) =>
       attemptApiRequest.toggleShare(id, isPublic),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.all })
+      void queryClient.invalidateQueries({ queryKey: attemptKeys.leaderboards })
+    },
   })
 }
 
@@ -94,6 +105,16 @@ export const useLeaderboardQuery = ({
     retry: (count, error) =>
       !(isApiError(error) && error.errorCode === ErrorCodes.NOT_FOUND) &&
       count < 2,
+  })
+}
+
+export const usePracticeSummaryQuery = (forecastId?: string) => {
+  const { isAuthenticated } = useAuth()
+
+  return useQuery({
+    queryKey: attemptKeys.practiceSummary(forecastId),
+    queryFn: () => attemptApiRequest.getPracticeSummary(forecastId!),
+    enabled: isAuthenticated && !!forecastId,
   })
 }
 

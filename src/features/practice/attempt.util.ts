@@ -1,3 +1,9 @@
+import {
+  ATTEMPT_STATUS,
+  type AttemptStatus,
+} from '@/features/practice/attempt.constants'
+import type { AttemptListItem } from '@/features/practice/attempt.type'
+
 export const newIdempotencyKey = (): string => crypto.randomUUID()
 
 export type RecordingKey = { blob: Blob; key: string }
@@ -23,3 +29,18 @@ export const recordingFile = (blob: Blob): File => {
   const extension = RECORDING_EXTENSION[type] ?? 'wav'
   return new File([blob], `recording.${extension}`, { type })
 }
+
+export const isBeingScored = ({ status }: { status: AttemptStatus }) =>
+  status === ATTEMPT_STATUS.PENDING || status === ATTEMPT_STATUS.SCORING
+
+/** The scored answer to the same question that came just before this one. */
+export const previousAnswer = (
+  answers: AttemptListItem[],
+  { id, createdAt }: Pick<AttemptListItem, 'id' | 'createdAt'>,
+) =>
+  answers.find(
+    (item) =>
+      item.id !== id &&
+      item.status === ATTEMPT_STATUS.DONE &&
+      item.createdAt < createdAt,
+  )

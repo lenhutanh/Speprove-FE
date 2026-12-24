@@ -2,10 +2,8 @@
 
 import { logger } from '@/lib/logger'
 import { useAppPreference } from '@/store'
-import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type RecordRTCType from 'recordrtc'
-import { toast } from 'sonner'
 
 export type RecorderErrorKind = 'permission_denied' | 'no_device' | 'unknown'
 
@@ -44,28 +42,17 @@ function closeAudioContext(ctx: AudioContext | null): void {
 }
 
 export function useRecorder() {
-  const t = useTranslations('errors.recorder')
   const [analyser, setAnalyser] = useState<AnalyserNode | null>(null)
-  const [recordingSeconds, setRecordingSeconds] = useState(0)
   const [isRecording, setIsRecording] = useState(false)
   const [errorKind, setErrorKind] = useState<RecorderErrorKind | null>(null)
 
   const recorderRef = useRef<RecordRTCType | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
   const isStartingRef = useRef(false)
   const isMountedRef = useRef(true)
 
-  const stopTimer = useCallback(() => {
-    if (timerRef.current) {
-      clearInterval(timerRef.current)
-      timerRef.current = null
-    }
-  }, [])
-
   const releaseMedia = useCallback(() => {
-    stopTimer()
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop())
       streamRef.current = null
@@ -73,7 +60,7 @@ export function useRecorder() {
     closeAudioContext(audioCtxRef.current)
     audioCtxRef.current = null
     setAnalyser(null)
-  }, [stopTimer])
+  }, [])
 
   const destroyRecorder = useCallback(() => {
     releaseMedia()
@@ -149,12 +136,7 @@ export function useRecorder() {
 
       recorder.startRecording()
       recorderRef.current = recorder
-      setRecordingSeconds(0)
       setIsRecording(true)
-
-      timerRef.current = setInterval(() => {
-        setRecordingSeconds((prev) => prev + 1)
-      }, 1000)
 
       return true
     } catch (err) {
@@ -162,12 +144,11 @@ export function useRecorder() {
       const kind = classifyRecorderError(err)
       setErrorKind(kind)
       logger.error('Failed to start recording', err)
-      toast.error(t(kind))
       return false
     } finally {
       isStartingRef.current = false
     }
-  }, [destroyRecorder, t])
+  }, [destroyRecorder])
 
   const stopRecording = useCallback((): Promise<Blob> => {
     return new Promise((resolve, reject) => {
@@ -177,7 +158,6 @@ export function useRecorder() {
         return
       }
 
-      stopTimer()
       setAnalyser(null)
       setIsRecording(false)
 
@@ -194,11 +174,10 @@ export function useRecorder() {
         resolve(blob)
       })
     })
-  }, [stopTimer])
+  }, [])
 
   return {
     analyser,
-    recordingSeconds,
     isRecording,
     errorKind,
     startRecording,

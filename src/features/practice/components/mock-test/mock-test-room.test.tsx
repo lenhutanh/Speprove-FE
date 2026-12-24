@@ -25,10 +25,10 @@ vi.mock('@/components/providers/socket-provider', () => ({
 }))
 
 vi.mock('@/hooks', () => ({
+  useAuth: () => ({ user: null }),
   useNavigate: () => mocks.navigate,
   useRecorder: () => ({
     analyser: null,
-    recordingSeconds: 0,
     isRecording: true,
     startRecording: vi.fn(),
     stopRecording: mocks.stopRecording,

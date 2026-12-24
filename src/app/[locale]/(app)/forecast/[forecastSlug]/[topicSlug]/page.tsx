@@ -1,10 +1,10 @@
-import { Container } from '@/components/layout'
-import TopicDetail from './_components/topic-detail'
+import { redirectToSet } from '../../_lib/redirect-to-set'
 
-export default function TopicDetailPage() {
-  return (
-    <Container>
-      <TopicDetail />
-    </Container>
-  )
+interface PageProps {
+  params: Promise<{ locale: string; forecastSlug: string; topicSlug: string }>
+}
+
+export default async function TopicRedirectPage({ params }: PageProps) {
+  const { topicSlug, ...set } = await params
+  redirectToSet(set, { unit: topicSlug.split('.')[1] ?? '' })
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { AudioPlayer } from '@/components/shared/audio-player'
+import { SoundButton } from '@/components/shared/audio-player'
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
 import { StatusBadge } from '@/components/shared/status-badge'
@@ -120,10 +120,9 @@ export const useVoiceColumns = (
       id: 'sample',
       header: 'Nghe thử',
       cell: (voice) => (
-        <AudioPlayer
+        <SoundButton
+          label={`Nghe thử giọng ${voice.name}`}
           resolveUrl={() => resolveSample(voice.id)}
-          variant='minimal'
-          iconVariant='volume'
         />
       ),
     },

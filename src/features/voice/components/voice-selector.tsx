@@ -1,4 +1,4 @@
-import { AudioPlayer } from '@/components/shared/audio-player'
+import { SoundButton } from '@/components/shared/audio-player'
 import {
   Select,
   SelectContent,
@@ -31,11 +31,10 @@ export default function VoiceSelector({
   return (
     <div className='flex items-center gap-2'>
       {/* The key drops the audio already fetched for another voice */}
-      <AudioPlayer
+      <SoundButton
+        label='Nghe thử giọng'
         key={value}
         resolveUrl={selected ? () => resolveSample(selected.id) : undefined}
-        variant='minimal'
-        iconVariant='volume'
       />
 
       <Select value={value} onValueChange={(v) => onChange(v)}>

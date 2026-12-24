@@ -1,6 +1,5 @@
 'use client'
 
-import { AudioPlayer } from '@/components/shared/audio-player'
 import { ErrorState } from '@/components/shared/error-state'
 import {
   Dialog,
@@ -11,7 +10,7 @@ import {
 } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAttemptQuery } from '@/features/practice/attempt.query'
-import { AttemptDetailTabs } from './attempt-detail-tabs'
+import { AnswerReview } from './answer-review'
 
 interface AttemptDetailDialogProps {
   /** Null keeps the dialog closed */
@@ -51,12 +50,7 @@ export default function AttemptDetailDialog({
             onRetry={() => void refetch()}
           />
         ) : detail ? (
-          <div className='min-w-0 space-y-4'>
-            {detail.audioUrl && (
-              <AudioPlayer url={detail.audioUrl} variant='full' />
-            )}
-            <AttemptDetailTabs detail={detail} />
-          </div>
+          <AnswerReview detail={detail} />
         ) : (
           <Skeleton className='h-80 rounded-xl' />
         )}

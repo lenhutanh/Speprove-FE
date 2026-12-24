@@ -28,7 +28,7 @@ import {
   latestForecastYear,
 } from '../../forecast.constants'
 import { useAdminForecastList } from '../../forecast.queries'
-import { ForecastCard, ForecastCardSkeleton } from '../forecast-card'
+import { ForecastCard, ForecastCardSkeleton } from './forecast-card'
 import { ForecastFormDialog } from './forecast-form-dialog'
 
 const ALL_VALUE = 'ALL'

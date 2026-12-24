@@ -302,7 +302,9 @@ describe('VoiceListView', () => {
       expect(
         screen.queryByRole('button', { name: 'Thao tác' }),
       ).not.toBeInTheDocument()
-      expect(screen.getAllByRole('button', { name: 'Play' })).toHaveLength(3)
+      expect(
+        screen.getAllByRole('button', { name: /Nghe thử giọng/ }),
+      ).toHaveLength(3)
     })
   })
 
@@ -514,7 +516,7 @@ describe('VoiceListView', () => {
 
       await screen.findByText('Connor')
       await user.click(
-        within(rowOf('Connor')).getByRole('button', { name: 'Play' }),
+        within(rowOf('Connor')).getByRole('button', { name: /Nghe thử giọng/ }),
       )
 
       await waitFor(() => expect(requested).toBe(adminConnor.id))

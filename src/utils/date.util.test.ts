@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   formatDate,
   formatDateRange,
+  formatMoment,
   parseIsoDate,
   toIsoDate,
 } from './date.util'
@@ -44,5 +45,13 @@ describe('date.util', () => {
         `${formatDate(from)} – ${formatDate(to)}`,
       )
     })
+  })
+
+  it.each([
+    [new Date(2026, 11, 24, 10, 20), 'Hôm nay, 10:20'],
+    [new Date(2026, 11, 23, 23, 5), 'Hôm qua, 23:05'],
+    [new Date(2026, 11, 22, 8, 0), '22/12/2026, 08:00'],
+  ])('names the day of %s', (date, text) => {
+    expect(formatMoment(date, new Date(2026, 11, 24, 12))).toBe(text)
   })
 })

@@ -1,8 +1,9 @@
 'use client'
 
+import { EmptyState } from '@/components/shared/empty-state'
+import { ErrorState } from '@/components/shared/error-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import FinishWordsButton from '@/features/learning-path/components/practice/finish-words-button'
 import VocabularyItem from '@/features/vocabulary/components/vocabulary-item'
 import {
   VOCABULARY_LEVEL,
@@ -15,54 +16,58 @@ import { BookOpen } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 
-interface VocabularyTabProps {
-  questionId: string
-}
-
-export default function VocabularyTab({ questionId }: VocabularyTabProps) {
+export default function VocabularyTab({ questionId }: { questionId: string }) {
   const t = useTranslations('practice.vocabulary')
   const [level, setLevel] = useState<VocabularyLevel>(VOCABULARY_LEVEL.BASIC)
-  const { data, isLoading } = useGetVocabularyQuery(questionId, level)
-  const vocabularies = data?.data ?? []
+  const { data, isError, refetch } = useGetVocabularyQuery(questionId, level)
+  const words = data?.data
 
   return (
-    <div className='flex h-full flex-col overflow-hidden'>
+    <div className='space-y-5'>
       <Tabs
         value={level}
         onValueChange={(value) => setLevel(value as VocabularyLevel)}
-        className='px-3 pt-3'
       >
-        <TabsList className='w-full'>
-          {VOCABULARY_LEVEL_OPTIONS.map((option) => (
-            <TabsTrigger key={option.value} value={option.value}>
-              {`${t(`levels.${option.value}`)} (${VOCABULARY_LEVEL_RANGE[option.value]})`}
+        <TabsList variant='segmented' aria-label='Mức từ vựng'>
+          {VOCABULARY_LEVEL_OPTIONS.map(({ value }) => (
+            <TabsTrigger
+              key={value}
+              value={value}
+              className='flex-wrap gap-x-1'
+            >
+              {t(`levels.${value}`)}{' '}
+              <span className='text-sm font-normal'>
+                ({VOCABULARY_LEVEL_RANGE[value]})
+              </span>
             </TabsTrigger>
           ))}
         </TabsList>
       </Tabs>
 
-      <div className='flex-1 space-y-3 overflow-y-auto p-3'>
-        {isLoading &&
-          Array.from({ length: 3 }).map((_, index) => (
-            <Skeleton key={index} className='h-28 rounded-lg' />
+      {isError ? (
+        <ErrorState
+          title='Chưa tải được từ vựng'
+          onRetry={() => void refetch()}
+        />
+      ) : !words ? (
+        <div className='space-y-3'>
+          <Skeleton className='h-28 rounded-xl' />
+          <Skeleton className='h-28 rounded-xl' />
+        </div>
+      ) : words.length === 0 ? (
+        <EmptyState
+          bordered={false}
+          icon={<BookOpen />}
+          title={`Câu này chưa có từ ở mức ${t(`levels.${level}`)}`}
+          description='Bạn xem thử mức khác nhé.'
+        />
+      ) : (
+        <div>
+          {words.map((word) => (
+            <VocabularyItem key={word.id} vocabulary={word} />
           ))}
-
-        {!isLoading && vocabularies.length === 0 && (
-          <div className='flex h-full flex-col items-center justify-center gap-2 px-4 text-center'>
-            <BookOpen className='text-muted-foreground/30 h-8 w-8' />
-            <p className='text-muted-foreground text-xs leading-relaxed'>
-              {t('empty')}
-            </p>
-          </div>
-        )}
-
-        {!isLoading &&
-          vocabularies.map((item) => (
-            <VocabularyItem key={item.id} vocabulary={item} />
-          ))}
-      </div>
-
-      <FinishWordsButton />
+        </div>
+      )}
     </div>
   )
 }
