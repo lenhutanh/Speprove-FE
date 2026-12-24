@@ -33,15 +33,27 @@ function renderTab() {
 describe('VoiceSettingTab', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      },
+    )
     currentUser.selectedVoiceId = connor.id
   })
 
   it('groups the voices by accent name and shows their gender', async () => {
     renderTab()
 
-    expect(await screen.findByText('Anh-Mỹ')).toBeInTheDocument()
-    expect(screen.getByText('Anh-Ireland')).toBeInTheDocument()
-    expect(screen.getByText('Nữ')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('radiogroup', { name: 'Anh-Mỹ' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('radiogroup', { name: 'Anh-Ireland' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Nữ, mặc định')).toBeInTheDocument()
     expect(screen.getByText('Nam')).toBeInTheDocument()
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
@@ -51,7 +63,7 @@ describe('VoiceSettingTab', () => {
     renderTab()
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      messages.voice.unavailable,
+      'đang dùng giọng mặc định',
     )
     expect(screen.getByRole('radio', { checked: true })).toHaveAttribute(
       'value',
@@ -112,7 +124,7 @@ describe('VoiceSettingTab', () => {
     renderTab()
 
     await userEvent.click(
-      await screen.findByRole('button', { name: messages.voice.retry }),
+      await screen.findByRole('button', { name: 'Thử lại' }),
     )
 
     expect(await screen.findByText(aria.name)).toBeInTheDocument()

@@ -20,23 +20,21 @@ export const paymentKeys = {
 }
 
 export const useCreatePaymentMutation = () => {
+  const queryClient = useQueryClient()
+
   return useMutation({
     mutationKey: ['create-payment'],
     mutationFn: (body: CreatePaymentType) => paymentApiRequest.create(body),
+    onSuccess: (payment) =>
+      queryClient.setQueryData(paymentKeys.detail(payment.data.id), payment),
   })
 }
 
-export const usePaymentQuery = (
-  id: string,
-  options?: {
-    enabled?: boolean
-    refetchOnWindowFocus?: boolean
-  },
-) => {
+export const usePaymentQuery = (id: string) => {
   return useQuery({
     queryKey: paymentKeys.detail(id),
     queryFn: () => paymentApiRequest.getById(id),
-    ...options,
+    refetchOnWindowFocus: 'always',
   })
 }
 

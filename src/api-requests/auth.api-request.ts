@@ -1,6 +1,7 @@
 import { apiClient } from '@/lib/api-client'
 import {
   ApiResponse,
+  ChangeEmailType,
   ChangePasswordType,
   ForgotPasswordType,
   LoginBodyType,
@@ -10,6 +11,7 @@ import {
   ResetPasswordType,
   SetPasswordType,
   UserResType,
+  VerifyChangeEmailType,
   VerifyOtpBodyType,
 } from '@/types'
 
@@ -44,6 +46,13 @@ const authApiRequest = {
     apiClient.put<ApiResponse<any>>('/v1/auth/change-password', body),
   setPassword: (body: SetPasswordType) =>
     apiClient.put<ApiResponse<any>>('/v1/auth/set-password', body),
+  changeEmail: (body: ChangeEmailType) =>
+    apiClient.post<ApiResponse<OtpCooldownResType>>(
+      '/v1/auth/change-email',
+      body,
+    ),
+  verifyChangeEmail: (body: VerifyChangeEmailType) =>
+    apiClient.post<ApiResponse<null>>('/v1/auth/verify-change-email', body),
   generateSocketTicket: () =>
     apiClient.post<ApiResponse<{ ticket: string }>>('/v1/auth/socket-ticket'),
 }

@@ -1,7 +1,9 @@
 import { SoundButton } from '@/components/shared/audio-player'
-import { Button } from '@/components/ui/button'
-import { Field } from '@/components/ui/field'
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ChoiceRow } from '@/components/shared/choice-row'
+import { EmptyState } from '@/components/shared/empty-state'
+import { ErrorState } from '@/components/shared/error-state'
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { RadioGroup } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
@@ -9,245 +11,115 @@ import {
   useSelectVoiceMutation,
   useVoiceListQuery,
 } from '@/features/voice/voice.query'
-import { VoiceType } from '@/features/voice/voice.type'
+import type { VoiceType } from '@/features/voice/voice.type'
 import { useAuth } from '@/hooks'
-import { useAppLoadingStore, useAppPreference } from '@/store'
-import { cn } from 'cn'
+import { useAppPreference } from '@/store'
 import { useTranslations } from 'next-intl'
-import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 
 export default function VoiceSettingTab() {
-  const t = useTranslations('voice')
-  const selectVoiceMutation = useSelectVoiceMutation()
-  const { data, isLoading, isError, refetch } = useVoiceListQuery()
-  const { user, setUser } = useAuth()
-  const { setVoiceId } = useAppPreference()
-  const { withLoading } = useAppLoadingStore()
-  const voices = useMemo(() => data?.data ?? [], [data?.data])
-  const currentSelectedVoiceId = user?.selectedVoiceId || ''
-  const [optimisticSelectedVoiceId, setOptimisticSelectedVoiceId] = useState('')
-
-  const selectedVoiceId = optimisticSelectedVoiceId || currentSelectedVoiceId
-
-  const isUnavailable =
-    !!selectedVoiceId && !voices.some((voice) => voice.id === selectedVoiceId)
-  const shownVoiceId = isUnavailable
-    ? (voices.find((voice) => voice.isDefault)?.id ?? '')
-    : selectedVoiceId
-
-  const voicesByLocale = useMemo(() => {
-    return voices.reduce<Record<string, VoiceType[]>>((acc, voice) => {
-      const locale = voice.locale
-
-      if (!acc[locale]) {
-        acc[locale] = []
-      }
-
-      acc[locale].push(voice)
-
-      return acc
-    }, {})
-  }, [voices])
-
-  const handleSelectVoice = async (voiceId: string) => {
-    if (
-      !voiceId ||
-      voiceId === selectedVoiceId ||
-      selectVoiceMutation.isPending
-    ) {
-      return
-    }
-
-    const previousVoiceId = selectedVoiceId
-
-    setOptimisticSelectedVoiceId(voiceId)
-
-    try {
-      const res = await withLoading(
-        selectVoiceMutation.mutateAsync({ selectedVoiceId: voiceId }),
-      )
-
-      if (res.success) {
-        toast.success(t('updated'))
-        setVoiceId(voiceId)
-
-        if (user) {
-          setUser({ ...user, selectedVoiceId: voiceId })
-        }
-
-        return
-      }
-
-      toast.error(t('update_failed'))
-      setOptimisticSelectedVoiceId(previousVoiceId)
-    } catch {
-      toast.error(t('update_failed'))
-      setOptimisticSelectedVoiceId(previousVoiceId)
-    }
-  }
-
-  if (isLoading) {
-    return (
-      <div className='mx-auto w-full max-w-md space-y-2'>
-        <Skeleton className='h-14 w-full rounded-lg' />
-        <Skeleton className='h-14 w-full rounded-lg' />
-        <Skeleton className='h-14 w-full rounded-lg' />
-      </div>
-    )
-  }
-
-  if (isError) {
-    return (
-      <div className='bg-card border-border flex flex-col items-center rounded-xl border p-8 text-center'>
-        <p className='text-destructive mb-3 text-sm font-medium'>
-          {t('load_error')}
-        </p>
-        <Button onClick={() => refetch()} variant='outline' size='sm'>
-          {t('retry')}
-        </Button>
-      </div>
-    )
-  }
-
-  if (!voices.length) {
-    return <div className='text-muted-foreground text-sm'>{t('empty')}</div>
-  }
+  const { data, isPending, isError, refetch } = useVoiceListQuery()
 
   return (
-    <div className='mx-auto w-full max-w-md space-y-6'>
-      {isUnavailable && (
-        <p role='status' className='text-muted-foreground text-sm'>
-          {t('unavailable')}
+    <div className='flex flex-col gap-5'>
+      <div>
+        <h2 className='text-lg font-bold'>Giọng đọc</h2>
+        <p className='text-muted-foreground text-[15px]'>
+          Giọng này đọc câu hỏi cho bạn khi luyện tập.
         </p>
-      )}
-
-      {Object.entries(voicesByLocale).map(([locale, localeVoices]) => (
-        <VoiceGroup
-          key={locale}
-          locale={locale}
-          voices={localeVoices}
-          selectedVoiceId={shownVoiceId}
-          disabled={selectVoiceMutation.isPending}
-          onSelect={handleSelectVoice}
+      </div>
+      {isPending ? (
+        <Skeleton className='h-60 rounded-xl' />
+      ) : isError ? (
+        <ErrorState
+          title='Chưa tải được giọng đọc'
+          onRetry={() => void refetch()}
         />
-      ))}
+      ) : data.data.length === 0 ? (
+        <EmptyState size='sm' title='Chưa có giọng đọc nào' />
+      ) : (
+        <VoiceChoice voices={data.data} />
+      )}
     </div>
   )
 }
 
-type VoiceGroupProps = {
-  locale: string
-  voices: VoiceType[]
-  selectedVoiceId: string
-  disabled?: boolean
-  onSelect: (voiceId: string) => void
-}
-
-function VoiceGroup({
-  locale,
-  voices,
-  selectedVoiceId,
-  disabled,
-  onSelect,
-}: VoiceGroupProps) {
-  const getAccentLabel = useAccentLabel()
-
-  return (
-    <section className='space-y-3'>
-      <h3 className='text-muted-foreground text-sm font-medium'>
-        {getAccentLabel(locale)}
-      </h3>
-
-      <RadioGroup
-        value={selectedVoiceId}
-        disabled={disabled}
-        onValueChange={onSelect}
-        className='space-y-2'
-        aria-label={locale}
-      >
-        {voices.map((voice) => (
-          <VoiceRow
-            key={voice.id}
-            voice={voice}
-            checked={selectedVoiceId === voice.id}
-            disabled={disabled}
-            onSelect={() => onSelect(voice.id)}
-          />
-        ))}
-      </RadioGroup>
-    </section>
-  )
-}
-
-type VoiceRowProps = {
-  voice: VoiceType
-  checked: boolean
-  disabled?: boolean
-  onSelect: () => void
-}
-
-function VoiceRow({ voice, checked, disabled, onSelect }: VoiceRowProps) {
+function VoiceChoice({ voices }: { voices: VoiceType[] }) {
   const t = useTranslations('voice')
-  const resolveSample = useVoiceSample()
+  const getAccentLabel = useAccentLabel()
+  const getSample = useVoiceSample()
+  const { user, setUser } = useAuth()
+  const { setVoiceId } = useAppPreference()
+  const selectVoice = useSelectVoiceMutation()
+
+  const wantedId =
+    (selectVoice.isPending && selectVoice.variables.selectedVoiceId) ||
+    user?.selectedVoiceId
+  const isUnavailable =
+    Boolean(wantedId) && !voices.some((voice) => voice.id === wantedId)
+  const chosenId =
+    isUnavailable || !wantedId
+      ? voices.find((voice) => voice.isDefault)?.id
+      : wantedId
+
+  const choose = (selectedVoiceId: string) => {
+    if (selectVoice.isPending) return
+    selectVoice.mutate(
+      { selectedVoiceId },
+      {
+        onSuccess: () => {
+          setVoiceId(selectedVoiceId)
+          if (user) setUser({ ...user, selectedVoiceId })
+          toast.success('Đã đổi giọng đọc')
+        },
+        onError: () => toast.error('Chưa đổi được giọng đọc. Bạn thử lại nhé.'),
+      },
+    )
+  }
+
+  const accents = [...new Set(voices.map((voice) => voice.locale))]
 
   return (
-    <Field
-      aria-disabled={disabled}
-      orientation='horizontal'
-      tabIndex={disabled ? -1 : 0}
-      onClick={() => {
-        if (!disabled) {
-          onSelect()
-        }
-      }}
-      onKeyDown={(event) => {
-        if (disabled) {
-          return
-        }
-
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          onSelect()
-        }
-      }}
-      className={cn(
-        'flex min-h-14 w-full items-center gap-4 rounded-xl border px-4 py-2 transition-all duration-200',
-        checked
-          ? 'border-primary bg-primary/5 ring-primary ring-1'
-          : 'border-border bg-card',
-        disabled
-          ? 'cursor-not-allowed opacity-70'
-          : 'hover:border-primary/50 hover:bg-accent/50 cursor-pointer hover:shadow-sm',
+    <>
+      {isUnavailable && (
+        <Alert variant='warning' role='status'>
+          <AlertDescription className='text-[15px]'>
+            Giọng bạn đã chọn không còn dùng được, mình đang dùng giọng mặc
+            định.
+          </AlertDescription>
+        </Alert>
       )}
-    >
-      <RadioGroupItem
-        value={voice.id}
-        onClick={(event) => event.stopPropagation()}
-      />
-
-      <p
-        className={cn(
-          'min-w-0 flex-1 truncate text-sm font-medium',
-          checked ? 'text-primary' : 'text-foreground',
-        )}
-      >
-        {voice.name}
-      </p>
-
-      <span className='text-muted-foreground shrink-0 text-xs'>
-        {t(`gender.${voice.gender}`)}
-      </span>
-
-      <div
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.stopPropagation()}
-      >
-        <SoundButton
-          label={`Nghe thử giọng ${voice.name}`}
-          resolveUrl={() => resolveSample(voice.id)}
-        />
-      </div>
-    </Field>
+      {accents.map((accent) => (
+        <section key={accent} className='flex flex-col gap-2.5'>
+          <h3 className='text-muted-foreground text-[15px] font-semibold'>
+            {getAccentLabel(accent)}
+          </h3>
+          <RadioGroup
+            aria-label={getAccentLabel(accent)}
+            value={chosenId ?? ''}
+            onValueChange={choose}
+            className='grid-cols-[repeat(auto-fill,minmax(min(100%,16.25rem),1fr))]'
+          >
+            {voices
+              .filter((voice) => voice.locale === accent)
+              .map(({ id, name, gender, isDefault }) => (
+                <ChoiceRow
+                  key={id}
+                  value={id}
+                  title={name}
+                  description={`${t(`gender.${gender}`)}${isDefault ? ', mặc định' : ''}`}
+                  aside={
+                    <SoundButton
+                      label={`Nghe thử giọng ${name}`}
+                      resolveUrl={() => getSample(id)}
+                      className='size-11'
+                    />
+                  }
+                />
+              ))}
+          </RadioGroup>
+        </section>
+      ))}
+    </>
   )
 }

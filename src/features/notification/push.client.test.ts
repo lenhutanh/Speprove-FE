@@ -1,8 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { register, onRegistered, saveRegistration, config } = vi.hoisted(() => ({
+const {
+  register,
+  unregister,
+  onRegistered,
+  onUnregistered,
+  saveRegistration,
+  removeRegistration,
+  config,
+} = vi.hoisted(() => ({
   register: vi.fn(),
+  unregister: vi.fn(),
   onRegistered: vi.fn(),
+  onUnregistered: vi.fn(),
+  removeRegistration: vi.fn(() => Promise.resolve()),
   saveRegistration: vi.fn(() => Promise.resolve()),
   config: {
     pushConfig: { firebase: {}, vapidKey: 'vapid' } as object | null,
@@ -17,11 +28,16 @@ vi.mock('firebase/messaging', () => ({
   isSupported: () => Promise.resolve(true),
   getMessaging: () => ({}),
   onRegistered,
+  onUnregistered,
   register,
+  unregister,
 }))
 vi.mock('@/features/notification/push.config', () => config)
 vi.mock('@/features/notification/notification.api', () => ({
-  default: { registerDevice: saveRegistration },
+  default: {
+    registerDevice: saveRegistration,
+    removeDevice: removeRegistration,
+  },
 }))
 
 const browser = (permission: NotificationPermission) => {
@@ -64,6 +80,22 @@ describe('push registration', () => {
       fid: 'fid-1',
       platform: 'WEB',
     })
+  })
+
+  it('[AC25] forgets this browser when the person turns push off, and does not register it again', async () => {
+    browser('granted')
+    const { registerDevice, unregisterDevice } = await import('./push.client')
+    const { useAppPreference } = await import('@/store')
+    useAppPreference.setState({ isPushOff: true })
+
+    await unregisterDevice()
+    onUnregistered.mock.calls[0][1]('fid-1')
+    await registerDevice()
+
+    expect(unregister).toHaveBeenCalledTimes(1)
+    expect(removeRegistration).toHaveBeenCalledWith({ fid: 'fid-1' })
+    expect(register).not.toHaveBeenCalled()
+    useAppPreference.setState({ isPushOff: false })
   })
 
   it('[AC12] stays silent when registration fails', async () => {

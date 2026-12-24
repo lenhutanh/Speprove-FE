@@ -9,7 +9,10 @@ export const normalizePhone = (value: string): string | null => {
 
 export const buildProfileChanges = (
   values: ProfileFormValues,
-  user: Pick<UserResType, 'fullName' | 'phone'> | null,
+  user: Pick<
+    UserResType,
+    'fullName' | 'phone' | 'bio' | 'occupation' | 'interests'
+  > | null,
 ): UpdateProfileType => {
   const changes: UpdateProfileType = {}
 
@@ -25,6 +28,18 @@ export const buildProfileChanges = (
   const nextPhone = normalizePhone(values.phone)
   if (nextPhone !== (user?.phone ?? null)) {
     changes.phone = nextPhone
+  }
+
+  if (values.bio !== (user?.bio ?? '')) {
+    changes.bio = values.bio
+  }
+
+  if (values.occupation !== (user?.occupation ?? null)) {
+    changes.occupation = values.occupation
+  }
+
+  if (values.interests.join() !== (user?.interests ?? []).join()) {
+    changes.interests = values.interests
   }
 
   return changes

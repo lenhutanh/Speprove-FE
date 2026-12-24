@@ -15,8 +15,9 @@
   - Backslashes (`\`) and ASCII control characters
   - Non-HTTP schemes (`javascript:...`)
   - Auth routes (`/login`, `/register`, `/verify-otp`, `/reset-password`, `/auth/callback`, with or without locale prefix) to prevent redirect loops.
-- **Google OAuth `returnUrl` preservation:** Before redirecting the browser to `/api/v1/auth/google`, `login/page.tsx` stores the validated `returnUrl` via `storePendingReturnUrl(returnUrl)` in `sessionStorage`, and `auth/callback/page.tsx` consumes and clears it once via `consumePendingReturnUrl()`.
-- Applied across `login/page.tsx`, `auth/callback/page.tsx`, `payment/page.tsx`, and `payment/_components/success-dialog.tsx`.
+- **Google OAuth `returnUrl` preservation:** Before redirecting the browser to `/api/v1/auth/google`, `signInWithGoogle` (`src/utils/google-sign-in.util.ts`) stores the validated `returnUrl` via `storePendingReturnUrl(returnUrl)` in `sessionStorage`, and `auth/callback/page.tsx` consumes and clears it once via `consumePendingReturnUrl()`.
+- Applied across `login/page.tsx`, `auth/callback/page.tsx`, and `payment-view.tsx` of `src/features/billing/`.
+- **Sensitive changes:** an account without a password that signed in more than 15 minutes ago gets `AUTH_014` when it changes its email or sets a password. The account page then offers a new sign-in with Google and returns to the account (`sign-in-again.tsx`).
 
 ## 3. Route Guards (`src/proxy.ts` — D5)
 

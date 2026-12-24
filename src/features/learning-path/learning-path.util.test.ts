@@ -1,11 +1,17 @@
-import { buildTask, mockActivePath } from '@/testing/fixtures/learning-path'
+import {
+  buildTask,
+  mockActivePath,
+  mockPaceOptions,
+} from '@/testing/fixtures/learning-path'
 import { describe, expect, it } from 'vitest'
 import {
+  costLeft,
   dayInSentence,
   dayLabel,
   describeTask,
   givenName,
   nextTask,
+  studyTime,
   suggestTarget,
   taskHref,
 } from './learning-path.util'
@@ -97,5 +103,27 @@ describe('nextTask', () => {
       undefined,
     )
     expect(nextTask(withTasks({ ...answer, done: true }, redo))).toBe(redo)
+  })
+})
+
+describe('what credits are good for', () => {
+  const [, normal] = mockPaceOptions
+
+  it('counts only the tasks that still have to be paid', () => {
+    const session = mockActivePath.session!
+    const [first, ...rest] = session.tasks
+
+    expect(costLeft(session)).toBe(40)
+    expect(
+      costLeft({ ...session, tasks: [{ ...first, scoring: true }, ...rest] }),
+    ).toBe(20)
+  })
+
+  it.each([
+    [330, 'khoảng 3 tuần học 3 buổi, mỗi buổi 30 phút'],
+    [70, 'khoảng 2 buổi, mỗi buổi 30 phút'],
+    [20, null],
+  ])('says how long %i credits last', (points, text) => {
+    expect(studyTime(points, 3, normal)).toBe(text)
   })
 })

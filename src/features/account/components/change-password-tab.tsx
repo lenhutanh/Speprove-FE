@@ -1,75 +1,59 @@
 import { Form, FormPasswordInput } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { useChangePasswordMutation, useLogoutMutation } from '@/queries'
-import { useAppLoadingStore } from '@/store'
 import { ChangePasswordType } from '@/types'
 import { changePasswordSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useTranslations } from 'next-intl'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 
-const defaultValues: ChangePasswordType = {
-  currentPassword: '',
-  newPassword: '',
-  confirmPassword: '',
-}
-
 export default function ChangePasswordTab() {
-  const common = useTranslations('common')
-  const changePasswordMutation = useChangePasswordMutation()
-  const { withLoading } = useAppLoadingStore()
-  const { mutate } = useLogoutMutation()
-
+  const changePassword = useChangePasswordMutation()
+  const logout = useLogoutMutation()
   const form = useForm<ChangePasswordType>({
     resolver: zodResolver(changePasswordSchema),
-    defaultValues,
+    defaultValues: {
+      currentPassword: '',
+      newPassword: '',
+      confirmPassword: '',
+    },
   })
 
-  const onSubmit = async (values: ChangePasswordType) => {
-    await withLoading(
-      changePasswordMutation.mutateAsync(values, {
-        onSuccess: (res) => {
-          if (res.success) {
-            toast.success(res.message)
-            form.reset(defaultValues)
-            mutate()
-          } else {
-            toast.error(res.message)
-          }
-        },
-      }),
-    )
+  const save = async (values: ChangePasswordType) => {
+    const { message } = await changePassword.mutateAsync(values)
+    toast.success(message)
+    logout.mutate()
   }
 
   return (
-    <div className='mx-auto w-full max-w-md'>
-      <Form form={form} onSubmit={onSubmit}>
-        <FormPasswordInput
-          control={form.control}
-          label={common('current_password')}
-          name='currentPassword'
-          placeholder={common('password_placeholder')}
-          required
-        />
-        <FormPasswordInput
-          control={form.control}
-          label={common('new_password')}
-          name='newPassword'
-          placeholder={common('password_placeholder')}
-          required
-        />
-        <FormPasswordInput
-          control={form.control}
-          label={common('confirm_password')}
-          name='confirmPassword'
-          placeholder={common('password_placeholder')}
-          required
-        />
-        <Button type='submit' className='w-full' size='lg'>
-          {common('save')}
-        </Button>
-      </Form>
-    </div>
+    <Form form={form} onSubmit={save} size='touch' className='max-w-105'>
+      <div>
+        <h2 className='text-lg font-bold'>Đổi mật khẩu</h2>
+        <p className='text-muted-foreground text-[15px]'>
+          Đổi xong bạn đăng nhập lại bằng mật khẩu mới.
+        </p>
+      </div>
+      <FormPasswordInput
+        control={form.control}
+        name='currentPassword'
+        label='Mật khẩu hiện tại'
+        autoComplete='current-password'
+      />
+      <FormPasswordInput
+        control={form.control}
+        name='newPassword'
+        label='Mật khẩu mới'
+        autoComplete='new-password'
+      />
+      <FormPasswordInput
+        control={form.control}
+        name='confirmPassword'
+        label='Nhập lại mật khẩu mới'
+        autoComplete='new-password'
+      />
+      <Button type='submit' size='xl' disabled={form.formState.isSubmitting}>
+        Đổi mật khẩu
+      </Button>
+    </Form>
   )
 }

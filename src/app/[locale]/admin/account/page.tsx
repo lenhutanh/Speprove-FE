@@ -5,7 +5,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import ChangePasswordTab from '@/features/account/components/change-password-tab'
 import ProfileTab from '@/features/account/components/profile-tab'
-import SetPasswordTab from '@/features/account/components/set-password'
+import SetPasswordTab from '@/features/account/components/set-password-tab'
 import { useAuth, useQueryParams } from '@/hooks'
 import { useSearchParams } from 'next/navigation'
 

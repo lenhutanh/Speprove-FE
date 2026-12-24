@@ -18,6 +18,8 @@ export const voiceRoomKeys = {
   detail: (id: string) => ['voice-room', 'detail', id] as const,
   entry: (id: string, inviteCode?: string) =>
     ['voice-room', 'entry', id, inviteCode] as const,
+  introduction: (id: string, userId: string) =>
+    ['voice-room', 'introduction', id, userId] as const,
 }
 
 const LIST_STALE_TIME_MS = 5_000
@@ -51,6 +53,12 @@ export const useRoomEntryQuery = (
     retry: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+  })
+
+export const useIntroductionQuery = (id: string, userId: string) =>
+  useQuery({
+    queryKey: voiceRoomKeys.introduction(id, userId),
+    queryFn: () => voiceRoomApi.getIntroduction(id, userId),
   })
 
 export const useCreateRoomMutation = () => {

@@ -55,6 +55,7 @@ flowchart TD
 ## 4. Environment and URL Search Params
 
 - `src/config/env.ts`: `parseEnv` requires `NEXT_PUBLIC_API_ENDPOINT_URL`, `NEXT_PUBLIC_URL`, and `NEXT_PUBLIC_BACKEND_API_URL`, formats errors with `z.treeifyError`, and exports `env` and `getApiBaseUrl()`.
+- `NEXT_PUBLIC_SUPPORT_URL` is optional: the place where a learner can write to support. Without it the page of an expired payment shows no support button.
 - `src/hooks/use-validated-search-params.ts`: `useValidatedSearchParams(schema)` reads only known schema keys, never throws during render, preserves unknown/repeated query keys (`utm_*`, `gclid`), and writes URLs only on user actions (`setParams` / `buildHref`).
 
 ---
@@ -62,7 +63,7 @@ flowchart TD
 ## 5. Notifications (`src/features/notification/`)
 
 - `NotificationSync` is mounted once in the locale layout. The socket event `notification:new` and a reconnect only invalidate `notificationKeys.all`; nothing polls.
-- Push needs the five `NEXT_PUBLIC_FIREBASE_*` build variables (`.env.example`). Without them it is off.
+- Push needs the five `NEXT_PUBLIC_FIREBASE_*` build variables (`.env.example`). Without them it is off. A learner can also turn it off for one browser in the account; the choice is kept in that browser (`isPushOff` in `use-app-preference-store.ts`) and its device is removed from the backend.
 - `src/app/firebase-messaging-sw.js/route.ts` serves the service worker. Its `notificationclick` listener must stay ahead of `firebase.messaging()`, and it reads the SDK's internal `FCM_MSG` key: re-check a push click after upgrading `firebase`.
 - The device is registered on each sign-in once permission is `granted`; the permission prompt appears only from "Turn on notifications".
 

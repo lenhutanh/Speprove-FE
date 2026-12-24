@@ -3,15 +3,19 @@ import { z } from 'zod'
 import {
   ACCOUNT_LIMITS,
   ACCOUNT_TAB_KEYS,
+  INTEREST_LABELS,
+  type Interest,
+  OCCUPATION_LABELS,
+  type Occupation,
   PHONE_PATTERN,
 } from './account.constants'
 
 export const accountPageSchema = z.object({
-  tab: z.enum(ACCOUNT_TAB_KEYS).default('profile'),
+  /** Without it phones show the list of sections, wider screens the profile */
+  tab: z.enum(ACCOUNT_TAB_KEYS).optional(),
 })
 
 export const creditLogPageSchema = accountPageSchema.extend({
-  search: z.string().optional(),
   refType: z
     .enum(['payment', 'usage', 'refund', 'reward', 'manual'])
     .optional(),
@@ -22,6 +26,20 @@ export const notificationPageSchema = accountPageSchema.extend({
   unread: z.enum(['true']).optional(),
   page: z.string().optional(),
 })
+
+const introductionShape = {
+  bio: z
+    .string()
+    .trim()
+    .max(
+      ACCOUNT_LIMITS.BIO_MAX,
+      `Lời giới thiệu tối đa ${ACCOUNT_LIMITS.BIO_MAX} ký tự`,
+    ),
+  occupation: z.enum(Object.keys(OCCUPATION_LABELS) as Occupation[]).nullable(),
+  interests: z
+    .array(z.enum(Object.keys(INTEREST_LABELS) as Interest[]))
+    .max(ACCOUNT_LIMITS.INTERESTS_MAX),
+}
 
 const phoneValueSchema = z
   .string()
@@ -48,6 +66,7 @@ export const updateProfileSchema = z.object({
     .max(ACCOUNT_LIMITS.FULL_NAME_MAX)
     .optional(),
   phone: phoneValueSchema.nullable().optional(),
+  ...z.object(introductionShape).partial().shape,
 })
 
 export const profileFormSchema = z.object({
@@ -71,6 +90,7 @@ export const profileFormSchema = z.object({
         value.trim() === '' || PHONE_PATTERN.test(value.replace(/\s+/g, '')),
       'Số điện thoại cần 8–15 chữ số, có thể bắt đầu bằng +',
     ),
+  ...introductionShape,
 })
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>

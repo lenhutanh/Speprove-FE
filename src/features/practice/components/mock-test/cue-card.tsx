@@ -54,7 +54,7 @@ export function CueCard({ question, note, isSpeaking }: CueCardProps) {
               className='text-muted-foreground flex items-center gap-1.5 text-sm'
             >
               {note.status === 'saved' && (
-                <Check className='text-primary-ink size-4' />
+                <Check className='text-primary size-4' />
               )}
               {NOTE_STATUS[note.status]}
             </span>

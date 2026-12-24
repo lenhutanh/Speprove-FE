@@ -3,7 +3,6 @@ import { googleIcon } from '@/assets'
 import { Form, FormInput, FormPasswordInput } from '@/components/form'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import envConfig from '@/config/env'
 import { ErrorCodes } from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import { Link } from '@/i18n/navigation'
@@ -11,10 +10,8 @@ import { useLoginMutation, useProfileQuery } from '@/queries'
 import route from '@/routes'
 import { useAppLoadingStore } from '@/store'
 import { LoginBodyType } from '@/types'
-import {
-  getLandingPath,
-  storePendingReturnUrl,
-} from '@/utils/safe-redirect.util'
+import { signInWithGoogle } from '@/utils/google-sign-in.util'
+import { getLandingPath } from '@/utils/safe-redirect.util'
 import { loginSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslations } from 'next-intl'
@@ -71,16 +68,6 @@ export default function LoginPage() {
     )
   }
 
-  const handleGoogleLogin = () => {
-    storePendingReturnUrl(returnUrl)
-
-    const googleLoginUrl = new URL(
-      `${envConfig.NEXT_PUBLIC_API_ENDPOINT_URL}/api/v1/auth/google`,
-    )
-
-    window.location.href = googleLoginUrl.toString()
-  }
-
   useEffect(() => {
     if (!errorCode || !oauthErrorCodes.has(errorCode)) return
 
@@ -134,7 +121,7 @@ export default function LoginPage() {
       <Button
         variant={'outline'}
         className='w-full'
-        onClick={handleGoogleLogin}
+        onClick={() => signInWithGoogle(returnUrl)}
       >
         <Image src={googleIcon} alt='Google Icon' width={20} height={20} />
         {t('login_with', { name: 'Google' })}

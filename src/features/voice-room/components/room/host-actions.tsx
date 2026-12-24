@@ -17,7 +17,7 @@ export function HostActions({
   onRemove,
 }: HostActionsProps) {
   return (
-    <div className='flex flex-col'>
+    <div className='mt-1.5 flex flex-col border-t pt-1.5'>
       {person.maySpeak ? (
         <ActionButton
           icon={MicOff}

@@ -14,6 +14,7 @@ import {
 import type { PinnedQuestion, VoiceRoom } from '../../voice-room.type'
 import type { RoomPerson } from '../../voice-room.util'
 import { HostActions } from './host-actions'
+import { PersonIntroduction } from './person-introduction'
 import { Seat } from './seat'
 
 interface StageProps {
@@ -45,28 +46,33 @@ export function Stage({ room, isHost, onInvite }: StageProps) {
             key={person.id}
             person={person}
             renderMenu={
-              isHost && !person.isMe
-                ? (close) => (
-                    <HostActions
-                      person={person}
-                      onSpeakingChange={(canSpeak) => {
-                        close()
-                        setSpeaking.mutate(
-                          { userId: person.id, canSpeak },
-                          { onError: showError },
-                        )
-                      }}
-                      onHandOver={() => {
-                        close()
-                        setNextHost(person)
-                      }}
-                      onRemove={() => {
-                        close()
-                        setLeaver(person)
-                      }}
-                    />
+              person.isMe
+                ? undefined
+                : (close) => (
+                    <>
+                      <PersonIntroduction roomId={room.id} person={person} />
+                      {isHost && (
+                        <HostActions
+                          person={person}
+                          onSpeakingChange={(canSpeak) => {
+                            close()
+                            setSpeaking.mutate(
+                              { userId: person.id, canSpeak },
+                              { onError: showError },
+                            )
+                          }}
+                          onHandOver={() => {
+                            close()
+                            setNextHost(person)
+                          }}
+                          onRemove={() => {
+                            close()
+                            setLeaver(person)
+                          }}
+                        />
+                      )}
+                    </>
                   )
-                : undefined
             }
           />
         ))}

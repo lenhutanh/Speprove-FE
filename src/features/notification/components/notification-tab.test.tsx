@@ -21,9 +21,12 @@ vi.mock('@/components/shared/pagination', () => ({
   AppPagination: () => null,
 }))
 
-vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+const push = vi.hoisted(() => ({
+  registerDevice: vi.fn(),
+  unregisterDevice: vi.fn(),
+  getPushState: vi.fn(() => 'unsupported'),
 }))
+vi.mock('@/features/notification/push.client', () => push)
 
 function wrapper({ children }: { children: ReactNode }) {
   const queryClient = new QueryClient({
@@ -63,7 +66,7 @@ describe('NotificationTab', () => {
     render(<NotificationTab />, { wrapper })
     expect(await screen.findByText(mockNotification.title)).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('tab', { name: 'filter_unread' }))
+    await userEvent.click(screen.getByRole('tab', { name: 'Chưa đọc' }))
 
     expect(setParams).toHaveBeenCalledWith({ unread: 'true' })
   })
@@ -74,7 +77,9 @@ describe('NotificationTab', () => {
 
     render(<NotificationTab />, { wrapper })
 
-    expect(await screen.findByText('empty_unread')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Bạn đã đọc hết thông báo'),
+    ).toBeInTheDocument()
     expect(listQueries).toEqual(['?page=1&limit=10&unreadOnly=true'])
   })
 
@@ -91,7 +96,7 @@ describe('NotificationTab', () => {
     render(<NotificationTab />, { wrapper })
 
     expect(
-      await screen.findByRole('button', { name: 'retry' }),
+      await screen.findByRole('button', { name: 'Thử lại' }),
     ).toBeInTheDocument()
   })
 
@@ -102,5 +107,33 @@ describe('NotificationTab', () => {
     render(<NotificationTab />, { wrapper })
 
     await waitFor(() => expect(setParams).toHaveBeenCalledWith({ page: '2' }))
+  })
+
+  it('[AC25] turns messages for a closed page on and off', async () => {
+    serve([])
+    push.getPushState.mockReturnValue('default')
+    vi.stubGlobal('Notification', { requestPermission: async () => 'granted' })
+    render(<NotificationTab />, { wrapper })
+
+    const setting = screen.getByRole('checkbox', {
+      name: 'Báo cả khi mình không mở trang',
+    })
+    expect(setting).not.toBeChecked()
+    await userEvent.click(setting)
+    expect(setting).toBeChecked()
+    expect(push.registerDevice).toHaveBeenCalledTimes(1)
+
+    await userEvent.click(setting)
+    expect(setting).not.toBeChecked()
+    expect(push.unregisterDevice).toHaveBeenCalledTimes(1)
+  })
+
+  it('[AC25] says what to do when the browser blocks messages', () => {
+    serve([])
+    push.getPushState.mockReturnValue('denied')
+    render(<NotificationTab />, { wrapper })
+
+    expect(screen.getByRole('checkbox')).toBeDisabled()
+    expect(screen.getByText(/Trình duyệt đang chặn/)).toBeInTheDocument()
   })
 })

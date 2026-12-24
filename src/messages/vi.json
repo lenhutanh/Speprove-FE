@@ -2,7 +2,6 @@
   "common": {
     "confirm": "Xác nhận",
     "cancel": "Hủy",
-    "save": "Lưu",
     "delete": "Xóa",
     "edit": "Chỉnh sửa",
     "create": "Tạo mới",
@@ -17,7 +16,6 @@
     "sign_up": "Đăng ký",
     "send": "Gửi",
     "verify": "Xác minh",
-    "resend": "Gửi lại",
     "logout": "Đăng xuất",
     "recharge": "Nạp điểm",
     "start": "Bắt đầu",
@@ -45,7 +43,6 @@
     "dont_have_account": "Chưa có tài khoản?",
     "search": "Tìm kiếm...",
     "clear_search": "Xoá tìm kiếm",
-    "current_password": "Mật khẩu hiện tại",
     "new_password": "Mật khẩu mới",
     "full_name": "Họ và tên"
   },
@@ -131,7 +128,6 @@
     "verify_otp": {
       "title": "Nhập mã xác minh",
       "description": "Chúng tôi đã gửi mã gồm 6 chữ số đến email của bạn.",
-      "didnt_receive_code": "Không nhận được mã?",
       "invalid_target": "Mục tiêu xác minh không hợp lệ"
     }
   },
@@ -160,90 +156,8 @@
     "contact": "Liên hệ hỗ trợ",
     "copyright": "© {year} Speprove. Bảo lưu mọi quyền."
   },
-  "mock_test": {
-    "history": {
-      "no_sessions": "Chưa có lượt thi thử nào",
-      "no_sessions_desc": "Hãy bắt đầu lượt thi thử IELTS Speaking đầu tiên của bạn để nhận đánh giá AI và điểm số.",
-      "start_test": "Bắt đầu thi thử",
-      "loading_error": "Có lỗi xảy ra khi tải lịch sử thi thử.",
-      "retry": "Thử lại",
-      "status_not_started": "Chưa bắt đầu",
-      "status_in_progress": "Đang làm bài",
-      "status_processing": "Đang chấm điểm",
-      "status_completed": "Hoàn thành",
-      "status_failed": "Thất bại",
-      "status_refunded": "Đã hoàn điểm",
-      "action_resume": "Tiếp tục",
-      "action_view_result": "Xem kết quả"
-    }
-  },
   "payment": {
-    "title": "Nạp điểm",
-    "subtitle": "Chọn gói phù hợp để bắt đầu luyện tập",
-    "select_package": "Chọn gói nạp",
-    "payment_method": "Phương thức thanh toán",
-    "total_payment": "Tổng thanh toán",
-    "creating_qr": "Đang tạo mã...",
-    "create_qr": "Tạo mã",
-    "select_package_error": "Vui lòng chọn gói nạp",
-    "payment_failed": "Thanh toán thất bại. Vui lòng thử lại.",
-    "qr_expired_error": "Mã QR đã hết hạn. Vui lòng tạo mã mới.",
-    "copied": "Đã sao chép {label}",
-    "dialog_title": "Thanh toán",
-    "expired": "Đã hết hạn",
-    "expires_in": "Hết hạn sau {display}",
-    "transfer_info": "Thông tin chuyển khoản",
-    "bank": "Ngân hàng",
-    "account_holder": "Chủ tài khoản",
-    "account_number": "Số tài khoản",
-    "amount": "Số tiền",
-    "transfer_content": "Nội dung CK",
-    "waiting_confirmation": "Đang chờ xác nhận thanh toán...",
-    "success_title": "Nạp điểm thành công",
-    "success_message": "+{points} điểm đã được cộng vào tài khoản",
-    "start_practice": "Bắt đầu luyện tập",
-    "continue_experience": "Tiếp tục trải nghiệm",
-    "close": "Đóng",
-    "auto_redirect": "Tự động chuyển hướng sau {remaining} giây...",
-    "methods": {
-      "bank_transfer": "Chuyển khoản ngân hàng"
-    }
-  },
-  "account": {
-    "joined_at": "Tham gia từ {date}",
-    "profile": {
-      "personal_section": "Thông tin cá nhân",
-      "phone": "Số điện thoại",
-      "phone_placeholder": "VD: +84 912 345 678"
-    },
-    "tabs": {
-      "profile": "Thông tin cá nhân",
-      "change_password": "Đổi mật khẩu",
-      "set_password": "Thiết lập mật khẩu",
-      "voice_setting": "Chỉnh giọng đọc",
-      "mock_test_history": "Lịch sử thi thử",
-      "mic_setting": "Thiết lập Mic",
-      "credit_log": "Biến động số dư",
-      "notifications": "Thông báo"
-    }
-  },
-  "credit_log": {
-    "title": "Biến động số dư",
-    "description": "Theo dõi lịch sử thay đổi số dư và giao dịch tài khoản của bạn.",
-    "search_placeholder": "Tìm kiếm mô tả giao dịch...",
-    "filter_all": "Tất cả giao dịch",
-    "filter_payment": "Nạp điểm",
-    "filter_usage": "Sử dụng",
-    "filter_refund": "Hoàn điểm",
-    "filter_manual": "Khác",
-    "balance_label": "Số dư: {balance} điểm",
-    "empty": "Không tìm thấy giao dịch nào",
-    "empty_desc": "Thử điều chỉnh điều kiện lọc hoặc tìm kiếm để có kết quả mong muốn.",
-    "loading_error": "Không thể tải lịch sử biến động số dư.",
-    "retry": "Thử lại",
-    "prev_page": "Trang trước",
-    "next_page": "Trang sau",
-    "page_info": "Trang {current} / {total}"
+    "title": "Nạp điểm"
   },
   "not_found": {
     "title": "Không tìm thấy trang",
@@ -317,11 +231,7 @@
     "mark_all": "Đánh dấu tất cả đã đọc",
     "view_all": "Xem tất cả",
     "enable_push": "Bật thông báo trên trình duyệt",
-    "filter_all": "Tất cả",
-    "filter_unread": "Chưa đọc",
     "empty": "Chưa có thông báo",
-    "empty_unread": "Không có thông báo chưa đọc",
-    "empty_desc": "Thông báo mới sẽ xuất hiện ở đây.",
     "loading_error": "Không tải được thông báo",
     "retry": "Thử lại"
   },
@@ -349,9 +259,6 @@
     "empty": "Chưa có giọng đọc nào",
     "load_error": "Không tải được danh sách giọng đọc",
     "retry": "Thử lại",
-    "updated": "Đã đổi giọng đọc",
-    "update_failed": "Không đổi được giọng đọc. Vui lòng thử lại.",
-    "unavailable": "Giọng bạn đã chọn hiện không dùng được. Đang dùng giọng mặc định.",
     "sample_error": "Không tải được giọng đọc mẫu. Vui lòng thử lại."
   }
 }

@@ -1,65 +1,81 @@
 import { mockCreditLogs } from '@/testing/fixtures/billing'
+import { currentQuery, openUrl } from '@/testing/mock-url'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import CreditLogTab from './credit-log-tab'
 
-vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock('@/hooks/use-auth', () => ({
+  default: () => ({ user: { id: 'u1', balance: 95 } }),
 }))
+vi.mock('next/navigation', async (original) => {
+  const { useMockSearchParams } = await import('@/testing/mock-url')
+  return {
+    ...(await original<typeof import('next/navigation')>()),
+    useSearchParams: useMockSearchParams,
+  }
+})
+vi.mock('@/i18n/navigation', async () => {
+  const { mockNavigation } = await import('@/testing/mock-url')
+  return mockNavigation
+})
 
-vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => '/account',
-}))
-
-vi.mock('@/hooks', () => ({
-  useQueryParams: () => ({
-    paramsObj: { page: 1 },
-    setQueryParams: vi.fn(),
-  }),
-}))
-
-function wrapper({ children }: { children: ReactNode }) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  )
+const spent = {
+  ...mockCreditLogs[0],
+  id: 'log-2',
+  type: 'minus',
+  amount: 5,
+  description: 'Luyện Part 1',
+  refType: 'usage',
+  balanceAfter: 95,
 }
 
+let queries: URLSearchParams[]
+
+beforeEach(() => {
+  queries = []
+  openUrl('/account?tab=credit-log')
+  server.use(
+    http.get('*/v1/credit-log', ({ request }) => {
+      const query = new URL(request.url).searchParams
+      queries.push(query)
+      return HttpResponse.json({
+        success: true,
+        data:
+          query.get('refType') === 'refund' ? [] : [spent, ...mockCreditLogs],
+      })
+    }),
+  )
+})
+
 describe('CreditLogTab', () => {
-  it('[AC2] reads data + meta and sends sortOrder=desc', async () => {
-    let seenSortOrder: string | null = null
-    server.use(
-      http.get('*/v1/credit-log', ({ request }) => {
-        seenSortOrder = new URL(request.url).searchParams.get('sortOrder')
-        return HttpResponse.json({
-          success: true,
-          message: 'ok',
-          data: mockCreditLogs,
-          meta: {
-            page: 1,
-            limit: 10,
-            total: 1,
-            totalPages: 1,
-            hasNext: false,
-            hasPrev: false,
-          },
-        })
-      }),
+  it('[AC25] shows the balance and each change with what was left', async () => {
+    renderScreen(<CreditLogTab />)
+
+    expect(
+      screen.getByRole('heading', { name: '95 credit' }),
+    ).toBeInTheDocument()
+    const [first, second] = await screen.findAllByRole('listitem')
+    expect(first).toHaveTextContent(/Luyện Part 1.*còn 95-5/)
+    expect(second).toHaveTextContent(/Nạp 100 điểm.*còn 100\+100/)
+    expect(queries[0].get('sortOrder')).toBe('desc')
+  })
+
+  it('[AC25] filters by kind and stays in this section', async () => {
+    renderScreen(<CreditLogTab />)
+    await userEvent.click(screen.getByRole('tab', { name: 'Hoàn' }))
+
+    expect(
+      await screen.findByText('Chưa có giao dịch nào loại này.'),
+    ).toBeInTheDocument()
+    expect(currentQuery().toString()).toBe('tab=credit-log&refType=refund')
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Tất cả' }))
+    await waitFor(() =>
+      expect(currentQuery().toString()).toBe('tab=credit-log'),
     )
-
-    render(<CreditLogTab />, { wrapper })
-
-    await waitFor(() => {
-      expect(screen.getByText('Nạp 100 điểm')).toBeInTheDocument()
-    })
-    expect(screen.getByText('+100')).toBeInTheDocument()
-    expect(seenSortOrder).toBe('desc')
   })
 })

@@ -247,7 +247,7 @@ describe('PaymentListView', () => {
       expect(dialog.getByText('link-abc')).toBeInTheDocument()
       expect(
         dialog.getByRole('button', {
-          name: 'Mã tham chiếu ngân hàng',
+          name: 'Sao chép mã tham chiếu ngân hàng',
         }),
       ).toBeInTheDocument()
       expect(dialog.queryByRole('button', { name: 'Kiểm tra lại' })).toBeNull()
@@ -267,9 +267,9 @@ describe('PaymentListView', () => {
     })
 
     it.each([
-      ['Mã đơn', String(success.orderCode), 'mã đơn'],
-      ['Mã tham chiếu ngân hàng', 'FT123', 'mã tham chiếu ngân hàng'],
-      ['Mã cổng thanh toán', 'link-abc', 'mã cổng thanh toán'],
+      ['Sao chép mã đơn', String(success.orderCode), 'mã đơn'],
+      ['Sao chép mã tham chiếu ngân hàng', 'FT123', 'mã tham chiếu ngân hàng'],
+      ['Sao chép mã cổng thanh toán', 'link-abc', 'mã cổng thanh toán'],
     ])('copies %s', async (button, value, label) => {
       usePayments()
       renderView()
@@ -288,7 +288,7 @@ describe('PaymentListView', () => {
         new Error('denied'),
       )
 
-      await user.click(dialog.getByRole('button', { name: 'Mã đơn' }))
+      await user.click(dialog.getByRole('button', { name: 'Sao chép mã đơn' }))
       expect(toast.error).toHaveBeenCalledWith('Không thể sao chép')
     })
 

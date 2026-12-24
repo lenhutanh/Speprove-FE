@@ -34,10 +34,14 @@ export const useLearningPathQuery = (options?: {
   })
 }
 
-export const usePaceOptionsQuery = (params: PaceOptionsParams) => {
+export const usePaceOptionsQuery = (
+  params: PaceOptionsParams,
+  enabled = true,
+) => {
   return useQuery({
     queryKey: learningPathKeys.paceOptions(params),
     queryFn: () => learningPathApiRequest.getPaceOptions(params),
+    enabled,
     placeholderData: keepPreviousData,
   })
 }

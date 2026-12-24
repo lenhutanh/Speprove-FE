@@ -35,6 +35,8 @@ export interface ImageUploadProps {
   onChange?: (value: string | null) => void
   onUploaded?: (file: UploadImageResult) => void
   onRemoved?: () => void
+  /** Stands beside the image, with a button that goes straight to the choice of a file */
+  aside?: { title: string; chooseLabel: string; actions?: ReactNode }
 }
 
 export function ImageUpload({
@@ -50,6 +52,7 @@ export function ImageUpload({
   onChange,
   onUploaded,
   onRemoved,
+  aside,
 }: ImageUploadProps) {
   const isMobile = useMobile()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
@@ -153,8 +156,9 @@ export function ImageUpload({
     <>
       <div
         className={cn(
-          'flex flex-col gap-3',
-          align === 'center' ? 'items-center' : 'items-start',
+          'flex',
+          aside ? 'items-center gap-4.5' : 'flex-col gap-3',
+          !aside && (align === 'center' ? 'items-center' : 'items-start'),
         )}
       >
         {isMobile ? (
@@ -246,6 +250,23 @@ export function ImageUpload({
               )}
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+        {aside && (
+          <div className='min-w-0'>
+            <p className='font-semibold wrap-anywhere'>{aside.title}</p>
+            <div className='flex flex-wrap gap-x-5.5'>
+              <Button
+                type='button'
+                variant='link'
+                disabled={disabled || isUploading}
+                onClick={openFilePicker}
+                className='h-11 p-0 text-[15px] font-semibold'
+              >
+                {aside.chooseLabel}
+              </Button>
+              {aside.actions}
+            </div>
+          </div>
         )}
 
         <input
