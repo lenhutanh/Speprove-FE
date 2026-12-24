@@ -1,199 +1,195 @@
 import { PERMISSION } from '@/constants/permission'
 import {
+  adminPage,
+  openAdminPage,
+  stubChartSize,
+  stubPointerApis,
+} from '@/testing/admin-page'
+import {
   MOCK_FORECAST_Q2_ID,
   mockContentStats,
   mockLearnerOverview,
   mockMockTestStats,
 } from '@/testing/fixtures/analytics'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import type { ComponentProps } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AnalyticsView } from './analytics-view'
 
-const permissions = new Set<string>()
-let urlParams: Record<string, string> = {}
-const setQueryParams = vi.fn()
-let requests: URL[] = []
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 
-vi.mock('@/hooks', () => ({
-  usePermission: () => ({
-    can: (codes: string[]) => codes.every((code) => permissions.has(code)),
-  }),
-  useQueryParams: () => ({ paramsObj: urlParams, setQueryParams }),
-}))
-vi.mock('@/i18n/navigation', () => ({
-  Link: (props: ComponentProps<'a'>) => <a {...props} />,
-}))
+const CAN_OPEN = [
+  PERMISSION.TOPIC.VIEW,
+  PERMISSION.QUESTION.VIEW,
+  PERMISSION.QUESTION.LIST,
+]
 
 const PATHS = {
-  overview: '*/v1/attempt/stats/overview',
-  content: '*/v1/attempt/stats/content',
-  mockTest: '*/v1/mock-test/stats',
+  overview: 'attempt/stats/overview',
+  content: 'attempt/stats/content',
+  mockTest: 'mock-test/stats',
 }
+
+const LEVELS = 'Người học theo band trung bình'
+const CRITERIA = 'Điểm trung bình bốn tiêu chí'
+const MOCK_TESTS = 'Kết quả thi thử'
+const CONTENT = 'Nội dung theo từng part'
+
+let requests: string[] = []
 
 const answer = (path: string, data: object) =>
   server.use(
-    http.get(path, ({ request }) => {
-      requests.push(new URL(request.url))
+    http.get(`*/v1/${path}`, ({ request }) => {
+      requests.push(request.url.split('/v1/')[1])
       return HttpResponse.json({ success: true, data })
     }),
   )
 
-const fail = (path: string) =>
-  server.use(
-    http.get(path, () =>
-      HttpResponse.json({ success: false }, { status: 500 }),
-    ),
-  )
+const block = (name: string) => within(screen.getByRole('region', { name }))
 
-const renderView = () =>
-  render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
-      <AnalyticsView />
-    </QueryClientProvider>,
-  )
+const rowsOf = (name: string) =>
+  block(name)
+    .getAllByRole<HTMLTableRowElement>('row')
+    .slice(1)
+    .map((row) => [...row.cells].map((cell) => cell.textContent))
 
-const cardOf = (title: string | RegExp) =>
-  within(screen.getByText(title).closest<HTMLElement>('[data-slot=card]')!)
-
-const rowsOf = (title: string) =>
-  cardOf(title)
-    .getAllByRole('listitem')
-    .map((row) => row.textContent)
+const choose = async (select: string, option: string) => {
+  await userEvent.click(screen.getByRole('combobox', { name: select }))
+  await userEvent.click(screen.getByRole('option', { name: option }))
+}
 
 describe('AnalyticsView', () => {
   beforeAll(() => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(0, 0, 800, 250),
-    )
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    )
+    stubPointerApis()
+    stubChartSize()
   })
-
   beforeEach(() => {
-    vi.clearAllMocks()
-    urlParams = {}
+    openAdminPage(CAN_OPEN)
     requests = []
-    permissions.clear()
-    permissions.add(PERMISSION.TOPIC.VIEW)
-    permissions.add(PERMISSION.QUESTION.VIEW)
-    permissions.add(PERMISSION.QUESTION.LIST)
     answer(PATHS.overview, mockLearnerOverview)
     answer(PATHS.content, mockContentStats)
     answer(PATHS.mockTest, mockMockTestStats)
   })
 
-  it('[AC13][AC14][AC15] shows levels with average diff, mock test results and forecast criteria vs previous quarter', async () => {
-    renderView()
+  it('[AC14] shows how many learners are at each level, and the average', async () => {
+    renderScreen(<AnalyticsView />)
 
     expect(
       await screen.findByText(
-        'TB 5.6 (+0.3 so với Q2/2026) · 200 người học có điểm',
+        '200 người có điểm. Trung bình 5.6, tăng 0.3 so với Quý 2, 2026.',
+      ),
+    ).toBeInTheDocument()
+    expect(await block(LEVELS).findByText('75')).toBeInTheDocument()
+  })
+
+  it('[AC13] compares each criterion with the quarter before', async () => {
+    renderScreen(<AnalyticsView />)
+
+    expect(await screen.findByText('So với Quý 2, 2026')).toBeInTheDocument()
+    expect(
+      block(CRITERIA)
+        .getAllByRole('listitem')
+        .map((row) => row.textContent),
+    ).toEqual([
+      'Trôi chảy5.8Tăng 0.2',
+      'Từ vựng5.7Như cũ',
+      'Ngữ pháp–',
+      'Phát âm5.1Giảm 0.3',
+    ])
+  })
+
+  it('[AC15] counts the mock tests of each type', async () => {
+    renderScreen(<AnalyticsView />)
+
+    await screen.findByText('Cả bài thi')
+    expect(rowsOf(MOCK_TESTS)).toEqual([
+      ['Part 1', '0', '0', '0', '0', '–'],
+      ['Part 2', '4', '1', '1', '0', '–'],
+      ['Part 3', '0', '0', '0', '0', '–'],
+      ['Cả bài thi', '31', '15', '4', '1', '5.4'],
+    ])
+  })
+
+  it('[AC11][AC12] lists the content in the chosen order', async () => {
+    const { unmount } = renderScreen(<AnalyticsView />)
+
+    expect(await screen.findByText('Robots')).toBeInTheDocument()
+    expect(rowsOf(CONTENT)).toEqual([['Robots', '15', 'Từ vựng 3.9', '4.3']])
+    expect(
+      screen.getByText(
+        'Đã có người luyện 18 trên 25 chủ đề của bộ đề. Bảng hiện 1 chủ đề đầu.',
       ),
     ).toBeInTheDocument()
 
-    const mockCard = cardOf('Kết quả thi thử')
-    const cells = (label: string) =>
-      within(mockCard.getByText(label).closest('tr')!)
-        .getAllByRole('cell')
-        .map((cell) => cell.textContent)
-    expect(cells('Full Test')).toEqual(['Full Test', '31', '75%', '20%', '5%'])
-    expect(cells('Part 1')).toEqual(['Part 1', '0', '-', '-', '-'])
-
-    const criteriaCard = cardOf('4 tiêu chí chấm điểm · Quý 3/2026')
-    expect(
-      criteriaCard.getByText(
-        'Điểm trung bình toàn forecast, so với Quý 2/2026',
-      ),
-    ).toBeInTheDocument()
-    expect(criteriaCard.getByText('5.8')).toBeInTheDocument()
-    expect(criteriaCard.getByText('+0.2')).toBeInTheDocument()
-    expect(criteriaCard.getByText('Thấp nhất')).toBeInTheDocument()
-    expect(criteriaCard.getByText('5.1')).toBeInTheDocument()
-    expect(criteriaCard.getByText('-0.3')).toBeInTheDocument()
-    expect(criteriaCard.getByText('-')).toBeInTheDocument()
-  })
-
-  it('[AC11][AC12] shows lowest, most used and least used cards with coverage and weakest criterion', async () => {
-    renderView()
-
-    expect(await screen.findByText('Hometown')).toBeInTheDocument()
-    expect(
-      screen.getByText('So với trung bình Part 1: 5.6'),
-    ).toBeInTheDocument()
-    expect(rowsOf('Chủ đề điểm thấp nhất')).toEqual([
-      '1Robots15 lượt chấm · Yếu nhất: Từ vựng 3.9-1.44.3',
-    ])
-    expect(rowsOf('Chủ đề luyện nhiều nhất')).toEqual([
-      '1Hometown320lượt luyện',
-      '2Nội dung đã xóa80lượt luyện',
-    ])
-    expect(
-      screen.getByText('Quý 3/2026: 18/25 chủ đề đã luyện'),
-    ).toBeInTheDocument()
-    expect(rowsOf('Chủ đề luyện ít nhất')).toEqual(['1MuseumsChưa có lượt'])
-  })
-
-  it('[AC16] opens a topic, or a cue card, only with the permission', async () => {
-    const { unmount } = renderView()
-    expect(
-      await screen.findByRole('link', { name: /Hometown/ }),
-    ).toHaveAttribute('href', '/admin/topics/hometown')
+    await choose('Thứ tự', 'Luyện nhiều nhất trước')
+    expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
+      { order: 'mostUsed' },
+      { replace: true },
+    )
     unmount()
 
-    urlParams = { part: '3' }
-    const cueCards = renderView()
-    expect(
-      await screen.findByRole('link', { name: /Hometown/ }),
-    ).toHaveAttribute('href', '/admin/questions/hometown')
-    expect(screen.getByText('Cue card điểm thấp nhất')).toBeInTheDocument()
-    expect(screen.getByText('Cue card luyện nhiều nhất')).toBeInTheDocument()
-    expect(screen.getByText('Cue card luyện ít nhất')).toBeInTheDocument()
-    cueCards.unmount()
-
-    permissions.delete(PERMISSION.QUESTION.LIST)
-    renderView()
-    expect(await screen.findByText('Hometown')).toBeInTheDocument()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    openAdminPage(CAN_OPEN, { order: 'mostUsed' })
+    renderScreen(<AnalyticsView />)
+    await screen.findByText('Hometown')
+    expect(rowsOf(CONTENT)).toEqual([
+      ['Hometown', '320', '', '–'],
+      ['Nội dung đã xóa', '80', '', '–'],
+    ])
   })
 
-  it('[AC9] reads the forecast and part from the address and updates part on click', async () => {
-    urlParams = { forecast: MOCK_FORECAST_Q2_ID, part: '2' }
-    renderView()
+  it.each([
+    [undefined, CAN_OPEN, '/admin/topics/robots'],
+    ['3', CAN_OPEN, '/admin/questions/robots'],
+    ['3', [PERMISSION.QUESTION.VIEW], undefined],
+  ])(
+    '[AC16] in part %s with %j, a name links to %s',
+    async (part, codes, href) => {
+      openAdminPage(codes, part ? { part } : {})
+      renderScreen(<AnalyticsView />)
 
-    await screen.findByText('Full Test')
+      const name = await screen.findByText('Robots')
+      if (href) expect(name).toHaveAttribute('href', href)
+      else expect(screen.queryByRole('link')).toBeNull()
+    },
+  )
+
+  it('[AC9] reads the set and the part of the address, and changes them', async () => {
+    openAdminPage(CAN_OPEN, { forecast: MOCK_FORECAST_Q2_ID, part: '2' })
+    renderScreen(<AnalyticsView />)
+
+    await screen.findByText('Cả bài thi')
     await screen.findByText('Robots')
-    expect(
-      requests.map((url) => url.pathname.split('/v1/')[1] + url.search).sort(),
-    ).toEqual([
+    await screen.findByRole('combobox', { name: 'Bộ đề' })
+    expect([...requests].sort()).toEqual([
       `attempt/stats/content?forecastId=${MOCK_FORECAST_Q2_ID}&part=2`,
       `attempt/stats/overview?forecastId=${MOCK_FORECAST_Q2_ID}`,
       `mock-test/stats?forecastId=${MOCK_FORECAST_Q2_ID}`,
     ])
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Part 3' }))
-    expect(setQueryParams).toHaveBeenLastCalledWith(
+    await userEvent.click(screen.getByRole('tab', { name: 'Part 3' }))
+    expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
       { part: 3 },
+      { replace: true },
+    )
+    await choose('Bộ đề', 'Quý 2, 2026')
+    expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
+      { forecast: MOCK_FORECAST_Q2_ID },
       { replace: true },
     )
   })
 
   it('[AC4] says why each block is empty', async () => {
-    const emptyBand = { current: null, previous: null }
+    const none = { current: null, previous: null }
     answer(PATHS.overview, {
       forecasts: [],
       forecast: null,
@@ -202,17 +198,18 @@ describe('AnalyticsView', () => {
         ...row,
         learners: 0,
       })),
-      average: emptyBand,
+      average: none,
       criteria: {
-        fluency: emptyBand,
-        pronunciation: emptyBand,
-        lexical: emptyBand,
-        grammar: emptyBand,
+        fluency: none,
+        pronunciation: none,
+        lexical: none,
+        grammar: none,
       },
     })
-    answer(PATHS.mockTest, [
-      { type: 'mock_p1', tests: 0, completed: 0, abandoned: 0, failed: 0 },
-    ])
+    answer(
+      PATHS.mockTest,
+      mockMockTestStats.map((row) => ({ ...row, tests: 0 })),
+    )
     answer(PATHS.content, {
       coverage: null,
       mostUsed: [],
@@ -220,43 +217,39 @@ describe('AnalyticsView', () => {
       lowest: [],
       average: null,
     })
-    renderView()
+    renderScreen(<AnalyticsView />)
 
     expect(
-      await screen.findAllByText(
-        'Chưa có lượt nào được chấm trong forecast này',
-      ),
+      await screen.findAllByText('Chưa có lượt nào được chấm trong bộ đề này'),
     ).toHaveLength(2)
     expect(
-      screen.getByText('Chưa có bài thi thử nào trong forecast này'),
-    ).toBeInTheDocument()
-    expect(screen.getByText(/cần ít nhất 10 lượt chấm/)).toBeInTheDocument()
-    expect(
-      screen.getByText('Chưa có lượt luyện nào cho part này trong forecast'),
+      await screen.findByText('Chưa có bài thi thử nào trong bộ đề này'),
     ).toBeInTheDocument()
     expect(
-      screen.getByText('Forecast này chưa có nội dung cho part đang chọn'),
+      await screen.findByText(/cần ít nhất 10 lượt chấm/),
     ).toBeInTheDocument()
   })
 
   it('[AC4][AC18] keeps the other blocks when one fails, and reads it again', async () => {
-    fail(PATHS.overview)
-    renderView()
-
-    expect(await screen.findByText('Hometown')).toBeInTheDocument()
-    const block = cardOf('Trình độ người học')
-    expect(await block.findByText('Không tải được số liệu')).toBeInTheDocument()
-
-    answer(PATHS.overview, mockLearnerOverview)
-    await userEvent.click(block.getByRole('button', { name: 'Thử lại' }))
-    expect(
-      await screen.findByText(
-        'TB 5.6 (+0.3 so với Q2/2026) · 200 người học có điểm',
+    server.use(
+      http.get(
+        `*/v1/${PATHS.mockTest}`,
+        () => HttpResponse.json({ success: false }, { status: 500 }),
+        { once: true },
       ),
-    ).toBeInTheDocument()
+    )
+    renderScreen(<AnalyticsView />)
 
-    const before = requests.length
-    await userEvent.click(screen.getByRole('button', { name: 'Làm mới' }))
-    await waitFor(() => expect(requests).toHaveLength(before + 3))
+    expect(await screen.findByText('Robots')).toBeInTheDocument()
+    await userEvent.click(
+      await block(MOCK_TESTS).findByRole('button', { name: 'Thử lại' }),
+    )
+    expect(await screen.findByText('Cả bài thi')).toBeInTheDocument()
+
+    const button = screen.getByRole('button', { name: 'Làm mới số liệu' })
+    await waitFor(() => expect(button).toBeEnabled())
+    requests = []
+    await userEvent.click(button)
+    await waitFor(() => expect(requests).toHaveLength(3))
   })
 })

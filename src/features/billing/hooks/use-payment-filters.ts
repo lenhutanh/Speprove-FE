@@ -8,6 +8,8 @@ import { useQueryParams } from '@/hooks'
 import { format } from 'date-fns'
 import type { DateRange } from 'react-day-picker'
 
+export const PAYMENT_FILTER_KEYS = ['search', 'status', 'from', 'to'] as const
+
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 const DAY_START = 'T00:00:00.000'
 const DAY_END = 'T23:59:59.999'
@@ -47,9 +49,6 @@ export const usePaymentFilters = () => {
       to: to ? new Date(to) : undefined,
     },
     isRangeInvalid: Boolean(from && to && from > to),
-    hasFilter: Boolean(search || status || from || to),
-    setStatus: (value: string | null) =>
-      setQueryParams({ status: value }, { replace: true }),
     setRange: (range: Partial<DateRange>) =>
       setQueryParams(
         { from: toDay(range.from), to: toDay(range.to) },

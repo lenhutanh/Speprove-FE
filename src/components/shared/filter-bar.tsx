@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useQueryParams } from '@/hooks'
+import { cn } from 'cn'
 import type { ReactNode } from 'react'
 
 const ALL = 'ALL'
@@ -17,14 +18,9 @@ interface FilterBarProps {
   searchPlaceholder?: string
   /** The selects of this list, each as wide as the search field */
   children?: ReactNode
-  actions?: ReactNode
 }
 
-export function FilterBar({
-  searchPlaceholder,
-  children,
-  actions,
-}: FilterBarProps) {
+export function FilterBar({ searchPlaceholder, children }: FilterBarProps) {
   return (
     <div className='grid gap-3 sm:grid-cols-[repeat(auto-fit,minmax(12rem,1fr))]'>
       {searchPlaceholder && (
@@ -34,8 +30,48 @@ export function FilterBar({
         />
       )}
       {children}
-      {actions && <div className='flex flex-wrap gap-2'>{actions}</div>}
     </div>
+  )
+}
+
+interface Option {
+  value: string
+  label: string
+}
+
+interface ChoiceSelectProps {
+  label: string
+  options: readonly Option[]
+  value?: string
+  onChange: (value: string) => void
+  className?: string
+}
+
+/** A select that always has one choice, such as a period or an order. */
+export function ChoiceSelect({
+  label,
+  options,
+  value,
+  onChange,
+  className,
+}: ChoiceSelectProps) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger
+        aria-label={label}
+        size='touch'
+        className={cn('bg-card w-full data-[size=touch]:h-11', className)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   )
 }
 
@@ -43,7 +79,7 @@ interface OptionSelectProps {
   label: string
   /** The choice that filters nothing, such as "Mọi trạng thái" */
   allLabel: string
-  options: readonly { value: string; label: string }[]
+  options: readonly Option[]
   value?: string
   onChange: (value?: string) => void
 }
@@ -59,26 +95,12 @@ export function OptionSelect({
   const isKnown = options.some((option) => option.value === value)
 
   return (
-    <Select
+    <ChoiceSelect
+      label={label}
+      options={[{ value: ALL, label: allLabel }, ...options]}
       value={isKnown ? value : ALL}
-      onValueChange={(next) => onChange(next === ALL ? undefined : next)}
-    >
-      <SelectTrigger
-        aria-label={label}
-        size='touch'
-        className='bg-card w-full data-[size=touch]:h-11'
-      >
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value={ALL}>{allLabel}</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
+      onChange={(next) => onChange(next === ALL ? undefined : next)}
+    />
   )
 }
 

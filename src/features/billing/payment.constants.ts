@@ -27,6 +27,13 @@ export const PAYMENT_STATUS = {
   EXPIRED: 'expired',
 } as const
 
+export const PAYMENT_STATUS_OPTIONS = [
+  { value: PAYMENT_STATUS.PENDING, label: 'Đang chờ' },
+  { value: PAYMENT_STATUS.SUCCESS, label: 'Thành công' },
+  { value: PAYMENT_STATUS.EXPIRED, label: 'Hết hạn' },
+  { value: PAYMENT_STATUS.CANCELED, label: 'Đã hủy' },
+] as const
+
 export type PaymentStatus = (typeof PAYMENT_STATUS)[keyof typeof PAYMENT_STATUS]
 
 export const RECHECK_RESULT = {

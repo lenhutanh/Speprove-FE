@@ -1,37 +1,46 @@
 import type {
   Compared,
+  ComparedBand,
   ComparedShare,
 } from '@/features/analytics/analytics.type'
 import { formatNumber } from '@/utils'
 
+/** A difference in words, such as "Tăng 12%". */
 export type Change = { value: number; text: string }
 
-const toChange = (value: number, unit: string): Change => {
-  const rounded = Math.round(value) || 0
-  const sign = rounded > 0 ? '+' : ''
-  return { value: rounded, text: `${sign}${formatNumber(rounded)}${unit}` }
+const describeChange = (
+  value: number,
+  format: (amount: number) => string,
+): Change => {
+  if (value === 0) return { value: 0, text: 'Như cũ' }
+  return {
+    value,
+    text: `${value > 0 ? 'Tăng' : 'Giảm'} ${format(Math.abs(value))}`,
+  }
 }
 
 export const percentChange = ({ current, previous }: Compared) =>
-  previous === 0 ? null : toChange(((current - previous) / previous) * 100, '%')
+  previous === 0
+    ? null
+    : describeChange(
+        Math.round(((current - previous) / previous) * 100),
+        (amount) => `${formatNumber(amount)}%`,
+      )
 
 export const pointChange = ({ current, previous }: ComparedShare) =>
   current === null || previous === null
     ? null
-    : toChange((current - previous) * 100, ' điểm')
+    : describeChange(
+        Math.round((current - previous) * 100),
+        (amount) => `${amount} điểm`,
+      )
+
+export const bandChange = ({ current, previous }: ComparedBand) =>
+  current === null || previous === null
+    ? null
+    : describeChange(Math.round((current - previous) * 10) / 10, (amount) =>
+        amount.toFixed(1),
+      )
 
 export const formatShare = (share: number | null) =>
-  share === null ? '-' : `${Math.round(share * 100)}%`
-
-export const formatBand = (band: number | null) =>
-  band === null ? '-' : band.toFixed(1)
-
-export const formatBandDelta = (
-  band: number | null,
-  average: number | null,
-): string | null => {
-  if (band === null || average === null) return null
-  const diff = Math.round((band - average) * 10) / 10
-  if (diff === 0) return null
-  return `${diff > 0 ? '+' : ''}${diff.toFixed(1)}`
-}
+  share === null ? 'Chưa có' : `${Math.round(share * 100)}%`

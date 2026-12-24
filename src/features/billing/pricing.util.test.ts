@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PRICING_TYPE } from './pricing.constants'
 import type { PricingRule } from './pricing.type'
-import { findPoints, pricingPartLabel, rulesOfType } from './pricing.util'
+import { findPoints, nameRule, sortRules } from './pricing.util'
 
 const rules: PricingRule[] = [
   { id: 'a', type: 'PRACTICE', part: 1, points: 5 },
@@ -32,21 +32,22 @@ describe('findPoints', () => {
   })
 })
 
-describe('rulesOfType', () => {
-  it('keeps the order of the list for one type', () => {
-    expect(
-      rulesOfType(rules, PRICING_TYPE.MOCK).map((rule) => rule.id),
-    ).toEqual(['c', 'd', 'e', 'f'])
-  })
-
-  it('gives an empty list when nothing is loaded', () => {
-    expect(rulesOfType(undefined, PRICING_TYPE.MOCK)).toEqual([])
+describe('sortRules', () => {
+  it('puts practice first and the whole test last', () => {
+    expect(sortRules([...rules].reverse()).map(({ id }) => id)).toEqual([
+      'a',
+      'b',
+      'c',
+      'd',
+      'e',
+      'f',
+    ])
   })
 })
 
-describe('pricingPartLabel', () => {
-  it('labels a part and the whole test', () => {
-    expect(pricingPartLabel(2)).toBe('Part 2')
-    expect(pricingPartLabel(null)).toBe('Cả bài')
+describe('nameRule', () => {
+  it('names a part and the whole test', () => {
+    expect(nameRule({ type: 'PRACTICE', part: 2 })).toBe('Luyện tập Part 2')
+    expect(nameRule({ type: 'MOCK', part: null })).toBe('Thi thử cả bài')
   })
 })

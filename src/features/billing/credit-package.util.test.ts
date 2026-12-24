@@ -1,6 +1,6 @@
 import { mockAdminPackages } from '@/testing/fixtures/billing'
 import { describe, expect, it } from 'vitest'
-import { isLastActive } from './credit-package.util'
+import { computePoints, isLastActive } from './credit-package.util'
 
 const [draft, active, paused] = mockAdminPackages
 
@@ -20,5 +20,15 @@ describe('isLastActive', () => {
 
   it('is false when no package is ACTIVE', () => {
     expect(isLastActive([draft, paused], draft.id)).toBe(false)
+  })
+})
+
+describe('computePoints', () => {
+  it.each([
+    [10000, 0, 100],
+    [50000, 15, 575],
+    [100, 50, 1],
+  ])('gives for %i đồng and %i%% more: %i', (amount, bonus, points) => {
+    expect(computePoints(amount, bonus)).toBe(points)
   })
 })

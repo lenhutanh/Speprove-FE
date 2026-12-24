@@ -111,6 +111,10 @@
   --band-high: #047857;
   --band-mid: #92400e;
   --band-low: #991b1b;
+  /* The same three for a bar, which needs more colour than a letter */
+  --band-high-fill: #047857;
+  --band-mid-fill: #d97706;
+  --band-low-fill: #b91c1c;
   --leaf: #33443b;
   --road: #ffffff;
   --road-dash: #b5d5c5;
@@ -167,6 +171,9 @@
   --band-high: #34d399;
   --band-mid: #fcd34d;
   --band-low: #fca5a5;
+  --band-high-fill: #10b981;
+  --band-mid-fill: #d97706;
+  --band-low-fill: #e11d48;
   --leaf: #b9d3c6;
   --road: #46574e;
   --road-dash: #6f8c7d;

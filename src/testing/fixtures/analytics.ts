@@ -85,6 +85,7 @@ export const mockContentStats: ContentStats = {
   lowest: [
     unit('robots', {
       name: 'Robots',
+      attempts: 15,
       scored: 15,
       band: 4.25,
       weakest: { criterion: 'lexical', band: 3.9 },
@@ -93,9 +94,28 @@ export const mockContentStats: ContentStats = {
   average: 5.62,
 }
 
+const mockTest = (
+  type: MockTestStats['type'],
+  change: Partial<MockTestStats> = {},
+): MockTestStats => ({
+  type,
+  tests: 0,
+  completed: 0,
+  abandoned: 0,
+  failed: 0,
+  averageBand: null,
+  ...change,
+})
+
 export const mockMockTestStats: MockTestStats[] = [
-  { type: 'mock_p1', tests: 0, completed: 0, abandoned: 0, failed: 0 },
-  { type: 'mock_p2', tests: 4, completed: 1, abandoned: 1, failed: 0 },
-  { type: 'mock_p3', tests: 0, completed: 0, abandoned: 0, failed: 0 },
-  { type: 'full_test', tests: 31, completed: 15, abandoned: 4, failed: 1 },
+  mockTest('mock_p1'),
+  mockTest('mock_p2', { tests: 4, completed: 1, abandoned: 1 }),
+  mockTest('mock_p3'),
+  mockTest('full_test', {
+    tests: 31,
+    completed: 15,
+    abandoned: 4,
+    failed: 1,
+    averageBand: 5.4,
+  }),
 ]

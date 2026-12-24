@@ -1,6 +1,10 @@
-import { TooltipProvider } from '@/components/ui/tooltip'
 import { PERMISSION } from '@/constants/permission'
-import messages from '@/messages/vi.json'
+import {
+  adminPage,
+  openAdminPage,
+  stubChartSize,
+  stubPointerApis,
+} from '@/testing/admin-page'
 import {
   mockAccountStats,
   mockAttemptStats,
@@ -8,371 +12,275 @@ import {
   mockPaymentStats,
 } from '@/testing/fixtures/analytics'
 import { mockAdminPayments } from '@/testing/fixtures/billing'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
-import type { ComponentProps } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DashboardView } from './dashboard-view'
 
-const permissions = new Set<string>()
-let urlParams: Record<string, string> = {}
-const setQueryParams = vi.fn()
-let requests: URL[] = []
-let recentRequests: URL[] = []
-let forecastReads = 0
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 
-vi.mock('@/hooks', () => ({
-  usePermission: () => ({
-    can: (permission: string) => permissions.has(permission),
-  }),
-  useQueryParams: () => ({
-    paramsObj: urlParams,
-    setQueryParams,
-    createQueryString: () => '',
-  }),
-}))
-vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-  Link: (props: ComponentProps<'a'>) => <a {...props} />,
-}))
+const ALL = [
+  PERMISSION.PAYMENT.LIST,
+  PERMISSION.ACCOUNT.LIST,
+  PERMISSION.ATTEMPT.LIST,
+  PERMISSION.FORECAST.LIST,
+]
 
-const ANSWERS = {
-  payment: mockPaymentStats,
-  account: mockAccountStats,
-  attempt: mockAttemptStats,
+const PATHS = {
+  payment: 'payment/stats',
+  account: 'account/stats',
+  attempt: 'attempt/stats',
+  forecast: 'forecast/period-status',
+  recent: 'payment/all',
 }
 
-const answer = (name: keyof typeof ANSWERS, data: object = ANSWERS[name]) =>
+let requests: string[] = []
+
+const answer = (path: string, data: object) =>
   server.use(
-    http.get(`*/v1/${name}/stats`, ({ request }) => {
-      requests.push(new URL(request.url))
+    http.get(`*/v1/${path}`, ({ request }) => {
+      requests.push(request.url.split('/v1/')[1])
       return HttpResponse.json({ success: true, data })
     }),
   )
 
-const fail = (name: keyof typeof ANSWERS) =>
+const fail = (path: string) =>
   server.use(
-    http.get(`*/v1/${name}/stats`, () =>
+    http.get(`*/v1/${path}`, () =>
       HttpResponse.json({ success: false }, { status: 500 }),
     ),
   )
 
-const answerForecast = (data: object = mockForecastPeriod) =>
-  server.use(
-    http.get('*/v1/forecast/period-status', () => {
-      forecastReads += 1
-      return HttpResponse.json({ success: true, data })
-    }),
-  )
+const block = (name: string) => within(screen.getByRole('region', { name }))
 
-function renderView() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
-          <DashboardView />
-        </TooltipProvider>
-      </QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
-}
-
-const cardOf = (label: string) =>
-  within(
-    screen
-      .getAllByText(label)
-      .map((item) => item.closest<HTMLElement>('[data-slot=card]'))
-      .find((card) => card !== null)!,
-  )
+const retry = (name: string, button = 'Thử lại') =>
+  userEvent.click(block(name).getByRole('button', { name: button }))
 
 describe('DashboardView', () => {
   beforeAll(() => {
-    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
-      new DOMRect(0, 0, 800, 250),
-    )
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe() {}
-        unobserve() {}
-        disconnect() {}
-      },
-    )
+    stubPointerApis()
+    stubChartSize()
   })
   beforeEach(() => {
-    vi.clearAllMocks()
-    urlParams = {}
+    openAdminPage(ALL)
     requests = []
-    recentRequests = []
-    forecastReads = 0
-    permissions.clear()
-    permissions.add(PERMISSION.PAYMENT.LIST)
-    permissions.add(PERMISSION.ACCOUNT.LIST)
-    permissions.add(PERMISSION.ATTEMPT.LIST)
-    permissions.add(PERMISSION.FORECAST.LIST)
-    answer('payment')
-    answer('account')
-    answer('attempt')
-    answerForecast()
-    server.use(
-      http.get('*/v1/payment/all', ({ request }) => {
-        recentRequests.push(new URL(request.url))
-        return HttpResponse.json({ success: true, data: mockAdminPayments })
-      }),
-    )
+    answer(PATHS.payment, mockPaymentStats)
+    answer(PATHS.account, mockAccountStats)
+    answer(PATHS.attempt, mockAttemptStats)
+    answer(PATHS.forecast, mockForecastPeriod)
+    answer(PATHS.recent, mockAdminPayments)
   })
 
   it('[AC3][AC6] shows each number with its change', async () => {
-    renderView()
+    renderScreen(<DashboardView />)
 
     expect(await screen.findByText('1.120.000đ')).toBeInTheDocument()
     expect(await screen.findByText('45')).toBeInTheDocument()
     expect(await screen.findByText('320')).toBeInTheDocument()
-    expect(cardOf('Doanh thu').getByText('+12%')).toBeInTheDocument()
-    expect(cardOf('Tài khoản mới').getByText('-10%')).toBeInTheDocument()
-    expect(cardOf('Người học').queryByRole('button')).not.toBeInTheDocument()
-    expect(cardOf('Tỷ lệ quay lại').getByText('42%')).toBeInTheDocument()
-    expect(cardOf('Tỷ lệ quay lại').getByText('-3 điểm')).toBeInTheDocument()
+    expect(block('Doanh thu').getByText('Tăng 12%')).toBeInTheDocument()
+    expect(block('Tài khoản mới').getByText('Giảm 10%')).toBeInTheDocument()
+    expect(block('Quay lại học').getByText('42%')).toBeInTheDocument()
+    expect(block('Quay lại học').getByText('Giảm 3 điểm')).toBeInTheDocument()
+    expect(
+      screen.getByRole('region', { name: 'Người đã luyện' }),
+    ).not.toHaveTextContent(/Tăng|Giảm|Như cũ/)
   })
 
-  it('[AC6] shows a dash when nobody could come back', async () => {
-    answer('attempt', {
+  it('[AC6] says so when nobody could come back', async () => {
+    answer(PATHS.attempt, {
       ...mockAttemptStats,
       returnRate: { current: null, previous: null },
     })
-    renderView()
+    renderScreen(<DashboardView />)
 
     await screen.findByText('320')
-    expect(cardOf('Tỷ lệ quay lại').getByText('-')).toBeInTheDocument()
+    expect(block('Quay lại học').getByText('Chưa có')).toBeInTheDocument()
   })
 
   it('[AC1] asks for the period of the address and changes it', async () => {
-    urlParams = { days: '7' }
-    renderView()
+    openAdminPage(ALL, { days: '7' })
+    renderScreen(<DashboardView />)
 
     await screen.findByText('1.120.000đ')
-    expect(requests).toHaveLength(3)
-    expect(requests.map((url) => url.searchParams.get('days'))).toEqual([
-      '7',
-      '7',
-      '7',
+    await screen.findByText('45')
+    expect(requests.filter((url) => url.includes('/stats')).sort()).toEqual([
+      'account/stats?days=7',
+      'attempt/stats?days=7',
+      'payment/stats?days=7',
     ])
 
-    await userEvent.click(screen.getByRole('radio', { name: '90 ngày' }))
-    expect(setQueryParams).toHaveBeenCalledWith({ days: 90 }, { replace: true })
+    await userEvent.click(
+      screen.getByRole('combobox', { name: 'Khoảng thời gian' }),
+    )
+    await userEvent.click(screen.getByRole('option', { name: '90 ngày qua' }))
+    expect(adminPage.setQueryParams).toHaveBeenCalledWith(
+      { days: 90 },
+      { replace: true },
+    )
   })
 
-  it('[AC7] switches the chart between revenue and answers', async () => {
-    renderView()
-    await screen.findByText('1.120.000đ')
+  it('[AC7] draws the revenue, then the answers with how they were given', async () => {
+    renderScreen(<DashboardView />)
 
-    expect(screen.queryByText('Luyện tập')).not.toBeInTheDocument()
-    await userEvent.click(screen.getByRole('radio', { name: 'Lượt trả lời' }))
+    const revenue = within(
+      await screen.findByRole('region', { name: 'Doanh thu, nghìn đồng' }),
+    )
+    expect(await revenue.findByText('1.000')).toBeInTheDocument()
 
-    expect(await screen.findByText('Luyện tập')).toBeInTheDocument()
-    expect(screen.getByText('Thi thử')).toBeInTheDocument()
-
-    await userEvent.click(screen.getByRole('radio', { name: 'Doanh thu' }))
-    expect(screen.queryByText('Luyện tập')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('tab', { name: 'Lượt trả lời' }))
+    const answers = block('Lượt trả lời đã chấm')
+    expect(answers.getByText('100')).toBeInTheDocument()
+    expect(
+      answers.getByText('Luyện tập 80 lượt, thi thử 20 lượt.'),
+    ).toBeInTheDocument()
   })
 
   it('[AC4] says when the chart has no data', async () => {
-    answer('payment', {
+    answer(PATHS.payment, {
       ...mockPaymentStats,
       days: mockPaymentStats.days.map((day) => ({ ...day, amount: 0 })),
     })
-    renderView()
+    renderScreen(<DashboardView />)
 
     expect(
-      await screen.findByText('Chưa có dữ liệu trong kỳ này'),
+      await screen.findByText('Chưa có số liệu trong những ngày này'),
     ).toBeInTheDocument()
   })
 
-  it('[AC8] links the overdue payments to the pending ones', async () => {
-    renderView()
-    await screen.findByText('320')
+  it('[AC8] lists what waits, with a way to handle it', async () => {
+    answer(PATHS.forecast, {
+      ...mockForecastPeriod,
+      status: 'OUTDATED',
+      published: { quarter: 2, year: 2026 },
+    })
+    renderScreen(<DashboardView />)
 
-    const attention = cardOf('Cần chú ý')
-    expect(await attention.findByText('3')).toBeInTheDocument()
-    expect(attention.getByText('7')).toBeInTheDocument()
+    const attention = block('Việc cần xem')
     expect(
-      attention.getByRole('link', { name: 'Giao dịch treo' }),
+      await attention.findByRole('link', {
+        name: 'Kiểm tra: 3 giao dịch đang chờ quá lâu',
+      }),
     ).toHaveAttribute('href', '/admin/payments?status=pending')
-  })
-
-  it('[AC8] keeps every line when there is nothing to handle', async () => {
-    answer('payment', { ...mockPaymentStats, overdue: 0 })
-    answer('attempt', { ...mockAttemptStats, failed: 0 })
-    renderView()
-
-    const attention = cardOf('Cần chú ý')
-    await waitFor(() => expect(attention.getAllByText('0')).toHaveLength(2))
-    expect(attention.getByText('Giao dịch treo')).toBeInTheDocument()
-    expect(attention.getByText('Lượt chấm lỗi')).toBeInTheDocument()
-    expect(await attention.findByText('Đang mở')).toBeInTheDocument()
+    expect(await attention.findByText('7 lượt chấm bị lỗi')).toBeInTheDocument()
     expect(
-      attention.getByRole('link', { name: 'Forecast Quý 3/2026' }),
+      await attention.findByRole('link', {
+        name: 'Mở: Quý 3, 2026 chưa xuất bản',
+      }),
     ).toHaveAttribute('href', '/admin/forecasts')
   })
 
-  it.each([
-    [
-      { status: 'OUTDATED', published: { quarter: 2, year: 2026 } },
-      'Forecast Quý 3/2026',
-      'Người học đang dùng đề Quý 2/2026',
-      'Chưa đăng',
-    ],
-    [
-      { status: 'MISSING', published: null },
-      'Forecast Quý 3/2026',
-      'Chưa có đề nào đang mở, người học không tạo được bài thi thử',
-      'Chưa đăng',
-    ],
-    [
-      { status: 'CURRENT', published: { quarter: 1, year: 2027 } },
-      'Forecast Quý 1/2027',
-      'Đề người học đang dùng',
-      'Đang mở',
-    ],
-  ])('[AC26] tells the forecast: %o', async (period, label, hint, state) => {
-    answerForecast({ ...mockForecastPeriod, ...period })
-    renderView()
+  it('[AC8] says when nothing waits', async () => {
+    answer(PATHS.payment, { ...mockPaymentStats, overdue: 0 })
+    answer(PATHS.attempt, { ...mockAttemptStats, failed: 0 })
+    renderScreen(<DashboardView />)
 
-    expect(await screen.findByText(state)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: label })).toBeInTheDocument()
-    expect(screen.getByText(hint)).toBeInTheDocument()
+    expect(
+      await screen.findByText('Không có việc nào đang chờ bạn.'),
+    ).toBeInTheDocument()
   })
 
-  it('[AC4][AC26] reads only the failed line again', async () => {
-    server.use(
-      http.get('*/v1/forecast/period-status', () =>
-        HttpResponse.json({ success: false }, { status: 500 }),
-      ),
-    )
-    renderView()
+  it('[AC4][AC26] keeps the lines it has when one cannot be read', async () => {
+    fail(PATHS.forecast)
+    renderScreen(<DashboardView />)
 
-    const attention = cardOf('Cần chú ý')
+    const attention = block('Việc cần xem')
     expect(
-      await attention.findByText('Không tải được số liệu'),
+      await attention.findByText('Chưa tải được đủ danh sách'),
     ).toBeInTheDocument()
-    expect(await attention.findByText('7')).toBeInTheDocument()
+    expect(await attention.findByText('7 lượt chấm bị lỗi')).toBeInTheDocument()
 
-    answerForecast()
-    await userEvent.click(attention.getByRole('button', { name: 'Thử lại' }))
-    expect(await attention.findByText('Đang mở')).toBeInTheDocument()
+    answer(PATHS.forecast, mockForecastPeriod)
+    await retry('Việc cần xem')
+    await waitFor(() =>
+      expect(attention.queryByText('Chưa tải được đủ danh sách')).toBeNull(),
+    )
   })
 
   it('[AC25] lists the latest payments and opens one of them', async () => {
-    renderView()
+    renderScreen(<DashboardView />)
 
     await userEvent.click(
-      await screen.findByText(String(mockAdminPayments[0].orderCode)),
+      await screen.findByRole('button', {
+        name: `SP${mockAdminPayments[0].orderCode}`,
+      }),
     )
-
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    expect(recentRequests[0].searchParams.get('limit')).toBe('5')
-    expect(
-      screen.getByRole('link', { name: 'Xem tất cả', hidden: true }),
-    ).toHaveAttribute('href', '/admin/payments')
+    expect(requests).toContain('payment/all?limit=5')
 
     await userEvent.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Xem hết' })).toHaveAttribute(
+      'href',
+      '/admin/payments',
+    )
   })
 
-  it('[AC4][AC25] reads the latest payments again after an error', async () => {
-    server.use(
-      http.get(
-        '*/v1/payment/all',
-        () => HttpResponse.json({ success: false }, { status: 500 }),
-        { once: true },
-      ),
-    )
-    renderView()
+  it('[AC4] reads only the failed block again', async () => {
+    fail(PATHS.account)
+    fail(PATHS.recent)
+    renderScreen(<DashboardView />)
 
-    const error = await screen.findByText('Không tải được giao dịch')
-    await userEvent.click(
-      within(error.parentElement!).getByRole('button', { name: 'Thử lại' }),
-    )
-    expect(
-      await screen.findByText(String(mockAdminPayments[0].orderCode)),
-    ).toBeInTheDocument()
-  })
-
-  it('[AC4] reads the chart again after an error', async () => {
-    fail('payment')
-    renderView()
-
-    const error = await waitFor(() =>
-      cardOf('Theo ngày, 30 ngày gần nhất').getByText('Không tải được số liệu'),
-    )
-    answer('payment')
-    await userEvent.click(
-      within(error.parentElement!).getByRole('button', { name: 'Thử lại' }),
-    )
     expect(await screen.findByText('1.120.000đ')).toBeInTheDocument()
-  })
+    const recent = block('Giao dịch mới nhất')
+    expect(await recent.findByText('Chưa tải được số liệu')).toBeInTheDocument()
 
-  it('[AC4] keeps the other blocks when one fails, and reads it again', async () => {
-    fail('account')
-    renderView()
+    answer(PATHS.recent, mockAdminPayments)
+    await retry('Giao dịch mới nhất')
+    expect(await recent.findByText('Nguyen An')).toBeInTheDocument()
 
-    const error = await screen.findByText('Không tải được Tài khoản mới')
-    expect(await screen.findByText('1.120.000đ')).toBeInTheDocument()
-
-    answer('account')
-    await userEvent.click(
-      within(error.parentElement!).getByRole('button', { name: 'Thử lại' }),
-    )
+    answer(PATHS.account, mockAccountStats)
+    await retry('Tài khoản mới', 'Chưa tải được, thử lại')
     expect(await screen.findByText('45')).toBeInTheDocument()
   })
 
   it('[AC5] neither shows nor requests a block without its permission', async () => {
-    permissions.delete(PERMISSION.PAYMENT.LIST)
-    permissions.delete(PERMISSION.ACCOUNT.LIST)
-    permissions.delete(PERMISSION.FORECAST.LIST)
-    renderView()
+    openAdminPage([PERMISSION.ATTEMPT.LIST])
+    renderScreen(<DashboardView />)
 
     expect(await screen.findByText('320')).toBeInTheDocument()
-    expect(await screen.findByText('Luyện tập')).toBeInTheDocument()
-    expect(screen.queryByText('Doanh thu')).not.toBeInTheDocument()
-    expect(screen.queryByText('Tài khoản mới')).not.toBeInTheDocument()
-    expect(screen.queryByText('Giao dịch treo')).not.toBeInTheDocument()
-    expect(screen.queryByText('Giao dịch gần đây')).not.toBeInTheDocument()
-    expect(recentRequests).toHaveLength(0)
-    expect(forecastReads).toBe(0)
-    expect(requests.map((url) => url.pathname)).toEqual([
-      expect.stringMatching(/attempt\/stats$/),
-    ])
+    expect(screen.getAllByRole('region').map((item) => item.ariaLabel)).toEqual(
+      [
+        'Người đã luyện',
+        'Quay lại học',
+        'Lượt trả lời đã chấm',
+        'Việc cần xem',
+      ],
+    )
+    expect(screen.queryByRole('tab')).toBeNull()
+    expect(new Set(requests)).toEqual(new Set(['attempt/stats?days=30']))
   })
 
-  it('[AC22] welcomes an admin without any of the permissions', () => {
-    permissions.clear()
-    renderView()
+  it('[AC22] welcomes an account that may read none of the numbers', () => {
+    openAdminPage([PERMISSION.TOPIC.LIST])
+    renderScreen(<DashboardView />)
 
     expect(
       screen.getByText('Chào mừng bạn đến trang quản trị'),
     ).toBeInTheDocument()
-    expect(requests).toHaveLength(0)
+    expect(requests).toEqual([])
   })
 
   it('[AC18] reads every number again on request', async () => {
-    renderView()
-    await screen.findByText('1.120.000đ')
-    await screen.findByText(/^Cập nhật/)
-    const button = screen.getByRole('button', { name: 'Làm mới' })
+    renderScreen(<DashboardView />)
+
+    await screen.findByText(/^Cập nhật lúc/)
+    const button = screen.getByRole('button', { name: 'Làm mới số liệu' })
     await waitFor(() => expect(button).toBeEnabled())
+    await waitFor(() => expect(requests).toHaveLength(5))
+    const before = [...requests].sort()
+    requests = []
 
     await userEvent.click(button)
-
-    await waitFor(() => expect(requests).toHaveLength(6))
-    await waitFor(() => expect(recentRequests).toHaveLength(2))
-    await waitFor(() => expect(forecastReads).toBe(2))
+    await waitFor(() => expect([...requests].sort()).toEqual(before))
   })
 })

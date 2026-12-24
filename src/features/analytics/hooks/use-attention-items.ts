@@ -20,6 +20,8 @@ export interface AttentionItem {
   note: string
   /** Where to handle it; without one the system already did */
   href?: string
+  /** What the link does, in a word */
+  action?: string
 }
 
 /** What waits for the staff member now, only from the areas they may read. */
@@ -40,6 +42,7 @@ export function useAttentionItems(days: StatsDays = DEFAULT_STATS_DAYS) {
       title: `${overdue} giao dịch đang chờ quá lâu`,
       note: 'Hết hạn hơn 1 giờ mà chưa có kết quả',
       href: `${route.adminPayments}?status=${PAYMENT_STATUS.PENDING}`,
+      action: 'Kiểm tra',
     })
   }
   if (failed > 0) {
@@ -57,12 +60,17 @@ export function useAttentionItems(days: StatsDays = DEFAULT_STATS_DAYS) {
         ? `Người học đang dùng ${quarterTitle(period.published)}`
         : 'Người học chưa có bộ đề nào để luyện',
       href: route.adminForecasts,
+      action: 'Mở',
     })
   }
 
+  const queries = [payment, attempt, forecast]
+  const failedQueries = queries.filter((query) => query.isError)
+
   return {
     items,
-    isLoading: [payment, attempt, forecast].some((query) => query.isLoading),
-    isError: [payment, attempt, forecast].some((query) => query.isError),
+    isLoading: queries.some((query) => query.isLoading),
+    isError: failedQueries.length > 0,
+    retry: () => failedQueries.forEach((query) => void query.refetch()),
   }
 }

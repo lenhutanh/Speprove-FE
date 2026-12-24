@@ -65,4 +65,19 @@ describe('useAnalyticsParams', () => {
       { part: null },
     ])
   })
+
+  it('[AC11] reads the order of the content and keeps it in the address', () => {
+    expect(params().order).toBe('lowest')
+    urlParams = { order: 'mostUsed' }
+    expect(params().order).toBe('mostUsed')
+    urlParams = { order: 'random' }
+    expect(params().order).toBe('lowest')
+
+    params().setOrder('leastUsed')
+    params().setOrder('lowest')
+    expect(setQueryParams.mock.calls.map(([change]) => change)).toEqual([
+      { order: 'leastUsed' },
+      { order: null },
+    ])
+  })
 })

@@ -4,15 +4,12 @@ export const CREDIT_PACKAGE_STATUS = {
   INACTIVE: 'INACTIVE',
 } as const
 
-export const CREDIT_PACKAGE_STATUS_LABEL = {
-  [CREDIT_PACKAGE_STATUS.DRAFT]: 'Bản nháp',
-  [CREDIT_PACKAGE_STATUS.ACTIVE]: 'Hoạt động',
-  [CREDIT_PACKAGE_STATUS.INACTIVE]: 'Tạm dừng',
-} as const
-
 export const CREDIT_PACKAGE_LIMITS = {
   AMOUNT_MIN: 1000,
   AMOUNT_MAX: 10_000_000,
   AMOUNT_STEP: 100,
   BONUS_PERCENT_MAX: 100,
 } as const
+
+/** What one credit costs, the same number as in the backend */
+export const VND_PER_CREDIT = 100

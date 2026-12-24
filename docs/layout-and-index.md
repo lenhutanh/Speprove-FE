@@ -23,7 +23,7 @@ speprove-fe/docs/
 │   ├── 01-request-layer-and-errors.md  # ApiError, http, QueryClient, Socket, env, URL params (Branch 3)
 │   └── 02-rendering-and-metadata.md    # SSG root cause, error/loading boundaries, SEO, StrictMode (Branch 5)
 ├── 04-ui-and-design-system/
-│   └── 01-components-and-shadcn.md      # 5-folder layout, cn, radix-ui, Carousel tabs, ConfirmDialog (Branch 7)
+│   └── 01-components-and-shadcn.md      # 5-folder layout, cn, radix-ui, ConfirmDialog, the admin pages
 ├── 05-forms-and-validation/
 │   └── 01-forms-with-field-and-rhf.md   # 5 thin Field wrappers + direct Controller pattern (Branch 7)
 ├── 06-security-compliance/

@@ -1,49 +1,53 @@
 import { describe, expect, it } from 'vitest'
 import {
-  formatBandDelta,
+  bandChange,
   formatShare,
   percentChange,
   pointChange,
 } from './analytics.util'
 
 describe('change', () => {
-  it('[AC3] compares amounts in percent', () => {
-    expect(percentChange({ current: 112, previous: 100 })?.text).toBe('+12%')
-    expect(percentChange({ current: 50, previous: 100 })?.text).toBe('-50%')
-    expect(percentChange({ current: 0, previous: 5 })?.text).toBe('-100%')
-    expect(percentChange({ current: 1300, previous: 100 })?.text).toBe(
-      '+1.200%',
-    )
+  it.each([
+    [112, 100, 'Tăng 12%'],
+    [50, 100, 'Giảm 50%'],
+    [0, 5, 'Giảm 100%'],
+    [1300, 100, 'Tăng 1.200%'],
+  ])('[AC3] compares %i with %i: %s', (current, previous, text) => {
+    expect(percentChange({ current, previous })?.text).toBe(text)
   })
 
   it('[AC3] has no change when there was nothing before', () => {
     expect(percentChange({ current: 5, previous: 0 })).toBeNull()
     expect(pointChange({ current: 0.4, previous: null })).toBeNull()
     expect(pointChange({ current: null, previous: 0.4 })).toBeNull()
+    expect(bandChange({ current: 5.5, previous: null })).toBeNull()
   })
 
   it('treats a change that rounds to zero as no movement', () => {
-    expect(percentChange({ current: 999, previous: 1000 })).toEqual({
-      value: 0,
-      text: '0%',
-    })
+    const same = { value: 0, text: 'Như cũ' }
+    expect(percentChange({ current: 999, previous: 1000 })).toEqual(same)
+    expect(bandChange({ current: 5.62, previous: 5.6 })).toEqual(same)
   })
 
   it('[AC3] compares shares in points', () => {
-    expect(pointChange({ current: 0.42, previous: 0.45 })?.text).toBe('-3 điểm')
-    expect(pointChange({ current: 0, previous: 0.2 })?.text).toBe('-20 điểm')
+    expect(pointChange({ current: 0.42, previous: 0.45 })?.text).toBe(
+      'Giảm 3 điểm',
+    )
+    expect(pointChange({ current: 0.2, previous: 0 })?.text).toBe(
+      'Tăng 20 điểm',
+    )
   })
 
-  it('[AC6] shows a dash without a share', () => {
-    expect(formatShare(null)).toBe('-')
+  it('[AC13] compares bands with one decimal', () => {
+    expect(bandChange({ current: 5.62, previous: 5.3 })?.text).toBe('Tăng 0.3')
+    expect(bandChange({ current: 5.1, previous: 6.1 })?.text).toBe('Giảm 1.0')
+  })
+})
+
+describe('formatShare', () => {
+  it('[AC6] says so when there is no share', () => {
+    expect(formatShare(null)).toBe('Chưa có')
     expect(formatShare(0)).toBe('0%')
     expect(formatShare(0.4167)).toBe('42%')
-  })
-
-  it('[AC12] formats the band difference against the part average', () => {
-    expect(formatBandDelta(4.25, 5.62)).toBe('-1.4')
-    expect(formatBandDelta(6.1, 5.6)).toBe('+0.5')
-    expect(formatBandDelta(5.6, 5.62)).toBeNull()
-    expect(formatBandDelta(null, 5.6)).toBeNull()
   })
 })

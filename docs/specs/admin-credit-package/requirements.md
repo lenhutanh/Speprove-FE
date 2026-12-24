@@ -24,7 +24,7 @@ The contract is owned by the backend (`speprove-be/docs/08-integration-contracts
 | `PUT /credit-package/:id/status` | `CREDIT_PACKAGE:UPDATE` | `{ status }`               | `200`; `400` for a change that is not allowed; `404`, `422`                  |
 | `DELETE /credit-package/:id`     | `CREDIT_PACKAGE:DELETE` | none                       | `200`; `409` when the package is not a `DRAFT`; `404`                        |
 
-`status` is `DRAFT`, `ACTIVE` or `INACTIVE`. `DRAFT` goes to `ACTIVE`; `ACTIVE` and `INACTIVE` go to each other; nothing goes back to `DRAFT`. A package has no name and no description. `amount` is unique, in VND, 1,000 to 10,000,000 and a multiple of 100. `bonusPercent` is the bonus, a whole percentage of the base credit (0 to 100). `points` is the total credit the package gives: the backend computes it as the base credit of the price (100 VND for 1 credit) plus the bonus percentage of it, rounded down, so the frontend reads it and never sends it, and never needs the rate.
+`status` is `DRAFT`, `ACTIVE` or `INACTIVE`. `DRAFT` goes to `ACTIVE`; `ACTIVE` and `INACTIVE` go to each other; nothing goes back to `DRAFT`. A package has no name and no description. `amount` is unique, in VND, 1,000 to 10,000,000 and a multiple of 100. `bonusPercent` is the bonus, a whole percentage of the base credit (0 to 100). `points` is the total credit the package gives: the backend computes it as the base credit of the price (100 VND for 1 credit) plus the bonus percentage of it, rounded down, so the frontend reads it and never sends it. Only the preview of the form needs the rate (D2).
 
 ## 3. Context
 
@@ -51,10 +51,10 @@ The contract is owned by the backend (`speprove-be/docs/08-integration-contracts
 
 ### 5.2. Admin screen
 
-- **AC4.** The page `/admin/credit-packages` (menu item "Gói Credit", enabled) needs `CREDIT_PACKAGE:LIST`. It lists every package in the shared `DataTable` with the columns: `#`, the price, the bonus ("+10%", or "0%" when it is 0), the total credit (the logo icon and the number), a status badge ("Bản nháp", "Hoạt động", "Tạm dừng", the labels of the other screens), the last change, and a row menu. There is no pagination (the list holds a few packages). Loading, error with a retry, and an empty state are shown.
-- **AC5.** The add button needs `CREDIT_PACKAGE:CREATE`. The row menu shows "Chỉnh sửa", "Kích hoạt" (for a draft or a paused package) and "Tạm dừng" (for an active one) with `CREDIT_PACKAGE:UPDATE`, and "Xóa bản nháp" (for a draft only) with `CREDIT_PACKAGE:DELETE`. A hidden action is not drawn.
-- **AC6.** The form dialog has the price and the bonus percentage, validates the bounds and integers (the price is a multiple of 100, the percentage is from 0 to 100) before it sends, shows the server error (for example a duplicate price) with the dialog kept open, and on success closes, refreshes the list and shows a message. A new package says that it is a draft and that the credit it gives is shown in the list after it is saved.
-- **AC7.** Activating, pausing and deleting a draft each ask for a confirm that names the package by its price ("50.000đ, 575 credit"). WHEN pausing would leave no package `ACTIVE` THEN the confirm warns that learners will not be able to top up. Deleting a draft says that it cannot be restored.
+- **AC4.** The page `/admin/credit-packages` (menu item "Gói credit") needs `CREDIT_PACKAGE:LIST`. It lists every package in the shared `DataTable` with the columns: the price, the bonus ("10%", or "Không"), the total credit, a status badge ("Bản nháp", "Hoạt động", "Tạm dừng", the labels of the other screens) and a row menu. There is no pagination (the list holds a few packages). Loading, error with a retry, and an empty state are shown.
+- **AC5.** The button "Tạo gói" needs `CREDIT_PACKAGE:CREATE`. The row menu shows "Sửa", "Kích hoạt" (for a draft or a paused package) and "Tạm dừng" (for an active one) with `CREDIT_PACKAGE:UPDATE`, and "Xóa bản nháp" (for a draft only) with `CREDIT_PACKAGE:DELETE`. A hidden action is not drawn.
+- **AC6.** The form dialog has the price and the bonus percentage, and shows the credit the learner gets while the admin types (D2). It validates the bounds and integers (the price is a multiple of 100, the percentage is from 0 to 100) before it sends, shows a refusal in Vietnamese (for example a price that is taken) with the dialog kept open, and on success closes, refreshes the list and shows a message. A new package says that it is a draft.
+- **AC7.** Activating, pausing and deleting a draft each ask for a confirm that names the package by its price; activating also names the credit. WHEN pausing would leave no package `ACTIVE` THEN the confirm warns that learners will not be able to top up. Deleting a draft says that it cannot be restored.
 
 ### 5.3. Quality
 
@@ -64,7 +64,7 @@ The contract is owned by the backend (`speprove-be/docs/08-integration-contracts
 ## 6. Out of Scope
 
 - A name, a description, a label that the admin types, a display order, and any translation of them for a package.
-- A bonus that the frontend computes, a warning that a package is a worse offer than another, a preview of the total credit while typing (it would need the rate in the frontend), and editing the rate of exchange (it is a constant of the backend).
+- A bonus that the frontend computes, a warning that a package is a worse offer than another, and editing the rate of exchange (it is a constant of the backend).
 - The learner texts that say "điểm" for credit on other screens (for example "Nạp điểm"): a separate rename.
 - Revenue per package and a payment list: the admin payments screen ("Giao dịch").
 - Changing the payment flow, the QR screen or the credit log.
@@ -72,7 +72,7 @@ The contract is owned by the backend (`speprove-be/docs/08-integration-contracts
 ## 7. Decisions
 
 - **D1. The landing page has no package section** (AC1). A visitor who does not know what credit buys cannot judge a price, and the cards held only the price and the credit once the texts were gone. The payment screen is where a learner chooses a package. Cost: the home page no longer shows the offer.
-- **D2. The bonus is a percentage from the backend** (AC3, AC4, AC6). The backend has a fixed rate (100 VND for 1 credit) and a `bonusPercent` on each package (backend D7), so the label "+10%" on the card is real data, not a value computed against another package. The frontend never needs the rate: it reads `bonusPercent` and `points`. Cost: no preview of the total credit in the form; the list shows it after saving.
+- **D2. The bonus is a percentage from the backend** (AC3, AC4, AC6). The backend has a fixed rate (100 VND for 1 credit) and a `bonusPercent` on each package (backend D7), so the label "+10%" on the card is real data, not a value computed against another package. Every saved package is shown with the `points` of the backend. The form alone counts the credit itself (`computePoints`, with the same rounding), so that the admin sees what learners get before saving (admin redesign, 2026-12-24). Cost: the rate is written in both repos (`VND_PER_CREDIT`) and changes in both.
 
 ## 8. Numbering
 

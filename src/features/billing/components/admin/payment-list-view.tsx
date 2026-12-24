@@ -1,26 +1,31 @@
 'use client'
 
 import { DataTable } from '@/components/shared/data-table'
-import { ErrorState } from '@/components/shared/error-state'
+import { DateRangePicker } from '@/components/shared/date-range-picker'
+import { EmptyState } from '@/components/shared/empty-state'
+import { FilterBar, FilterSelect } from '@/components/shared/filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
-import { Tabs, TabsContent } from '@/components/ui/tabs'
 import { HTTP_STATUS } from '@/constants'
-import { usePaymentFilters } from '@/features/billing/hooks/use-payment-filters'
+import {
+  PAYMENT_FILTER_KEYS,
+  usePaymentFilters,
+} from '@/features/billing/hooks/use-payment-filters'
+import { PAYMENT_STATUS_OPTIONS } from '@/features/billing/payment.constants'
 import {
   useAdminPaymentListQuery,
   usePaymentSummaryQuery,
 } from '@/features/billing/payment.query'
 import type { AdminPayment } from '@/features/billing/payment.type'
 import { isApiError } from '@/lib/api-error'
+import { formatNumber } from '@/utils'
+import { CreditCard, Search } from 'lucide-react'
 import { useState } from 'react'
 import { getPaymentColumns } from './payment-columns'
 import { PaymentDetailDialog } from './payment-detail-dialog'
-import { PaymentFilterBar } from './payment-filter-bar'
-import { ALL_STATUSES, PaymentStatusTabs } from './payment-status-tabs'
 
 export function PaymentListView() {
-  const filters = usePaymentFilters()
-  const { query, summaryQuery, isRangeInvalid, hasFilter, setStatus } = filters
+  const { query, summaryQuery, range, isRangeInvalid, setRange } =
+    usePaymentFilters()
   const { data, isLoading, isError, error, refetch } = useAdminPaymentListQuery(
     query,
     !isRangeInvalid,
@@ -28,65 +33,69 @@ export function PaymentListView() {
   const summary = usePaymentSummaryQuery(summaryQuery, !isRangeInvalid)
   const [viewing, setViewing] = useState<AdminPayment | null>(null)
 
+  const counts = summary.isError ? undefined : summary.data?.data
+  const withCount = (label: string, count?: number) =>
+    count === undefined ? label : `${label} (${formatNumber(count)})`
   const isSearchTooBroad =
     isApiError(error) && error.status === HTTP_STATUS.BAD_REQUEST
-  const tab = query.status ?? ALL_STATUSES
-  const columns = getPaymentColumns(setViewing)
 
   return (
-    <div className='min-w-0 space-y-6'>
+    <div className='min-w-0 space-y-5'>
       <PageHeader
         title='Giao dịch'
-        description='Tìm giao dịch nạp credit và kiểm tra lại giao dịch chưa được cộng credit.'
+        description='Tìm giao dịch nạp và kiểm tra lại giao dịch chưa ghi nhận.'
       />
 
-      <Tabs
-        value={tab}
-        onValueChange={(value) =>
-          setStatus(value === ALL_STATUSES ? null : value)
-        }
-        className='min-w-0 gap-4'
-      >
-        <PaymentStatusTabs
-          summary={summary.isError ? undefined : summary.data?.data}
-        />
-        <PaymentFilterBar filters={filters} />
+      <div className='space-y-2'>
+        <FilterBar searchPlaceholder='Mã đơn, email hoặc tên'>
+          <FilterSelect
+            param='status'
+            label='Trạng thái'
+            allLabel={withCount('Mọi trạng thái', counts?.total)}
+            options={PAYMENT_STATUS_OPTIONS.map(({ value, label }) => ({
+              value,
+              label: withCount(label, counts?.[value]),
+            }))}
+          />
+          <DateRangePicker
+            value={range}
+            onChange={setRange}
+            isInvalid={isRangeInvalid}
+            className='bg-card h-11 w-full rounded-xl text-base'
+          />
+        </FilterBar>
+        {isRangeInvalid && (
+          <p role='alert' className='text-destructive text-sm'>
+            Ngày bắt đầu phải trước hoặc trùng ngày kết thúc.
+          </p>
+        )}
+      </div>
 
-        <TabsContent value={tab} className='min-w-0'>
-          {isError ? (
-            <ErrorState
-              title={
-                isSearchTooBroad
-                  ? 'Từ khóa khớp quá nhiều tài khoản, hãy nhập cụ thể hơn'
-                  : 'Không tải được danh sách giao dịch'
-              }
-              onRetry={isSearchTooBroad ? undefined : refetch}
-            />
-          ) : (
-            <DataTable
-              columns={columns}
-              data={data?.data ?? []}
-              meta={data?.meta}
-              isLoading={isLoading}
-              onRowClick={setViewing}
-              emptyTitle={
-                hasFilter
-                  ? 'Không có giao dịch phù hợp'
-                  : 'Chưa có giao dịch nào'
-              }
-              emptyDescription={
-                hasFilter ? 'Thử đổi từ khóa hoặc bộ lọc.' : undefined
-              }
-              getRowId={(payment) => payment.id}
-            />
-          )}
-        </TabsContent>
-      </Tabs>
+      {isSearchTooBroad ? (
+        <EmptyState
+          icon={<Search />}
+          title='Từ khóa khớp quá nhiều tài khoản'
+          description='Nhập thêm vài chữ của tên, email hoặc mã đơn.'
+          className='border-solid'
+        />
+      ) : (
+        <DataTable
+          columns={getPaymentColumns(setViewing)}
+          data={data?.data ?? []}
+          meta={data?.meta}
+          isLoading={isLoading}
+          isError={isError}
+          onRetry={refetch}
+          noun='giao dịch'
+          filterKeys={PAYMENT_FILTER_KEYS}
+          emptyIcon={<CreditCard />}
+        />
+      )}
 
       <PaymentDetailDialog
         key={viewing?.id}
         payment={viewing}
-        onOpenChange={(open) => !open && setViewing(null)}
+        onClose={() => setViewing(null)}
       />
     </div>
   )
