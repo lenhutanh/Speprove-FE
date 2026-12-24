@@ -44,7 +44,7 @@ export default function LoginPage() {
     const { data: profile } = await profileQuery.refetch()
     if (!profile?.data) return
     setUser(profile.data)
-    navigate(getLandingPath(profile.data, returnUrl))
+    navigate(getLandingPath(profile.data, returnUrl), { replace: true })
   }
 
   return (

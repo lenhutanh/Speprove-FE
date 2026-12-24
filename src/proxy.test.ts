@@ -51,6 +51,7 @@ describe('[AC18] proxy D5 route guards', () => {
     ['/', '/learning-path'],
     ['/login', '/learning-path'],
     ['/register', '/learning-path'],
+    ['/forgot-password', '/learning-path'],
     ['/login?returnUrl=%2Fforecast%3Fyear%3D2026', '/forecast?year=2026'],
     ['/login?returnUrl=https%3A%2F%2Fevil.example', '/learning-path'],
   ])('sends a signed-in person from %s to %s', (path, target) => {

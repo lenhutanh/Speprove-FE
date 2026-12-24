@@ -55,7 +55,11 @@ describe('VerifyOtpPage after sign-up', () => {
 
     await submitOtp()
 
-    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/learning-path'))
+    await waitFor(() =>
+      expect(navigate).toHaveBeenCalledWith('/learning-path', {
+        replace: true,
+      }),
+    )
     expect(setUser).toHaveBeenCalledWith(profile)
     expect(navigate).not.toHaveBeenCalledWith('/login')
   })

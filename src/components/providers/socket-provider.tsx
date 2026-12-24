@@ -1,7 +1,11 @@
 'use client'
 
 import envConfig from '@/config/env'
-import { HTTP_STATUS, SOCKET_AUTH_EVENTS } from '@/constants'
+import {
+  HTTP_STATUS,
+  SESSION_REVOKED_TEXT,
+  SOCKET_AUTH_EVENTS,
+} from '@/constants'
 import { useAuth, useNavigate } from '@/hooks'
 import { clearAuthCookies } from '@/lib/api-client'
 import { isApiError } from '@/lib/api-error'
@@ -42,14 +46,17 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const { isAuthenticated, clearSession } = useAuth()
   const navigate = useNavigate(false)
   const { mutateAsync: getSocketTicket } = useGenerateSocketTicketMutation()
-  const onSessionRevokedRef = useRef<() => Promise<void>>(async () => {})
+  const onSessionRevokedRef = useRef<(reason?: string) => Promise<void>>(
+    async () => {},
+  )
 
   useEffect(() => {
-    onSessionRevokedRef.current = async () => {
+    onSessionRevokedRef.current = async (reason = '') => {
       await clearAuthCookies()
       clearSession()
       toast.error(
-        'Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.',
+        SESSION_REVOKED_TEXT[reason] ??
+          'Phiên đăng nhập đã hết hạn hoặc bị thu hồi. Vui lòng đăng nhập lại.',
       )
       navigate(route.login, { replace: true })
     }
@@ -94,13 +101,16 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       if (active) setIsConnected(false)
     })
 
-    socketInstance.on(SOCKET_AUTH_EVENTS.SESSION_REVOKED, () => {
-      if (!active) return
-      active = false
-      setIsConnected(false)
-      socketInstance.disconnect()
-      void onSessionRevokedRef.current()
-    })
+    socketInstance.on(
+      SOCKET_AUTH_EVENTS.SESSION_REVOKED,
+      (event?: { reason?: string }) => {
+        if (!active) return
+        active = false
+        setIsConnected(false)
+        socketInstance.disconnect()
+        void onSessionRevokedRef.current(event?.reason)
+      },
+    )
 
     queueMicrotask(() => {
       if (active) setSocket(socketInstance)

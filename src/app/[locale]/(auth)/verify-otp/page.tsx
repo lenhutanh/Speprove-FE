@@ -66,7 +66,7 @@ export default function VerifyOtpPage() {
     await verifyRegister(values)
     const { data: profile } = await profileQuery.refetch()
     if (profile?.data) setUser(profile.data)
-    navigate(route.learningPath)
+    navigate(route.learningPath, { replace: true })
   }
 
   if (isLinkBroken) return null

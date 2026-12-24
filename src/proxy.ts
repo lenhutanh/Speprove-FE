@@ -1,19 +1,12 @@
 import route from '@/routes'
 import { isPrivatePath, matchesRoute } from '@/routes/private-path'
+import { GUEST_PATHS } from '@/routes/workspace'
 import createMiddleware from 'next-intl/middleware'
 import { NextRequest, NextResponse } from 'next/server'
 import { storageKeys } from './constants'
 import { routing } from './i18n/routing'
 import { getSafeReturnPath } from './utils/safe-redirect.util'
 
-/** Pages for guests: someone with a session goes to their workspace */
-const GUEST_PATHS = [
-  route.home,
-  route.login,
-  route.register,
-  route.verifyOtp,
-  route.resetPassword,
-]
 const intlMiddleware = createMiddleware(routing)
 
 export function proxy(request: NextRequest) {

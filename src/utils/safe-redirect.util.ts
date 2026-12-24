@@ -70,9 +70,7 @@ export function getLandingPath(
   const pathname = stripLocalePrefix(
     new URL(wanted, 'http://localhost').pathname,
   )
-  return pathname !== route.home && isInWorkspace(user, pathname)
-    ? wanted
-    : getStartPath(user)
+  return isInWorkspace(user, pathname) ? wanted : getStartPath(user)
 }
 
 export function storePendingReturnUrl(raw: string | null | undefined): void {
