@@ -1,5 +1,5 @@
 import { forecastQuestionApiRequest } from '@/api-requests'
-import CueCardListSection from '@/app/[locale]/forecast/_components/cue-card-list'
+import CueCardListSection from '@/app/[locale]/(app)/forecast/_components/cue-card-list'
 import { PART2_CATEGORY, PART_GROUP } from '@/constants'
 import type { ForecastQuestionType } from '@/types'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'

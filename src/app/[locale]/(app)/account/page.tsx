@@ -1,7 +1,6 @@
 'use client'
 
 import { Container } from '@/components/layout'
-import { HEADER_HEIGHT } from '@/constants'
 import type { AccountTabKey } from '@/features/account/account.constants'
 import {
   accountPageSchema,
@@ -61,10 +60,7 @@ export default function AccountPage() {
   if (!user) return null
 
   return (
-    <Container
-      style={{ minHeight: `calc(100vh - ${HEADER_HEIGHT}px)` }}
-      className='bg-muted/40 py-4 sm:py-6'
-    >
+    <Container className='py-4 sm:py-6'>
       <div className='flex flex-col gap-4 lg:flex-row lg:gap-8'>
         <AccountSidebar
           activeTab={activeTab}

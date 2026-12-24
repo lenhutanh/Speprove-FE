@@ -1,4 +1,3 @@
-import AppHeader from '@/app/[locale]/_components/app-header'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -12,10 +11,5 @@ export default function PaymentLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <>
-      <AppHeader />
-      {children}
-    </>
-  )
+  return children
 }

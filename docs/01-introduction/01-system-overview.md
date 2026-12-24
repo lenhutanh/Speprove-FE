@@ -34,11 +34,11 @@ speprove-fe/
 ├── src/
 │   ├── api-requests/          # Request functions per domain (use apiClient)
 │   ├── app/                   # App Router: root layout, SEO files, api/health
-│   │   └── [locale]/          # (auth), (home), account, auth, forecast, mock-test, payment, voice-rooms
+│   │   └── [locale]/          # Route groups: (home), (auth), (app) = learner frame, (workspace) = full screen; admin, auth
 │   ├── assets/                # Images imported in code
 │   ├── components/
 │   │   ├── form/              # Field + React Hook Form wrappers
-│   │   ├── layout/            # Header, footer, container, breadcrumb
+│   │   ├── layout/            # App shell (sidebar, bottom bar, account menu), header, footer, container, breadcrumb
 │   │   ├── providers/         # Root client providers
 │   │   ├── shared/            # App-level shared components
 │   │   └── ui/                # shadcn/ui primitives

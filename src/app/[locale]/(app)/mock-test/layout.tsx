@@ -1,4 +1,3 @@
-import { Header } from '@/components/layout/header'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -12,10 +11,5 @@ export default function MockTestLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <>
-      <Header />
-      {children}
-    </>
-  )
+  return children
 }
