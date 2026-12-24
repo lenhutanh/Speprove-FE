@@ -37,6 +37,7 @@
     "embla-carousel-react": "^8.6.0",
     "firebase": "^13.4.0",
     "framer-motion": "^12.43.0",
+    "frimousse": "^0.4.0",
     "input-otp": "^1.5.0",
     "livekit-client": "^2.25.0",
     "lucide-react": "^0.562.0",

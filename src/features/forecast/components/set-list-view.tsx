@@ -7,24 +7,17 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
   forecastHref,
-  newestFirst,
   quarterMonths,
   quarterTitle,
 } from '@/features/forecast/forecast.util'
+import { useForecasts } from '@/features/forecast/use-forecasts'
 import { Link } from '@/i18n/navigation'
-import { useForecastListQuery } from '@/queries'
 import type { ForecastType } from '@/types'
 import { BookOpen } from 'lucide-react'
 import { SetHero } from './set-hero'
 
-const LIST_PARAMS = { page: 1, limit: 100, sortOrder: 'desc' } as const
-
 export default function SetListView() {
-  const { data, isError, refetch } = useForecastListQuery({
-    enabled: true,
-    params: LIST_PARAMS,
-  })
-  const [latest, ...older] = [...(data?.data ?? [])].sort(newestFirst)
+  const { isLoaded, latest, older, isError, refetch } = useForecasts()
 
   return (
     <Container className='py-5 lg:py-7' contentClassName='space-y-6'>
@@ -36,7 +29,7 @@ export default function SetListView() {
           Mỗi quý một bộ, gồm chủ đề Part 1 và cue card Part 2, Part 3.
         </p>
       </div>
-      {data ? (
+      {isLoaded ? (
         <>
           {latest ? (
             <SetHero forecast={latest} />

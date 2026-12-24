@@ -22,7 +22,7 @@ export function WorkspaceBar({
   action,
 }: WorkspaceBarProps) {
   return (
-    <header className='bg-card sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 border-b px-2 py-2 sm:px-6'>
+    <header className='bg-card sticky top-0 z-30 grid min-h-16 shrink-0 grid-cols-[minmax(auto,1fr)_minmax(0,auto)_minmax(auto,1fr)] items-center gap-2 border-b px-2 py-2 sm:px-6'>
       <Button
         asChild
         variant='ghost'

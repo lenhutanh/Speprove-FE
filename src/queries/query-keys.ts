@@ -23,9 +23,3 @@ export const forecastQuestionKeys = {
   list: (params?: unknown) => ['forecast-question-list', params] as const,
   detail: (id: string) => ['forecast-question', id] as const,
 }
-
-export const voiceRoomKeys = {
-  all: ['voice-room'] as const,
-  list: (params?: unknown) => ['voice-room-list', params] as const,
-  detail: (id: string) => ['voice-room', id] as const,
-}

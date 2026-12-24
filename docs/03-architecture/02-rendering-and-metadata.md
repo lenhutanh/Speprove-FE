@@ -23,4 +23,4 @@
 - `reactStrictMode: true` is enabled in [`next.config.ts`](../../next.config.ts).
 - `dev` and `build` scripts keep `--webpack` because Next.js 16 Turbopack fails to resolve pnpm-symlinked packages (`radix-ui`, `@livekit/components-react`, `@hookform/resolvers/zod`) on this workspace.
 - `(home)/page.tsx` is a Server Component shell exporting page `metadata` and rendering [`LandingPageClient`](../../src/app/%5Blocale%5D/%28home%29/_components/landing-page-client.tsx).
-- `SocketProvider` cleanup and `voice-rooms/[id]` auto-join `setTimeout` + ref guard are verified StrictMode-safe.
+- `SocketProvider` cleanup is verified StrictMode-safe. A voice room is joined by a query (`useRoomEntryQuery`), so a second mount causes no second join.

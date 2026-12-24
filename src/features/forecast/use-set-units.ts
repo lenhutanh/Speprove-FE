@@ -1,4 +1,4 @@
-import { PART_GROUP } from '@/constants'
+import { PART_GROUP, type Part2Category } from '@/constants'
 import { FORECAST_LIMITS } from '@/features/forecast/forecast.constants'
 import {
   useForecastQuestionListQuery,
@@ -16,6 +16,14 @@ export type SetUnit = {
   name: string
   cueCard?: CueCard
 }
+
+export const matchesUnit = (
+  { name, cueCard }: SetUnit,
+  search = '',
+  category?: Part2Category,
+) =>
+  name.toLowerCase().includes(search.trim().toLowerCase()) &&
+  (!category || !cueCard || cueCard.category === category)
 
 const ALL = { page: 1, sortOrder: 'asc' } as const
 

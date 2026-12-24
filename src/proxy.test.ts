@@ -12,6 +12,7 @@ describe('[AC18] proxy D5 route guards', () => {
     '/payment',
     '/mock-test/session-123',
     '/voice-rooms/room-456',
+    '/voice-rooms/new',
   ])(
     'redirects unauthenticated requests to %s to /login with returnUrl',
     (path) => {

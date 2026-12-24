@@ -91,7 +91,13 @@ export default async function LocaleLayout({ children, params }: Props) {
                     <Suspense>
                       <OnboardingGate>{children}</OnboardingGate>
                     </Suspense>
-                    <Toaster position='bottom-right' richColors closeButton />
+                    {/* On phones the bottom of the page holds a bar */}
+                    <Toaster
+                      position='bottom-right'
+                      mobileOffset={{ bottom: 96 }}
+                      richColors
+                      closeButton
+                    />
                   </TooltipProvider>
                 </SocketProvider>
               </AppProvider>
