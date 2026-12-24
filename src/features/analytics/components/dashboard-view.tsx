@@ -21,7 +21,7 @@ import {
 import { useAnalyticsParams } from '@/features/analytics/hooks/use-analytics-params'
 import { usePermission } from '@/hooks'
 import { formatNumber, formatVnd } from '@/utils'
-import { LayoutDashboard } from 'lucide-react'
+import { ChartColumn } from 'lucide-react'
 import { AttentionCard } from './attention-card'
 import { RecentPayments } from './recent-payments'
 import { StatCard } from './stat-card'
@@ -53,7 +53,7 @@ export function DashboardView() {
       <div className='space-y-5'>
         <PageHeader title='Dashboard' />
         <EmptyState
-          icon={<LayoutDashboard />}
+          icon={<ChartColumn />}
           title='Chào mừng bạn đến trang quản trị'
           description='Chọn một mục trong menu để bắt đầu.'
           className='border-solid'

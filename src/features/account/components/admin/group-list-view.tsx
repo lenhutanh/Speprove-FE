@@ -12,7 +12,7 @@ import { ADMIN_GROUP_NAME, getGroupLabel } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
-import { Pencil, Plus, ShieldCheck, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Trash2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useAdminGroupListQuery } from '../../account.query'
 import type { AdminGroup } from '../../group.type'
@@ -117,7 +117,7 @@ export function GroupListView() {
         onRetry={refetch}
         skeletonRows={4}
         noun='nhóm'
-        emptyIcon={<ShieldCheck />}
+        emptyIcon={<Users />}
       />
 
       <GroupCreateDialog open={createOpen} onOpenChange={setCreateOpen} />

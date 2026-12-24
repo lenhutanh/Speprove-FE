@@ -7,7 +7,7 @@ import { PERMISSION } from '@/constants/permission'
 import { useVocabularyCountsQuery } from '@/features/vocabulary/vocabulary.query'
 import { usePermission } from '@/hooks'
 import { useRouter } from '@/i18n/navigation'
-import { MessageCircleQuestion } from 'lucide-react'
+import { CircleQuestionMark } from 'lucide-react'
 import { useState } from 'react'
 import { useQuestionActions } from '../../hooks/use-question-actions'
 import { useQuestionListQuery } from '../../question-bank.query'
@@ -75,7 +75,7 @@ export function QuestionTable({
         onRetry={refetch}
         noun={noun}
         filterKeys={filterKeys}
-        emptyIcon={<MessageCircleQuestion />}
+        emptyIcon={<CircleQuestionMark />}
         emptyDescription={emptyDescription}
       />
       {editing && (

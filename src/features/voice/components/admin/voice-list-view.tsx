@@ -16,7 +16,7 @@ import {
 import { VOICE_GENDER } from '@/features/voice/voice.constants'
 import { useAdminVoiceListQuery } from '@/features/voice/voice.query'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
-import { AudioLines, Plus } from 'lucide-react'
+import { Plus, Volume2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { useVoiceColumns } from './voice-columns'
@@ -83,7 +83,7 @@ export function VoiceListView() {
         onRetry={refetch}
         noun='giọng'
         filterKeys={VOICE_FILTER_KEYS}
-        emptyIcon={<AudioLines />}
+        emptyIcon={<Volume2 />}
         emptyDescription='Thêm giọng để người học chọn.'
       />
 

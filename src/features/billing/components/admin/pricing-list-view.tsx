@@ -9,7 +9,7 @@ import { PERMISSION } from '@/constants/permission'
 import { usePricingQuery } from '@/features/billing/pricing.query'
 import type { PricingRule } from '@/features/billing/pricing.type'
 import { nameRule, sortRules } from '@/features/billing/pricing.util'
-import { Pencil, Tag } from 'lucide-react'
+import { Pencil, ReceiptText } from 'lucide-react'
 import { useState } from 'react'
 import { PricingEditDialog } from './pricing-edit-dialog'
 
@@ -54,7 +54,7 @@ export function PricingListView() {
         onRetry={refetch}
         skeletonRows={7}
         noun='mức giá'
-        emptyIcon={<Tag />}
+        emptyIcon={<ReceiptText />}
       />
 
       <PricingEditDialog rule={editing} onClose={() => setEditing(null)} />

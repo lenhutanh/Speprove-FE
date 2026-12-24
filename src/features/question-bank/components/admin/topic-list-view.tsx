@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { PERMISSION } from '@/constants/permission'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
-import { Plus, Tags } from 'lucide-react'
+import { Plus, Tag } from 'lucide-react'
 import { useState } from 'react'
 import { useTopicActions } from '../../hooks/use-topic-actions'
 import {
@@ -85,7 +85,7 @@ export function TopicListView() {
         onRetry={refetch}
         noun='chủ đề'
         filterKeys={TOPIC_FILTER_KEYS}
-        emptyIcon={<Tags />}
+        emptyIcon={<Tag />}
         emptyDescription='Thêm chủ đề để nhóm các câu hỏi Part 1.'
       />
 

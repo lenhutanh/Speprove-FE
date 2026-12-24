@@ -1,17 +1,17 @@
 import { PERMISSION } from '@/constants/permission'
 import route from '@/routes'
 import {
-  BookText,
-  CalendarRange,
+  BookA,
+  BookOpen,
   ChartColumn,
+  CircleQuestionMark,
   Coins,
   CreditCard,
-  FolderKanban,
-  KeyRound,
-  LayoutDashboard,
-  MessageSquareQuote,
-  ShieldCheck,
+  ReceiptText,
+  Shield,
   Tag,
+  TrendingUp,
+  UserRound,
   Users,
   Volume2,
   type LucideIcon,
@@ -36,12 +36,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         title: 'Dashboard',
         href: route.admin,
-        icon: LayoutDashboard,
+        icon: ChartColumn,
       },
       {
         title: 'Phân tích học tập',
         href: route.adminAnalytics,
-        icon: ChartColumn,
+        icon: TrendingUp,
         permission: PERMISSION.ATTEMPT.LIST,
       },
     ],
@@ -52,25 +52,25 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         title: 'Forecast',
         href: route.adminForecasts,
-        icon: CalendarRange,
+        icon: BookOpen,
         permission: PERMISSION.FORECAST.LIST,
       },
       {
         title: 'Chủ đề',
         href: route.adminTopics,
-        icon: FolderKanban,
+        icon: Tag,
         permission: PERMISSION.TOPIC.LIST,
       },
       {
         title: 'Câu hỏi',
         href: route.adminQuestions,
-        icon: MessageSquareQuote,
+        icon: CircleQuestionMark,
         permission: PERMISSION.QUESTION.LIST,
       },
       {
         title: 'Từ vựng',
         href: route.adminVocabularies,
-        icon: BookText,
+        icon: BookA,
         permission: PERMISSION.VOCABULARY.LIST,
       },
       {
@@ -87,19 +87,19 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         title: 'Tài khoản',
         href: route.adminAccounts,
-        icon: Users,
+        icon: UserRound,
         permission: PERMISSION.ACCOUNT.LIST,
       },
       {
         title: 'Nhóm quyền',
         href: route.adminGroups,
-        icon: ShieldCheck,
+        icon: Users,
         permission: PERMISSION.GROUP.LIST,
       },
       {
         title: 'Quyền hạn',
         href: route.adminPermissions,
-        icon: KeyRound,
+        icon: Shield,
         permission: PERMISSION.PERMISSION_GROUP.LIST,
       },
     ],
@@ -116,7 +116,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
       {
         title: 'Bảng giá',
         href: route.adminPricing,
-        icon: Tag,
+        icon: ReceiptText,
         permission: PERMISSION.PRICING.UPDATE,
       },
       {

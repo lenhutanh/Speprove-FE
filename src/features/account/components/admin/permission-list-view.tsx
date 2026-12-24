@@ -13,7 +13,7 @@ import { PERMISSION } from '@/constants/permission'
 import { parsePage } from '@/features/question-bank/question-bank.util'
 import { useQueryParams } from '@/hooks'
 import { paginate } from '@/utils/paginate.util'
-import { KeyRound, Pencil, Plus, Tag, Trash2 } from 'lucide-react'
+import { Pencil, Plus, Shield, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useAdminPermissionGroupListQuery } from '../../account.query'
 import { usePermissionDeleteAction } from '../../hooks/use-permission-actions'
@@ -192,7 +192,7 @@ export function PermissionListView() {
         onRetry={refetch}
         noun='quyền'
         filterKeys={FILTER_KEYS}
-        emptyIcon={<KeyRound />}
+        emptyIcon={<Shield />}
       />
 
       <PermissionSectionsDialog
