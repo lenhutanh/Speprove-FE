@@ -1,6 +1,12 @@
 import mockTestApiRequest from '@/features/practice/mock-test.api'
-import { CreateMockTestRequest } from '@/features/practice/mock-test.type'
+import { MOCK_TEST_STATUS } from '@/features/practice/mock-test.constants'
+import {
+  CreateMockTestRequest,
+  SaveNoteBody,
+} from '@/features/practice/mock-test.type'
 import { useMutation, useQuery } from '@tanstack/react-query'
+
+const SCORING_POLL_MS = 3000
 
 export const mockTestKeys = {
   all: ['mock-test'] as const,
@@ -26,6 +32,19 @@ export const useGetCurrentQuestionQuery = (
     queryKey: mockTestKeys.currentQuestion(id),
     queryFn: () => mockTestApiRequest.getCurrentQuestion(id),
     ...options,
+    // A question runs from its first word to its answer; nothing may replace it on the way
+    gcTime: 0,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+}
+
+export const useSaveNoteMutation = (id: string) => {
+  return useMutation({
+    mutationFn: (body: SaveNoteBody) => mockTestApiRequest.saveNote(id, body),
+    // One after the other, so the last text is the one that stays
+    scope: { id: `mock-test-note-${id}` },
+    retry: 2,
   })
 }
 
@@ -39,11 +58,15 @@ export const useMockTestListQuery = (options?: { enabled?: boolean }) => {
 
 export const useMockTestQuery = (
   id: string,
-  options?: { refetchInterval?: number | false; enabled?: boolean },
+  options?: { refetchOnMount?: 'always' },
 ) => {
   return useQuery({
     queryKey: mockTestKeys.detail(id),
     queryFn: () => mockTestApiRequest.getDetails(id),
+    refetchInterval: ({ state }) =>
+      state.data?.data.status === MOCK_TEST_STATUS.PROCESSING
+        ? SCORING_POLL_MS
+        : false,
     ...options,
   })
 }

@@ -161,107 +161,6 @@
     "copyright": "© {year} Speprove. Bảo lưu mọi quyền."
   },
   "mock_test": {
-    "setup": {
-      "title": "Thi thử IELTS Speaking",
-      "info_labels": {
-        "questions": "Số câu hỏi",
-        "duration": "Thời gian",
-        "topic": "Chủ đề",
-        "cost": "Chi phí"
-      },
-      "modes": {
-        "mock_p1": {
-          "label": "Part 1",
-          "topic": "Ngẫu nhiên",
-          "topic_sub": "chủ đề ngẫu nhiên",
-          "description": "<strong>Part 1 — Giới thiệu & Hỏi đáp ngắn.</strong> Giám khảo sẽ hỏi các câu hỏi về bản thân và các chủ đề quen thuộc. Câu hỏi sẽ <em>không hiển thị</em> — bạn chỉ nghe và trả lời như thi thật."
-        },
-        "mock_p2": {
-          "label": "Part 2",
-          "topic": "Cue Card",
-          "topic_sub": "có phần ghi chú",
-          "description": "<strong>Part 2 — Trình bày dài (Long Turn).</strong> Bạn sẽ nhận một cue card và có 1 phút chuẩn bị, sau đó nói 1–2 phút. Cue card và phần ghi chú sẽ hiển thị đầy đủ."
-        },
-        "mock_p3": {
-          "label": "Part 3",
-          "topic": "Thảo luận",
-          "topic_sub": "liên quan Part 2",
-          "description": "<strong>Part 3 — Thảo luận chuyên sâu.</strong> Các câu hỏi mang tính trừu tượng hơn, liên quan đến chủ đề Part 2. Câu hỏi sẽ <em>không hiển thị</em> — nghe và trả lời tự nhiên."
-        },
-        "full_test": {
-          "label": "Full Test",
-          "topic": "Full Test",
-          "topic_sub": "Part 1 + 2 + 3",
-          "description": "<strong>Full Test — Mô phỏng thi thật.</strong> Hoàn thành toàn bộ 3 parts liên tiếp đúng như format thi IELTS thật. Part 1, Part 2 (có cue card + ghi chú), và Part 3."
-        }
-      },
-      "start_button": "Bắt đầu thi thử",
-      "modal": {
-        "title": "Thiết lập bài thi",
-        "start_now": "Vào thi ngay"
-      }
-    },
-    "room": {
-      "loading_room": "Đang tải phòng thi...",
-      "stopped_by_failure": "Bài thi đã dừng vì lỗi hệ thống. Điểm đã được hoàn lại.",
-      "loading_question": "Đang tải câu hỏi...",
-      "examiner_speaking": "Giám khảo đang nói...",
-      "listen_carefully": "Hãy lắng nghe cẩn thận",
-      "submitting": "Đang ghi nhận câu trả lời...",
-      "done_title": "Đã nộp bài thi thử",
-      "done_desc": "Bài thi của bạn đã được nộp thành công.\nKết quả đánh giá AI đang được xử lý và thường mất khoảng 1–2 phút.",
-      "view_result": "Xem kết quả",
-      "view_history": "Xem lịch sử",
-      "start_new_test": "Thi thử lượt mới",
-      "replay_question": "Nghe lại câu hỏi",
-      "min_speaking_time": "Nói ít nhất 10 giây",
-      "prep_time": "Chuẩn bị {seconds}s...",
-      "start_recording_in": "Bắt đầu ghi âm sau {seconds}s...",
-      "fetch_error_title": "Tải câu hỏi thất bại",
-      "fetch_error_desc": "Không thể kết nối tới máy chủ để tải thông tin câu hỏi. Vui lòng kiểm tra kết nối internet hoặc thử lại.",
-      "submit_failed_title": "Nộp câu trả lời thất bại",
-      "submit_failed_desc": "Không thể tải lên file ghi âm của bạn. Bạn muốn thử nộp lại file ghi âm này hay hủy để ghi âm lại?",
-      "retry_submit": "Thử gửi lại",
-      "re_record": "Ghi âm lại",
-      "lobby_title": "Kiểm tra thiết bị âm thanh",
-      "lobby_desc": "Vui lòng nói thử vào micro và nghe lại đoạn thu âm để đảm bảo micro và tai nghe hoạt động tốt trước khi thi.",
-      "lobby_warning": "Lưu ý: Chỉ nên vào phòng thi khi thanh hiển thị âm lượng hoạt động khi nói và bạn có thể nghe rõ giọng ghi âm của mình.",
-      "enter_room": "Vào phòng thi",
-      "exit_dialog_title": "Rời phòng thi?",
-      "exit_dialog_desc": "Bài thi đang diễn ra. Nếu thoát bây giờ, tiến trình hiện tại có thể không được lưu.",
-      "exit_dialog_cancel": "Ở lại",
-      "exit_dialog_confirm": "Thoát",
-      "play_examiner_audio_failed": "Không thể phát âm thanh của giám khảo",
-      "play_question_failed": "Không thể phát lại câu hỏi",
-      "submit_failed_toast": "Nộp câu trả lời thất bại",
-      "no_speech_detected": "Không phát hiện giọng nói trong bản ghi. Vui lòng kiểm tra micro và ghi âm lại.",
-      "unreadable_audio": "Không thể đọc được file ghi âm. Vui lòng ghi âm lại."
-    },
-    "components": {
-      "cue_card": {
-        "title": "Cue Card"
-      },
-      "notes": {
-        "title": "Ghi chú của bạn",
-        "placeholder": "Ghi chú nhanh...",
-        "no_notes": "Không có ghi chú",
-        "prep_status": "Chuẩn bị · {seconds}s",
-        "speaking_status": "Đang nói"
-      },
-      "mic_checker": {
-        "placeholder": "Chọn microphone",
-        "record": "Ghi âm",
-        "access_mic_failed": "Không thể truy cập microphone"
-      },
-      "voice_selector": {
-        "random": "Giọng ngẫu nhiên"
-      }
-    },
-    "messages": {
-      "login_required": "Vui lòng đăng nhập để thi thử",
-      "insufficient_balance": "Số dư không đủ! Vui lòng nạp thêm",
-      "create_session_error": "Có lỗi xảy ra khi tạo phòng thi. Vui lòng thử lại!"
-    },
     "history": {
       "no_sessions": "Chưa có lượt thi thử nào",
       "no_sessions_desc": "Hãy bắt đầu lượt thi thử IELTS Speaking đầu tiên của bạn để nhận đánh giá AI và điểm số.",
@@ -276,25 +175,6 @@
       "status_refunded": "Đã hoàn điểm",
       "action_resume": "Tiếp tục",
       "action_view_result": "Xem kết quả"
-    },
-    "result": {
-      "title": "Kết quả thi thử IELTS Speaking",
-      "overall_band": "Overall Band",
-      "criteria": {
-        "fluency": "Trôi chảy",
-        "pronunciation": "Phát âm",
-        "lexical": "Từ vựng",
-        "grammar": "Ngữ pháp"
-      },
-      "completed_on": "Hoàn thành lúc: {date}",
-      "examiner": "Giám khảo: {name}",
-      "total_questions": "Tổng số: {count} câu hỏi",
-      "questions_count": "{count} CÂU HỎI",
-      "loading": "Đang tải kết quả thi thử...",
-      "not_found": "Không tìm thấy thông tin phiên thi thử.",
-      "error": "Có lỗi xảy ra khi tải kết quả. Vui lòng thử lại.",
-      "by_part": "Điểm theo từng phần",
-      "estimated": "Điểm ước tính"
     }
   },
   "payment": {

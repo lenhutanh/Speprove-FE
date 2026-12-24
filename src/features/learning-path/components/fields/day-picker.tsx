@@ -1,12 +1,12 @@
 'use client'
 
+import { CHOSEN_TILE_CLASS, TILE_CLASS } from '@/components/shared/tile'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import {
   STUDY_DAYS_MIN,
   WEEKDAYS,
 } from '@/features/learning-path/learning-path.constants'
 import { cn } from 'cn'
-import { CHOSEN_TILE_CLASS, TILE_CLASS } from './tile'
 
 interface DayPickerProps {
   value: number[]

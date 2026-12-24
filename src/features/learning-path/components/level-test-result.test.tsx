@@ -71,7 +71,7 @@ describe('LevelTestResult', () => {
       screen.getByRole('heading', { name: 'Bạn đang ở khoảng 5.0–5.5' }),
     ).toBeInTheDocument()
     expect(
-      await screen.findByText('Còn 1.5 band nữa là tới mục tiêu 6.5 của bạn.'),
+      await screen.findByText('Còn 1.5 band nữa là tới mục tiêu 6.5.'),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('list', { name: 'Các mốc tới mục tiêu' }),

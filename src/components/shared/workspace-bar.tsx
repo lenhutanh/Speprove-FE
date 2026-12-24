@@ -1,11 +1,13 @@
 import { Button } from '@/components/ui/button'
 import { Link } from '@/i18n/navigation'
 import { ChevronLeft } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { MouseEventHandler, ReactNode } from 'react'
 
 interface WorkspaceBarProps {
   backHref: string
   backLabel: string
+  /** Stops the way back to ask first, with `preventDefault` */
+  onBack?: MouseEventHandler
   /** Where the learner is, in the middle */
   children?: ReactNode
   action?: ReactNode
@@ -15,6 +17,7 @@ interface WorkspaceBarProps {
 export function WorkspaceBar({
   backHref,
   backLabel,
+  onBack,
   children,
   action,
 }: WorkspaceBarProps) {
@@ -26,7 +29,7 @@ export function WorkspaceBar({
         size='touch'
         className='justify-self-start px-2.5 text-sm'
       >
-        <Link href={backHref}>
+        <Link href={backHref} onClick={onBack}>
           <ChevronLeft />
           <span className='max-sm:sr-only'>{backLabel}</span>
         </Link>

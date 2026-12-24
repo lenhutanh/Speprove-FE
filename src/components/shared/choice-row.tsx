@@ -11,7 +11,7 @@ interface ChoiceRowProps {
 }
 
 /** One answer of a `RadioGroup`, the whole row can be pressed. */
-export default function ChoiceRow({
+export function ChoiceRow({
   value,
   title,
   description,

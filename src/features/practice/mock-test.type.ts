@@ -8,6 +8,8 @@ import z from 'zod'
 
 export type CreateMockTestRequest = z.infer<typeof createMockTestSchema>
 
+export type SaveNoteBody = { questionId: string; note: string }
+
 export type MockTestBands = {
   overall: number | null
   fluency: number | null
@@ -31,6 +33,8 @@ export type MockTestItem = {
   part: number
   questionId: string
   question: QuestionSnapshot
+  /** What the learner typed while preparing a cue card */
+  note?: string
 }
 
 export type MockTestFailure = {
@@ -57,28 +61,20 @@ export type MockTestResponseDto = {
   attempts?: AttemptListItem[]
 }
 
-export type SessionState =
-  | 'fetching'
-  | 'examiner_speaking'
-  | 'prep'
-  | 'user_speaking'
-  | 'transition'
-  | 'examiner_closing'
-  | 'submitting'
-  | 'scoring'
-  | 'done'
+export type CurrentQuestion = {
+  id: string
+  part: number
+  content: string
+  /** Null when the voice could not be made this time */
+  audioUrl: string | null
+  bulletPoints?: string[]
+  note?: string
+}
 
 export type CurrentQuestionResponse = {
-  isFinished: boolean
+  /** What the examiner says before the question, or at the end */
   instruction: string | null
-  mode: string
-  questionIndex: number
-  totalQuestions: number
-  question: {
-    id: string
-    part: number
-    content: string
-    audioUrl: string
-    bulletPoints?: string[]
-  } | null
-}
+} & (
+  | { isFinished: true; question: null }
+  | { isFinished: false; questionIndex: number; question: CurrentQuestion }
+)

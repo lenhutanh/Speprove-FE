@@ -1,4 +1,4 @@
-/** The look of a choice in the survey and in the goal dialog. */
+/** The look of a choice that is a whole row or tile. */
 export const TILE_CLASS =
   'bg-card border-input rounded-xl border transition-colors hover:bg-accent'
 

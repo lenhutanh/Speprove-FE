@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
 import { MOCK_TEST_STATUS } from '@/features/practice/mock-test.constants'
 import { MockTestResponseDto } from '@/features/practice/mock-test.type'
+import { testName } from '@/features/practice/mock-test.util'
 import { Link } from '@/i18n/navigation'
 import { getBandScoreMeta } from '@/lib'
 import { cn } from 'cn'
@@ -24,7 +25,6 @@ interface MockTestItemProps {
 
 export default function MockTestItem({ session }: MockTestItemProps) {
   const locale = useLocale()
-  const tModes = useTranslations('mock_test.setup.modes')
   const tHistory = useTranslations('mock_test.history')
   const dateLocale = locale === 'vi' ? vi : enUS
 
@@ -36,21 +36,6 @@ export default function MockTestItem({ session }: MockTestItemProps) {
           locale: dateLocale,
         })
       : ''
-
-  const getTypeLabel = (type: string) => {
-    switch (type) {
-      case 'mock_p1':
-        return tModes('mock_p1.label')
-      case 'mock_p2':
-        return tModes('mock_p2.label')
-      case 'mock_p3':
-        return tModes('mock_p3.label')
-      case 'full_test':
-        return tModes('full_test.label')
-      default:
-        return type
-    }
-  }
 
   let statusBadge: React.ReactNode = null
   let actionButton: React.ReactNode = null
@@ -139,7 +124,7 @@ export default function MockTestItem({ session }: MockTestItemProps) {
     <div className='bg-card hover:bg-accent/5 border-border flex flex-col gap-3 rounded-xl border p-4 transition-all duration-200 sm:grid sm:grid-cols-[1fr_1fr_1fr_1fr] sm:items-center'>
       <div className='flex w-full items-center justify-between sm:contents'>
         <div className='text-foreground truncate text-sm font-semibold sm:pr-2 sm:text-base'>
-          {getTypeLabel(session.type)}
+          {testName(session.type)}
         </div>
 
         <div className='flex shrink-0 items-center sm:w-full'>

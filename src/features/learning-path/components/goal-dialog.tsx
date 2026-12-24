@@ -1,6 +1,7 @@
 'use client'
 
 import { Credit } from '@/components/shared/credit'
+import { CHOSEN_TILE_CLASS, TILE_CLASS } from '@/components/shared/tile'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -15,10 +16,6 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import BandSelect from '@/features/learning-path/components/fields/band-select'
 import DayPicker from '@/features/learning-path/components/fields/day-picker'
 import ExamDatePicker from '@/features/learning-path/components/fields/exam-date-picker'
-import {
-  CHOSEN_TILE_CLASS,
-  TILE_CLASS,
-} from '@/features/learning-path/components/fields/tile'
 import {
   BAND_STEP,
   PACE,

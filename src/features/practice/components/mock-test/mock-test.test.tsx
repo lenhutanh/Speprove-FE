@@ -10,47 +10,36 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import MockTest from './mock-test'
 
 const mocks = vi.hoisted(() => ({
-  balance: 100,
+  user: null as { id: string; balance: number } | null,
   navigate: vi.fn(),
-  createMockTest: vi.fn(),
   toastError: vi.fn(),
 }))
 
 vi.mock('@/hooks', () => ({
-  useAuth: () => ({
-    isAuthenticated: true,
-    user: { id: 'u-1', balance: mocks.balance },
-  }),
+  useAuth: () => ({ isAuthenticated: mocks.user !== null, user: mocks.user }),
   useNavigate: () => mocks.navigate,
 }))
-vi.mock('@/i18n/navigation', () => ({ usePathname: () => '/mock-test' }))
-vi.mock('@/store', () => ({
-  useAppLoadingStore: () => ({
-    withLoading: (promise: Promise<unknown>) => promise,
-  }),
-}))
-vi.mock('@/features/practice/mock-test.query', () => ({
-  useCreateMockTestMutation: () => ({
-    mutateAsync: mocks.createMockTest,
-    isPending: false,
-  }),
-}))
-vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
-vi.mock('@/components/shared/scrollable-tabs-list', async () => {
-  const { TabsList } = await import('@/components/ui/tabs')
-  return {
-    ScrollableTabsList: ({ children }: { children: React.ReactNode }) => (
-      <TabsList>{children}</TabsList>
-    ),
-  }
+vi.mock('@/i18n/navigation', async () => {
+  const { mockNavigation } = await import('@/testing/mock-url')
+  return mockNavigation
 })
+vi.mock('sonner', () => ({ toast: { error: mocks.toastError } }))
 
-function renderPage() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
-  })
-  return render(
-    <QueryClientProvider client={queryClient}>
+let created: unknown[]
+
+function openPage() {
+  server.use(
+    http.post('*/v1/mock-test', async ({ request }) => {
+      created.push(await request.json())
+      return HttpResponse.json({ success: true, data: { id: 'mt-1' } })
+    }),
+  )
+  render(
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
       <NextIntlClientProvider locale='vi' messages={messages}>
         <MockTest />
       </NextIntlClientProvider>
@@ -58,98 +47,88 @@ function renderPage() {
   )
 }
 
-const startButton = () =>
-  screen.getByRole('button', { name: 'Bắt đầu thi thử' })
-const costCard = () => screen.getByText('Chi phí').closest('div') as HTMLElement
-
-const pricingWith = (
-  override: (rule: (typeof mockPricing)[number]) => number,
-) =>
+const pricesFrom = (points: (known: number) => number) =>
   http.get('*/v1/pricing', () =>
     HttpResponse.json({
       success: true,
-      data: mockPricing.map((rule) => ({ ...rule, points: override(rule) })),
+      data: mockPricing.map((rule) => ({
+        ...rule,
+        points: points(rule.points),
+      })),
     }),
   )
 
-describe('MockTest price', () => {
+const startButton = () => screen.getByRole('button', { name: 'Vào thi' })
+const chosenTest = () =>
+  screen.getByRole('region', { name: /^(Part \d|Cả bài thi)$/ })
+
+describe('MockTest', () => {
   beforeEach(() => {
-    mocks.balance = 100
+    created = []
+    mocks.user = { id: 'u-1', balance: 100 }
     mocks.navigate.mockReset()
-    mocks.createMockTest.mockReset()
     mocks.toastError.mockReset()
   })
 
-  it('[AC7] shows the price of the selected part from the API', async () => {
-    renderPage()
+  it('[pricing AC7] shows the prices of the API and what is left after the test', async () => {
+    server.use(pricesFrom((points) => points + 1))
+    mocks.user = { id: 'u-1', balance: 240 }
+    openPage()
 
-    await waitFor(() => expect(costCard()).toHaveTextContent('40'))
+    await userEvent.click(await screen.findByRole('radio', { name: /Part 1/ }))
 
-    await userEvent.click(screen.getByRole('tab', { name: 'Full Test' }))
-    expect(costCard()).toHaveTextContent('100')
+    await waitFor(() => expect(chosenTest()).toHaveTextContent('Chi phí41'))
+    expect(chosenTest()).toHaveTextContent('Thi xong bạn còn 199')
   })
 
-  it('[AC7] follows the price the API answers, not a value in the code', async () => {
-    server.use(pricingWith((rule) => rule.points + 1))
-
-    renderPage()
-
-    await waitFor(() => expect(costCard()).toHaveTextContent('41'))
-  })
-
-  it('[AC8] shows no price, not even zero, and disables the start button while loading', () => {
-    renderPage()
-
-    expect(costCard()).not.toHaveTextContent('0')
-    expect(costCard()).toHaveTextContent('—')
-    expect(startButton()).toBeDisabled()
-  })
-
-  it('[AC8] keeps the start button disabled when the request fails', async () => {
+  it('[pricing AC8] shows no price and cannot start while the prices are unknown', async () => {
     server.use(
       http.get('*/v1/pricing', () =>
         HttpResponse.json({ success: false, message: 'boom' }, { status: 500 }),
       ),
     )
-
-    renderPage()
+    openPage()
 
     await new Promise((resolve) => setTimeout(resolve, 50))
-    expect(costCard()).toHaveTextContent('—')
+    expect(chosenTest()).toHaveTextContent('Chi phí–')
     expect(startButton()).toBeDisabled()
   })
 
-  it('[AC7] compares the balance with the price from the API', async () => {
-    mocks.balance = 30
-    renderPage()
+  it('starts the chosen test with a random voice and opens its room', async () => {
+    mocks.user = { id: 'u-1', balance: 40 }
+    openPage()
+    await userEvent.click(await screen.findByRole('radio', { name: /Part 1/ }))
     await waitFor(() => expect(startButton()).toBeEnabled())
 
     await userEvent.click(startButton())
-    await userEvent.click(screen.getByRole('button', { name: 'Vào thi ngay' }))
-
-    expect(mocks.toastError).toHaveBeenCalledWith(
-      'Số dư không đủ! Vui lòng nạp thêm',
-    )
-    expect(mocks.createMockTest).not.toHaveBeenCalled()
-  })
-
-  it('[AC7] starts the test when the balance covers the price from the API', async () => {
-    mocks.balance = 40
-    mocks.createMockTest.mockResolvedValue({
-      success: true,
-      data: { id: 'mt-1' },
-    })
-    renderPage()
-    await waitFor(() => expect(startButton()).toBeEnabled())
-
-    await userEvent.click(startButton())
-    await userEvent.click(screen.getByRole('button', { name: 'Vào thi ngay' }))
 
     await waitFor(() =>
-      expect(mocks.createMockTest).toHaveBeenCalledWith(
-        expect.objectContaining({ type: 'mock_p1' }),
-      ),
+      expect(mocks.navigate).toHaveBeenCalledWith('/mock-test/mt-1'),
     )
-    expect(mocks.toastError).not.toHaveBeenCalled()
+    expect(created).toEqual([{ type: 'mock_p1' }])
+  })
+
+  it('says how much is missing instead of starting', async () => {
+    mocks.user = { id: 'u-1', balance: 30 }
+    openPage()
+    await waitFor(() => expect(startButton()).toBeEnabled())
+
+    await userEvent.click(startButton())
+
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Còn thiếu 70')
+    expect(created).toEqual([])
+  })
+
+  it('invites a guest to sign in and brings them back to the same test', async () => {
+    mocks.user = null
+    openPage()
+
+    expect(
+      await screen.findByRole('link', { name: 'Đăng nhập để thi' }),
+    ).toHaveAttribute(
+      'href',
+      `/login?returnUrl=${encodeURIComponent('/mock-test?type=full_test')}`,
+    )
+    expect(screen.queryByText('Xem các lần thi trước')).not.toBeInTheDocument()
   })
 })

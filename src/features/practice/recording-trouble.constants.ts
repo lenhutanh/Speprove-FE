@@ -44,12 +44,12 @@ export const RECORDING_TROUBLES: Record<RecordingTrouble, TroubleText> = {
   },
   no_speech: {
     title: 'Mình chưa nghe thấy bạn nói',
-    text: 'Micro có thể đang tắt hoặc để xa quá. Bạn kiểm tra rồi nói lại nhé, câu này chưa trừ credit.',
+    text: 'Micro có thể đang tắt hoặc để xa quá. Bạn kiểm tra rồi nói lại nhé.',
     action: 'Nói lại',
   },
   unreadable: {
     title: 'Bản thu này không mở được',
-    text: 'File thu bị hỏng nên chưa chấm được. Bạn nói lại giúp mình nhé, câu này chưa trừ credit.',
+    text: 'File thu bị hỏng nên chưa chấm được. Bạn nói lại giúp mình nhé.',
     action: 'Nói lại',
   },
   scoring_failed: {

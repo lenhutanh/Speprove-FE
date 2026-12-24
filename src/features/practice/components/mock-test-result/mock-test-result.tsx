@@ -1,238 +1,128 @@
 'use client'
 
+import { ErrorState } from '@/components/shared/error-state'
+import { ResultMessage } from '@/components/shared/result-message'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Spinner } from '@/components/ui/spinner'
 import LevelTestResult from '@/features/learning-path/components/level-test-result'
-import { QuestionAttemptList } from '@/features/practice/components/mock-test-result/question-attempt-list'
-import { ResultScoreCard } from '@/features/practice/components/mock-test-result/result-score-card'
+import { ScoredTest } from '@/features/practice/components/mock-test-result/scored-test'
 import { failureMessageKey } from '@/features/practice/failure.constants'
 import { MOCK_TEST_STATUS } from '@/features/practice/mock-test.constants'
-import {
-  mockTestKeys,
-  useMockTestQuery,
-} from '@/features/practice/mock-test.query'
-import { MockTestResponseDto } from '@/features/practice/mock-test.type'
-import { isLevelTest } from '@/features/practice/mock-test.util'
-import { useVoiceListQuery } from '@/features/voice/voice.query'
+import { useMockTestQuery } from '@/features/practice/mock-test.query'
+import type { MockTestResponseDto } from '@/features/practice/mock-test.type'
+import { isLevelTest, testName } from '@/features/practice/mock-test.util'
 import { Link } from '@/i18n/navigation'
-import { ApiResponse } from '@/types'
-import { useQueryClient } from '@tanstack/react-query'
-import { AlertCircle, ArrowLeft, Loader2, Play } from 'lucide-react'
+import { isApiError } from '@/lib/api-error'
+import route from '@/routes'
+import { CircleAlert, Play } from 'lucide-react'
 import { useTranslations } from 'next-intl'
+import { notFound } from 'next/navigation'
 
 interface MockTestResultProps {
   mockTestId: string
 }
 
 export default function MockTestResult({ mockTestId }: MockTestResultProps) {
-  const t = useTranslations('mock_test.result')
-  const tHistory = useTranslations('mock_test.history')
-  const tRoom = useTranslations('mock_test.room')
-  const queryClient = useQueryClient()
-  const tFailure = useTranslations('practice.failure')
-
-  const cachedSession = queryClient.getQueryData<
-    ApiResponse<MockTestResponseDto>
-  >(mockTestKeys.detail(mockTestId))
-  const sessionStatus = cachedSession?.data?.status
-
-  const {
-    data: sessionRes,
-    error,
-    isLoading,
-  } = useMockTestQuery(mockTestId, {
-    refetchInterval:
-      sessionStatus === MOCK_TEST_STATUS.IN_PROGRESS ||
-      sessionStatus === MOCK_TEST_STATUS.PROCESSING
-        ? 3000
-        : false,
+  // The room left the test in the cache as it was before the last answer
+  const { data, error, isError, refetch } = useMockTestQuery(mockTestId, {
+    refetchOnMount: 'always',
   })
+  const test = data?.data
 
-  const { data: voiceListRes } = useVoiceListQuery()
-  const voices = voiceListRes?.data || []
-
-  const session = sessionRes?.data
-
-  if (isLoading) {
-    return <ResultSkeleton />
-  }
-
-  if (error || !session) {
+  if (isApiError(error) && error.status < 500) notFound()
+  if (isError) {
     return (
-      <div className='flex min-h-[400px] flex-col items-center justify-center gap-4 text-center'>
-        <div className='rounded-full bg-red-50 p-4 text-red-500 dark:bg-red-950/20'>
-          <AlertCircle className='size-10' />
-        </div>
-        <h2 className='text-lg font-semibold'>{t('error')}</h2>
-        <Button asChild variant='outline' size='sm' className='mt-2'>
-          <Link href='/account?tab=mock_test_history'>
-            <ArrowLeft className='mr-2 size-4' />
-            {tRoom('view_history')}
-          </Link>
-        </Button>
-      </div>
+      <ErrorState title='Chưa mở được kết quả' onRetry={() => void refetch()} />
     )
   }
+  if (!test) return <ResultSkeleton />
 
-  if (isLevelTest(session.type)) {
-    return <LevelTestResult session={session} kind={session.type} />
+  if (isLevelTest(test.type)) {
+    return <LevelTestResult session={test} kind={test.type} />
   }
+  if (test.status === MOCK_TEST_STATUS.FAILED) return <FailedTest test={test} />
+  if (test.status === MOCK_TEST_STATUS.COMPLETED && test.result) {
+    return <ScoredTest test={test} result={test.result} />
+  }
+  return <UnscoredTest test={test} />
+}
 
-  if (
-    session.status === MOCK_TEST_STATUS.PROCESSING ||
-    session.status === MOCK_TEST_STATUS.IN_PROGRESS ||
-    session.status === MOCK_TEST_STATUS.NOT_STARTED
-  ) {
-    const isProcessing = session.status === MOCK_TEST_STATUS.PROCESSING
+function UnscoredTest({ test }: { test: MockTestResponseDto }) {
+  const isScoring = test.status === MOCK_TEST_STATUS.PROCESSING
 
-    return (
-      <div className='flex min-h-[450px] flex-col items-center justify-center gap-6 px-4 text-center'>
-        <div className='relative flex items-center justify-center'>
-          <div className='absolute h-20 w-20 animate-ping rounded-full bg-indigo-500/20' />
-          <div className='relative flex h-16 w-16 items-center justify-center rounded-full bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400'>
-            <Loader2 className='size-8 animate-spin' />
-          </div>
-        </div>
-
-        <div className='max-w-md space-y-2'>
-          <h2 className='text-xl font-bold tracking-tight'>
-            {isProcessing
-              ? tHistory('status_processing')
-              : tHistory('status_in_progress')}
-          </h2>
-          <p className='text-muted-foreground text-sm leading-relaxed'>
-            {isProcessing
-              ? 'Giám khảo AI đang phân tích và chấm điểm bài phát âm, ngữ pháp, từ vựng và độ trôi chảy của bạn. Vui lòng đợi trong giây lát...'
-              : 'Bài thi thử của bạn đang được tiến hành và chưa hoàn tất.'}
-          </p>
-        </div>
-
-        <div className='flex items-center gap-3'>
-          <Button asChild variant='outline' size='sm'>
-            <Link href='/account?tab=mock_test_history'>
-              <ArrowLeft className='mr-2 size-4' />
-              {tRoom('view_history')}
-            </Link>
-          </Button>
-
-          {!isProcessing && (
-            <Button asChild size='sm'>
-              <Link href={`/mock-test/${mockTestId}`}>
-                <Play className='mr-2 size-4 fill-current' />
-                {tHistory('action_resume')}
-              </Link>
+  return (
+    <ResultMessage
+      icon={isScoring ? <Spinner /> : <Play />}
+      tone='success'
+      title={isScoring ? 'Đang chấm bài của bạn' : 'Bài thi còn dở'}
+      description={
+        isScoring
+          ? 'Thường mất khoảng 1 đến 2 phút. Bạn cứ rời trang này, có điểm là mình báo cho bạn.'
+          : `Bạn đã nộp ${test.currentQuestionIndex} trên ${test.totalQuestions} câu. Vào lại là làm tiếp từ câu đang dở.`
+      }
+      actions={
+        <>
+          {!isScoring && (
+            <Button asChild size='xl'>
+              <Link href={`${route.mockTest}/${test.id}`}>Làm tiếp</Link>
             </Button>
           )}
-        </div>
-      </div>
-    )
-  }
+          <Button asChild size='xl' variant='outline'>
+            <Link href={route.learningPath}>Về lộ trình</Link>
+          </Button>
+        </>
+      }
+    />
+  )
+}
 
-  if (session.status === MOCK_TEST_STATUS.FAILED) {
-    return (
-      <div className='flex min-h-[400px] flex-col items-center justify-center gap-6 px-4 text-center'>
-        <div className='rounded-full bg-red-50 p-4 text-red-500 dark:bg-red-950/20'>
-          <AlertCircle className='size-10' />
-        </div>
+function FailedTest({ test }: { test: MockTestResponseDto }) {
+  const t = useTranslations('practice.failure')
 
-        <div className='max-w-md space-y-2'>
-          <h2 className='text-xl font-bold tracking-tight'>
-            {tHistory('status_failed')}
-          </h2>
-          <ul className='text-muted-foreground space-y-1 text-sm'>
-            {session.failures.map((failure) => {
-              const item = session.attempts?.find(
-                (attempt) => attempt.id === failure.attemptId,
-              )
-
+  return (
+    <ResultMessage
+      icon={<CircleAlert />}
+      tone='warning'
+      title={`${testName(test.type)} gặp lỗi khi chấm`}
+      description={
+        <>
+          <ul>
+            {test.failures.map(({ attemptId, code }) => {
+              const answer = test.attempts?.find(({ id }) => id === attemptId)
               return (
-                <li key={failure.attemptId}>
-                  {item &&
-                    `${tFailure('question_label', { order: String(item.order) })}: `}
-                  {tFailure(failureMessageKey(failure.code))}
+                <li key={attemptId}>
+                  {answer && `Câu ${answer.order + 1}: `}
+                  {t(failureMessageKey(code))}
                 </li>
               )
             })}
           </ul>
-          {session.refundedAt && (
-            <p className='text-muted-foreground text-sm'>
-              {tFailure('refunded')}
-            </p>
-          )}
-        </div>
-
-        <div className='flex items-center gap-3'>
-          <Button asChild variant='outline' size='sm'>
-            <Link href='/account?tab=mock_test_history'>
-              <ArrowLeft className='mr-2 size-4' />
-              {tRoom('view_history')}
-            </Link>
+          {test.refundedAt && <p>{t('refunded')}</p>}
+        </>
+      }
+      actions={
+        <>
+          <Button asChild size='xl'>
+            <Link href={`${route.mockTest}?type=${test.type}`}>Thi lại</Link>
           </Button>
-        </div>
-      </div>
-    )
-  }
-
-  const examinerVoice = voices.find((v) => v.id === session.voiceId)
-
-  return (
-    <div className='flex flex-col gap-6 py-6'>
-      <ResultScoreCard session={session} examinerVoice={examinerVoice} />
-
-      {session.attempts && session.attempts.length > 0 && (
-        <QuestionAttemptList attempts={session.attempts} />
-      )}
-    </div>
+          <Button asChild size='xl' variant='outline'>
+            <Link href={route.learningPath}>Về lộ trình</Link>
+          </Button>
+        </>
+      }
+    />
   )
 }
 
 function ResultSkeleton() {
   return (
-    <div className='flex animate-pulse flex-col gap-6 py-6'>
-      <div className='bg-card border-border space-y-6 rounded-xl border p-5'>
-        <div className='flex items-center justify-between'>
-          <div className='space-y-2'>
-            <Skeleton className='h-5 w-20' />
-            <div className='flex items-baseline gap-2'>
-              <Skeleton className='h-10 w-16' />
-              <Skeleton className='h-4 w-24' />
-            </div>
-          </div>
-        </div>
-
-        <div className='border-border grid grid-cols-4 gap-4 border-y py-4'>
-          {[...Array(4)].map((_, i) => (
-            <div key={i} className='flex flex-col items-center gap-2'>
-              <Skeleton className='h-4 w-16' />
-              <Skeleton className='h-6 w-10' />
-            </div>
-          ))}
-        </div>
-
-        <div className='flex flex-wrap items-center gap-6'>
-          <Skeleton className='h-4 w-36' />
-          <Skeleton className='h-4 w-48' />
-          <Skeleton className='h-4 w-24' />
-        </div>
+    <div className='flex flex-col gap-6'>
+      <div className='grid gap-4 md:grid-cols-[2fr_3fr] md:gap-6'>
+        <Skeleton className='h-64 rounded-2xl' />
+        <Skeleton className='h-64 rounded-xl' />
       </div>
-
-      <div className='bg-card border-border space-y-4 rounded-xl border p-5'>
-        <div className='border-border flex gap-4 border-b pb-2'>
-          <Skeleton className='h-8 w-20' />
-          <Skeleton className='h-8 w-20' />
-          <Skeleton className='h-8 w-20' />
-        </div>
-
-        <div className='flex items-center justify-between py-2'>
-          <Skeleton className='h-4 w-24' />
-        </div>
-
-        <div className='space-y-3'>
-          {[...Array(4)].map((_, i) => (
-            <Skeleton key={i} className='h-14 rounded-lg' />
-          ))}
-        </div>
-      </div>
+      <Skeleton className='h-56 rounded-xl' />
     </div>
   )
 }
