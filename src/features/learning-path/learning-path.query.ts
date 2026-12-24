@@ -1,5 +1,6 @@
 import learningPathApiRequest from '@/features/learning-path/learning-path.api'
 import type {
+  HistoryParams,
   LearningPath,
   PaceOptionsParams,
   SaveGoalBody,
@@ -16,6 +17,8 @@ import {
 export const learningPathKeys = {
   all: ['learning-path'] as const,
   mine: () => ['learning-path', 'me'] as const,
+  progress: () => ['learning-path', 'progress'] as const,
+  weeks: (params: HistoryParams) => ['learning-path', 'week', params] as const,
   paceOptions: (params: PaceOptionsParams) =>
     ['learning-path', 'pace-options', params] as const,
 }
@@ -36,6 +39,23 @@ export const usePaceOptionsQuery = (params: PaceOptionsParams) => {
     queryKey: learningPathKeys.paceOptions(params),
     queryFn: () => learningPathApiRequest.getPaceOptions(params),
     placeholderData: keepPreviousData,
+  })
+}
+
+export const useProgressQuery = () => {
+  return useQuery({
+    queryKey: learningPathKeys.progress(),
+    queryFn: () => learningPathApiRequest.getProgress(),
+    refetchOnMount: 'always',
+  })
+}
+
+export const usePathWeeksQuery = (params: HistoryParams) => {
+  return useQuery({
+    queryKey: learningPathKeys.weeks(params),
+    queryFn: () => learningPathApiRequest.getWeeks(params),
+    placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
   })
 }
 

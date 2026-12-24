@@ -9,7 +9,6 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import GoalDialog from '@/features/learning-path/components/goal-dialog'
 import {
   LEVEL_SOURCE,
-  MILESTONE_STATE,
   STOP_STATE,
   TEST_STATE,
 } from '@/features/learning-path/learning-path.constants'
@@ -19,6 +18,7 @@ import type {
   PathStep,
 } from '@/features/learning-path/learning-path.type'
 import {
+  currentMilestone,
   dayInSentence,
   focusReason,
   givenName,
@@ -79,9 +79,6 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
   const focus = week?.focus?.criterion
   const isToday = session ? session.date <= toIsoDate(new Date()) : false
   const milestones = journey?.milestones ?? []
-  const nextMilestone = milestones.find(
-    ({ state }) => state === MILESTONE_STATE.CURRENT,
-  )
   const canCheckBand =
     level?.source === LEVEL_SOURCE.ENTERED &&
     test?.kind === LEVEL_TEST_TYPE.PLACEMENT &&
@@ -150,7 +147,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
         {view === VIEW.STEP && step && selected && (
           <StepRoad
             step={step}
-            nextBand={nextMilestone?.band}
+            nextBand={currentMilestone(path)?.band}
             selected={selected.number}
             onSelect={setPicked}
           />
@@ -264,7 +261,12 @@ export default function LearningPathView() {
         />
       ) : (
         <>
-          <PathNews news={path.news} />
+          <PathNews
+            news={path.news}
+            name={givenName(user.fullName)}
+            nextBand={currentMilestone(path)?.band ?? null}
+            onNewGoal={() => adjust()}
+          />
           {path.starter ? (
             <StarterView
               path={path}

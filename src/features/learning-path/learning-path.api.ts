@@ -1,7 +1,10 @@
 import type {
+  HistoryParams,
+  HistoryWeek,
   LearningPath,
   PaceOption,
   PaceOptionsParams,
+  Progress,
   SaveGoalBody,
 } from '@/features/learning-path/learning-path.type'
 import { apiClient } from '@/lib/api-client'
@@ -12,6 +15,12 @@ const learningPathApiRequest = {
     apiClient.get<ApiResponse<LearningPath>>('/v1/learning-path/me'),
   getPaceOptions: (params: PaceOptionsParams) =>
     apiClient.get<ApiResponse<PaceOption[]>>('/v1/learning-path/pace-options', {
+      params,
+    }),
+  getProgress: () =>
+    apiClient.get<ApiResponse<Progress>>('/v1/learning-path/progress'),
+  getWeeks: (params: HistoryParams) =>
+    apiClient.get<ApiResponse<HistoryWeek[]>>('/v1/learning-path/week', {
       params,
     }),
   saveGoal: (body: SaveGoalBody) =>

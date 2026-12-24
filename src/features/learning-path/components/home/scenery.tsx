@@ -1,3 +1,4 @@
+import { cn } from 'cn'
 import type { Point, RoadKind, RoadShape } from './road.util'
 
 const TREE_COLORS = ['fill-tree-1', 'fill-tree-2', 'fill-tree-3'] as const
@@ -102,4 +103,52 @@ export function ColumnTrees({ shape }: { shape: RoadShape }) {
         tone={index % 3}
       />
     ))
+}
+
+const ROAD_BEHIND = 'M-20 300 C 160 300 240 280 330 244 S 480 170 540 144'
+const ROAD_AHEAD = 'M540 144 C 620 180 700 214 800 214 S 980 170 1100 150'
+
+/** The flag of a passed milestone on top of the hill, and the road that goes on. */
+export function SummitScenery({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox='0 0 1080 320'
+      preserveAspectRatio='xMidYMax slice'
+      fill='none'
+      strokeLinecap='round'
+      className={cn('block w-full', className)}
+    >
+      <path
+        d='M0 170 C 200 120 360 190 560 130 S 900 60 1080 100 V320 H0Z'
+        className='fill-hill-1'
+      />
+      <path
+        d='M0 250 C 180 230 340 210 540 128 C 640 200 860 230 1080 190 V320 H0Z'
+        className='fill-hill-2'
+      />
+      <Tree x={190} y={190} size={22} tone={0} />
+      <Tree x={250} y={212} size={14} tone={1} />
+      <Tree x={700} y={154} size={16} tone={1} />
+      <Tree x={900} y={150} size={20} tone={0} />
+      <path d={ROAD_BEHIND} className='stroke-tree-2' strokeWidth='30' />
+      <path d={ROAD_AHEAD} className='stroke-road' strokeWidth='26' />
+      <path
+        d={`${ROAD_BEHIND} ${ROAD_AHEAD}`}
+        className='stroke-road-dash'
+        strokeWidth='3'
+        strokeDasharray='12 12'
+        strokeLinecap='butt'
+      />
+      <path d='M540 146 V30' className='stroke-pole' strokeWidth='6' />
+      <path d='M543 30 L626 52 L543 76 Z' className='fill-coin' />
+      <circle
+        cx='540'
+        cy='146'
+        r='15'
+        className='fill-primary stroke-road'
+        strokeWidth='5'
+      />
+    </svg>
+  )
 }

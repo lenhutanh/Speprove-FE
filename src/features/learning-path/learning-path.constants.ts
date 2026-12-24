@@ -69,6 +69,17 @@ export const NEWS_TYPE = {
 } as const
 export type NewsType = (typeof NEWS_TYPE)[keyof typeof NEWS_TYPE]
 
+export const WEEK_KIND = { STARTER: 'STARTER', PATH: 'PATH' } as const
+export type WeekKind = (typeof WEEK_KIND)[keyof typeof WEEK_KIND]
+
+export const SESSION_STATE = {
+  DONE: 'DONE',
+  STARTED: 'STARTED',
+  MISSED: 'MISSED',
+  OPEN: 'OPEN',
+} as const
+export type SessionState = (typeof SESSION_STATE)[keyof typeof SESSION_STATE]
+
 export const CRITERIA = [
   'fluency',
   'lexical',
@@ -102,6 +113,8 @@ export const WEEKDAYS = [
   { value: 6, label: 'Thứ Bảy', shortLabel: 'T7' },
   { value: 7, label: 'Chủ nhật', shortLabel: 'CN' },
 ] as const
+
+export const HISTORY_PAGE_SIZE = 8
 
 export const STUDY_DAYS_MIN = 3
 export const DEFAULT_STUDY_DAYS = [1, 3, 5]

@@ -260,6 +260,99 @@ describe('LearningPathView', () => {
     expect(toast.success).toHaveBeenCalledTimes(1)
   })
 
+  const passedNews = (points = 50) => [
+    {
+      key: 'step-9',
+      type: 'STEP_DONE' as const,
+      points: 20,
+      at: '2026-12-25T02:00:00.000Z',
+      passed: null,
+    },
+    {
+      key: 'test-1',
+      type: 'MILESTONE_PASSED' as const,
+      points,
+      at: '2026-12-25T01:00:00.000Z',
+      passed: {
+        from: 5,
+        to: 5.5,
+        weeks: 9,
+        sessions: 26,
+        criterion: 'fluency' as const,
+      },
+    },
+  ]
+
+  it('[AC45] congratulates once on a passed milestone', async () => {
+    const user = openPage({ ...mockActivePath, news: passedNews() })
+
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Chạm mốc 5.5 rồi, An ơi!',
+    })
+    expect(dialog).toHaveAccessibleDescription(
+      'Từ 5.0 lên 5.5 sau 9 tuần và 26 buổi luyện. Độ trôi chảy tăng nhiều nhất.',
+    )
+    expect(
+      within(dialog).getByRole('img', { name: '+50 credit' }),
+    ).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('link', { name: 'Xem tiến bộ' }),
+    ).toHaveAttribute('href', '/learning-path/progress')
+
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Đi tiếp tới 5.5' }),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(toast.success).not.toHaveBeenCalled()
+
+    openPage({ ...mockActivePath, news: passedNews() })
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('heading', { name: 'Buổi hôm nay' }),
+      ).toHaveLength(2),
+    )
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('[AC45] suggests a higher goal at the target, without a reward paid before', async () => {
+    const user = openPage({
+      ...mockActivePath,
+      stage: 'COMPLETED',
+      journey: {
+        milestones: mockActivePath.journey!.milestones.map((milestone) => ({
+          ...milestone,
+          state: 'PASSED' as const,
+        })),
+      },
+      news: passedNews(0),
+    })
+
+    const dialog = await screen.findByRole('dialog', { name: /Chạm mốc/ })
+    expect(within(dialog).queryByRole('img', { name: /credit/ })).toBeNull()
+    await user.click(
+      within(dialog).getByRole('button', { name: 'Đặt mục tiêu cao hơn' }),
+    )
+    expect(
+      await screen.findByRole('dialog', { name: 'Điều chỉnh lộ trình' }),
+    ).toBeInTheDocument()
+  })
+
+  it('[AC40] shows an open milestone test above the session', async () => {
+    openPage({
+      ...mockActivePath,
+      test: { kind: 'milestone', state: 'AVAILABLE', mockTestId: null },
+    })
+
+    const notice = await heading('Bài kiểm tra mốc')
+    expect(
+      notice.compareDocumentPosition(await heading('Buổi hôm nay')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(
+      screen.getByRole('button', { name: 'Làm bài kiểm tra' }),
+    ).toBeEnabled()
+  })
+
   it('offers to try again when the path could not be loaded', async () => {
     let isDown = true
     server.use(
