@@ -15,7 +15,7 @@ import { parsePage } from '@/features/question-bank/question-bank.util'
 import { useQueryParams } from '@/hooks'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
-import { Archive, Check, Library, Pencil, Plus, Trash2 } from 'lucide-react'
+import { Archive, BookOpen, Check, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import {
   FORECAST_LIMITS,
@@ -174,7 +174,7 @@ export function ForecastListView() {
         onRetry={refetch}
         noun='bộ đề'
         filterKeys={FILTER_KEYS}
-        emptyIcon={<Library />}
+        emptyIcon={<BookOpen />}
         emptyDescription='Tạo bộ đề trống rồi thêm nội dung, hoặc nhập cả bộ từ JSON.'
       />
 

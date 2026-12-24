@@ -33,7 +33,7 @@ import { useDebounce, useQueryParams } from '@/hooks'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import route from '@/routes'
 import { describeFailure } from '@/utils/failure-text.util'
-import { MessageCircleQuestion, Pencil, Plus, X } from 'lucide-react'
+import { CircleQuestionMark, Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 import {
@@ -184,7 +184,7 @@ export function WordQuestionView({ wordId }: { wordId: string }) {
         onRetry={refetch}
         noun='câu hỏi'
         filterKeys={FILTER_KEYS}
-        emptyIcon={<MessageCircleQuestion />}
+        emptyIcon={<CircleQuestionMark />}
         emptyTitle='Từ này chưa gắn câu nào'
         emptyDescription='Gắn vào câu hỏi thì người học mới thấy từ này.'
       />

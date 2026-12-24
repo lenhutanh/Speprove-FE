@@ -91,7 +91,9 @@ describe('LoginPage', () => {
     await signIn()
 
     await waitFor(() =>
-      expect(navigate).toHaveBeenCalledWith('/account?tab=credit'),
+      expect(navigate).toHaveBeenCalledWith('/account?tab=credit', {
+        replace: true,
+      }),
     )
   })
 

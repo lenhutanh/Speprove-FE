@@ -1,6 +1,7 @@
 import { ApiError } from '@/lib/api-error'
 import { act, render, waitFor } from '@testing-library/react'
 import { StrictMode } from 'react'
+import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SocketProvider } from './socket-provider'
 
@@ -148,6 +149,9 @@ describe('[AC13] SocketProvider', () => {
     )
     expect(clearAuthCookiesMock).toHaveBeenCalledTimes(1)
     expect(clearSessionMock).toHaveBeenCalledTimes(1)
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringContaining('đã bị khóa'),
+    )
     expect(clearAuthCookiesMock.mock.invocationCallOrder[0]).toBeLessThan(
       navigateMock.mock.invocationCallOrder[0],
     )

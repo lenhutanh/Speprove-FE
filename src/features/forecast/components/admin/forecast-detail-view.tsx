@@ -17,9 +17,9 @@ import route from '@/routes'
 import type { ForecastStatus } from '@/types'
 import {
   Archive,
+  BookOpen,
   Check,
   FileJson,
-  Library,
   Pencil,
   Plus,
   Trash2,
@@ -157,7 +157,7 @@ export function ForecastDetailView({ forecastId }: { forecastId: string }) {
 
       {isEmpty ? (
         <EmptyState
-          icon={<Library />}
+          icon={<BookOpen />}
           title='Bộ đề chưa có gì'
           description='Thêm từng phần từ kho câu hỏi, hoặc nhập cả bộ một lần từ JSON. Bộ đề trống thì chưa xuất bản được.'
           action={

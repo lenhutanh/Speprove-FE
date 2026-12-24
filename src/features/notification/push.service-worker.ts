@@ -26,8 +26,12 @@ self.addEventListener('notificationclick', (event) => {
   event.stopImmediatePropagation()
   event.notification.close()
 
-  const refType = message.data && message.data.refType
-  const url = new URL(targets[refType] || fallback, self.location.origin).href
+  const data = message.data || {}
+  const path = (targets[data.type] || fallback).replace(
+    /\\{(\\w+)\\}/g,
+    (_, field) => encodeURIComponent(data[field] || ''),
+  )
+  const url = new URL(path, self.location.origin).href
   const open = () => self.clients.openWindow(url)
 
   event.waitUntil(

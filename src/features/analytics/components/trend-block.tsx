@@ -6,6 +6,7 @@ import type {
   AttemptStats,
   PaymentStats,
 } from '@/features/analytics/analytics.type'
+import { moneyUnitOf } from '@/features/analytics/analytics.util'
 import { useState } from 'react'
 import { AnswerChart, RevenueChart } from './daily-chart'
 import { StatsBlock } from './stats-block'
@@ -29,7 +30,7 @@ export function TrendBlock({ payment, attempt, className }: TrendBlockProps) {
       <Tabs value={chosen} onValueChange={setChosen}>
         <TabsList variant='solid' aria-label='Số liệu của biểu đồ'>
           <TabsTrigger value={TREND.REVENUE}>Doanh thu</TabsTrigger>
-          <TabsTrigger value={TREND.ANSWERS}>Lượt trả lời</TabsTrigger>
+          <TabsTrigger value={TREND.ANSWERS}>Số câu đã luyện</TabsTrigger>
         </TabsList>
       </Tabs>
     ),
@@ -39,7 +40,7 @@ export function TrendBlock({ payment, attempt, className }: TrendBlockProps) {
     return (
       <StatsBlock
         {...block}
-        title='Lượt trả lời đã chấm'
+        title='Số câu đã luyện'
         result={attempt}
         isEmpty={({ days }) =>
           days.every(({ practice, mock }) => practice + mock === 0)
@@ -52,14 +53,17 @@ export function TrendBlock({ payment, attempt, className }: TrendBlockProps) {
 
   if (!payment) return null
 
+  const amounts = payment.data?.data.days.map(({ amount }) => amount) ?? []
+  const unit = moneyUnitOf(Math.max(0, ...amounts))
+
   return (
     <StatsBlock
       {...block}
-      title='Doanh thu, nghìn đồng'
+      title={`Doanh thu, ${unit.name}`}
       result={payment}
       isEmpty={({ days }) => days.every(({ amount }) => amount === 0)}
     >
-      {({ days }) => <RevenueChart days={days} />}
+      {({ days }) => <RevenueChart days={days} unit={unit} />}
     </StatsBlock>
   )
 }

@@ -24,20 +24,20 @@ describe('useAnalyticsParams', () => {
   })
 
   it.each(['', '8', '365', '30.0', 'week'])(
-    '[AC1] falls back to 30 days for "%s"',
+    '[AC1] falls back to 7 days for "%s"',
     (days) => {
       urlParams = { days }
 
-      expect(params().days).toBe(30)
+      expect(params().days).toBe(7)
     },
   )
 
   it('[AC1] keeps the period in the address, without the default one', () => {
-    params().setDays(7)
     params().setDays(30)
+    params().setDays(7)
 
     expect(setQueryParams.mock.calls).toEqual([
-      [{ days: 7 }, { replace: true }],
+      [{ days: 30 }, { replace: true }],
       [{ days: null }, { replace: true }],
     ])
   })

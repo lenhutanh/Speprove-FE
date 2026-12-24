@@ -133,6 +133,17 @@ export const SOCKET_AUTH_EVENTS = {
   SESSION_REVOKED: 'auth:session-revoked',
 } as const
 
+export const SESSION_REVOKED_TEXT: Record<string, string> = {
+  ACCOUNT_LOCKED:
+    'Tài khoản của bạn đã bị khóa. Bạn liên hệ Speprove để được hỗ trợ nhé.',
+  GROUP_CHANGED:
+    'Quyền của tài khoản vừa thay đổi. Bạn đăng nhập lại để dùng tiếp nhé.',
+  PASSWORD_CHANGED:
+    'Mật khẩu vừa được đổi. Bạn đăng nhập lại bằng mật khẩu mới nhé.',
+  PASSWORD_RESET:
+    'Mật khẩu vừa được đặt lại. Bạn đăng nhập bằng mật khẩu mới nhé.',
+}
+
 export const SOCKET_EVENTS = {
   ATTEMPT_UPDATED: 'attempt:updated',
   MOCK_TEST_UPDATED: 'mock-test:updated',

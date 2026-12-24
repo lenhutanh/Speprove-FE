@@ -26,13 +26,14 @@
 | :----------------------------------------------------------------------------------- | :--------------- | :----------------------------------------------------------------------------------------------- |
 | `/forecast/**`, `/mock-test` (landing), `/voice-rooms` (list)                        | Guest-accessible | Allowed without `accessToken` cookie; protected actions prompt login                             |
 | `/account/**`, `/payment/**`, `/mock-test/[speakingSessionId]/**`, `/voice-rooms/**` | Protected        | Redirects unauthenticated users to `/login?returnUrl=...`                                        |
-| `/`, `/login`, `/register`, `/verify-otp`, `/reset-password`                         | Guests only      | Redirects a request with an `accessToken` cookie to a safe `returnUrl`, else to `/learning-path` |
+| `/`, `/login`, `/register`, `/forgot-password`, `/verify-otp`, `/reset-password`     | Guests only      | Redirects a request with an `accessToken` cookie to a safe `returnUrl`, else to `/learning-path` |
 
 ### 3.1. One Workspace per Person
 
 An account whose group has at least one permission is staff and works in `/admin/**` only; every other account works in the rest of the app. The rule is in [workspace.ts](../../src/routes/workspace.ts).
 
 - `WorkspaceGate` ([workspace-gate.tsx](../../src/components/layout/workspace-gate.tsx)) sends staff on a learner page to `/admin`, and a learner on an admin page to `/learning-path`. The cookie does not tell who the person is, so this waits for the profile.
+- The gate also closes the guest pages (`GUEST_PATHS`) to a signed-in person who comes to them with the Back button: the browser then shows its own copy and `src/proxy.ts` is not asked. Someone who signs in on such a page is sent on by the page itself, which replaces its entry in the history.
 - `getLandingPath` follows a `returnUrl` after sign-in only when the page is in the workspace of that person.
 - To see the app as a learner, staff sign in with a separate learner account.
 

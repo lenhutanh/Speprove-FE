@@ -12,7 +12,7 @@ import { ADMIN_GROUP_NAME, getGroupLabel } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import { useAuth, usePermission } from '@/hooks'
 import { formatDate } from '@/utils'
-import { Lock, LockOpen, Users } from 'lucide-react'
+import { Lock, LockOpen, UserRound, Users } from 'lucide-react'
 import { useState } from 'react'
 import { ACCOUNT_STATUS, ACCOUNT_STATUS_OPTIONS } from '../../account.constants'
 import {
@@ -154,7 +154,7 @@ export function AccountListView() {
         onRetry={refetch}
         noun='tài khoản'
         filterKeys={ACCOUNT_FILTER_KEYS}
-        emptyIcon={<Users />}
+        emptyIcon={<UserRound />}
       />
 
       <AccountGroupDialog

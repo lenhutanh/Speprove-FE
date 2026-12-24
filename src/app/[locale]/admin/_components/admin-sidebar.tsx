@@ -6,9 +6,9 @@ import { getGroupLabel } from '@/constants'
 import { useAuth } from '@/hooks'
 import { ChevronsUpDown } from 'lucide-react'
 import { AdminAccountMenu } from './admin-account-menu'
+import { AdminBell } from './admin-bell'
 import { AdminBrand } from './admin-brand'
 import { AdminNavLinks } from './admin-nav-links'
-import { AttentionBell } from './attention-bell'
 
 export function AdminSidebar() {
   const { user } = useAuth()
@@ -18,7 +18,7 @@ export function AdminSidebar() {
     <aside className='border-border bg-card sticky top-0 hidden h-svh w-60 shrink-0 flex-col border-r md:flex'>
       <div className='flex items-center justify-between py-4 pr-3.5 pl-5'>
         <AdminBrand />
-        <AttentionBell />
+        <AdminBell />
       </div>
       <div className='min-h-0 flex-1 [scrollbar-width:thin] overflow-y-auto px-3.5 pb-4'>
         <AdminNavLinks />

@@ -42,10 +42,13 @@ Shared UI is organized into five single-purpose directories:
 The admin pages have their own frame and their own list; they do not borrow the screens of the learner.
 
 - **Frame** (`src/app/[locale]/admin/_components/`): `AdminSidebar` from the `md` width, `AdminTopBar` on a phone (the menu opens under the name of the page). Both show `AdminNavLinks` (pages listed once, in `admin-nav.ts`), the bell and the account menu (Hồ sơ, Giao diện tối, Đăng xuất).
-- **Bell:** `useAttentionItems` (`src/features/analytics/hooks/`) lists what waits for a staff member: overdue payments, failed scorings, a quarter without a published set. It asks only about the areas the group may read. Personal notifications belong to the learner pages.
+- **Bell and `/admin/notifications`:** the same `NotificationBell` and `NotificationTab` as for a learner, with the notifications the backend sends to staff: an overdue or underpaid order, scoring that keeps failing, a quarter without a published set. Each one goes to the accounts that hold the permission for it.
+- **"Việc cần xem"** (`AttentionCard` on the dashboard, `useAttentionItems`): what still waits now. A line goes away when the work is done, whoever did it; a notification stays until the person reads it.
+- **Icons:** one icon per area, chosen in `admin-nav.ts`. The empty state of a list uses the icon of its page in the menu.
 - **`PageHeader`:** title, one sentence, the way `back` to the list, and the main action last.
 - **`FilterBar` and `FilterSelect`:** search and selects of equal width above the table. A filter lives in the address, so `FilterSelect` only needs the name of its parameter. `ChoiceSelect` is the select that always has one choice: a period, an order, a set.
 - **`StatsBlock`** (`src/features/analytics/components/`): a titled card for one number block, with its own loading, empty and error state. A table inside it is the same `DataTable`, without its frame.
+- **Numbers that grow:** the highest column always fills the chart, and `moneyUnitOf` picks one unit for the whole chart (nghìn, triệu, tỉ đồng). A number of `StatCard` gets smaller before it would break. A chart of one quantity uses `--chart-1`.
 - **Colours of a band:** `BandScore` for the number; `BAND_SCORE_FILL` (`src/constants/band-score.ts`) for a bar. The three fills are checked for colour blindness in both themes, so change them together.
 - **`DataTable`:** the only table of the admin pages. The first column names the row and links to its page when there is one; the status is second to last and the actions are last. `wideOnly` leaves a column out on a phone. The table also shows the loading, empty, no match (`filterKeys`) and error states, and "Trang 1 trên 8".
 - **`StatusBadge` and `ToneBadge`:** one colour per meaning: good, waiting, quiet, bad.

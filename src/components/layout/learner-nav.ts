@@ -1,9 +1,9 @@
 import route from '@/routes'
 import {
   BookOpen,
-  ChartLine,
   Route,
   Timer,
+  TrendingUp,
   Users,
   type LucideIcon,
 } from 'lucide-react'
@@ -21,7 +21,7 @@ export interface NavItem extends NavLink {
 
 export const PATH_NAV: NavItem[] = [
   { href: route.learningPath, label: 'Lộ trình', icon: Route },
-  { href: route.progress, label: 'Tiến bộ', icon: ChartLine },
+  { href: route.progress, label: 'Tiến bộ', icon: TrendingUp },
 ]
 
 export const PRACTICE_NAV: NavItem[] = [

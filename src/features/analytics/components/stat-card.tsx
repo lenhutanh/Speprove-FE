@@ -11,6 +11,13 @@ interface StatCardProps<T> {
   read: (data: T) => { value: string; change: Change | null }
 }
 
+/** The width of a bold digit, in parts of the font size. */
+const DIGIT_WIDTH = 0.6
+
+/** A long number gets smaller instead of breaking into two lines. */
+const fitOneLine = (text: string) =>
+  `min(1.5rem, calc(100cqi / ${text.length * DIGIT_WIDTH}))`
+
 export function StatCard<T>({ label, result, read }: StatCardProps<T>) {
   const stat = result.data && read(result.data.data)
 
@@ -18,7 +25,7 @@ export function StatCard<T>({ label, result, read }: StatCardProps<T>) {
     <section
       aria-label={label}
       className={cn(
-        'bg-card min-w-0 rounded-xl border px-4 py-3.5 transition-opacity',
+        'bg-card @container min-w-0 rounded-xl border px-4 py-3.5 transition-opacity',
         result.isPlaceholderData && 'opacity-60',
       )}
     >
@@ -34,7 +41,10 @@ export function StatCard<T>({ label, result, read }: StatCardProps<T>) {
         </Button>
       ) : stat ? (
         <>
-          <p className='text-2xl leading-8 font-bold wrap-anywhere tabular-nums'>
+          <p
+            className='leading-8 font-bold whitespace-nowrap tabular-nums'
+            style={{ fontSize: fitOneLine(stat.value) }}
+          >
             {stat.value}
           </p>
           <ChangeText change={stat.change} />

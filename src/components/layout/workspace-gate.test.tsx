@@ -31,7 +31,10 @@ describe('WorkspaceGate', () => {
     ['staff', '/', staff, '/admin'],
     ['staff', '/learning-path', staff, '/admin'],
     ['staff', '/forecast/quy-1-2026', staff, '/admin'],
+    ['a learner', '/', learner, '/learning-path'],
     ['a learner', '/admin', learner, '/learning-path'],
+    ['a signed-in learner', '/login', learner, '/learning-path'],
+    ['signed-in staff', '/forgot-password', staff, '/admin'],
     ['a learner', '/admin/payments', learner, '/learning-path'],
   ])('sends %s who opened %s back', (_, pathname, user, target) => {
     openPage(pathname, user)
@@ -45,12 +48,30 @@ describe('WorkspaceGate', () => {
     ['a learner', '/forecast', learner],
     ['a learner without a group', '/account', { group: null }],
     ['a guest', '/admin', null],
-    ['staff who is signing in', '/login', staff],
+    ['a guest', '/', null],
+    ['a guest', '/login', null],
     ['staff who comes back from Google', '/auth/callback', staff],
   ])('leaves %s on %s', (_, pathname, user) => {
     openPage(pathname, user)
 
     expect(screen.getByText('page')).toBeInTheDocument()
     expect(navigate).not.toHaveBeenCalled()
+  })
+
+  it('leaves the way on to the sign-in page, but not the way back to it', () => {
+    usePathname.mockReturnValue('/login')
+    useAuth.mockReturnValue({ user: null })
+    const { rerender } = render(<WorkspaceGate>page</WorkspaceGate>)
+
+    useAuth.mockReturnValue({ user: learner })
+    rerender(<WorkspaceGate>page</WorkspaceGate>)
+    expect(navigate).not.toHaveBeenCalled()
+
+    usePathname.mockReturnValue('/forecast')
+    rerender(<WorkspaceGate>page</WorkspaceGate>)
+    usePathname.mockReturnValue('/login')
+    rerender(<WorkspaceGate>page</WorkspaceGate>)
+
+    expect(navigate).toHaveBeenCalledWith('/learning-path', { replace: true })
   })
 })

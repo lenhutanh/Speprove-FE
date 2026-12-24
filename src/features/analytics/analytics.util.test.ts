@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
   bandChange,
+  formatInUnit,
   formatShare,
+  moneyUnitOf,
   percentChange,
   pointChange,
 } from './analytics.util'
@@ -50,4 +52,30 @@ describe('formatShare', () => {
     expect(formatShare(0)).toBe('0%')
     expect(formatShare(0.4167)).toBe('42%')
   })
+})
+
+describe('money in a chart', () => {
+  it.each([
+    [0, 'nghìn đồng'],
+    [310_000, 'nghìn đồng'],
+    [9_990_000, 'nghìn đồng'],
+    [10_000_000, 'triệu đồng'],
+    [9_999_000_000, 'triệu đồng'],
+    [10_000_000_000, 'tỉ đồng'],
+  ])('[AC7] a highest day of %i is counted in %s', (highest, name) => {
+    expect(moneyUnitOf(highest).name).toBe(name)
+  })
+
+  it.each([
+    [310_000, 310_000, '310'],
+    [9_990_000, 9_990_000, '9.990'],
+    [25_350_000, 25_350_000, '25,4'],
+    [40_000, 25_350_000, '0,04'],
+    [12_000_000_000, 12_000_000_000, '12'],
+  ])(
+    '[AC7] writes %i beside a highest day of %i as %s',
+    (amount, highest, text) => {
+      expect(formatInUnit(amount, moneyUnitOf(highest))).toBe(text)
+    },
+  )
 })

@@ -14,7 +14,7 @@ import { useQuestionListQuery } from '@/features/question-bank/question-bank.que
 import { useVocabularyCountsQuery } from '@/features/vocabulary/vocabulary.query'
 import { usePermission } from '@/hooks'
 import route from '@/routes'
-import { MessageCircleQuestion, Plus, X } from 'lucide-react'
+import { CircleQuestionMark, Plus, X } from 'lucide-react'
 import { useState, type ComponentProps } from 'react'
 import { FORECAST_LIMITS } from '../../forecast.constants'
 import {
@@ -234,7 +234,7 @@ function ForecastUnitView({
         isError={isError}
         onRetry={refetch}
         noun={isPart3 ? 'câu Part 3' : 'câu hỏi'}
-        emptyIcon={<MessageCircleQuestion />}
+        emptyIcon={<CircleQuestionMark />}
         emptyDescription={`Bấm “${addLabel}” để chọn từ kho.`}
       />
 

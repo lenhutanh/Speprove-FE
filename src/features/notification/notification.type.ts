@@ -5,6 +5,7 @@ export type NotificationItem = {
   body: string
   refType?: string
   refId?: string
+  refCode?: string
   readAt: string | null
   createdAt: string
 }

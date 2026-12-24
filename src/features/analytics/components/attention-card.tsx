@@ -9,7 +9,7 @@ import {
 } from '@/features/analytics/hooks/use-attention-items'
 import { Link } from '@/i18n/navigation'
 
-/** The same list as the bell, with what to do about each line. */
+/** What still waits now, with what to do about each line. The bell tells when each thing came up. */
 export function AttentionCard({ days }: { days: StatsDays }) {
   const { items, isLoading, isError, retry } = useAttentionItems(days)
   const isCalm = items.length === 0 && !isLoading && !isError

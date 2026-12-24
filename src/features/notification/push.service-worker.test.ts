@@ -8,7 +8,7 @@ const script = buildServiceWorker(
   '13.4.0',
 )
 
-async function click(refType: string | undefined, openTabs: unknown[] = []) {
+async function click(data?: Record<string, string>, openTabs: unknown[] = []) {
   const order: string[] = []
   let listener: ClickListener | undefined
   const openWindow = vi.fn(() => Promise.resolve())
@@ -33,7 +33,7 @@ async function click(refType: string | undefined, openTabs: unknown[] = []) {
   let done: Promise<unknown> = Promise.resolve()
   listener!({
     notification: {
-      data: { FCM_MSG: { data: { refType } } },
+      data: { FCM_MSG: { data } },
       close: () => {},
     },
     stopImmediatePropagation: () => {},
@@ -46,17 +46,22 @@ async function click(refType: string | undefined, openTabs: unknown[] = []) {
 
 describe('push service worker', () => {
   it('[AC10] listens for clicks before Firebase does', async () => {
-    const { order } = await click('payment')
+    const { order } = await click({ type: 'payment_succeeded' })
 
     expect(order).toEqual(['click-listener', 'messaging'])
   })
 
-  it('[AC10] opens the credit log for a payment', async () => {
-    const { openWindow } = await click('payment')
+  it.each([
+    [{ type: 'payment_succeeded', refId: 'p1' }, '/account?tab=credit-log'],
+    [{ type: 'mock_test_completed', refId: 'm1' }, '/mock-test/m1/result'],
+    [
+      { type: 'payment_overdue', refId: 'p1', refCode: 'SP17' },
+      '/admin/payments?search=SP17',
+    ],
+  ])('[AC10] opens the page of %j', async (data, path) => {
+    const { openWindow } = await click(data)
 
-    expect(openWindow).toHaveBeenCalledWith(
-      'https://app.test/account?tab=credit-log',
-    )
+    expect(openWindow).toHaveBeenCalledWith(`https://app.test${path}`)
   })
 
   it('[AC10] reuses an open tab, falling back to the notification list', async () => {

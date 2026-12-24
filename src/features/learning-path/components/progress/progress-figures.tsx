@@ -13,7 +13,7 @@ import { LEVEL_TEST_NAMES } from '@/features/practice/mock-test.constants'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
 import { formatDate } from '@/utils'
-import { ChartLine } from 'lucide-react'
+import { TrendingUp } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import CriterionChart from './criterion-chart'
 import ProgressTable from './progress-table'
@@ -75,7 +75,7 @@ export default function ProgressFigures({ progress }: { progress: Progress }) {
     <div className='grid gap-6'>
       {values.length === 0 ? (
         <EmptyState
-          icon={<ChartLine />}
+          icon={<TrendingUp />}
           title='Chưa có điểm nào để xem'
           description='Trả lời vài câu, điểm trung bình mỗi tuần sẽ hiện ở đây.'
           action={
