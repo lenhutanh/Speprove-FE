@@ -13,6 +13,8 @@ export interface TopicType {
   slug: string
   difficulty: ContentDifficulty
   status: ContentStatus
+  /** Active questions of the topic, only in the list */
+  questionCount?: number
   createdAt?: string
   updatedAt?: string
 }
@@ -89,6 +91,8 @@ export type CreateQuestionPayload =
 
 export interface UpdateQuestionPayload {
   content?: string
+  topicId?: string
+  parentId?: string
   category?: Part2Category
   difficulty?: ContentDifficulty
   bulletPoints?: string[]

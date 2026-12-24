@@ -53,18 +53,18 @@ export function EngineVoiceCombobox<TFieldValues extends FieldValues>({
   const groups = groupEngineVoices(voices)
 
   const renderStatus = () => {
-    if (isLoading) return <Skeleton className='h-9 w-full' />
+    if (isLoading) return <Skeleton className='h-12.5 w-full rounded-xl' />
     if (isError) {
       return (
         <p className='text-destructive text-sm'>
-          Không tải được danh sách giọng của engine
+          Chưa tải được danh sách giọng. Đóng rồi mở lại giúp mình nhé.
         </p>
       )
     }
     if (voices.length === 0) {
       return (
         <p className='text-muted-foreground text-sm'>
-          Tất cả giọng của engine đã có trong danh sách
+          Mọi giọng có thể dùng đều đã ở trong danh sách.
         </p>
       )
     }
@@ -82,10 +82,7 @@ export function EngineVoiceCombobox<TFieldValues extends FieldValues>({
 
         return (
           <Field data-invalid={Boolean(fieldState.error)}>
-            <FieldLabel htmlFor={name}>
-              Giọng đọc
-              <span className='text-destructive ml-0.5'>*</span>
-            </FieldLabel>
+            <FieldLabel htmlFor={name}>Chọn giọng</FieldLabel>
 
             {status ?? (
               <Popover open={open} onOpenChange={setOpen}>
@@ -97,12 +94,12 @@ export function EngineVoiceCombobox<TFieldValues extends FieldValues>({
                     role='combobox'
                     aria-expanded={open}
                     aria-invalid={Boolean(fieldState.error)}
-                    className='w-full justify-between font-normal'
+                    className='h-12.5 w-full justify-between rounded-xl px-3.5 text-base font-normal'
                   >
                     <span className='truncate'>
                       {selected
-                        ? `${selected.name} · ${getAccentLabel(selected.locale)}`
-                        : 'Chọn giọng từ engine'}
+                        ? `${selected.name}, ${t(`gender.${selected.gender}`).toLowerCase()}, ${getAccentLabel(selected.locale)}`
+                        : 'Bấm để chọn'}
                     </span>
                     <ChevronsUpDown className='size-4 opacity-50' />
                   </Button>
@@ -112,7 +109,7 @@ export function EngineVoiceCombobox<TFieldValues extends FieldValues>({
                   align='start'
                 >
                   <Command>
-                    <CommandInput placeholder='Tìm theo tên, mã hoặc giọng vùng...' />
+                    <CommandInput placeholder='Tìm theo tên hoặc giọng vùng' />
                     <CommandList>
                       <CommandEmpty>Không tìm thấy giọng phù hợp.</CommandEmpty>
                       {groups.map((group) => (

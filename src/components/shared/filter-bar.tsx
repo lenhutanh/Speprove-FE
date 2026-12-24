@@ -39,35 +39,29 @@ export function FilterBar({
   )
 }
 
-interface FilterSelectProps {
-  /** The name of the filter in the address */
-  param: string
+interface OptionSelectProps {
   label: string
   /** The choice that filters nothing, such as "Mọi trạng thái" */
   allLabel: string
   options: readonly { value: string; label: string }[]
+  value?: string
+  onChange: (value?: string) => void
 }
 
-/** One filter of a list, kept in the address so a link opens the same list. */
-export function FilterSelect({
-  param,
+/** A filter with a choice for "all", for a list that is not in the address. */
+export function OptionSelect({
   label,
   allLabel,
   options,
-}: FilterSelectProps) {
-  const { paramsObj, setQueryParams } = useQueryParams()
-  const value = paramsObj[param]
+  value,
+  onChange,
+}: OptionSelectProps) {
   const isKnown = options.some((option) => option.value === value)
 
   return (
     <Select
       value={isKnown ? value : ALL}
-      onValueChange={(next) =>
-        setQueryParams(
-          { [param]: next === ALL ? null : next },
-          { replace: true },
-        )
-      }
+      onValueChange={(next) => onChange(next === ALL ? undefined : next)}
     >
       <SelectTrigger
         aria-label={label}
@@ -85,5 +79,28 @@ export function FilterSelect({
         ))}
       </SelectContent>
     </Select>
+  )
+}
+
+interface FilterSelectProps extends Omit<
+  OptionSelectProps,
+  'value' | 'onChange'
+> {
+  /** The name of the filter in the address */
+  param: string
+}
+
+/** One filter of a list, kept in the address so a link opens the same list. */
+export function FilterSelect({ param, ...props }: FilterSelectProps) {
+  const { paramsObj, setQueryParams } = useQueryParams()
+
+  return (
+    <OptionSelect
+      {...props}
+      value={paramsObj[param]}
+      onChange={(next) =>
+        setQueryParams({ [param]: next ?? null }, { replace: true })
+      }
+    />
   )
 }

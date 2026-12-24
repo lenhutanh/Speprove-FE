@@ -93,12 +93,12 @@ export const FORECAST_STATUS = {
 } as const
 
 export const PART2_CATEGORY_OPTIONS = {
-  OBJECT: { label: 'Object', value: 'OBJECT' },
-  PERSON: { label: 'Person', value: 'PERSON' },
-  EVENT: { label: 'Event', value: 'EVENT' },
-  ACTIVITY: { label: 'Activity', value: 'ACTIVITY' },
-  PLACE: { label: 'Place', value: 'PLACE' },
-  FAVOURITE: { label: 'Favourite', value: 'FAVOURITE' },
+  OBJECT: { label: 'Đồ vật', value: 'OBJECT' },
+  PERSON: { label: 'Người', value: 'PERSON' },
+  EVENT: { label: 'Sự kiện', value: 'EVENT' },
+  ACTIVITY: { label: 'Hoạt động', value: 'ACTIVITY' },
+  PLACE: { label: 'Nơi chốn', value: 'PLACE' },
+  FAVOURITE: { label: 'Yêu thích', value: 'FAVOURITE' },
 } as const
 
 export const PART2_CATEGORY = {

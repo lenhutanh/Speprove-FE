@@ -1,80 +1,37 @@
 import { CONTENT_STATUS } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
-import messages from '@/messages/vi.json'
+import { openAdminPage, stubPointerApis } from '@/testing/admin-page'
 import { mockPart1Question } from '@/testing/fixtures/question-bank'
 import { mockUnleveledWord, mockWord } from '@/testing/fixtures/vocabulary'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
-import type { ComponentProps, ReactElement } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QuestionVocabularyView } from './question-vocabulary-view'
 
-const permissions = new Set<string>()
-let urlParams: Record<string, string> = {}
-const push = vi.fn()
-
-vi.mock('@/hooks', () => ({
-  usePermission: () => ({
-    can: (permission?: string | readonly string[], mode?: 'all' | 'any') => {
-      const list = [permission ?? []].flat()
-      return mode === 'any'
-        ? list.some((code) => permissions.has(code))
-        : list.every((code) => permissions.has(code))
-    },
-  }),
-  useQueryParams: () => ({
-    paramsObj: urlParams,
-    setQueryParams: vi.fn(),
-    createQueryString: () => '',
-  }),
-  useDebounce: (value: unknown) => value,
-}))
-vi.mock('@/i18n/navigation', () => ({
-  Link: (props: ComponentProps<'a'>) => <a {...props} />,
-  useRouter: () => ({ replace: vi.fn(), push }),
-}))
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-  Element.prototype.hasPointerCapture = vi.fn()
-  Element.prototype.releasePointerCapture = vi.fn()
-})
 
+beforeAll(stubPointerApis)
+
+const ALL = [...Object.values(PERMISSION.VOCABULARY), PERMISSION.QUESTION.LIST]
 const requests: URLSearchParams[] = []
 const bodies: unknown[] = []
 const ok = (data: unknown) => HttpResponse.json({ success: true, data })
 
-function renderView(view: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  return render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>{view}</QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
-}
-
 beforeEach(() => {
-  vi.clearAllMocks()
   requests.length = 0
   bodies.length = 0
-  urlParams = {}
-  permissions.clear()
-  Object.values(PERMISSION.VOCABULARY).forEach((code) => permissions.add(code))
-  permissions.add(PERMISSION.QUESTION.LIST)
+  openAdminPage(ALL)
   server.use(
     http.get('*/v1/vocabulary/all', ({ request }) => {
       requests.push(new URL(request.url).searchParams)
@@ -102,12 +59,12 @@ beforeEach(() => {
 describe('QuestionVocabularyView', () => {
   it('[AC10, AC13] lists the words of the question and removes a link', async () => {
     const user = userEvent.setup()
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
     await screen.findByText('bustling')
 
     expect(requests[0].get('questionId')).toBe(mockPart1Question.id)
-    await user.click(screen.getAllByRole('button', { name: 'Thao tác' })[0])
-    await user.click(screen.getByRole('menuitem', { name: 'Gỡ khỏi câu hỏi' }))
+    await user.click(screen.getByRole('button', { name: 'Gỡ bustling' }))
+    expect(bodies).toEqual([])
     await user.click(screen.getByRole('button', { name: 'Gỡ' }))
 
     await waitFor(() =>
@@ -128,14 +85,13 @@ describe('QuestionVocabularyView', () => {
       }),
     )
     const user = userEvent.setup()
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
-    await user.click(
-      await screen.findByRole('button', { name: 'Thêm từ vựng' }),
-    )
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
+    await user.click(await screen.findByRole('button', { name: 'Thêm từ' }))
+    await user.click(screen.getByRole('tab', { name: 'Từ mới' }))
     await user.type(screen.getByLabelText(/Từ hoặc cụm từ/), 'vivid')
     for (const [label, option] of [
       [/^Loại từ/, 'Tính từ'],
-      [/Cấp độ CEFR/, 'B2'],
+      [/CEFR/, 'B2'],
     ] as const) {
       await user.click(
         within(screen.getByRole('dialog')).getByRole('combobox', {
@@ -146,7 +102,11 @@ describe('QuestionVocabularyView', () => {
     }
     await user.type(screen.getByLabelText('Nghĩa tiếng Việt'), 'sống động')
     await user.type(screen.getByLabelText('Câu ví dụ'), 'A vivid memory.')
-    await user.click(screen.getByRole('button', { name: 'Thêm từ' }))
+    await user.click(
+      within(screen.getByRole('dialog')).getByRole('button', {
+        name: 'Thêm từ',
+      }),
+    )
 
     await waitFor(() =>
       expect(bodies).toEqual([
@@ -179,51 +139,40 @@ describe('QuestionVocabularyView', () => {
       },
     ]
     const user = userEvent.setup()
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
-    await user.click(
-      await screen.findByRole('button', { name: 'Thêm từ vựng' }),
-    )
-    await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
+    await user.click(await screen.findByRole('button', { name: 'Thêm từ' }))
+    await user.click(screen.getByRole('tab', { name: 'JSON' }))
     await user.click(screen.getByRole('textbox', { name: /JSON/i }))
     await user.paste(JSON.stringify(words))
-    await user.click(screen.getByRole('button', { name: 'Nhập từ vựng' }))
+    await user.click(screen.getByRole('button', { name: 'Nhập 1 từ' }))
 
     await waitFor(() =>
       expect(bodies).toEqual([{ questionId: mockPart1Question.id, words }]),
     )
   })
 
-  it('[AC13] edits a word from the question page', async () => {
+  it('marks a paused word, which learners do not see', async () => {
     server.use(
-      http.put('*/v1/vocabulary/w1', async ({ request }) => {
-        bodies.push(await request.json())
-        return ok(mockWord)
-      }),
+      http.get('*/v1/vocabulary/all', () =>
+        ok([{ ...mockWord, status: 'INACTIVE' }, mockUnleveledWord]),
+      ),
     )
-    const user = userEvent.setup()
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
-    await screen.findByText('bustling')
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
 
-    await user.click(screen.getAllByRole('button', { name: 'Thao tác' })[0])
-    await user.click(screen.getByRole('menuitem', { name: 'Chỉnh sửa' }))
-    await user.type(screen.getByLabelText('Nghĩa tiếng Việt'), ' lắm')
-    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
-
-    await waitFor(() =>
-      expect(bodies).toEqual([{ meaningVi: 'nhộn nhịp lắm' }]),
-    )
+    const row = (await screen.findByText('bustling')).closest('tr')!
+    expect(within(row).getByText('Tạm dừng')).toBeInTheDocument()
+    expect(screen.getAllByText('Tạm dừng')).toHaveLength(1)
   })
 
   it('[AC12] links picked words and locks the linked ones', async () => {
     const user = userEvent.setup()
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
     await screen.findByText('bustling')
 
-    await user.click(screen.getByRole('button', { name: 'Thêm từ vựng' }))
-    await user.click(screen.getByRole('tab', { name: 'Chọn từ có sẵn' }))
-    await screen.findByText('Đã có')
+    await user.click(screen.getByRole('button', { name: 'Thêm từ' }))
+    await screen.findByText('Đã gắn vào câu này')
     await user.click(screen.getAllByRole('checkbox')[1])
-    await user.click(screen.getByRole('button', { name: 'Thêm (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Gắn 1 từ' }))
 
     await waitFor(() =>
       expect(bodies).toEqual([
@@ -238,10 +187,10 @@ describe('QuestionVocabularyView', () => {
         ok({ ...mockPart1Question, status: CONTENT_STATUS.DRAFT }),
       ),
     )
-    renderView(<QuestionVocabularyView questionId={mockPart1Question.id} />)
+    renderScreen(<QuestionVocabularyView questionId={mockPart1Question.id} />)
 
     expect(
-      await screen.findByRole('button', { name: 'Thêm từ vựng' }),
+      await screen.findByRole('button', { name: 'Thêm từ' }),
     ).toBeDisabled()
   })
 })

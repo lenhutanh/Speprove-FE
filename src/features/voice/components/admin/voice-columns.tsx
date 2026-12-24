@@ -3,10 +3,8 @@
 import { SoundButton } from '@/components/shared/audio-player'
 import type { DataTableColumn } from '@/components/shared/data-table'
 import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
-import { StatusBadge } from '@/components/shared/status-badge'
-import { Badge } from '@/components/ui/badge'
+import { StatusBadge, ToneBadge } from '@/components/shared/status-badge'
 import { PERMISSION } from '@/constants/permission'
-import { CONTENT_STATUS_LABEL } from '@/features/question-bank/question-bank.constants'
 import { useAccentLabel } from '@/features/voice/hooks/use-accent-label'
 import {
   VOICE_ACTION,
@@ -15,30 +13,37 @@ import {
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
 import { VOICE_STATUS } from '@/features/voice/voice.constants'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
-import { Pencil, Power, PowerOff, Star, Trash2 } from 'lucide-react'
+import { Check, Pause, Pencil, Star, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-interface UseVoiceColumnsParams {
+interface VoiceColumnHandlers {
   onEdit: (voice: AdminVoiceType) => void
   onAction: (action: VoiceAction, voice: AdminVoiceType) => void
 }
 
 export const getVoiceActionItems = (
   voice: AdminVoiceType,
-  { onEdit, onAction }: UseVoiceColumnsParams,
+  { onEdit, onAction }: VoiceColumnHandlers,
 ): RowActionItem[] => {
   const isActive = voice.status === VOICE_STATUS.ACTIVE
 
   return [
     {
-      label: 'Chỉnh sửa',
+      label: 'Sửa',
       icon: Pencil,
       permission: PERMISSION.VOICE.UPDATE,
       onClick: () => onEdit(voice),
     },
     {
+      label: 'Đặt làm mặc định',
+      icon: Star,
+      permission: PERMISSION.VOICE.UPDATE,
+      hidden: voice.isDefault || !isActive,
+      onClick: () => onAction(VOICE_ACTION.MAKE_DEFAULT, voice),
+    },
+    {
       label: isActive ? 'Tạm dừng' : 'Kích hoạt',
-      icon: isActive ? PowerOff : Power,
+      icon: isActive ? Pause : Check,
       permission: PERMISSION.VOICE.UPDATE,
       hidden: voice.isDefault,
       onClick: () =>
@@ -52,18 +57,11 @@ export const getVoiceActionItems = (
       hidden: voice.status !== VOICE_STATUS.DRAFT,
       onClick: () => onAction(VOICE_ACTION.DELETE, voice),
     },
-    {
-      label: 'Đặt mặc định',
-      icon: Star,
-      permission: PERMISSION.VOICE.UPDATE,
-      hidden: voice.isDefault || !isActive,
-      onClick: () => onAction(VOICE_ACTION.MAKE_DEFAULT, voice),
-    },
   ]
 }
 
 export const useVoiceColumns = (
-  params: UseVoiceColumnsParams,
+  handlers: VoiceColumnHandlers,
 ): DataTableColumn<AdminVoiceType>[] => {
   const t = useTranslations('voice')
   const getAccentLabel = useAccentLabel()
@@ -74,40 +72,40 @@ export const useVoiceColumns = (
       id: 'name',
       header: 'Tên giọng',
       cell: (voice) => (
-        <div className='flex items-center gap-2 font-medium'>
-          <span className='truncate'>{voice.name}</span>
-          {voice.isDefault && <Badge variant='outline'>Mặc định</Badge>}
+        <div className='space-y-0.5'>
+          <div className='flex flex-wrap items-center gap-2'>
+            {voice.name}
+            {voice.isDefault && <ToneBadge tone='good'>Mặc định</ToneBadge>}
+          </div>
+          <p className='text-muted-foreground hidden text-sm font-normal md:block'>
+            {voice.voiceCode}
+          </p>
         </div>
-      ),
-    },
-    {
-      id: 'voiceCode',
-      header: 'Mã giọng',
-      cell: (voice) => (
-        <span className='text-muted-foreground text-xs'>{voice.voiceCode}</span>
       ),
     },
     {
       id: 'gender',
       header: 'Giới tính',
+      wideOnly: true,
       cell: (voice) => t(`gender.${voice.gender}`),
     },
     {
       id: 'accent',
       header: 'Giọng vùng',
+      wideOnly: true,
       cell: (voice) => getAccentLabel(voice.locale),
     },
-    { id: 'speed', header: 'Tốc độ', cell: (voice) => voice.speed },
-    { id: 'pitch', header: 'Cao độ', cell: (voice) => voice.pitch },
     {
-      id: 'status',
-      header: 'Trạng thái',
-      cell: (voice) => (
-        <StatusBadge
-          status={voice.status}
-          label={CONTENT_STATUS_LABEL[voice.status]}
-        />
-      ),
+      id: 'speed',
+      header: 'Tốc độ',
+      wideOnly: true,
+      cell: (voice) => voice.speed,
+    },
+    {
+      id: 'pitch',
+      header: 'Cao độ',
+      wideOnly: true,
+      cell: (voice) => voice.pitch,
     },
     {
       id: 'sample',
@@ -116,15 +114,23 @@ export const useVoiceColumns = (
         <SoundButton
           label={`Nghe thử giọng ${voice.name}`}
           resolveUrl={() => resolveSample(voice.id)}
+          className='size-11'
         />
       ),
     },
     {
+      id: 'status',
+      header: 'Trạng thái',
+      cell: (voice) => <StatusBadge status={voice.status} />,
+    },
+    {
       id: 'actions',
       header: <span className='sr-only'>Thao tác</span>,
-      headerClassName: 'w-12',
       cell: (voice) => (
-        <RowActions items={getVoiceActionItems(voice, params)} />
+        <RowActions
+          ariaLabel={`Tùy chọn của ${voice.name}`}
+          items={getVoiceActionItems(voice, handlers)}
+        />
       ),
     },
   ]

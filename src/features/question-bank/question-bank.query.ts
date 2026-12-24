@@ -3,8 +3,6 @@ import {
   useMutation,
   useQuery,
   useQueryClient,
-  type QueryClient,
-  type QueryKey,
 } from '@tanstack/react-query'
 import { questionAdminApi, topicAdminApi } from './question-bank.api'
 import type {
@@ -18,12 +16,6 @@ import type {
   TopicPayload,
   UpdateQuestionPayload,
 } from './question-bank.type'
-
-function invalidateKeys(queryClient: QueryClient, keys: readonly QueryKey[]) {
-  return Promise.all(
-    keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
-  )
-}
 
 export const bankKeys = {
   all: ['question-bank'] as const,
@@ -76,115 +68,63 @@ export const useQuestionListQuery = (
   })
 }
 
-export const useCreateTopicMutation = () => {
+/** A question counts for its topic, so every change refreshes the whole bank. */
+const useBankMutation = <TVariables, TResult>(
+  mutationFn: (variables: TVariables) => Promise<TResult>,
+) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (body: TopicPayload) => topicAdminApi.create(body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.topicsAll()]),
+    mutationFn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: bankKeys.all }),
   })
 }
 
-export const useImportTopicsMutation = () => {
-  const queryClient = useQueryClient()
+export const useCreateTopicMutation = () =>
+  useBankMutation((body: TopicPayload) => topicAdminApi.create(body))
 
-  return useMutation({
-    mutationFn: (body: ImportTopicsPayload) => topicAdminApi.importNames(body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.topicsAll()]),
-  })
-}
+export const useImportTopicsMutation = () =>
+  useBankMutation((body: ImportTopicsPayload) =>
+    topicAdminApi.importNames(body),
+  )
 
-export const useUpdateTopicMutation = () => {
-  const queryClient = useQueryClient()
+export const useUpdateTopicMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: TopicPayload }) =>
+    topicAdminApi.update(id, body),
+  )
 
-  return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: TopicPayload }) =>
-      topicAdminApi.update(id, body),
-    onSettled: () =>
-      invalidateKeys(queryClient, [
-        bankKeys.topicsAll(),
-        bankKeys.questionsAll(),
-      ]),
-  })
-}
+export const useSetTopicStatusMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: SetStatusPayload }) =>
+    topicAdminApi.setStatus(id, body),
+  )
 
-export const useSetTopicStatusMutation = () => {
-  const queryClient = useQueryClient()
+export const useDeleteTopicMutation = () =>
+  useBankMutation((id: string) => topicAdminApi.remove(id))
 
-  return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: SetStatusPayload }) =>
-      topicAdminApi.setStatus(id, body),
-    onSettled: () =>
-      invalidateKeys(queryClient, [
-        bankKeys.topicsAll(),
-        bankKeys.questionsAll(),
-      ]),
-  })
-}
+export const useCreateQuestionMutation = () =>
+  useBankMutation((body: CreateQuestionPayload) =>
+    questionAdminApi.create(body),
+  )
 
-export const useDeleteTopicMutation = () => {
-  const queryClient = useQueryClient()
+export const useUpdateQuestionMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: UpdateQuestionPayload }) =>
+    questionAdminApi.update(id, body),
+  )
 
-  return useMutation({
-    mutationFn: (id: string) => topicAdminApi.remove(id),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.topicsAll()]),
-  })
-}
+export const useSetQuestionStatusMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: SetStatusPayload }) =>
+    questionAdminApi.setStatus(id, body),
+  )
 
-export const useCreateQuestionMutation = () => {
-  const queryClient = useQueryClient()
+export const useDeleteQuestionMutation = () =>
+  useBankMutation((id: string) => questionAdminApi.remove(id))
 
-  return useMutation({
-    mutationFn: (body: CreateQuestionPayload) => questionAdminApi.create(body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
+export const useActivateDraftsMutation = () =>
+  useBankMutation((body: ActivateDraftsPayload) =>
+    questionAdminApi.activateDrafts(body),
+  )
 
-export const useUpdateQuestionMutation = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: UpdateQuestionPayload }) =>
-      questionAdminApi.update(id, body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
-
-export const useSetQuestionStatusMutation = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: ({ id, body }: { id: string; body: SetStatusPayload }) =>
-      questionAdminApi.setStatus(id, body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
-
-export const useDeleteQuestionMutation = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (id: string) => questionAdminApi.remove(id),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
-
-export const useActivateDraftsMutation = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (body: ActivateDraftsPayload) =>
-      questionAdminApi.activateDrafts(body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
-
-export const useImportQuestionsMutation = () => {
-  const queryClient = useQueryClient()
-
-  return useMutation({
-    mutationFn: (body: ImportQuestionsPayload) =>
-      questionAdminApi.importContents(body),
-    onSettled: () => invalidateKeys(queryClient, [bankKeys.questionsAll()]),
-  })
-}
+export const useImportQuestionsMutation = () =>
+  useBankMutation((body: ImportQuestionsPayload) =>
+    questionAdminApi.importContents(body),
+  )

@@ -1,83 +1,60 @@
 'use client'
 
 import type { DataTableColumn } from '@/components/shared/data-table'
-import { RowActions, type RowActionItem } from '@/components/shared/row-actions'
-import { StatusBadge } from '@/components/shared/status-badge'
-import { Badge } from '@/components/ui/badge'
+import { RowLink } from '@/components/shared/row-link'
+import { StatusBadge, ToneBadge } from '@/components/shared/status-badge'
+import route from '@/routes'
 import {
-  VOCABULARY_STATUS_LABEL,
+  VOCABULARY_STATUS,
   VOCABULARY_TYPE_LABEL,
 } from '../../vocabulary.constants'
 import type { AdminVocabulary } from '../../vocabulary.type'
 
-export const getVocabularyColumns = (
-  getActions: (word: AdminVocabulary) => RowActionItem[],
-  { showQuestionCount = false }: { showQuestionCount?: boolean } = {},
-): DataTableColumn<AdminVocabulary>[] => {
-  const columns: (DataTableColumn<AdminVocabulary> | false)[] = [
-    {
-      id: 'word',
-      header: 'Từ vựng',
-      cellClassName: 'min-w-32 whitespace-normal break-words',
-      cell: (word) => <span className='font-medium'>{word.text}</span>,
-    },
-    {
-      id: 'ipaUs',
-      header: 'IPA US',
-      cellClassName: 'text-muted-foreground',
-      cell: (word) => word.ipaUs ?? '—',
-    },
-    {
-      id: 'ipaUk',
-      header: 'IPA UK',
-      cellClassName: 'text-muted-foreground',
-      cell: (word) => word.ipaUk ?? '—',
-    },
-    {
-      id: 'meaning',
-      header: 'Nghĩa',
-      cellClassName: 'min-w-56 whitespace-normal break-words',
-      cell: (word) => word.meaning,
-    },
-    {
-      id: 'type',
-      header: 'Loại từ',
-      cell: (word) => VOCABULARY_TYPE_LABEL[word.type],
-    },
-    {
-      id: 'cefr',
-      header: 'CEFR',
-      cell: (word) =>
-        word.cefr ? (
-          <Badge variant='secondary'>{word.cefr}</Badge>
-        ) : (
-          <span className='text-muted-foreground text-xs'>Chưa gán</span>
-        ),
-    },
-    showQuestionCount && {
-      id: 'questions',
-      header: 'Số câu hỏi',
-      cell: (word) => word.questionIds.length,
-    },
-    {
-      id: 'status',
-      header: 'Trạng thái',
-      cell: (word) => (
-        <StatusBadge
-          status={word.status}
-          label={VOCABULARY_STATUS_LABEL[word.status]}
-        />
+/** What every list of words shows: the word, how it sounds, what it means. */
+export const getWordColumns = ({
+  showPaused = false,
+}: { showPaused?: boolean } = {}): DataTableColumn<AdminVocabulary>[] => [
+  {
+    id: 'word',
+    header: 'Từ',
+    cell: (word) => (
+      <div className='space-y-0.5'>
+        <div className='flex flex-wrap items-center gap-2'>
+          <RowLink href={`${route.adminVocabularies}/${word.id}`}>
+            {word.text}
+          </RowLink>
+          {showPaused && word.status === VOCABULARY_STATUS.INACTIVE && (
+            <StatusBadge status={word.status} />
+          )}
+        </div>
+        <p className='text-muted-foreground text-sm font-normal italic'>
+          {VOCABULARY_TYPE_LABEL[word.type].toLowerCase()}
+        </p>
+      </div>
+    ),
+  },
+  {
+    id: 'ipa',
+    header: 'Phiên âm',
+    wideOnly: true,
+    cellClassName: 'text-muted-foreground text-sm',
+    cell: (word) => (
+      <>
+        {word.ipaUs && <p>Mỹ {word.ipaUs}</p>}
+        {word.ipaUk && <p>Anh {word.ipaUk}</p>}
+      </>
+    ),
+  },
+  { id: 'meaning', header: 'Nghĩa', cell: (word) => word.meaning },
+  {
+    id: 'cefr',
+    header: 'CEFR',
+    wideOnly: true,
+    cell: (word) =>
+      word.cefr ? (
+        <ToneBadge tone='quiet'>{word.cefr}</ToneBadge>
+      ) : (
+        <span className='text-muted-foreground text-sm'>Chưa xếp</span>
       ),
-    },
-    {
-      id: 'actions',
-      header: <span className='sr-only'>Thao tác</span>,
-      headerClassName: 'w-12',
-      cell: (word) => <RowActions items={getActions(word)} />,
-    },
-  ]
-
-  return columns.filter(
-    (column): column is DataTableColumn<AdminVocabulary> => column !== false,
-  )
-}
+  },
+]

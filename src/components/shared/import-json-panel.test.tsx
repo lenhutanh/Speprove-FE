@@ -20,10 +20,10 @@ const renderDialog = (
   const props = {
     onClose: vi.fn(),
     sample: SAMPLE,
-    submitLabel: 'Nhập',
+    submitLabel: () => 'Nhập',
     maxBytes: MAX_BYTES,
     schema,
-    summarize: (items: string[]) => <span>{items.length} câu hỏi</span>,
+    summarize: (items: string[]) => `${items.length} câu hỏi`,
     onSubmit: vi.fn().mockResolvedValue('Đã tạo 2, dùng lại 0'),
     ...overrides,
   }
@@ -137,13 +137,15 @@ describe('ImportJsonPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nhập' }))
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Topic not found'),
+      expect(toast.error).toHaveBeenCalledWith(
+        'Chưa nhập được. Bạn thử lại nhé.',
+      ),
     )
     expect(screen.getByRole('textbox')).toHaveValue('["A?"]')
     expect(screen.getByRole('button', { name: 'Nhập' })).toBeEnabled()
   })
 
-  it('cannot be sent twice or closed while the request runs', async () => {
+  it('cannot be sent twice while the request runs', async () => {
     let finish: (value: string) => void = () => undefined
     const onSubmit = vi.fn(
       () => new Promise<string>((resolve) => (finish = resolve)),
@@ -154,7 +156,6 @@ describe('ImportJsonPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Nhập' }))
 
     expect(screen.getByRole('button', { name: 'Nhập' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Huỷ' })).toBeDisabled()
     expect(onSubmit).toHaveBeenCalledTimes(1)
     expect(onClose).not.toHaveBeenCalled()
 
@@ -162,15 +163,6 @@ describe('ImportJsonPanel', () => {
     await waitFor(() =>
       expect(screen.getByText('Xong rồi')).toBeInTheDocument(),
     )
-  })
-
-  it('asks its owner to close when the admin cancels', () => {
-    const { onClose } = renderDialog()
-    paste('["A?"]')
-
-    fireEvent.click(screen.getByRole('button', { name: 'Huỷ' }))
-
-    expect(onClose).toHaveBeenCalledTimes(1)
   })
 
   it('shows why it cannot send and keeps the button off, even for valid JSON', () => {

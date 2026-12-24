@@ -57,8 +57,8 @@ describe('SearchSelect', () => {
     expect(screen.getByRole('combobox')).toHaveValue('Hometown')
   })
 
-  it('marks the field as required and shows its error', () => {
-    renderSelect({ required: true, error: 'Vui lòng chọn chủ đề' })
+  it('shows the error of the field', () => {
+    renderSelect({ error: 'Vui lòng chọn chủ đề' })
 
     expect(screen.getByText('Vui lòng chọn chủ đề')).toBeInTheDocument()
     expect(screen.getByRole('combobox')).toHaveAttribute('aria-invalid', 'true')

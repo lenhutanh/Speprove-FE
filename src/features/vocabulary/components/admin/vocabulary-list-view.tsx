@@ -1,169 +1,152 @@
 'use client'
 
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
-import { DataTable } from '@/components/shared/data-table'
-import { EmptyState } from '@/components/shared/empty-state'
-import { FilterBar } from '@/components/shared/filter-bar'
+import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
+import { FilterBar, FilterSelect } from '@/components/shared/filter-bar'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
+import { RowActions } from '@/components/shared/row-actions'
+import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import { PERMISSION } from '@/constants/permission'
-import { useConfirmAction } from '@/hooks/use-confirm-action'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
-import { ListTree, Pencil, Plus, Power, PowerOff, Trash2 } from 'lucide-react'
+import { BookA, Check, Eye, Pause, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { useVocabularyFilters } from '../../hooks/use-vocabulary-filters'
-import { VOCABULARY_STATUS } from '../../vocabulary.constants'
 import {
-  useDeleteWordMutation,
-  useSetWordStatusMutation,
-  useVocabularyListQuery,
-} from '../../vocabulary.query'
+  useVocabularyFilters,
+  WORD_FILTER_KEYS,
+} from '../../hooks/use-vocabulary-filters'
+import { useWordActions } from '../../hooks/use-word-actions'
+import {
+  VOCABULARY_CEFR_OPTIONS,
+  VOCABULARY_STATUS,
+  VOCABULARY_STATUS_OPTIONS,
+  VOCABULARY_TYPE_OPTIONS,
+} from '../../vocabulary.constants'
+import { useVocabularyListQuery } from '../../vocabulary.query'
 import type { AdminVocabulary } from '../../vocabulary.type'
-import { getVocabularyColumns } from './vocabulary-columns'
-import { VocabularyFilters } from './vocabulary-filters'
+import { getWordColumns } from './vocabulary-columns'
 import { VocabularyFormDialog } from './vocabulary-form-dialog'
 
 export function VocabularyListView() {
   const router = useRouter()
-  const filters = useVocabularyFilters()
   const { data, isLoading, isError, refetch } = useVocabularyListQuery(
-    filters.query,
+    useVocabularyFilters(),
   )
-  const statusMutation = useSetWordStatusMutation()
-  const deleteMutation = useDeleteWordMutation()
+  const { toggleStatus, remove, confirmProps } = useWordActions()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AdminVocabulary | null>(null)
 
-  const { request, confirmProps } = useConfirmAction<AdminVocabulary>({
-    describe: (word) =>
-      word.status === VOCABULARY_STATUS.ACTIVE
-        ? {
-            title: 'Tạm dừng từ vựng',
-            description: `Học viên sẽ không còn thấy "${word.text}" ở bất kỳ câu hỏi nào.`,
-            confirmLabel: 'Tạm dừng',
-            failure: 'Không thể tạm dừng từ vựng',
-            variant: 'destructive',
-          }
-        : {
-            title: 'Kích hoạt từ vựng',
-            description: `"${word.text}" sẽ hiển thị lại cho học viên.`,
-            confirmLabel: 'Kích hoạt',
-            failure: 'Không thể kích hoạt từ vựng',
-          },
-    run: (word) =>
-      statusMutation.mutateAsync({
-        id: word.id,
-        status:
-          word.status === VOCABULARY_STATUS.ACTIVE
-            ? VOCABULARY_STATUS.INACTIVE
-            : VOCABULARY_STATUS.ACTIVE,
-      }),
-  })
+  const openForm = (word: AdminVocabulary | null) => {
+    setEditing(word)
+    setFormOpen(true)
+  }
 
-  const { request: requestDelete, confirmProps: deleteProps } =
-    useConfirmAction<AdminVocabulary>({
-      describe: (word) => ({
-        title: 'Xóa từ vựng',
-        description: `"${word.text}" sẽ bị gỡ khỏi mọi câu hỏi và không thể khôi phục.`,
-        confirmLabel: 'Xóa',
-        failure: 'Không thể xóa từ vựng',
-        variant: 'destructive',
-      }),
-      run: (word) => deleteMutation.mutateAsync(word.id),
-    })
-
-  const columns = getVocabularyColumns(
-    (word) => {
-      const active = word.status === VOCABULARY_STATUS.ACTIVE
-      return [
-        {
-          label: 'Chỉnh sửa',
-          icon: Pencil,
-          permission: PERMISSION.VOCABULARY.UPDATE,
-          onClick: () => {
-            setEditing(word)
-            setFormOpen(true)
-          },
-        },
-        {
-          label: active ? 'Tạm dừng' : 'Kích hoạt',
-          icon: active ? PowerOff : Power,
-          permission: PERMISSION.VOCABULARY.UPDATE,
-          onClick: () => request(word),
-        },
-        {
-          label: 'Xóa',
-          icon: Trash2,
-          permission: PERMISSION.VOCABULARY.DELETE,
-          variant: 'destructive',
-          onClick: () => requestDelete(word),
-        },
-        {
-          label: 'Xem câu hỏi',
-          icon: ListTree,
-          permission: PERMISSION.QUESTION.LIST,
-          separatorBefore: true,
-          onClick: () => router.push(`${route.adminVocabularies}/${word.id}`),
-        },
-      ]
+  const columns: DataTableColumn<AdminVocabulary>[] = [
+    ...getWordColumns(),
+    {
+      id: 'questions',
+      header: 'Câu hỏi',
+      wideOnly: true,
+      cell: (word) => word.questionIds.length,
     },
-    { showQuestionCount: true },
-  )
+    {
+      id: 'status',
+      header: 'Trạng thái',
+      cell: (word) => <StatusBadge status={word.status} />,
+    },
+    {
+      id: 'actions',
+      header: <span className='sr-only'>Thao tác</span>,
+      cell: (word) => {
+        const isActive = word.status === VOCABULARY_STATUS.ACTIVE
+        return (
+          <RowActions
+            ariaLabel={`Tùy chọn của ${word.text}`}
+            items={[
+              {
+                label: 'Sửa',
+                icon: Pencil,
+                permission: PERMISSION.VOCABULARY.UPDATE,
+                onClick: () => openForm(word),
+              },
+              {
+                label: 'Xem câu hỏi',
+                icon: Eye,
+                permission: PERMISSION.QUESTION.LIST,
+                onClick: () =>
+                  router.push(`${route.adminVocabularies}/${word.id}`),
+              },
+              {
+                label: isActive ? 'Tạm dừng' : 'Kích hoạt',
+                icon: isActive ? Pause : Check,
+                permission: PERMISSION.VOCABULARY.UPDATE,
+                onClick: () => toggleStatus(word),
+              },
+              {
+                label: 'Xóa từ',
+                icon: Trash2,
+                permission: PERMISSION.VOCABULARY.DELETE,
+                variant: 'destructive',
+                onClick: () => remove(word),
+              },
+            ]}
+          />
+        )
+      },
+    },
+  ]
 
   return (
-    <div className='min-w-0 space-y-6'>
+    <div className='min-w-0 space-y-5'>
       <PageHeader
-        title='Quản lý từ vựng'
-        description='Kho từ dùng chung: một từ có thể gắn cho nhiều câu hỏi.'
-      />
-
-      <FilterBar
-        searchPlaceholder='Tìm theo từ, nghĩa hoặc ví dụ...'
+        title='Từ vựng'
+        description='Một từ gắn được cho nhiều câu hỏi.'
         actions={
           <HasPermission permission={PERMISSION.VOCABULARY.CREATE}>
-            <Button
-              onClick={() => {
-                setEditing(null)
-                setFormOpen(true)
-              }}
-            >
-              <Plus className='size-4' />
-              Thêm từ vựng
+            <Button size='touch' onClick={() => openForm(null)}>
+              <Plus />
+              Thêm từ
             </Button>
           </HasPermission>
         }
-      >
-        <VocabularyFilters filters={filters} />
+      />
+
+      <FilterBar searchPlaceholder='Tìm từ hoặc nghĩa'>
+        <FilterSelect
+          param='type'
+          label='Loại từ'
+          allLabel='Mọi loại từ'
+          options={VOCABULARY_TYPE_OPTIONS}
+        />
+        <FilterSelect
+          param='cefr'
+          label='Trình độ'
+          allLabel='Mọi trình độ'
+          options={VOCABULARY_CEFR_OPTIONS}
+        />
+        <FilterSelect
+          param='status'
+          label='Trạng thái'
+          allLabel='Mọi trạng thái'
+          options={VOCABULARY_STATUS_OPTIONS}
+        />
       </FilterBar>
 
-      {isError ? (
-        <EmptyState
-          title='Không tải được dữ liệu'
-          action={
-            <Button onClick={() => refetch()} variant='outline' size='sm'>
-              Thử lại
-            </Button>
-          }
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={data?.data ?? []}
-          meta={data?.meta}
-          isLoading={isLoading}
-          emptyTitle={
-            filters.hasFilter ? 'Không có từ phù hợp' : 'Chưa có từ vựng nào'
-          }
-          emptyDescription={
-            filters.hasFilter
-              ? 'Thử đổi từ khóa hoặc bộ lọc.'
-              : 'Thêm từ vào kho hoặc nhập từ trang của một câu hỏi.'
-          }
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={data?.data ?? []}
+        meta={data?.meta}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={refetch}
+        noun='từ'
+        filterKeys={WORD_FILTER_KEYS}
+        emptyIcon={<BookA />}
+        emptyDescription='Thêm từng từ hoặc nhập nhiều từ từ JSON.'
+      />
 
       <VocabularyFormDialog
         open={formOpen}
@@ -171,7 +154,6 @@ export function VocabularyListView() {
         word={editing}
       />
       <ConfirmDialog {...confirmProps} />
-      <ConfirmDialog {...deleteProps} />
     </div>
   )
 }

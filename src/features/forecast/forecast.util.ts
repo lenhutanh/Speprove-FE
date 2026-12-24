@@ -36,3 +36,9 @@ export const practiceHref = (
   forecastSlug: string,
   forecastQuestionId: string,
 ) => `${route.forecast}/${forecastSlug}/practice/${forecastQuestionId}`
+
+export const forecastTopicHref = (forecastId: string, linkId: string) =>
+  `${route.adminForecasts}/${forecastId}/topics/${linkId}`
+
+export const forecastCueCardHref = (forecastId: string, linkId: string) =>
+  `${route.adminForecasts}/${forecastId}/cue-cards/${linkId}`

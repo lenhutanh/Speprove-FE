@@ -1,3 +1,8 @@
+import type {
+  AdminForecastQuestionType,
+  AdminForecastTopicType,
+  AdminForecastType,
+} from '@/features/forecast/forecast.types'
 import type { PracticeSummary } from '@/features/practice/attempt.type'
 import type {
   ForecastQuestionType,
@@ -90,4 +95,20 @@ export const mockPracticeSummary: PracticeSummary = {
     { questionId: 'Do you enjoy cooking?', attempts: 3, best: 5.5 },
     { questionId: 'What is your favourite season?', attempts: 1, best: 6 },
   ],
+}
+
+export const mockAdminForecast: AdminForecastType = {
+  ...buildForecast(1, 2027),
+  content: { topics: 2, cueCards: 1, emptyTopics: 0, emptyCueCards: 0 },
+}
+
+export const mockAdminTopic: AdminForecastTopicType = {
+  ...mockTopics[0],
+  difficulty: 'EASY',
+  questionCount: 2,
+}
+
+export const mockAdminCueCard: AdminForecastQuestionType = {
+  ...mockCueCards[0],
+  difficulty: 'HARD',
 }

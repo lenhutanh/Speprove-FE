@@ -27,8 +27,6 @@ export const NEXT_STATUS = {
   [CONTENT_STATUS.INACTIVE]: CONTENT_STATUS.ACTIVE,
 } as const satisfies Record<ContentStatus, ContentStatus>
 
-export const ALL_FILTER = 'ALL'
-
 export const parsePage = (value?: string) => {
   const page = Number(value)
   return Number.isInteger(page) && page > 1 ? page : undefined

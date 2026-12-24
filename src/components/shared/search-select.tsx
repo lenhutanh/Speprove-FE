@@ -31,7 +31,6 @@ interface SearchSelectProps {
   clearLabel?: string
   isLoading?: boolean
   label?: string
-  required?: boolean
   placeholder: string
   emptyText: string
   disabled?: boolean
@@ -51,7 +50,6 @@ export function SearchSelect({
   clearLabel = 'Bỏ chọn',
   isLoading = false,
   label,
-  required,
   placeholder,
   emptyText,
   disabled,
@@ -71,12 +69,7 @@ export function SearchSelect({
 
   return (
     <Field data-invalid={Boolean(error)} className={className}>
-      {label && (
-        <FieldLabel htmlFor={id}>
-          {label}
-          {required && <span className='text-destructive ml-0.5'>*</span>}
-        </FieldLabel>
-      )}
+      {label && <FieldLabel htmlFor={id}>{label}</FieldLabel>}
 
       <Command
         label={label ?? placeholder}
@@ -88,6 +81,7 @@ export function SearchSelect({
             <div className='relative'>
               <CommandPrimitive.Input
                 id={id}
+                data-slot='input'
                 value={typing ? search : (shownLabel ?? '')}
                 onValueChange={(next) => {
                   setTyping(true)
@@ -103,11 +97,11 @@ export function SearchSelect({
                 disabled={disabled}
                 aria-invalid={Boolean(error)}
                 className={cn(
-                  'border-input placeholder:text-muted-foreground dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none md:text-sm',
+                  'border-input bg-card placeholder:text-muted-foreground dark:bg-input/30 h-11 w-full min-w-0 rounded-xl border px-3.5 text-base text-ellipsis shadow-xs transition-[color,box-shadow] outline-none',
                   'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
                   'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
                   'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
-                  canClear && 'pr-8',
+                  canClear && 'pr-10',
                 )}
               />
               {canClear && (

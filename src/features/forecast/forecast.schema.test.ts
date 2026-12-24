@@ -1,6 +1,6 @@
 import { PART2_CATEGORY } from '@/constants'
 import { describe, expect, it } from 'vitest'
-import { FORECAST_STATUS_FLOW, latestForecastYear } from './forecast.constants'
+import { latestForecastYear } from './forecast.constants'
 import {
   createForecastSchema,
   importForecastSchema,
@@ -104,11 +104,5 @@ describe('forecast.schema', () => {
       'HARD',
     ])
     expect(importForecastSchema.safeParse(file('NOPE')).success).toBe(false)
-  })
-
-  it('enforces FORECAST_STATUS_FLOW transitions', () => {
-    expect(FORECAST_STATUS_FLOW.DRAFT).toEqual(['PUBLISHED'])
-    expect(FORECAST_STATUS_FLOW.PUBLISHED).toEqual(['ARCHIVED'])
-    expect(FORECAST_STATUS_FLOW.ARCHIVED).toEqual(['PUBLISHED'])
   })
 })

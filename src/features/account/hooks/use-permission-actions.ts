@@ -14,7 +14,8 @@ export const usePermissionGroupDeleteAction = () => {
       title: 'Xóa nhóm quyền',
       description: `Nhóm quyền "${group.name}" sẽ bị xóa và không thể khôi phục.`,
       confirmLabel: 'Xóa',
-      failure: 'Không thể xóa nhóm quyền',
+      success: `Đã xóa nhóm quyền ${group.name}`,
+      failure: 'Chưa xóa được nhóm quyền. Bạn thử lại nhé.',
       variant: 'destructive',
     }),
     run: (group) => mutation.mutateAsync(group.id),
@@ -29,14 +30,10 @@ export const usePermissionDeleteAction = () => {
       title: 'Xóa quyền',
       description: `Quyền "${permission.code}" sẽ bị xóa và gỡ khỏi ${permission.groupCount} nhóm đang giữ nó.`,
       confirmLabel: 'Xóa',
-      failure: 'Không thể xóa quyền',
+      success: `Đã xóa quyền ${permission.code}`,
+      failure: 'Chưa xóa được quyền. Bạn thử lại nhé.',
       variant: 'destructive',
     }),
-    run: async (permission) => {
-      const res = await mutation.mutateAsync(permission.id)
-      return {
-        message: `Đã xóa quyền, gỡ khỏi ${res.data.removedFromGroups} nhóm`,
-      }
-    },
+    run: (permission) => mutation.mutateAsync(permission.id),
   })
 }

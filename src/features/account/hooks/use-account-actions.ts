@@ -13,14 +13,16 @@ export const useAccountStatusAction = () => {
             title: 'Khóa tài khoản',
             description: `"${account.fullName}" sẽ bị đăng xuất ngay và không đăng nhập lại được cho đến khi mở khóa.`,
             confirmLabel: 'Khóa',
-            failure: 'Không thể khóa tài khoản',
+            success: 'Đã khóa tài khoản',
+            failure: 'Chưa khóa được tài khoản. Bạn thử lại nhé.',
             variant: 'destructive',
           }
         : {
             title: 'Mở khóa tài khoản',
             description: `"${account.fullName}" sẽ đăng nhập lại được.`,
             confirmLabel: 'Mở khóa',
-            failure: 'Không thể mở khóa tài khoản',
+            success: 'Đã mở khóa tài khoản',
+            failure: 'Chưa mở khóa được tài khoản. Bạn thử lại nhé.',
           },
     run: (account) =>
       mutation.mutateAsync({

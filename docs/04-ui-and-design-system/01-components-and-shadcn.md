@@ -48,6 +48,17 @@ The admin pages have their own frame and their own list; they do not borrow the 
 - **`FilterBar` and `FilterSelect`:** search and selects of equal width above the table. A filter lives in the address, so `FilterSelect` only needs the name of its parameter.
 - **`DataTable`:** the only table of the admin pages. The first column names the row and links to its page when there is one; the status is second to last and the actions are last. `wideOnly` leaves a column out on a phone. The table also shows the loading, empty, no match (`filterKeys`) and error states, and "Trang 1 trên 8".
 - **`StatusBadge` and `ToneBadge`:** one colour per meaning: good, waiting, quiet, bad.
+- **`RowLink`:** the name of a row, as a link to its page.
+- **Detail page:** `PageHeader` with a way back, then the same `FilterBar` and `DataTable`. While it loads, or when the item is gone, `DetailState` shows instead.
+- **`FormDialog`:** every add and edit form, with `FormSubmit` as its only button (the X closes it). When there is more than one way to add, the ways are `solid` tabs: one item, from the bank, from JSON.
+- **`BankPickerPanel` / `BankPickerDialog`:** picks many items from the bank. What is already there is ticked and locked, and an item that cannot be used says why.
+- **`ImportJsonPanel`:** checks the pasted JSON or the file against a Zod schema before it can be sent, and shows a report after it.
+- **`SearchSelect`:** a select with a search field, for a list that is too long for a menu (the topic of a question).
+- **`useConfirmAction`:** every action that changes what learners see, or that cannot be undone, asks first.
+- **Wording of a result:** the backend answers in English, so the page words the result itself: `success` and `failure` in `useConfirmAction`, and `describeFailure(error, failure, byCode)` with one sentence for each error code the page knows. Never show `error.message`.
+
+What is linked can be unlinked where it is shown: a topic, a cue card or a question leaves a forecast, a word leaves a question. Only the link goes; the bank keeps the item.
+
 - **`PermissionGuard`:** a page the group may not open says so, and names the group, instead of moving the person away.
 
 Only content that is not a list is not a table: charts, forms, the permission checkboxes and the account page.

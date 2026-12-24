@@ -231,9 +231,7 @@ describe('PermissionListView', () => {
     await user.click(await screen.findByRole('button', { name: 'Xóa' }))
 
     await waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith(
-        'Đã xóa quyền, gỡ khỏi 2 nhóm',
-      ),
+      expect(toast.success).toHaveBeenCalledWith('Đã xóa quyền REPORT:VIEW'),
     )
   })
 

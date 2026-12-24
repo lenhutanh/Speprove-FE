@@ -1,50 +1,30 @@
+import { ErrorCodes } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import messages from '@/messages/vi.json'
+import { adminPage, openAdminPage, stubPointerApis } from '@/testing/admin-page'
 import { adminConnor, mockAdminVoices } from '@/testing/fixtures/voice'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
 import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VoiceListView } from './voice-list-view'
 
-const permissions = new Set<string>()
-let urlParams: Record<string, string> = {}
-const setQueryParams = vi.fn()
-
-vi.mock('@/hooks', () => ({
-  usePermission: () => ({
-    can: (permission?: string | readonly string[]) =>
-      !permission || permissions.has(String(permission)),
-  }),
-  useQueryParams: () => ({
-    paramsObj: urlParams,
-    setQueryParams,
-    createQueryString: () => '',
-  }),
-}))
-vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-}))
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-  Element.prototype.hasPointerCapture = vi.fn()
-  Element.prototype.setPointerCapture = vi.fn()
-  Element.prototype.releasePointerCapture = vi.fn()
-})
+beforeAll(stubPointerApis)
+
+const ALL = Object.values(PERMISSION.VOICE)
 
 const useCatalog = (data = mockAdminVoices) =>
   server.use(
@@ -53,18 +33,7 @@ const useCatalog = (data = mockAdminVoices) =>
     ),
   )
 
-function renderView() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  return render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>
-        <VoiceListView />
-      </QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
-}
+const renderView = () => renderScreen(<VoiceListView />)
 
 const rowOf = (name: string) =>
   screen.getByRole('row', { name: new RegExp(name) })
@@ -74,23 +43,14 @@ async function openMenu(
   name: string,
 ) {
   await screen.findByText(name)
-  await user.click(
-    within(rowOf(name)).getByRole('button', { name: 'Thao tác' }),
-  )
+  await user.click(screen.getByRole('button', { name: `Tùy chọn của ${name}` }))
 }
 
 const menuLabels = () =>
   screen.getAllByRole('menuitem').map((item) => item.textContent)
 
 describe('VoiceListView', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    permissions.clear()
-    urlParams = {}
-    permissions.add(PERMISSION.VOICE.CREATE)
-    permissions.add(PERMISSION.VOICE.UPDATE)
-    permissions.add(PERMISSION.VOICE.DELETE)
-  })
+  beforeEach(() => openAdminPage(ALL))
 
   it('shows every voice with its status, speed, pitch and default mark', async () => {
     useCatalog()
@@ -114,7 +74,7 @@ describe('VoiceListView', () => {
     useCatalog([])
     renderView()
 
-    expect(await screen.findByText('Chưa có giọng đọc nào')).toBeInTheDocument()
+    expect(await screen.findByText('Chưa có giọng nào')).toBeInTheDocument()
   })
 
   it('offers a retry when the list cannot be loaded', async () => {
@@ -164,7 +124,7 @@ describe('VoiceListView', () => {
     }
 
     it('asks the backend with the search, the accent and the gender of the URL', async () => {
-      urlParams = { search: ' ar ', locale: 'en-US', gender: 'FEMALE' }
+      openAdminPage(ALL, { search: ' ar ', locale: 'en-US', gender: 'FEMALE' })
       const seen = useRecordedRequests()
       renderView()
 
@@ -174,7 +134,7 @@ describe('VoiceListView', () => {
     })
 
     it('ignores an accent or a gender it does not know', async () => {
-      urlParams = { locale: 'xx-YY', gender: 'NEUTRAL' }
+      openAdminPage(ALL, { locale: 'xx-YY', gender: 'NEUTRAL' })
       const seen = useRecordedRequests()
       renderView()
 
@@ -184,15 +144,13 @@ describe('VoiceListView', () => {
     })
 
     it('shows the search box and the current filters', async () => {
-      urlParams = { search: 'ar', locale: 'en-GB', gender: 'MALE' }
+      openAdminPage(ALL, { search: 'ar', locale: 'en-GB', gender: 'MALE' })
       useCatalog()
       renderView()
 
       await screen.findByText('Aria')
 
-      expect(
-        screen.getByPlaceholderText('Tìm theo tên hoặc mã giọng...'),
-      ).toHaveValue('ar')
+      expect(screen.getByPlaceholderText('Tìm theo tên')).toHaveValue('ar')
       expect(
         screen.getByRole('combobox', { name: 'Giọng vùng' }),
       ).toHaveTextContent('Anh-Anh')
@@ -202,7 +160,7 @@ describe('VoiceListView', () => {
     })
 
     it('writes the chosen accent and gender to the URL, and "all" removes them', async () => {
-      urlParams = { locale: 'en-GB', gender: 'MALE' }
+      openAdminPage(ALL, { locale: 'en-GB', gender: 'MALE' })
       useCatalog()
       const user = userEvent.setup()
       renderView()
@@ -210,32 +168,30 @@ describe('VoiceListView', () => {
 
       await user.click(screen.getByRole('combobox', { name: 'Giọng vùng' }))
       await user.click(await screen.findByRole('option', { name: 'Anh-Mỹ' }))
-      expect(setQueryParams).toHaveBeenLastCalledWith(
+      expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
         { locale: 'en-US' },
         { replace: true },
       )
 
       await user.click(screen.getByRole('combobox', { name: 'Giọng vùng' }))
       await user.click(
-        await screen.findByRole('option', { name: 'Tất cả giọng vùng' }),
+        await screen.findByRole('option', { name: 'Mọi giọng vùng' }),
       )
-      expect(setQueryParams).toHaveBeenLastCalledWith(
+      expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
         { locale: null },
         { replace: true },
       )
 
       await user.click(screen.getByRole('combobox', { name: 'Giới tính' }))
       await user.click(await screen.findByRole('option', { name: 'Nữ' }))
-      expect(setQueryParams).toHaveBeenLastCalledWith(
+      expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
         { gender: 'FEMALE' },
         { replace: true },
       )
 
       await user.click(screen.getByRole('combobox', { name: 'Giới tính' }))
-      await user.click(
-        await screen.findByRole('option', { name: 'Tất cả giới tính' }),
-      )
-      expect(setQueryParams).toHaveBeenLastCalledWith(
+      await user.click(await screen.findByRole('option', { name: 'Nam và nữ' }))
+      expect(adminPage.setQueryParams).toHaveBeenLastCalledWith(
         { gender: null },
         { replace: true },
       )
@@ -247,13 +203,10 @@ describe('VoiceListView', () => {
       renderView()
       await screen.findByText('Aria')
 
-      await user.type(
-        screen.getByPlaceholderText('Tìm theo tên hoặc mã giọng...'),
-        'ar',
-      )
+      await user.type(screen.getByPlaceholderText('Tìm theo tên'), 'ar')
 
       await waitFor(() =>
-        expect(setQueryParams).toHaveBeenCalledWith(
+        expect(adminPage.setQueryParams).toHaveBeenCalledWith(
           { search: 'ar' },
           { replace: true },
         ),
@@ -261,22 +214,20 @@ describe('VoiceListView', () => {
     })
 
     it('says that no voice matches when a filter is set and nothing is found', async () => {
-      urlParams = { gender: 'MALE' }
+      openAdminPage(ALL, { gender: 'MALE' })
       useCatalog([])
       renderView()
 
       expect(
         await screen.findByText('Không có giọng phù hợp'),
       ).toBeInTheDocument()
-      expect(
-        screen.queryByText('Chưa có giọng đọc nào'),
-      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Chưa có giọng nào')).not.toBeInTheDocument()
     })
   })
 
   describe('permissions', () => {
     it('hides the add button without VOICE:CREATE', async () => {
-      permissions.delete(PERMISSION.VOICE.CREATE)
+      openAdminPage([PERMISSION.VOICE.LIST, PERMISSION.VOICE.UPDATE])
       useCatalog()
       renderView()
 
@@ -288,15 +239,14 @@ describe('VoiceListView', () => {
     })
 
     it('hides the row menu without VOICE:UPDATE but keeps the sample', async () => {
-      permissions.delete(PERMISSION.VOICE.UPDATE)
-      permissions.delete(PERMISSION.VOICE.DELETE)
+      openAdminPage([PERMISSION.VOICE.LIST])
       useCatalog()
       renderView()
 
       await screen.findByText('Aria')
 
       expect(
-        screen.queryByRole('button', { name: 'Thao tác' }),
+        screen.queryByRole('button', { name: /Tùy chọn của/ }),
       ).not.toBeInTheDocument()
       expect(
         screen.getAllByRole('button', { name: /Nghe thử giọng/ }),
@@ -312,7 +262,7 @@ describe('VoiceListView', () => {
 
       await openMenu(user, 'Aria')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa'])
+      expect(menuLabels()).toEqual(['Sửa'])
     })
 
     it('offers edit, turn off and make default for an active voice', async () => {
@@ -322,7 +272,7 @@ describe('VoiceListView', () => {
 
       await openMenu(user, 'Libby')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Tạm dừng', 'Đặt mặc định'])
+      expect(menuLabels()).toEqual(['Sửa', 'Đặt làm mặc định', 'Tạm dừng'])
     })
 
     it('offers only edit and turn on for an off voice', async () => {
@@ -332,7 +282,7 @@ describe('VoiceListView', () => {
 
       await openMenu(user, 'Connor')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Kích hoạt'])
+      expect(menuLabels()).toEqual(['Sửa', 'Kích hoạt'])
     })
   })
 
@@ -347,7 +297,7 @@ describe('VoiceListView', () => {
       expect(await screen.findByText('Bản nháp')).toBeInTheDocument()
       await openMenu(user, 'Connor')
 
-      expect(menuLabels()).toEqual(['Chỉnh sửa', 'Kích hoạt', 'Xóa bản nháp'])
+      expect(menuLabels()).toEqual(['Sửa', 'Kích hoạt', 'Xóa bản nháp'])
     })
 
     it('deletes after the admin confirms, and sends nothing before', async () => {
@@ -366,7 +316,9 @@ describe('VoiceListView', () => {
       await user.click(screen.getByRole('menuitem', { name: 'Xóa bản nháp' }))
       const dialog = await screen.findByRole('alertdialog')
       expect(calls).not.toHaveBeenCalled()
-      await user.click(within(dialog).getByRole('button', { name: 'Xóa' }))
+      await user.click(
+        within(dialog).getByRole('button', { name: 'Xóa giọng' }),
+      )
 
       await waitFor(() => expect(calls).toHaveBeenCalledWith(draft.id))
     })
@@ -398,7 +350,9 @@ describe('VoiceListView', () => {
       await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
 
       const dialog = await screen.findByRole('alertdialog')
-      expect(within(dialog).getByText('Tạm dừng giọng đọc')).toBeInTheDocument()
+      expect(
+        within(dialog).getByText('Tạm dừng giọng Libby?'),
+      ).toBeInTheDocument()
       expect(requests).toEqual([])
 
       await user.click(within(dialog).getByRole('button', { name: 'Tạm dừng' }))
@@ -408,7 +362,7 @@ describe('VoiceListView', () => {
           { url: 'status', body: { status: 'INACTIVE' } },
         ]),
       )
-      expect(toast.success).toHaveBeenCalledWith('OK')
+      expect(toast.success).toHaveBeenCalledWith('Đã tạm dừng giọng Libby')
     })
 
     it('asks before turning a voice on, then sends it', async () => {
@@ -438,7 +392,9 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Libby')
-      await user.click(screen.getByRole('menuitem', { name: 'Đặt mặc định' }))
+      await user.click(
+        screen.getByRole('menuitem', { name: 'Đặt làm mặc định' }),
+      )
       const dialog = await screen.findByRole('alertdialog')
       await user.click(
         within(dialog).getByRole('button', { name: 'Đặt mặc định' }),
@@ -458,7 +414,7 @@ describe('VoiceListView', () => {
       await openMenu(user, 'Libby')
       await user.click(screen.getByRole('menuitem', { name: 'Tạm dừng' }))
       const dialog = await screen.findByRole('alertdialog')
-      await user.click(within(dialog).getByRole('button', { name: 'Giữ lại' }))
+      await user.click(within(dialog).getByRole('button', { name: 'Để sau' }))
 
       await waitFor(() =>
         expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument(),
@@ -466,7 +422,7 @@ describe('VoiceListView', () => {
       expect(requests).toEqual([])
     })
 
-    it('shows the backend message and reloads the list when a request fails', async () => {
+    it('says why a voice cannot be paused, and reloads the list', async () => {
       let listRequests = 0
       server.use(
         http.get('*/v1/voice/all', () => {
@@ -475,7 +431,11 @@ describe('VoiceListView', () => {
         }),
         http.put('*/v1/voice/:id/status', () =>
           HttpResponse.json(
-            { success: false, message: 'Make another voice the default' },
+            {
+              success: false,
+              message: 'Make another voice the default',
+              errorCode: ErrorCodes.BAD_REQUEST,
+            },
             { status: 400 },
           ),
         ),
@@ -490,7 +450,7 @@ describe('VoiceListView', () => {
 
       await waitFor(() =>
         expect(toast.error).toHaveBeenCalledWith(
-          'Make another voice the default',
+          expect.stringContaining('Đặt giọng khác làm mặc định trước đã'),
         ),
       )
       await waitFor(() => expect(listRequests).toBe(2))
@@ -543,12 +503,14 @@ describe('VoiceListView', () => {
       renderView()
 
       await openMenu(user, 'Connor')
-      await user.click(screen.getByRole('menuitem', { name: 'Chỉnh sửa' }))
+      await user.click(screen.getByRole('menuitem', { name: 'Sửa' }))
 
       expect(
-        await screen.findByRole('heading', { name: 'Chỉnh sửa giọng đọc' }),
+        await screen.findByRole('heading', { name: 'Sửa giọng đọc' }),
       ).toBeInTheDocument()
-      expect(screen.getByLabelText(/Tên giọng/)).toHaveValue('Connor')
+      expect(screen.getByLabelText(/Tên hiện cho người học/)).toHaveValue(
+        'Connor',
+      )
     })
   })
 })

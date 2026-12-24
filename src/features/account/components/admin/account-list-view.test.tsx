@@ -298,7 +298,7 @@ describe('AccountListView', () => {
       await user.click(screen.getByRole('button', { name: 'Khóa' }))
 
       await vi.waitFor(() =>
-        expect(toast.success).toHaveBeenCalledWith('Đã khóa'),
+        expect(toast.success).toHaveBeenCalledWith('Đã khóa tài khoản'),
       )
       expect(body).toEqual({ id: 'acc-learner', status: 'LOCKED' })
     })

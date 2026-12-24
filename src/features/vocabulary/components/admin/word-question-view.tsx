@@ -3,312 +3,292 @@
 import { BankPickerDialog } from '@/components/shared/bank-picker-dialog'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { DataTable, type DataTableColumn } from '@/components/shared/data-table'
-import { EmptyState } from '@/components/shared/empty-state'
-import { FilterBar } from '@/components/shared/filter-bar'
+import { DetailState } from '@/components/shared/detail-state'
+import {
+  FilterBar,
+  FilterSelect,
+  OptionSelect,
+} from '@/components/shared/filter-bar'
 import { HasPermission } from '@/components/shared/has-permission'
 import { PageHeader } from '@/components/shared/page-header'
-import { RowActions } from '@/components/shared/row-actions'
+import { RowLink } from '@/components/shared/row-link'
 import { StatusBadge } from '@/components/shared/status-badge'
 import { Button } from '@/components/ui/button'
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { Skeleton } from '@/components/ui/skeleton'
-import { CONTENT_STATUS, DEFAULT_PAGE_SIZE, PART_KIND } from '@/constants'
+  CONTENT_STATUS,
+  DEFAULT_PAGE_SIZE,
+  ErrorCodes,
+  PART_KIND,
+} from '@/constants'
 import { PERMISSION } from '@/constants/permission'
+import { getQuestionHref } from '@/features/question-bank/components/admin/question-columns'
 import {
-  BANK_PICKER_LIMIT,
-  CONTENT_STATUS_LABEL,
+  CONTENT_STATUS_OPTIONS,
+  PART_OPTIONS,
 } from '@/features/question-bank/question-bank.constants'
 import { useQuestionListQuery } from '@/features/question-bank/question-bank.query'
 import type { QuestionType } from '@/features/question-bank/question-bank.type'
+import { parsePage } from '@/features/question-bank/question-bank.util'
 import { useDebounce, useQueryParams } from '@/hooks'
 import { useConfirmAction } from '@/hooks/use-confirm-action'
 import route from '@/routes'
-import { Plus, Unlink } from 'lucide-react'
+import { describeFailure } from '@/utils/failure-text.util'
+import { MessageCircleQuestion, Pencil, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { VOCABULARY_STATUS_LABEL } from '../../vocabulary.constants'
+import {
+  VOCABULARY_STATUS,
+  VOCABULARY_TYPE_LABEL,
+} from '../../vocabulary.constants'
 import {
   useLinkWordsMutation,
   useUnlinkWordMutation,
   useVocabularyDetailQuery,
   useWordQuestionsQuery,
 } from '../../vocabulary.query'
+import type { AdminVocabulary } from '../../vocabulary.type'
+import { VocabularyFormDialog } from './vocabulary-form-dialog'
 
-const NOT_FOUND = 'Không tìm thấy từ vựng'
-const PARTS = Object.values(PART_KIND)
+const BACK = { href: route.adminVocabularies, label: 'Mọi từ' }
+const FILTER_KEYS = ['search', 'part', 'status'] as const
+
+const findPart = (value?: string) =>
+  Object.values(PART_KIND).find((part) => String(part) === value)
 
 export function WordQuestionView({ wordId }: { wordId: string }) {
-  const wordQuery = useVocabularyDetailQuery(wordId)
-  const word = wordQuery.data?.data
-  const { paramsObj, setQueryParams } = useQueryParams()
-
-  const search = paramsObj.search?.trim() || undefined
-  const part = PARTS.find((item) => String(item) === paramsObj.part)
-  const status = Object.values(CONTENT_STATUS).find(
-    (item) => item === paramsObj.status,
-  )
-  const page = Number(paramsObj.page)
+  const { data: wordData, isLoading: isWordLoading } =
+    useVocabularyDetailQuery(wordId)
+  const { paramsObj } = useQueryParams()
   const { data, isLoading, isError, refetch } = useWordQuestionsQuery(wordId, {
-    search,
-    part,
-    status,
-    page: Number.isInteger(page) && page > 1 ? page : undefined,
+    search: paramsObj.search?.trim() || undefined,
+    part: findPart(paramsObj.part),
+    status: Object.values(CONTENT_STATUS).find(
+      (item) => item === paramsObj.status,
+    ),
+    page: parsePage(paramsObj.page),
     limit: DEFAULT_PAGE_SIZE,
   })
-  const hasFilter = Boolean(search || part || status)
-  const linkMutation = useLinkWordsMutation()
   const unlinkMutation = useUnlinkWordMutation()
 
+  const [editOpen, setEditOpen] = useState(false)
   const [pickerOpen, setPickerOpen] = useState(false)
-  const [pickerSearch, setPickerSearch] = useState('')
-  const [pickerPart, setPickerPart] = useState('ALL')
-  const [pickerPage, setPickerPage] = useState(1)
-  const debouncedSearch = useDebounce(pickerSearch, 500)
-  const bankQuery = useQuestionListQuery(
-    {
-      search: debouncedSearch || undefined,
-      part: PARTS.find((item) => String(item) === pickerPart),
-      page: pickerPage,
-      limit: BANK_PICKER_LIMIT,
-    },
-    pickerOpen,
-  )
 
-  const { request: requestRemove, confirmProps } =
-    useConfirmAction<QuestionType>({
-      describe: () => ({
-        title: 'Gỡ câu hỏi khỏi từ',
-        description: 'Chỉ gỡ liên kết. Câu hỏi và từ vựng đều được giữ lại.',
-        confirmLabel: 'Gỡ',
-        failure: 'Không thể gỡ câu hỏi',
-        variant: 'destructive',
-      }),
-      run: (question) =>
-        unlinkMutation.mutateAsync({ id: wordId, questionId: question.id }),
-    })
+  const word = wordData?.data
 
-  const linkQuestions = async (questionIds: string[]) => {
-    try {
-      const { linked } = (
-        await linkMutation.mutateAsync({
-          vocabularyIds: [wordId],
-          questionIds,
-        })
-      ).data
-      toast.success(`Đã gắn ${linked} câu hỏi`)
-      setPickerOpen(false)
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Không thể gắn câu hỏi',
-      )
-    }
-  }
+  const { request, confirmProps } = useConfirmAction<QuestionType>({
+    describe: () => ({
+      title: `Gỡ “${word?.text ?? ''}” khỏi câu này?`,
+      description: 'Câu hỏi và từ đều vẫn còn trong kho.',
+      confirmLabel: 'Gỡ',
+      success: 'Đã gỡ từ khỏi câu hỏi',
+      failure: 'Chưa gỡ được. Bạn thử lại nhé.',
+    }),
+    run: (question) =>
+      unlinkMutation.mutateAsync({ id: wordId, questionId: question.id }),
+  })
 
-  if (wordQuery.isLoading) {
-    return (
-      <div className='space-y-6'>
-        <Skeleton className='h-8 w-64' />
-        <Skeleton className='h-64 w-full' />
-      </div>
-    )
-  }
-
-  if (wordQuery.isError || !word) {
-    return <EmptyState title={NOT_FOUND} />
+  if (!word) {
+    return <DetailState isLoading={isWordLoading} noun='từ' back={BACK} />
   }
 
   const columns: DataTableColumn<QuestionType>[] = [
     {
       id: 'content',
-      header: 'Nội dung',
-      cellClassName: 'min-w-72 whitespace-normal break-words',
+      header: 'Câu hỏi đang gắn từ này',
       cell: (question) => (
-        <span className='font-medium'>{question.content}</span>
+        <RowLink href={getQuestionHref(question)}>{question.content}</RowLink>
       ),
     },
     {
       id: 'part',
       header: 'Part',
+      wideOnly: true,
       cell: (question) => `Part ${question.part}`,
     },
     {
       id: 'status',
       header: 'Trạng thái',
-      cell: (question) => (
-        <StatusBadge
-          status={question.status}
-          label={CONTENT_STATUS_LABEL[question.status]}
-        />
-      ),
+      cell: (question) => <StatusBadge status={question.status} />,
     },
     {
       id: 'actions',
       header: <span className='sr-only'>Thao tác</span>,
-      headerClassName: 'w-12',
       cell: (question) => (
-        <RowActions
-          items={[
-            {
-              label: 'Gỡ khỏi từ này',
-              icon: Unlink,
-              permission: PERMISSION.VOCABULARY.UPDATE,
-              onClick: () => requestRemove(question),
-            },
-          ]}
-        />
+        <HasPermission permission={PERMISSION.VOCABULARY.UPDATE}>
+          <Button
+            variant='ghost'
+            size='icon-touch'
+            aria-label={`Gỡ khỏi ${question.content}`}
+            onClick={() => request(question)}
+          >
+            <X />
+          </Button>
+        </HasPermission>
       ),
     },
   ]
 
-  const setFilter = (key: 'part' | 'status', value: string) =>
-    setQueryParams({ [key]: value === 'ALL' ? null : value }, { replace: true })
-
-  const partOptions = PARTS.map((item) => (
-    <SelectItem key={item} value={String(item)}>
-      Part {item}
-    </SelectItem>
-  ))
+  const facts = [VOCABULARY_TYPE_LABEL[word.type], word.cefr]
+    .filter(Boolean)
+    .join(', ')
+  const paused =
+    word.status === VOCABULARY_STATUS.INACTIVE
+      ? ' Đang tạm dừng, người học không thấy.'
+      : ''
 
   return (
-    <div className='min-w-0 space-y-6'>
+    <div className='min-w-0 space-y-5'>
       <PageHeader
         title={word.text}
-        description={word.meaning}
-        back={{ href: route.adminVocabularies, label: 'Mọi từ' }}
-        actions={
-          <StatusBadge
-            status={word.status}
-            label={VOCABULARY_STATUS_LABEL[word.status]}
-          />
-        }
-      />
-
-      <FilterBar
-        searchPlaceholder='Tìm theo nội dung câu hỏi...'
+        description={`${facts}. ${word.meaning}.${paused}`}
+        back={BACK}
         actions={
           <HasPermission permission={PERMISSION.VOCABULARY.UPDATE}>
             <Button
-              onClick={() => {
-                setPickerSearch('')
-                setPickerPart('ALL')
-                setPickerPage(1)
-                setPickerOpen(true)
-              }}
+              variant='outline'
+              size='touch'
+              onClick={() => setEditOpen(true)}
             >
-              <Plus className='size-4' />
-              Thêm câu hỏi
+              <Pencil />
+              Sửa từ
+            </Button>
+            <Button size='touch' onClick={() => setPickerOpen(true)}>
+              <Plus />
+              Gắn thêm câu hỏi
             </Button>
           </HasPermission>
         }
-      >
-        <Select
-          value={part ? String(part) : 'ALL'}
-          onValueChange={(value) => setFilter('part', value)}
-        >
-          <SelectTrigger className='w-40' aria-label='Part'>
-            <SelectValue placeholder='Part' />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value='ALL'>Tất cả Part</SelectItem>
-            {partOptions}
-          </SelectContent>
-        </Select>
-        <Select
-          value={status ?? 'ALL'}
-          onValueChange={(value) => setFilter('status', value)}
-        >
-          <SelectTrigger className='w-40' aria-label='Trạng thái'>
-            <SelectValue placeholder='Trạng thái' />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value='ALL'>Tất cả trạng thái</SelectItem>
-            {Object.values(CONTENT_STATUS).map((item) => (
-              <SelectItem key={item} value={item}>
-                {CONTENT_STATUS_LABEL[item]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+      />
+
+      <FilterBar searchPlaceholder='Tìm theo nội dung câu hỏi'>
+        <FilterSelect
+          param='part'
+          label='Part'
+          allLabel='Mọi part'
+          options={PART_OPTIONS}
+        />
+        <FilterSelect
+          param='status'
+          label='Trạng thái'
+          allLabel='Mọi trạng thái'
+          options={CONTENT_STATUS_OPTIONS}
+        />
       </FilterBar>
 
-      {isError ? (
-        <EmptyState
-          title='Không tải được dữ liệu'
-          action={
-            <Button onClick={() => refetch()} variant='outline' size='sm'>
-              Thử lại
-            </Button>
-          }
-        />
-      ) : (
-        <DataTable
-          columns={columns}
-          data={data?.data ?? []}
-          meta={data?.meta}
-          isLoading={isLoading}
-          emptyTitle={
-            hasFilter ? 'Không có câu hỏi phù hợp' : 'Từ này chưa gắn câu nào'
-          }
-          emptyDescription={
-            hasFilter
-              ? 'Thử đổi từ khóa hoặc bộ lọc.'
-              : 'Thêm câu hỏi để học viên thấy từ này.'
-          }
-        />
-      )}
+      <DataTable
+        columns={columns}
+        data={data?.data ?? []}
+        meta={data?.meta}
+        isLoading={isLoading}
+        isError={isError}
+        onRetry={refetch}
+        noun='câu hỏi'
+        filterKeys={FILTER_KEYS}
+        emptyIcon={<MessageCircleQuestion />}
+        emptyTitle='Từ này chưa gắn câu nào'
+        emptyDescription='Gắn vào câu hỏi thì người học mới thấy từ này.'
+      />
 
-      <BankPickerDialog
+      <VocabularyFormDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        word={word}
+      />
+      <LinkQuestionDialog
         open={pickerOpen}
         onOpenChange={setPickerOpen}
-        title='Thêm câu hỏi'
-        searchPlaceholder='Tìm nội dung câu hỏi...'
-        filter={
-          <Select
-            value={pickerPart}
-            onValueChange={(value) => {
-              setPickerPart(value)
-              setPickerPage(1)
-            }}
-          >
-            <SelectTrigger className='w-32' aria-label='Lọc Part'>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value='ALL'>Tất cả Part</SelectItem>
-              {partOptions}
-            </SelectContent>
-          </Select>
-        }
-        options={(bankQuery.data?.data ?? []).map((question) => ({
-          id: question.id,
-          label: question.content,
-          meta: (
-            <span className='text-muted-foreground text-xs'>
-              Part {question.part}
-            </span>
-          ),
-          disabledReason:
-            question.status === CONTENT_STATUS.DRAFT ? 'Bản nháp' : undefined,
-        }))}
-        existingIds={new Set(word.questionIds)}
-        isLoading={bankQuery.isLoading}
-        isSubmitting={linkMutation.isPending}
-        searchValue={pickerSearch}
-        onSearchChange={(value) => {
-          setPickerSearch(value)
-          setPickerPage(1)
-        }}
-        meta={bankQuery.data?.meta}
-        onPageChange={setPickerPage}
-        onConfirm={linkQuestions}
+        word={word}
       />
       <ConfirmDialog {...confirmProps} />
     </div>
+  )
+}
+
+interface LinkQuestionDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  word: AdminVocabulary
+}
+
+function LinkQuestionDialog({
+  open,
+  onOpenChange,
+  word,
+}: LinkQuestionDialogProps) {
+  const [search, setSearch] = useState('')
+  const [part, setPart] = useState<string>()
+  const [page, setPage] = useState(1)
+  const { data, isLoading } = useQuestionListQuery(
+    {
+      search: useDebounce(search, 500) || undefined,
+      part: findPart(part),
+      page,
+      limit: DEFAULT_PAGE_SIZE,
+    },
+    open,
+  )
+  const linkMutation = useLinkWordsMutation()
+
+  const linkQuestions = async (questionIds: string[]) => {
+    try {
+      const { linked } = (
+        await linkMutation.mutateAsync({
+          vocabularyIds: [word.id],
+          questionIds,
+        })
+      ).data
+      toast.success(`Đã gắn vào ${linked} câu`)
+      onOpenChange(false)
+    } catch (error) {
+      toast.error(
+        describeFailure(error, 'Chưa gắn được. Bạn thử lại nhé.', {
+          [ErrorCodes.BUSINESS_RULE_VIOLATION]:
+            'Chưa gắn được: từ này đã gắn quá nhiều câu, hoặc có câu còn là bản nháp.',
+        }),
+      )
+    }
+  }
+
+  return (
+    <BankPickerDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title='Gắn thêm câu hỏi'
+      searchPlaceholder='Tìm theo nội dung câu hỏi'
+      filter={
+        <OptionSelect
+          label='Part'
+          allLabel='Mọi part'
+          options={PART_OPTIONS}
+          value={part}
+          onChange={(value) => {
+            setPart(value)
+            setPage(1)
+          }}
+        />
+      }
+      options={(data?.data ?? []).map((question) => ({
+        id: question.id,
+        label: question.content,
+        meta: `Part ${question.part}`,
+        disabledReason:
+          question.status === CONTENT_STATUS.DRAFT
+            ? `Part ${question.part}, bản nháp nên chưa gắn được`
+            : undefined,
+      }))}
+      existingIds={new Set(word.questionIds)}
+      existingLabel='Đã gắn từ này'
+      isLoading={isLoading}
+      isSubmitting={linkMutation.isPending}
+      searchValue={search}
+      onSearchChange={(value) => {
+        setSearch(value)
+        setPage(1)
+      }}
+      meta={data?.meta}
+      onPageChange={setPage}
+      submitLabel={(count) => (count > 0 ? `Gắn ${count} câu` : 'Gắn câu hỏi')}
+      onConfirm={linkQuestions}
+    />
   )
 }

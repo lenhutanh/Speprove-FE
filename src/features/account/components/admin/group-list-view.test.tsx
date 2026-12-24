@@ -180,7 +180,9 @@ describe('GroupListView', () => {
     await user.click(screen.getByRole('button', { name: 'Xóa' }))
 
     await vi.waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith('Đã xóa nhóm'),
+      expect(toast.success).toHaveBeenCalledWith(
+        expect.stringMatching(/^Đã xóa nhóm ./),
+      ),
     )
     expect(deleted).toBe('grp-support')
   })

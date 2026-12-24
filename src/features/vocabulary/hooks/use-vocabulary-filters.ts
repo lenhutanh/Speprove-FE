@@ -1,4 +1,5 @@
 import { DEFAULT_PAGE_SIZE } from '@/constants'
+import { parsePage } from '@/features/question-bank/question-bank.util'
 import { useQueryParams } from '@/hooks'
 import {
   VOCABULARY_CEFR,
@@ -7,37 +8,23 @@ import {
 } from '../vocabulary.constants'
 import type { VocabularyListQuery } from '../vocabulary.type'
 
-export const useVocabularyFilters = (questionId?: string) => {
-  const { paramsObj, setQueryParams } = useQueryParams()
+export const WORD_FILTER_KEYS = ['search', 'type', 'cefr', 'status'] as const
 
-  const search = paramsObj.search?.trim() || undefined
-  const type = Object.values(VOCABULARY_TYPE).find(
-    (item) => item === paramsObj.type,
-  )
-  const cefr = Object.values(VOCABULARY_CEFR).find(
-    (item) => item === paramsObj.cefr,
-  )
-  const status = Object.values(VOCABULARY_STATUS).find(
-    (item) => item === paramsObj.status,
-  )
-  const page = Number(paramsObj.page)
-
-  const query: VocabularyListQuery = {
-    questionId,
-    search,
-    type,
-    cefr,
-    status,
-    page: Number.isInteger(page) && page > 1 ? page : undefined,
-    limit: DEFAULT_PAGE_SIZE,
-  }
-
-  const setFilter = (key: 'type' | 'cefr' | 'status', value: string) =>
-    setQueryParams({ [key]: value === 'ALL' ? null : value }, { replace: true })
+export const useVocabularyFilters = (): VocabularyListQuery => {
+  const { paramsObj } = useQueryParams()
 
   return {
-    query,
-    hasFilter: Boolean(search || type || cefr || status),
-    setFilter,
+    search: paramsObj.search?.trim() || undefined,
+    type: Object.values(VOCABULARY_TYPE).find(
+      (item) => item === paramsObj.type,
+    ),
+    cefr: Object.values(VOCABULARY_CEFR).find(
+      (item) => item === paramsObj.cefr,
+    ),
+    status: Object.values(VOCABULARY_STATUS).find(
+      (item) => item === paramsObj.status,
+    ),
+    page: parsePage(paramsObj.page),
+    limit: DEFAULT_PAGE_SIZE,
   }
 }

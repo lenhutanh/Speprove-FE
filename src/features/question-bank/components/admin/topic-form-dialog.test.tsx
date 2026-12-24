@@ -1,3 +1,5 @@
+import { ErrorCodes } from '@/constants'
+import { stubPointerApis } from '@/testing/admin-page'
 import { mockTopics } from '@/testing/fixtures/question-bank'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -10,20 +12,7 @@ import { TopicFormDialog } from './topic-form-dialog'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-  Element.prototype.hasPointerCapture = vi.fn()
-  Element.prototype.setPointerCapture = vi.fn()
-  Element.prototype.releasePointerCapture = vi.fn()
-})
+beforeAll(stubPointerApis)
 
 async function pickDifficulty(
   user: ReturnType<typeof userEvent.setup>,
@@ -68,7 +57,9 @@ describe('TopicFormDialog', () => {
       name: 'Weather',
       difficulty: 'MEDIUM',
     })
-    expect(toast.success).toHaveBeenCalledWith('Đã tạo')
+    expect(toast.success).toHaveBeenCalledWith(
+      'Đã thêm Weather, đang là bản nháp',
+    )
   })
 
   it('has the add tab and the JSON tab for a new topic, and no tabs when editing', () => {
@@ -77,9 +68,10 @@ describe('TopicFormDialog', () => {
         <TopicFormDialog open onOpenChange={vi.fn()} />
       </QueryClientProvider>,
     )
-    expect(
-      screen.getByRole('tab', { name: 'Thêm một chủ đề' }),
-    ).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByRole('tab', { name: 'Một chủ đề' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    )
     expect(screen.getByRole('tab', { name: 'Nhập từ JSON' })).toBeEnabled()
     first.unmount()
 
@@ -105,7 +97,9 @@ describe('TopicFormDialog', () => {
     const panel = screen.getByRole('tabpanel')
     await pickDifficulty(user, 'Khó')
     await user.click(within(panel).getByRole('button', { name: 'Chèn mẫu' }))
-    await user.click(within(panel).getByRole('button', { name: 'Nhập chủ đề' }))
+    await user.click(
+      within(panel).getByRole('button', { name: 'Nhập 3 chủ đề' }),
+    )
 
     await waitFor(() =>
       expect(body).toHaveBeenCalledWith({
@@ -115,7 +109,7 @@ describe('TopicFormDialog', () => {
     )
     expect(
       await within(panel).findByText(
-        /Đã tạo 2 chủ đề nháp mới, dùng lại 1 chủ đề đã có/,
+        'Đã tạo 2 chủ đề nháp, giữ nguyên 1 chủ đề đã có.',
       ),
     ).toBeInTheDocument()
   })
@@ -140,7 +134,11 @@ describe('TopicFormDialog', () => {
     server.use(
       http.post('*/v1/topic', () =>
         HttpResponse.json(
-          { success: false, message: 'Chủ đề đã tồn tại' },
+          {
+            success: false,
+            message: 'Topic already exists',
+            errorCode: ErrorCodes.DUPLICATE_ENTRY,
+          },
           { status: 409 },
         ),
       ),
@@ -151,7 +149,9 @@ describe('TopicFormDialog', () => {
     await user.type(screen.getByLabelText(/Tên chủ đề/), 'Weather')
     await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
 
-    await waitFor(() => expect(toast.error).toHaveBeenCalled())
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Đã có chủ đề tên này rồi.',
+    )
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
 

@@ -1,4 +1,4 @@
-import type { ConfirmDialogProps } from '@/components/shared/confirm-dialog'
+import { ErrorCodes } from '@/constants'
 import { VOICE_STATUS } from '@/features/voice/voice.constants'
 import {
   useDeleteVoiceMutation,
@@ -6,8 +6,7 @@ import {
   useSetVoiceStatusMutation,
 } from '@/features/voice/voice.query'
 import type { AdminVoiceType } from '@/features/voice/voice.type'
-import { useState } from 'react'
-import { toast } from 'sonner'
+import { useConfirmAction, type ConfirmTexts } from '@/hooks/use-confirm-action'
 
 export const VOICE_ACTION = {
   ENABLE: 'ENABLE',
@@ -18,111 +17,77 @@ export const VOICE_ACTION = {
 
 export type VoiceAction = (typeof VOICE_ACTION)[keyof typeof VOICE_ACTION]
 
-type PendingAction = { action: VoiceAction; voice: AdminVoiceType }
+interface PendingAction {
+  action: VoiceAction
+  voice: AdminVoiceType
+}
 
-const ACTION_TEXTS: Record<
-  VoiceAction,
-  {
-    title: string
-    confirmLabel: string
-    failure: string
-    variant: ConfirmDialogProps['variant']
-    description: (name: string) => string
-  }
-> = {
-  [VOICE_ACTION.ENABLE]: {
-    title: 'Kích hoạt giọng đọc',
+const TEXTS: Record<VoiceAction, (name: string) => ConfirmTexts> = {
+  [VOICE_ACTION.ENABLE]: (name) => ({
+    title: `Kích hoạt giọng ${name}?`,
+    description: 'Người học sẽ chọn được giọng này.',
     confirmLabel: 'Kích hoạt',
-    failure: 'Không thể kích hoạt giọng đọc',
-    variant: 'default',
-    description: (name) => `Học viên sẽ có thể chọn giọng "${name}".`,
-  },
-  [VOICE_ACTION.DISABLE]: {
-    title: 'Tạm dừng giọng đọc',
+    success: `Đã kích hoạt giọng ${name}`,
+    failure: 'Chưa kích hoạt được giọng này. Bạn thử lại nhé.',
+  }),
+  [VOICE_ACTION.DISABLE]: (name) => ({
+    title: `Tạm dừng giọng ${name}?`,
+    description:
+      'Người học không chọn được giọng này nữa. Ai đang dùng sẽ nghe giọng mặc định.',
     confirmLabel: 'Tạm dừng',
-    failure: 'Không thể tạm dừng giọng đọc',
-    variant: 'destructive',
-    description: (name) => `Học viên sẽ không thể chọn giọng "${name}" nữa.`,
-  },
-  [VOICE_ACTION.DELETE]: {
-    title: 'Xóa bản nháp giọng đọc',
-    confirmLabel: 'Xóa',
-    failure: 'Không thể xóa giọng đọc',
-    variant: 'destructive',
-    description: (name) =>
-      `Giọng "${name}" sẽ bị xóa vĩnh viễn và không thể khôi phục.`,
-  },
-  [VOICE_ACTION.MAKE_DEFAULT]: {
-    title: 'Đặt giọng mặc định',
+    success: `Đã tạm dừng giọng ${name}`,
+    failure: 'Chưa tạm dừng được giọng này. Bạn thử lại nhé.',
+    failureByCode: {
+      [ErrorCodes.BAD_REQUEST]:
+        'Đây là giọng mặc định. Đặt giọng khác làm mặc định trước đã.',
+    },
+  }),
+  [VOICE_ACTION.MAKE_DEFAULT]: (name) => ({
+    title: `Đặt ${name} làm giọng mặc định?`,
+    description: 'Người học chưa chọn giọng riêng sẽ nghe giọng này.',
     confirmLabel: 'Đặt mặc định',
-    failure: 'Không thể đặt giọng mặc định',
-    variant: 'default',
-    description: (name) =>
-      `Giọng "${name}" sẽ thay giọng mặc định hiện tại cho học viên chưa tự chọn giọng.`,
-  },
+    success: `${name} là giọng mặc định`,
+    failure: 'Chưa đổi được giọng mặc định. Bạn thử lại nhé.',
+  }),
+  [VOICE_ACTION.DELETE]: (name) => ({
+    title: 'Xóa bản nháp này?',
+    description: `Giọng ${name} sẽ mất hẳn, không lấy lại được.`,
+    confirmLabel: 'Xóa giọng',
+    success: `Đã xóa giọng ${name}`,
+    failure: 'Chưa xóa được giọng này. Bạn thử lại nhé.',
+    variant: 'destructive',
+  }),
 }
 
 export const useVoiceActions = () => {
-  const [pending, setPending] = useState<PendingAction | null>(null)
   const statusMutation = useSetVoiceStatusMutation()
   const defaultMutation = useSetDefaultVoiceMutation()
   const deleteMutation = useDeleteVoiceMutation()
 
-  const run = ({ action, voice }: PendingAction) => {
-    if (action === VOICE_ACTION.MAKE_DEFAULT) {
-      return defaultMutation.mutateAsync(voice.id)
-    }
-    if (action === VOICE_ACTION.DELETE) {
-      return deleteMutation.mutateAsync(voice.id)
-    }
-    return statusMutation.mutateAsync({
-      id: voice.id,
-      body: {
-        status:
-          action === VOICE_ACTION.ENABLE
-            ? VOICE_STATUS.ACTIVE
-            : VOICE_STATUS.INACTIVE,
-      },
-    })
-  }
-
-  const confirm = async () => {
-    if (!pending) return
-    try {
-      const res = await run(pending)
-      toast.success(res.message || ACTION_TEXTS[pending.action].title)
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : ACTION_TEXTS[pending.action].failure,
-      )
-    }
-    setPending(null)
-  }
-
-  const isLoading =
-    statusMutation.isPending ||
-    defaultMutation.isPending ||
-    deleteMutation.isPending
-  const texts = pending ? ACTION_TEXTS[pending.action] : null
-
-  const confirmProps: ConfirmDialogProps = {
-    open: pending !== null,
-    onOpenChange: (open) => {
-      if (!open && !isLoading) setPending(null)
+  const { request, confirmProps } = useConfirmAction<PendingAction>({
+    describe: ({ action, voice }) => TEXTS[action](voice.name),
+    run: ({ action, voice }) => {
+      if (action === VOICE_ACTION.MAKE_DEFAULT) {
+        return defaultMutation.mutateAsync(voice.id)
+      }
+      if (action === VOICE_ACTION.DELETE) {
+        return deleteMutation.mutateAsync(voice.id)
+      }
+      return statusMutation.mutateAsync({
+        id: voice.id,
+        body: {
+          status:
+            action === VOICE_ACTION.ENABLE
+              ? VOICE_STATUS.ACTIVE
+              : VOICE_STATUS.INACTIVE,
+        },
+      })
     },
-    title: texts?.title,
-    description: pending ? texts?.description(pending.voice.name) : undefined,
-    confirmLabel: texts?.confirmLabel ?? '',
-    variant: texts?.variant,
-    isLoading,
-    onConfirm: confirm,
-  }
+  })
 
   return {
     request: (action: VoiceAction, voice: AdminVoiceType) =>
-      setPending({ action, voice }),
+      request({ action, voice }),
     confirmProps,
   }
 }

@@ -3,10 +3,12 @@
 import { Credit } from '@/components/shared/credit'
 import { ErrorState } from '@/components/shared/error-state'
 import { IconTabsList } from '@/components/shared/icon-tabs-list'
+import { ResultMessage } from '@/components/shared/result-message'
 import { WorkspaceBar } from '@/components/shared/workspace-bar'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent } from '@/components/ui/tabs'
-import { PART_GROUP } from '@/constants'
+import { HTTP_STATUS, PART_GROUP } from '@/constants'
 import { InsufficientBalanceDialog } from '@/features/billing/components/insufficient-balance-dialog'
 import { PRICING_TYPE } from '@/features/billing/pricing.constants'
 import { usePricingQuery } from '@/features/billing/pricing.query'
@@ -24,9 +26,10 @@ import { QuestionTab } from '@/features/practice/components/practice/question-ta
 import { RecorderPanel } from '@/features/practice/components/practice/recorder-panel'
 import VocabularyTab from '@/features/practice/components/practice/vocabulary-tab'
 import { useQuestionAnswers } from '@/features/practice/hooks/use-question-answers'
-import { usePathname } from '@/i18n/navigation'
+import { Link, usePathname } from '@/i18n/navigation'
 import { isApiError } from '@/lib/api-error'
 import { useForecastQuestionQuery, useGetQuestionAudioQuery } from '@/queries'
+import route from '@/routes'
 import { useAppPreference } from '@/store'
 import type { ForecastQuestionType } from '@/types'
 import { useQueryClient } from '@tanstack/react-query'
@@ -73,6 +76,32 @@ function setHref(question: ForecastQuestionType) {
   })
 }
 
+/** An admin can take a question out of a set, and old links still lead here. */
+function MissingQuestion({ isFromPath }: { isFromPath: boolean }) {
+  const { forecastSlug } = useParams<{ forecastSlug: string }>()
+
+  return (
+    <ResultMessage
+      icon={<CircleHelp />}
+      title='Câu này không còn trong bộ đề'
+      description='Bộ đề vừa được cập nhật. Bài bạn đã nói cho câu này vẫn còn trong lịch sử.'
+      actions={
+        <Button asChild size='xl'>
+          <Link
+            href={
+              isFromPath
+                ? route.learningPath
+                : `${route.forecast}/${forecastSlug}`
+            }
+          >
+            {isFromPath ? 'Về lộ trình' : 'Chọn câu khác'}
+          </Link>
+        </Button>
+      }
+    />
+  )
+}
+
 interface PracticeProps {
   questionId: string
   initialTab: PracticeTab
@@ -97,6 +126,9 @@ function Practice({ questionId, initialTab }: PracticeProps) {
   const { data: pricing } = usePricingQuery()
   const { answers, ...answersQuery } = useQuestionAnswers(question?.questionId)
 
+  if (isApiError(error) && error.status === HTTP_STATUS.NOT_FOUND) {
+    return <MissingQuestion isFromPath={isFromPath} />
+  }
   if (isApiError(error) && error.status < 500) notFound()
   if (isError) {
     return (

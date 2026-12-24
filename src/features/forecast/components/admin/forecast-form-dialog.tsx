@@ -7,30 +7,23 @@ import {
   FormSelect,
   FormTextarea,
 } from '@/components/form'
+import { FormDialog, FormSubmit } from '@/components/shared/form-dialog'
 import { ImportJsonPanel } from '@/components/shared/import-json-panel'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FILE_PURPOSE } from '@/constants'
+import { ErrorCodes, FILE_PURPOSE } from '@/constants'
 import {
   ADD_MODE,
   IMPORT_FILE_MAX_BYTES,
-  type AddMode,
 } from '@/features/question-bank/question-bank.constants'
 import { useUploadFileMutation } from '@/queries/file.query'
 import type { ForecastType } from '@/types'
+import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ImagePlus, Loader2 } from 'lucide-react'
+import { ImagePlus } from 'lucide-react'
 import { useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
+import { FORECAST_LIMITS } from '../../forecast.constants'
 import {
   useCreateForecastMutation,
   useImportForecastMutation,
@@ -43,263 +36,291 @@ import {
   type CreateForecastFormValues,
   type UpdateForecastFormValues,
 } from '../../forecast.schema'
-import { ImportSummary } from './forecast-import-summary'
+import { quarterMonths, quarterTitle } from '../../forecast.util'
+
+const PERIOD_TAKEN = {
+  [ErrorCodes.DUPLICATE_ENTRY]: 'Quý này đã có bộ đề rồi.',
+}
+
+const QUARTER_OPTIONS = [1, 2, 3].map((quarter) => ({
+  value: quarter,
+  label: `Quý ${quarter}, ${quarterMonths({ quarter, year: 0 }).toLowerCase()}`,
+}))
+
+const buildSample = (quarter: number, year: number) =>
+  JSON.stringify(
+    {
+      quarter,
+      year,
+      part1: [
+        {
+          topicName: 'Cooking',
+          difficulty: 'EASY',
+          questions: ['Do you enjoy cooking?'],
+        },
+      ],
+      part23: [
+        {
+          cueCard: 'Describe a quiet place you like to visit',
+          category: 'PLACE',
+          difficulty: 'MEDIUM',
+          bullets: ['Where it is', 'What you do there'],
+          part3Questions: ['Why do people look for quiet places?'],
+        },
+      ],
+    },
+    null,
+    2,
+  )
 
 interface ForecastFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The forecast to edit; left out to create one */
   forecast?: ForecastType | null
-  onImported?: (forecastId: string) => void
+  onCreated?: (forecastId: string) => void
 }
-
-const SAMPLE_JSON = JSON.stringify(
-  {
-    quarter: 1,
-    year: new Date().getFullYear(),
-    part1: [
-      {
-        topicName: 'Work and Study',
-        difficulty: 'EASY',
-        questions: ['Do you work or are you a student?'],
-      },
-    ],
-    part23: [
-      {
-        cueCard: 'Describe a book you recently read',
-        category: 'OBJECT',
-        difficulty: 'MEDIUM',
-        bullets: ['What the book was', 'Why you chose it'],
-        part3Questions: ['Why do people enjoy reading fiction?'],
-      },
-    ],
-  },
-  null,
-  2,
-)
-
-type FormValues = CreateForecastFormValues & Partial<UpdateForecastFormValues>
-
-const QUARTER_OPTIONS = [
-  { label: 'Quý 1 (Tháng 1 - 4)', value: 1 },
-  { label: 'Quý 2 (Tháng 5 - 8)', value: 2 },
-  { label: 'Quý 3 (Tháng 9 - 12)', value: 3 },
-]
 
 export function ForecastFormDialog({
   open,
   onOpenChange,
   forecast,
-  onImported,
+  onCreated,
 }: ForecastFormDialogProps) {
-  const isEdit = Boolean(forecast)
-  const [thumbnailCleared, setThumbnailCleared] = useState(false)
-  const [mode, setMode] = useState<AddMode>(ADD_MODE.SINGLE)
-  const importMutation = useImportForecastMutation()
+  const close = () => onOpenChange(false)
+  const finish = (forecastId: string) => {
+    close()
+    onCreated?.(forecastId)
+  }
 
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={forecast ? 'Sửa thông tin' : 'Tạo bộ đề'}
+    >
+      {forecast ? (
+        <ForecastForm forecast={forecast} onSaved={close} />
+      ) : (
+        <Tabs defaultValue={ADD_MODE.SINGLE} className='min-w-0 gap-4'>
+          <TabsList variant='solid'>
+            <TabsTrigger value={ADD_MODE.SINGLE}>Tạo trống</TabsTrigger>
+            <TabsTrigger value={ADD_MODE.JSON}>Nhập từ JSON</TabsTrigger>
+          </TabsList>
+          <TabsContent value={ADD_MODE.SINGLE}>
+            <ForecastForm onSaved={finish} />
+          </TabsContent>
+          <TabsContent value={ADD_MODE.JSON}>
+            <ForecastImport onImported={finish} />
+          </TabsContent>
+        </Tabs>
+      )}
+    </FormDialog>
+  )
+}
+
+interface ForecastImportDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  forecast: ForecastType
+}
+
+/** Adds a JSON file to a forecast that is already there. */
+export function ForecastImportDialog({
+  open,
+  onOpenChange,
+  forecast,
+}: ForecastImportDialogProps) {
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={`Nhập thêm vào ${quarterTitle(forecast)}`}
+    >
+      <ForecastImport
+        forecast={forecast}
+        onImported={() => onOpenChange(false)}
+      />
+    </FormDialog>
+  )
+}
+
+type FormValues = CreateForecastFormValues & Partial<UpdateForecastFormValues>
+
+interface ForecastFormProps {
+  forecast?: ForecastType
+  onSaved: (forecastId: string) => void
+}
+
+function ForecastForm({ forecast, onSaved }: ForecastFormProps) {
   const createMutation = useCreateForecastMutation()
   const updateMutation = useUpdateForecastMutation()
   const uploadMutation = useUploadFileMutation()
-
-  const currentYear = new Date().getFullYear()
+  const [thumbnailCleared, setThumbnailCleared] = useState(false)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(
-      isEdit ? updateForecastSchema : createForecastSchema,
+      forecast ? updateForecastSchema : createForecastSchema,
     ) as Resolver<FormValues>,
-    values: forecast
-      ? {
-          name: forecast.name,
-          quarter: forecast.quarter,
-          year: forecast.year,
-          description: forecast.description ?? '',
-          thumbnailId: undefined,
-        }
-      : {
-          name: '',
-          quarter: 1,
-          year: currentYear,
-          description: '',
-          thumbnailId: undefined,
-        },
+    defaultValues: {
+      name: forecast?.name ?? '',
+      quarter: forecast?.quarter ?? 1,
+      year: forecast?.year ?? new Date().getFullYear(),
+      description: forecast?.description ?? '',
+      thumbnailId: undefined,
+    },
   })
+  const { isSubmitting } = form.formState
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (!nextOpen) {
-      setThumbnailCleared(false)
-      setMode(ADD_MODE.SINGLE)
-      form.reset()
-    }
-    onOpenChange(nextOpen)
-  }
-
-  const onSubmit = async (values: FormValues) => {
-    if (isEdit && forecast) {
-      const res = await updateMutation.mutateAsync({
+  const save = async ({ name, thumbnailId, ...values }: FormValues) => {
+    if (forecast) {
+      await updateMutation.mutateAsync({
         id: forecast.id,
         body: {
-          name: values.name,
-          quarter: values.quarter,
-          year: values.year,
-          description: values.description ?? '',
+          ...values,
+          name,
           ...(thumbnailCleared
             ? { thumbnailId: null }
-            : values.thumbnailId
-              ? { thumbnailId: values.thumbnailId }
-              : {}),
+            : thumbnailId && { thumbnailId }),
         },
       })
-      toast.success(res.message || 'Cập nhật Forecast thành công')
-    } else {
-      const res = await createMutation.mutateAsync({
-        quarter: values.quarter,
-        year: values.year,
-        description: values.description || undefined,
-        thumbnailId: values.thumbnailId || undefined,
-      })
-      toast.success(res.message || 'Tạo Forecast thành công')
+      toast.success('Đã lưu thông tin bộ đề')
+      onSaved(forecast.id)
+      return
     }
-    handleOpenChange(false)
+
+    const res = await createMutation.mutateAsync({
+      quarter: values.quarter,
+      year: values.year,
+      ...(values.description && { description: values.description }),
+      ...(thumbnailId && { thumbnailId }),
+    })
+    toast.success(`Đã tạo ${quarterTitle(values)}, đang là bản nháp`)
+    onSaved(res.data.id)
   }
 
-  const isSubmitting =
-    createMutation.isPending ||
-    updateMutation.isPending ||
-    uploadMutation.isPending
-
-  const formBody = (
-    <Form form={form} onSubmit={onSubmit} className='min-w-0 space-y-4'>
-      <FormImageField
-        control={form.control}
-        name='thumbnailId'
-        itemLabel='ảnh bìa'
-        shape='rounded'
-        align='center'
-        imageClassName='h-48 w-36'
-        currentImageUrl={forecast?.thumbnail}
-        fallback={<ImagePlus className='text-muted-foreground size-8' />}
-        uploadImage={async (file) => {
-          const res = await uploadMutation.mutateAsync({
-            file,
-            purpose: FILE_PURPOSE.FORECAST_THUMBNAIL,
-          })
-          setThumbnailCleared(false)
-          return {
-            id: res.fileId,
-            url: res.url ?? URL.createObjectURL(file),
-          }
-        }}
-        onRemoved={() => {
-          setThumbnailCleared(true)
-          if (!isEdit) {
-            form.setValue('thumbnailId', undefined)
-          }
-        }}
-      />
-
-      {isEdit && (
+  return (
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      describeError={(error) =>
+        describeFailure(
+          error,
+          'Chưa lưu được bộ đề. Bạn thử lại nhé.',
+          PERIOD_TAKEN,
+        )
+      }
+    >
+      {forecast && (
         <FormInput
           control={form.control}
           name='name'
-          label='Tên Forecast'
-          placeholder='VD: IELTS Speaking Forecast Q1 2026'
-          required
+          label='Tên bộ đề'
+          maxLength={FORECAST_LIMITS.NAME_MAX}
         />
       )}
-
-      <div className='grid grid-cols-2 gap-3'>
+      <div className='grid gap-4 sm:grid-cols-[2fr_1fr]'>
         <FormSelect
           control={form.control}
           name='quarter'
           label='Quý'
-          placeholder='Chọn quý'
           options={QUARTER_OPTIONS}
           valueAsNumber
-          required
         />
-
         <FormInput
           control={form.control}
           name='year'
           label='Năm'
           type='number'
-          required
         />
       </div>
-
       <FormTextarea
         control={form.control}
         name='description'
-        label='Mô tả (tuỳ chọn)'
-        rows={3}
-        className='[field-sizing:fixed] max-h-40 min-w-0 resize-y overflow-y-auto break-words'
-        placeholder='Ghi chú ngắn về bộ đề Forecast...'
+        label='Mô tả, không bắt buộc'
+        maxLength={FORECAST_LIMITS.DESCRIPTION_MAX}
       />
-
-      <DialogFooter>
-        <Button
-          type='button'
-          variant='outline'
-          onClick={() => handleOpenChange(false)}
-          disabled={isSubmitting}
-        >
-          Huỷ
-        </Button>
-        <Button type='submit' disabled={isSubmitting}>
-          {isSubmitting && <Loader2 className='size-4 animate-spin' />}
-          {isEdit ? 'Lưu thay đổi' : 'Tạo Forecast'}
-        </Button>
-      </DialogFooter>
+      <FormImageField
+        control={form.control}
+        name='thumbnailId'
+        label='Ảnh bìa, không bắt buộc'
+        itemLabel='ảnh bìa'
+        shape='rounded'
+        imageClassName='h-36 w-28'
+        currentImageUrl={forecast?.thumbnail}
+        fallback={<ImagePlus className='text-muted-foreground size-7' />}
+        uploadImage={async (file) => {
+          const uploaded = await uploadMutation.mutateAsync({
+            file,
+            purpose: FILE_PURPOSE.FORECAST_THUMBNAIL,
+          })
+          setThumbnailCleared(false)
+          return {
+            id: uploaded.fileId,
+            url: uploaded.url ?? URL.createObjectURL(file),
+          }
+        }}
+        onRemoved={() => {
+          setThumbnailCleared(true)
+          form.setValue('thumbnailId', undefined)
+        }}
+      />
+      <FormSubmit isLoading={isSubmitting}>
+        {forecast ? 'Lưu thay đổi' : 'Tạo bản nháp'}
+      </FormSubmit>
     </Form>
   )
+}
+
+interface ForecastImportProps {
+  forecast?: ForecastType
+  onImported: (forecastId: string) => void
+}
+
+function ForecastImport({ forecast, onImported }: ForecastImportProps) {
+  const importMutation = useImportForecastMutation()
+
+  const schema = forecast
+    ? importForecastSchema.refine(
+        ({ quarter, year }) =>
+          quarter === forecast.quarter && year === forecast.year,
+        {
+          path: ['quarter'],
+          message: `JSON này không phải của ${quarterTitle(forecast)}`,
+        },
+      )
+    : importForecastSchema
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-lg'>
-        <DialogHeader>
-          <DialogTitle>
-            {isEdit ? 'Chỉnh sửa Forecast' : 'Tạo Forecast mới'}
-          </DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? 'Cập nhật thông tin và ảnh bìa cho bộ đề Forecast.'
-              : 'Khởi tạo bản nháp Forecast mới theo quý và năm.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        {isEdit ? (
-          formBody
-        ) : (
-          <Tabs
-            value={mode}
-            onValueChange={(value) => setMode(value as AddMode)}
-          >
-            <TabsList>
-              <TabsTrigger value={ADD_MODE.SINGLE}>Tạo thủ công</TabsTrigger>
-              <TabsTrigger value={ADD_MODE.JSON}>Nhập từ JSON</TabsTrigger>
-            </TabsList>
-            <TabsContent value={ADD_MODE.SINGLE} className='pt-2'>
-              {formBody}
-            </TabsContent>
-            <TabsContent value={ADD_MODE.JSON} className='pt-2'>
-              <ImportJsonPanel
-                onClose={() => handleOpenChange(false)}
-                sample={SAMPLE_JSON}
-                placeholder='Dán JSON Forecast tại đây...'
-                submitLabel='Import Forecast'
-                maxBytes={IMPORT_FILE_MAX_BYTES}
-                schema={importForecastSchema}
-                summarize={(data) => <ImportSummary data={data} />}
-                onSubmit={async (data) => {
-                  const res = await importMutation.mutateAsync(data)
-                  handleOpenChange(false)
-                  if (res.data?.id) onImported?.(res.data.id)
-                  return res.message || 'Import Forecast thành công'
-                }}
-              />
-            </TabsContent>
-          </Tabs>
-        )}
-      </DialogContent>
-    </Dialog>
+    <ImportJsonPanel
+      onClose={() => forecast && onImported(forecast.id)}
+      sample={buildSample(
+        forecast?.quarter ?? 1,
+        forecast?.year ?? new Date().getFullYear(),
+      )}
+      maxBytes={IMPORT_FILE_MAX_BYTES}
+      schema={schema}
+      summarize={({ part1, part23 }) =>
+        `${part1.length} chủ đề, ${part23.length} cue card`
+      }
+      submitLabel={() => (forecast ? 'Nhập thêm' : 'Tạo từ JSON')}
+      note={
+        forecast
+          ? 'Chỉ thêm nội dung mới, không gỡ gì đang có trong bộ đề.'
+          : 'Nội dung đã có trong kho thì dùng lại, không tạo trùng.'
+      }
+      failureByCode={{
+        [ErrorCodes.BUSINESS_RULE_VIOLATION]:
+          'Chưa nhập được: có chủ đề hoặc câu hỏi còn là bản nháp trong kho, hoặc bộ đề vượt quá số câu cho phép.',
+      }}
+      onSubmit={async (data) => {
+        const res = await importMutation.mutateAsync(data)
+        const done = `Đã nhập ${data.part1.length} chủ đề và ${data.part23.length} cue card`
+        toast.success(done)
+        onImported(res.data.id)
+        return done
+      }}
+    />
   )
 }
