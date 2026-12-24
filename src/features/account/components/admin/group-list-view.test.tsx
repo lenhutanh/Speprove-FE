@@ -103,10 +103,10 @@ describe('GroupListView', () => {
       within(row)
         .getAllByRole('cell')
         .map((cell) => cell.textContent)
-    expect(cells(admin).slice(4, 6)).toEqual(['2', '2'])
+    expect(cells(admin).slice(2, 4)).toEqual(['2', '2'])
     const editor = rowOf('Editor')
     expect(within(editor).getByText('Tùy chỉnh')).toBeInTheDocument()
-    expect(cells(editor).slice(4, 6)).toEqual(['0', '3'])
+    expect(cells(editor).slice(2, 4)).toEqual(['0', '3'])
   })
 
   it('shows the empty state and the retry on error', async () => {
@@ -180,7 +180,9 @@ describe('GroupListView', () => {
     await user.click(screen.getByRole('button', { name: 'Xóa' }))
 
     await vi.waitFor(() =>
-      expect(toast.success).toHaveBeenCalledWith('Đã xóa nhóm'),
+      expect(toast.success).toHaveBeenCalledWith(
+        expect.stringMatching(/^Đã xóa nhóm ./),
+      ),
     )
     expect(deleted).toBe('grp-support')
   })

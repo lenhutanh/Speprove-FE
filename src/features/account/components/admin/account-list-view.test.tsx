@@ -116,13 +116,12 @@ describe('AccountListView', () => {
     isSuperAdmin = false
   })
 
-  it('lists each account with its group, status, credit and page position', async () => {
+  it('lists each account with its group, status and credit', async () => {
     useAccounts()
     renderView()
 
     expect(await screen.findByText('Nguyen An')).toBeInTheDocument()
     const learner = rowOf('Nguyen An')
-    expect(within(learner).getAllByRole('cell')[0]).toHaveTextContent('1')
     expect(within(learner).getByText('an@example.com')).toBeInTheDocument()
     expect(within(learner).getByText('User')).toBeInTheDocument()
     expect(within(learner).getByText('Hoạt động')).toBeInTheDocument()
@@ -291,7 +290,7 @@ describe('AccountListView', () => {
       await openMenu(user, 'Nguyen An')
       await user.click(screen.getByRole('menuitem', { name: 'Khóa tài khoản' }))
       expect(screen.getByText(/sẽ bị đăng xuất ngay/)).toBeInTheDocument()
-      await user.click(screen.getByRole('button', { name: 'Hủy' }))
+      await user.click(screen.getByRole('button', { name: 'Giữ lại' }))
       expect(sent).toBe(0)
 
       await openMenu(user, 'Nguyen An')
@@ -299,7 +298,7 @@ describe('AccountListView', () => {
       await user.click(screen.getByRole('button', { name: 'Khóa' }))
 
       await vi.waitFor(() =>
-        expect(toast.success).toHaveBeenCalledWith('Đã khóa'),
+        expect(toast.success).toHaveBeenCalledWith('Đã khóa tài khoản'),
       )
       expect(body).toEqual({ id: 'acc-learner', status: 'LOCKED' })
     })

@@ -1,161 +1,160 @@
-import { FORECAST_STATUS } from '@/constants'
-import type { ForecastType } from '@/types'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import type { ReactNode } from 'react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ForecastFormDialog } from './forecast-form-dialog'
+import { ErrorCodes } from '@/constants'
+import { openAdminPage, stubPointerApis } from '@/testing/admin-page'
+import { mockAdminForecast } from '@/testing/fixtures/forecast'
+import { renderScreen } from '@/testing/render-screen'
+import { server } from '@/testing/server'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { http, HttpResponse } from 'msw'
+import { toast } from 'sonner'
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  ForecastFormDialog,
+  ForecastImportDialog,
+} from './forecast-form-dialog'
 
-const mockCreateMutateAsync = vi.fn()
-const mockUpdateMutateAsync = vi.fn()
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-vi.mock('@/hooks', () => ({
-  useMobile: () => false,
-}))
+beforeAll(stubPointerApis)
 
-vi.mock('@/queries/file.query', () => ({
-  useUploadFileMutation: () => ({ mutateAsync: vi.fn(), isPending: false }),
-}))
-
-const mockImportMutateAsync = vi.hoisted(() => vi.fn())
-
-vi.mock('../../forecast.queries', () => ({
-  useCreateForecastMutation: () => ({
-    mutateAsync: mockCreateMutateAsync,
-    isPending: false,
-  }),
-  useUpdateForecastMutation: () => ({
-    mutateAsync: mockUpdateMutateAsync,
-    isPending: false,
-  }),
-  useImportForecastMutation: () => ({
-    mutateAsync: mockImportMutateAsync,
-    isPending: false,
-  }),
-}))
-
-const sampleForecast: ForecastType = {
-  id: 'f1',
-  name: 'Forecast Q1 2026',
-  slug: 'forecast-q1-2026',
-  quarter: 1,
-  year: 2026,
-  status: FORECAST_STATUS.DRAFT,
-  validFrom: '2026-01-01T00:00:00.000Z',
-  validTo: '2026-03-31T00:00:00.000Z',
-  thumbnail: null,
-  description: 'Initial desc',
-  isActive: true,
-  createdAt: '2026-01-01T00:00:00.000Z',
+const sent = vi.fn()
+const record = async ({ request }: { request: Request }) => {
+  sent(await request.json())
+  return HttpResponse.json({ success: true, data: { id: 'new-id' } })
 }
 
-function renderWithQuery(ui: ReactNode) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false } },
+const paste = (value: unknown) =>
+  fireEvent.change(screen.getByLabelText('Dán JSON vào đây'), {
+    target: { value: JSON.stringify(value) },
   })
-  return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+
+const file = (quarter: number, year: number) => ({
+  quarter,
+  year,
+  part1: [{ topicName: 'Cooking', questions: ['Do you enjoy cooking?'] }],
+  part23: [],
+})
+
+const renderDialog = (forecast?: typeof mockAdminForecast) => {
+  const onOpenChange = vi.fn()
+  const onCreated = vi.fn()
+  renderScreen(
+    <ForecastFormDialog
+      open
+      onOpenChange={onOpenChange}
+      onCreated={onCreated}
+      forecast={forecast}
+    />,
   )
+  return { onOpenChange, onCreated, user: userEvent.setup() }
 }
+
+beforeEach(() => {
+  openAdminPage([])
+  server.use(
+    http.post('*/v1/forecast', record),
+    http.post('*/v1/forecast/import', record),
+    http.put('*/v1/forecast/:id', record),
+  )
+})
 
 describe('ForecastFormDialog', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-  })
+  it('creates an empty forecast for a quarter and opens it', async () => {
+    const { onCreated, user } = renderDialog()
 
-  it('submits create forecast form', async () => {
-    const onOpenChange = vi.fn()
-    mockCreateMutateAsync.mockResolvedValue({ message: 'Created' })
+    await user.click(screen.getByRole('combobox', { name: 'Quý' }))
+    await user.click(await screen.findByRole('option', { name: /^Quý 2/ }))
+    await user.clear(screen.getByLabelText('Năm'))
+    await user.type(screen.getByLabelText('Năm'), '2027')
+    await user.click(screen.getByRole('button', { name: 'Tạo bản nháp' }))
 
-    renderWithQuery(<ForecastFormDialog open onOpenChange={onOpenChange} />)
-
-    expect(screen.getByText('Tạo Forecast mới')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Tạo Forecast' }))
-
-    await waitFor(() => {
-      expect(mockCreateMutateAsync).toHaveBeenCalledWith(
-        expect.objectContaining({
-          quarter: 1,
-          year: new Date().getFullYear(),
-        }),
-      )
-      expect(onOpenChange).toHaveBeenCalledWith(false)
-    })
-  })
-
-  it('imports a forecast from the JSON tab and opens it', async () => {
-    const onOpenChange = vi.fn()
-    const onImported = vi.fn()
-    mockImportMutateAsync.mockResolvedValue({
-      message: 'Imported',
-      data: { id: 'f99' },
-    })
-    renderWithQuery(
-      <ForecastFormDialog
-        open
-        onOpenChange={onOpenChange}
-        onImported={onImported}
-      />,
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'))
+    expect(sent).toHaveBeenCalledWith({ quarter: 2, year: 2027 })
+    expect(toast.success).toHaveBeenCalledWith(
+      'Đã tạo Quý 2, 2027, đang là bản nháp',
     )
-
-    fireEvent.mouseDown(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
-    fireEvent.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
-    fireEvent.click(await screen.findByRole('button', { name: /Chèn mẫu/i }))
-    expect(screen.getByText(/Part 1: 1 chủ đề/i)).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Import Forecast' }))
-
-    await waitFor(() => {
-      expect(mockImportMutateAsync).toHaveBeenCalled()
-      expect(onImported).toHaveBeenCalledWith('f99')
-      expect(onOpenChange).toHaveBeenCalledWith(false)
-    })
   })
 
-  it('has no tabs when editing a forecast', () => {
-    renderWithQuery(
-      <ForecastFormDialog
-        open
-        onOpenChange={vi.fn()}
-        forecast={
+  it('says that the quarter is taken, and stays open', async () => {
+    server.use(
+      http.post('*/v1/forecast', () =>
+        HttpResponse.json(
           {
-            id: 'f1',
-            name: 'Forecast Q1 2026',
-            quarter: 1,
-            year: 2026,
-          } as ForecastType
-        }
-      />,
+            success: false,
+            message: 'A forecast already exists',
+            errorCode: ErrorCodes.DUPLICATE_ENTRY,
+          },
+          { status: 409 },
+        ),
+      ),
     )
+    const { onOpenChange, user } = renderDialog()
+
+    await user.click(screen.getByRole('button', { name: 'Tạo bản nháp' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Quý này đã có bộ đề rồi.',
+    )
+    expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('creates a whole forecast from JSON and opens it', async () => {
+    const { onCreated, user } = renderDialog()
+
+    await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    paste(file(3, 2026))
+    expect(screen.getByText('1 chủ đề, 0 cue card')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Tạo từ JSON' }))
+
+    await waitFor(() => expect(onCreated).toHaveBeenCalledWith('new-id'))
+    expect(sent).toHaveBeenCalledWith(file(3, 2026))
+  })
+
+  it('edits the name of a forecast, without tabs', async () => {
+    const { onOpenChange, user } = renderDialog(mockAdminForecast)
 
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
-    expect(screen.getByText('Chỉnh sửa Forecast')).toBeInTheDocument()
+    await user.clear(screen.getByLabelText('Tên bộ đề'))
+    await user.type(screen.getByLabelText('Tên bộ đề'), 'Spring set')
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(sent).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Spring set', quarter: 1, year: 2027 }),
+    )
   })
+})
 
-  it('submits update forecast form when editing', async () => {
+describe('ForecastImportDialog', () => {
+  it('adds a file of the same quarter and refuses another one', async () => {
     const onOpenChange = vi.fn()
-    mockUpdateMutateAsync.mockResolvedValue({ message: 'Updated' })
-
-    renderWithQuery(
-      <ForecastFormDialog
+    renderScreen(
+      <ForecastImportDialog
         open
         onOpenChange={onOpenChange}
-        forecast={sampleForecast}
+        forecast={mockAdminForecast}
       />,
     )
+    const submit = () => screen.getByRole('button', { name: 'Nhập thêm' })
 
-    expect(screen.getByText('Chỉnh sửa Forecast')).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+    paste(file(2, 2027))
+    expect(
+      screen.getByText(/JSON này không phải của Quý 1, 2027/),
+    ).toBeInTheDocument()
+    expect(submit()).toBeDisabled()
 
-    await waitFor(() => {
-      expect(mockUpdateMutateAsync).toHaveBeenCalledWith({
-        id: 'f1',
-        body: expect.objectContaining({
-          name: 'Forecast Q1 2026',
-          quarter: 1,
-          year: 2026,
-        }),
-      })
-      expect(onOpenChange).toHaveBeenCalledWith(false)
-    })
+    paste(file(1, 2027))
+    await userEvent.click(submit())
+
+    await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
+    expect(sent).toHaveBeenCalledTimes(1)
   })
 })

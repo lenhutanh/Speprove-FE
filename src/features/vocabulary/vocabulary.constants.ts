@@ -43,6 +43,10 @@ export const VOCABULARY_STATUS_LABEL: Record<VocabularyStatus, string> = {
   INACTIVE: 'Tạm dừng',
 }
 
+export const VOCABULARY_STATUS_OPTIONS = Object.values(VOCABULARY_STATUS).map(
+  (value) => ({ value, label: VOCABULARY_STATUS_LABEL[value] }),
+)
+
 export const VOCABULARY_CEFR = {
   A1: 'A1',
   A2: 'A2',
@@ -54,6 +58,10 @@ export const VOCABULARY_CEFR = {
 
 export type VocabularyCefr =
   (typeof VOCABULARY_CEFR)[keyof typeof VOCABULARY_CEFR]
+
+export const VOCABULARY_CEFR_OPTIONS = Object.values(VOCABULARY_CEFR).map(
+  (value) => ({ value, label: value }),
+)
 
 export const VOCABULARY_LEVEL_RANGE: Record<VocabularyLevel, string> = {
   BASIC: 'A1–A2',
@@ -72,6 +80,10 @@ export const VOCABULARY_TYPE_LABEL: Record<VocabularyType, string> = {
   PHRASE: 'Cụm từ',
   IDIOM: 'Thành ngữ',
 }
+
+export const VOCABULARY_TYPE_OPTIONS = Object.values(VOCABULARY_TYPE).map(
+  (value) => ({ value, label: VOCABULARY_TYPE_LABEL[value] }),
+)
 
 export const VOCABULARY_LIMITS = {
   TEXT_MAX: 255,

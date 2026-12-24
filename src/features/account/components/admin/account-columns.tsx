@@ -16,7 +16,6 @@ interface AccountColumnsParams {
   currentUserId?: string
   isSuperAdmin: boolean
   canListGroups: boolean
-  firstIndex: number
   onToggleStatus: (account: AdminAccount) => void
   onChangeGroup: (account: AdminAccount) => void
 }
@@ -58,13 +57,6 @@ const getAccountActionItems = (
 export const getAccountColumns = (
   params: AccountColumnsParams,
 ): DataTableColumn<AdminAccount>[] => [
-  {
-    id: 'index',
-    header: '#',
-    headerClassName: 'w-12 text-center',
-    cellClassName: 'text-muted-foreground text-center',
-    cell: (_, index) => params.firstIndex + index + 1,
-  },
   {
     id: 'account',
     header: 'Tài khoản',

@@ -6,8 +6,11 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { PART_GROUP, type Part2Category } from '@/constants'
-import { CUE_CARD_CATEGORY_LABELS } from '@/features/forecast/forecast.constants'
+import {
+  PART2_CATEGORY_OPTIONS,
+  PART_GROUP,
+  type Part2Category,
+} from '@/constants'
 import { cn } from 'cn'
 
 const ALL_CATEGORIES = 'ALL'
@@ -63,8 +66,8 @@ export function CategorySelect({
       </SelectTrigger>
       <SelectContent>
         <SelectItem value={ALL_CATEGORIES}>Mọi loại</SelectItem>
-        {Object.entries(CUE_CARD_CATEGORY_LABELS).map(([key, label]) => (
-          <SelectItem key={key} value={key}>
+        {Object.values(PART2_CATEGORY_OPTIONS).map(({ value, label }) => (
+          <SelectItem key={value} value={value}>
             {label}
           </SelectItem>
         ))}

@@ -44,14 +44,18 @@ export function RowActions({ items, ariaLabel = 'Thao tác' }: RowActionsProps) 
         <Button
           type='button'
           variant='ghost'
-          size='icon-sm'
+          size='icon-touch'
           aria-label={ariaLabel}
-          onClick={(e) => e.stopPropagation()}
+          onClick={(event) => event.stopPropagation()}
         >
-          <MoreHorizontal className='size-4' />
+          <MoreHorizontal />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align='end' onClick={(e) => e.stopPropagation()}>
+      <DropdownMenuContent
+        align='end'
+        className='min-w-52 rounded-xl p-1.5'
+        onClick={(event) => event.stopPropagation()}
+      >
         {visibleItems.map((item, index) => {
           const Icon = item.icon
           return (
@@ -61,9 +65,10 @@ export function RowActions({ items, ariaLabel = 'Thao tác' }: RowActionsProps) 
                 variant={item.variant}
                 disabled={item.disabled}
                 onClick={item.onClick}
+                size='touch'
               >
-                {Icon && <Icon className='size-4' />}
-                <span>{item.label}</span>
+                {Icon && <Icon />}
+                {item.label}
               </DropdownMenuItem>
             </Fragment>
           )

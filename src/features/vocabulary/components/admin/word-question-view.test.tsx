@@ -1,82 +1,37 @@
 import { CONTENT_STATUS } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
-import messages from '@/messages/vi.json'
+import { openAdminPage, stubPointerApis } from '@/testing/admin-page'
 import { mockPart1Question } from '@/testing/fixtures/question-bank'
 import { mockUnleveledWord, mockWord } from '@/testing/fixtures/vocabulary'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
-import type { ReactElement } from 'react'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WordQuestionView } from './word-question-view'
 
-const permissions = new Set<string>()
-let urlParams: Record<string, string> = {}
-
-vi.mock('@/hooks', () => ({
-  usePermission: () => ({
-    can: (permission?: string | readonly string[], mode?: 'all' | 'any') => {
-      const list = [permission ?? []].flat()
-      return mode === 'any'
-        ? list.some((code) => permissions.has(code))
-        : list.every((code) => permissions.has(code))
-    },
-  }),
-  useQueryParams: () => ({
-    paramsObj: urlParams,
-    setQueryParams: vi.fn(),
-    createQueryString: () => '',
-  }),
-  useDebounce: (value: unknown) => value,
-}))
-vi.mock('@/i18n/navigation', () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-}))
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('@/components/layout/breadcrumb-label', () => ({
-  useBreadcrumbLabel: vi.fn(),
-}))
 
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-  Element.prototype.hasPointerCapture = vi.fn()
-  Element.prototype.releasePointerCapture = vi.fn()
-})
+beforeAll(stubPointerApis)
 
+const ALL = [...Object.values(PERMISSION.VOCABULARY), PERMISSION.QUESTION.LIST]
 const requests: URLSearchParams[] = []
 const bodies: unknown[] = []
 const ok = (data: unknown) => HttpResponse.json({ success: true, data })
 
-function renderView(view: ReactElement) {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  return render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>{view}</QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
-}
-
 beforeEach(() => {
-  vi.clearAllMocks()
   requests.length = 0
   bodies.length = 0
-  urlParams = {}
-  permissions.clear()
-  Object.values(PERMISSION.VOCABULARY).forEach((code) => permissions.add(code))
-  permissions.add(PERMISSION.QUESTION.LIST)
+  openAdminPage(ALL)
   server.use(
     http.get('*/v1/vocabulary/all', ({ request }) => {
       requests.push(new URL(request.url).searchParams)
@@ -103,8 +58,8 @@ beforeEach(() => {
 
 describe('WordQuestionView', () => {
   it('[AC15] lists the questions of the word with the filters of the URL', async () => {
-    urlParams = { part: '1', status: CONTENT_STATUS.ACTIVE }
-    renderView(<WordQuestionView wordId='w1' />)
+    openAdminPage(ALL, { part: '1', status: CONTENT_STATUS.ACTIVE })
+    renderScreen(<WordQuestionView wordId='w1' />)
 
     expect(
       await screen.findByText(mockPart1Question.content),
@@ -120,14 +75,14 @@ describe('WordQuestionView', () => {
       ),
     )
     const user = userEvent.setup()
-    renderView(<WordQuestionView wordId='w1' />)
+    renderScreen(<WordQuestionView wordId='w1' />)
 
     await user.click(
-      await screen.findByRole('button', { name: 'Thêm câu hỏi' }),
+      await screen.findByRole('button', { name: 'Gắn thêm câu hỏi' }),
     )
     await screen.findByText('A new one')
     await user.click(screen.getByRole('checkbox'))
-    await user.click(screen.getByRole('button', { name: 'Thêm (1)' }))
+    await user.click(screen.getByRole('button', { name: 'Gắn 1 câu' }))
 
     await waitFor(() =>
       expect(bodies).toEqual([
@@ -151,14 +106,36 @@ describe('WordQuestionView', () => {
       ),
     )
     const user = userEvent.setup()
-    renderView(<WordQuestionView wordId='w1' />)
+    renderScreen(<WordQuestionView wordId='w1' />)
 
     await user.click(
-      await screen.findByRole('button', { name: 'Thêm câu hỏi' }),
+      await screen.findByRole('button', { name: 'Gắn thêm câu hỏi' }),
     )
     await screen.findByText('A draft one')
 
-    expect(screen.getByText('Đã có')).toBeInTheDocument()
+    expect(screen.getByText('Đã gắn từ này')).toBeInTheDocument()
     screen.getAllByRole('checkbox').forEach((box) => expect(box).toBeDisabled())
+  })
+
+  it('[AC13] takes the word off a question after the confirm', async () => {
+    const user = userEvent.setup()
+    renderScreen(<WordQuestionView wordId='w1' />)
+
+    await user.click(
+      await screen.findByRole('button', {
+        name: `Gỡ khỏi ${mockPart1Question.content}`,
+      }),
+    )
+    expect(bodies).toEqual([])
+    await user.click(screen.getByRole('button', { name: 'Gỡ' }))
+
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        expect.objectContaining({
+          id: 'w1',
+          questionId: mockPart1Question.id,
+        }),
+      ]),
+    )
   })
 })

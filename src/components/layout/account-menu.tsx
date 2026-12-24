@@ -16,18 +16,19 @@ import { LogOut, Moon, UserRound } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import type { ComponentProps, ReactNode } from 'react'
 
-const ITEM_CLASS = 'min-h-11 cursor-pointer gap-2.5 rounded-lg px-3 text-[15px]'
-
 interface AccountMenuProps extends Pick<
   ComponentProps<typeof DropdownMenuContent>,
   'side' | 'align' | 'className'
 > {
   /** The button that opens the menu */
   children: ReactNode
+  /** The account page of this side of the app */
+  accountLink?: { href: string; label: string }
 }
 
 export default function AccountMenu({
   children,
+  accountLink = { href: route.account, label: 'Tài khoản' },
   className,
   ...position
 }: AccountMenuProps) {
@@ -42,10 +43,10 @@ export default function AccountMenu({
         className={cn('min-w-58 rounded-xl p-1.5', className)}
         {...position}
       >
-        <DropdownMenuItem asChild className={ITEM_CLASS}>
-          <Link href={route.account}>
+        <DropdownMenuItem asChild size='touch'>
+          <Link href={accountLink.href}>
             <UserRound />
-            Tài khoản
+            {accountLink.label}
           </Link>
         </DropdownMenuItem>
         <DropdownMenuItem
@@ -55,7 +56,7 @@ export default function AccountMenu({
             event.preventDefault()
             setTheme(isDark ? 'light' : 'dark')
           }}
-          className={ITEM_CLASS}
+          size='touch'
         >
           <Moon />
           Giao diện tối
@@ -71,7 +72,7 @@ export default function AccountMenu({
           variant='destructive'
           disabled={isPending}
           onSelect={() => logout()}
-          className={ITEM_CLASS}
+          size='touch'
         >
           <LogOut />
           Đăng xuất

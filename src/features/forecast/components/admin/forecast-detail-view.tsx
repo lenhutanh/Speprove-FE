@@ -1,191 +1,256 @@
 'use client'
 
-import { useBreadcrumbLabel } from '@/components/layout/breadcrumb-label'
 import { ConfirmDialog } from '@/components/shared/confirm-dialog'
+import { DetailState } from '@/components/shared/detail-state'
+import { EmptyState } from '@/components/shared/empty-state'
 import { HasPermission } from '@/components/shared/has-permission'
-import { SplitViewSkeleton } from '@/components/shared/split-view'
-import { StatusBadge } from '@/components/shared/status-badge'
+import { PageHeader } from '@/components/shared/page-header'
+import { RowActions } from '@/components/shared/row-actions'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { FORECAST_STATUS } from '@/constants'
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { FORECAST_STATUS, PART_GROUP } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
+import { useQueryParams } from '@/hooks'
 import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastStatus } from '@/types'
-import { Archive, Pencil, Send, Trash2 } from 'lucide-react'
+import {
+  Archive,
+  Check,
+  FileJson,
+  Library,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react'
 import { useState } from 'react'
-import { toast } from 'sonner'
+import { useAdminForecastDetail } from '../../forecast.queries'
+import type { ForecastContent } from '../../forecast.types'
+import { quarterMonths, quarterTitle } from '../../forecast.util'
 import {
-  FORECAST_STATUS_FLOW,
-  FORECAST_STATUS_TRANSITION_LABELS,
-} from '../../forecast.constants'
+  FORECAST_ACTION,
+  useForecastActions,
+} from '../../hooks/use-forecast-actions'
 import {
-  useAdminForecastDetail,
-  useDeleteForecastMutation,
-  useSetForecastStatusMutation,
-} from '../../forecast.queries'
-import { ForecastFormDialog } from './forecast-form-dialog'
-import { ForecastHeader, ForecastHeaderSkeleton } from './forecast-header'
-import { ForecastPart1Panel } from './forecast-part1-panel'
-import { ForecastPart23Panel } from './forecast-part23-panel'
+  ForecastCueCardTable,
+  ForecastTopicTable,
+} from './forecast-content-table'
+import {
+  ForecastFormDialog,
+  ForecastImportDialog,
+} from './forecast-form-dialog'
+import { AddCueCardsDialog, AddTopicsDialog } from './forecast-pickers'
 
-interface ForecastDetailViewProps {
-  forecastId: string
+const BACK = { href: route.adminForecasts, label: 'Mọi bộ đề' }
+
+const STATUS_NOTE: Record<ForecastStatus, string> = {
+  [FORECAST_STATUS.DRAFT]: 'Bản nháp, người học chưa thấy.',
+  [FORECAST_STATUS.PUBLISHED]: 'Người học đang dùng bộ đề này.',
+  [FORECAST_STATUS.ARCHIVED]: 'Đang lưu trữ, người học không thấy.',
 }
 
-export function ForecastDetailView({ forecastId }: ForecastDetailViewProps) {
-  const router = useRouter()
-  const { data, isLoading } = useAdminForecastDetail(forecastId)
-  const setStatusMutation = useSetForecastStatusMutation()
-  const deleteMutation = useDeleteForecastMutation()
+const DIALOG = {
+  EDIT: 'edit',
+  IMPORT: 'import',
+  TOPICS: 'topics',
+  CUE_CARDS: 'cue-cards',
+} as const
 
-  const [editOpen, setEditOpen] = useState(false)
-  const [deleteOpen, setDeleteOpen] = useState(false)
+type DialogName = (typeof DIALOG)[keyof typeof DIALOG]
+
+const describeEmptyPlaces = ({
+  emptyTopics,
+  emptyCueCards,
+}: ForecastContent) => {
+  const places = [
+    emptyTopics > 0 && `${emptyTopics} chủ đề chưa có câu hỏi`,
+    emptyCueCards > 0 && `${emptyCueCards} cue card chưa có câu Part 3`,
+  ].filter(Boolean)
+  return places.length > 0
+    ? `Còn ${emptyTopics + emptyCueCards} chỗ trống: ${places.join(' và ')}.`
+    : null
+}
+
+export function ForecastDetailView({ forecastId }: { forecastId: string }) {
+  const router = useRouter()
+  const { paramsObj, setQueryParams } = useQueryParams()
+  const { data, isLoading } = useAdminForecastDetail(forecastId)
+  const { request, confirmProps } = useForecastActions(() =>
+    router.replace(route.adminForecasts),
+  )
+  const [dialog, setDialog] = useState<DialogName | null>(null)
 
   const forecast = data?.data
-
-  useBreadcrumbLabel(
-    forecast?.name ?? (isLoading ? undefined : 'Không tìm thấy Forecast'),
-  )
-
-  const handleStatusChange = async (nextStatus: ForecastStatus) => {
-    if (!forecast) return
-    try {
-      const res = await setStatusMutation.mutateAsync({
-        id: forecast.id,
-        body: { status: nextStatus },
-      })
-      toast.success(res.message || 'Cập nhật trạng thái thành công')
-    } catch (error) {
-      toast.error(
-        error instanceof Error
-          ? error.message
-          : 'Không thể cập nhật trạng thái',
-      )
-    }
-  }
-
-  const handleDelete = async () => {
-    if (!forecast) return
-    try {
-      const res = await deleteMutation.mutateAsync(forecast.id)
-      toast.success(res.message || 'Đã xoá Forecast')
-      setDeleteOpen(false)
-      router.replace(route.adminForecasts)
-    } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : 'Không thể xoá Forecast',
-      )
-    }
-  }
-
-  if (isLoading) {
-    return (
-      <div className='space-y-6'>
-        <Skeleton className='h-8 w-40' />
-        <ForecastHeaderSkeleton />
-        <Skeleton className='h-10 w-44' />
-        <SplitViewSkeleton />
-      </div>
-    )
-  }
-
   if (!forecast) {
-    return (
-      <div className='space-y-4'>
-        <div className='border-border bg-card text-muted-foreground rounded-lg border p-8 text-center text-sm'>
-          Không tìm thấy Forecast.
-        </div>
-      </div>
-    )
+    return <DetailState isLoading={isLoading} noun='bộ đề' back={BACK} />
   }
 
-  const nextStatuses = FORECAST_STATUS_FLOW[forecast.status] ?? []
+  const { status, content } = forecast
+  const isPublished = status === FORECAST_STATUS.PUBLISHED
+  const isEmpty = content.topics + content.cueCards === 0
+  const isCueCardTab = paramsObj.part === PART_GROUP.PART2
+  const emptyPlaces = describeEmptyPlaces(content)
+
+  const dialogProps = (name: DialogName) => ({
+    open: dialog === name,
+    onOpenChange: (open: boolean) => setDialog(open ? name : null),
+  })
 
   return (
-    <div className='min-w-0 space-y-6'>
-      <div className='flex flex-wrap items-center justify-between gap-3'>
-        <div className='flex flex-wrap items-center gap-2'>
-          <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
-            <Button variant='outline' onClick={() => setEditOpen(true)}>
-              <Pencil className='size-4' />
-              Chỉnh sửa
-            </Button>
-            {nextStatuses.map((nextStatus) => (
-              <Button
-                key={nextStatus}
-                variant={
-                  nextStatus === FORECAST_STATUS.PUBLISHED
-                    ? 'default'
-                    : 'outline'
-                }
-                disabled={setStatusMutation.isPending}
-                onClick={() => handleStatusChange(nextStatus)}
-              >
-                {nextStatus === FORECAST_STATUS.PUBLISHED ? (
-                  <Send className='size-4' />
-                ) : (
-                  <Archive className='size-4' />
-                )}
-                {FORECAST_STATUS_TRANSITION_LABELS[nextStatus]}
-              </Button>
-            ))}
-          </HasPermission>
-
-          {forecast.status === FORECAST_STATUS.DRAFT && (
-            <HasPermission permission={PERMISSION.FORECAST.DELETE}>
-              <Button variant='destructive' onClick={() => setDeleteOpen(true)}>
-                <Trash2 className='size-4' />
-                Xoá nháp
-              </Button>
-            </HasPermission>
-          )}
-        </div>
-      </div>
-
-      <ForecastHeader
-        forecast={forecast}
-        badge={<StatusBadge status={forecast.status} />}
-      />
-
-      <Tabs defaultValue='part1' className='space-y-4'>
-        <TabsList>
-          <TabsTrigger value='part1'>Part 1</TabsTrigger>
-          <TabsTrigger value='part23'>Part 2 & 3</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value='part1'>
-          <ForecastPart1Panel forecastId={forecast.id} />
-        </TabsContent>
-
-        <TabsContent value='part23'>
-          <ForecastPart23Panel forecastId={forecast.id} />
-        </TabsContent>
-      </Tabs>
-
-      <ForecastFormDialog
-        open={editOpen}
-        onOpenChange={setEditOpen}
-        forecast={forecast}
-      />
-
-      <ConfirmDialog
-        open={deleteOpen}
-        onOpenChange={setDeleteOpen}
-        title='Xoá Forecast bản nháp'
-        description={
+    <div className='min-w-0 space-y-5'>
+      <PageHeader
+        title={quarterTitle(forecast)}
+        description={`${quarterMonths(forecast)}. ${STATUS_NOTE[status]}`}
+        back={BACK}
+        actions={
           <>
-            Bạn có chắc muốn xoá{' '}
-            <span className='text-foreground font-medium'>{forecast.name}</span>
-            ? Hành động này không thể hoàn tác.
+            <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
+              <Button
+                variant='outline'
+                size='touch'
+                onClick={() => setDialog(DIALOG.EDIT)}
+              >
+                <Pencil />
+                Sửa thông tin
+              </Button>
+              {!isPublished && (
+                <Button
+                  size='touch'
+                  onClick={() => request(FORECAST_ACTION.PUBLISH, forecast)}
+                  disabled={isEmpty}
+                >
+                  <Check />
+                  Xuất bản
+                </Button>
+              )}
+            </HasPermission>
+            <RowActions
+              ariaLabel='Tùy chọn khác của bộ đề'
+              items={[
+                {
+                  label: 'Nhập thêm từ JSON',
+                  icon: FileJson,
+                  permission: PERMISSION.FORECAST.CREATE,
+                  onClick: () => setDialog(DIALOG.IMPORT),
+                },
+                {
+                  label: 'Đưa vào lưu trữ',
+                  icon: Archive,
+                  permission: PERMISSION.FORECAST.UPDATE,
+                  hidden: !isPublished,
+                  onClick: () => request(FORECAST_ACTION.ARCHIVE, forecast),
+                },
+                {
+                  label: 'Xóa bản nháp',
+                  icon: Trash2,
+                  permission: PERMISSION.FORECAST.DELETE,
+                  variant: 'destructive',
+                  hidden: status !== FORECAST_STATUS.DRAFT,
+                  onClick: () => request(FORECAST_ACTION.DELETE, forecast),
+                },
+              ]}
+            />
           </>
         }
-        confirmLabel='Xoá Forecast'
-        variant='destructive'
-        isLoading={deleteMutation.isPending}
-        onConfirm={handleDelete}
       />
+
+      {isEmpty ? (
+        <EmptyState
+          icon={<Library />}
+          title='Bộ đề chưa có gì'
+          description='Thêm từng phần từ kho câu hỏi, hoặc nhập cả bộ một lần từ JSON. Bộ đề trống thì chưa xuất bản được.'
+          action={
+            <div className='flex flex-wrap justify-center gap-2.5'>
+              <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
+                <Button size='touch' onClick={() => setDialog(DIALOG.TOPICS)}>
+                  <Plus />
+                  Thêm chủ đề
+                </Button>
+                <Button
+                  variant='outline'
+                  size='touch'
+                  onClick={() => setDialog(DIALOG.CUE_CARDS)}
+                >
+                  <Plus />
+                  Thêm cue card
+                </Button>
+              </HasPermission>
+              <HasPermission permission={PERMISSION.FORECAST.CREATE}>
+                <Button
+                  variant='outline'
+                  size='touch'
+                  onClick={() => setDialog(DIALOG.IMPORT)}
+                >
+                  <FileJson />
+                  Nhập từ JSON
+                </Button>
+              </HasPermission>
+            </div>
+          }
+          className='border-solid'
+        />
+      ) : (
+        <>
+          {emptyPlaces && (
+            <Alert variant='warning'>
+              <AlertDescription>{emptyPlaces}</AlertDescription>
+            </Alert>
+          )}
+
+          <div className='flex flex-wrap items-center justify-between gap-3'>
+            <Tabs
+              value={isCueCardTab ? PART_GROUP.PART2 : PART_GROUP.PART1}
+              onValueChange={(part) =>
+                setQueryParams({
+                  part: part === PART_GROUP.PART2 ? part : null,
+                  search: null,
+                  difficulty: null,
+                })
+              }
+              className='min-w-0 flex-[1_1_16rem] sm:max-w-xs'
+            >
+              <TabsList variant='solid' aria-label='Phần thi'>
+                <TabsTrigger value={PART_GROUP.PART1}>Part 1</TabsTrigger>
+                <TabsTrigger value={PART_GROUP.PART2}>Part 2 và 3</TabsTrigger>
+              </TabsList>
+            </Tabs>
+            <HasPermission permission={PERMISSION.FORECAST.UPDATE}>
+              <Button
+                variant='outline'
+                size='touch'
+                onClick={() =>
+                  setDialog(isCueCardTab ? DIALOG.CUE_CARDS : DIALOG.TOPICS)
+                }
+              >
+                <Plus />
+                {isCueCardTab ? 'Thêm cue card' : 'Thêm chủ đề'}
+              </Button>
+            </HasPermission>
+          </div>
+
+          {isCueCardTab ? (
+            <ForecastCueCardTable forecast={forecast} />
+          ) : (
+            <ForecastTopicTable forecast={forecast} />
+          )}
+        </>
+      )}
+
+      <ForecastFormDialog {...dialogProps(DIALOG.EDIT)} forecast={forecast} />
+      <ForecastImportDialog
+        {...dialogProps(DIALOG.IMPORT)}
+        forecast={forecast}
+      />
+      <AddTopicsDialog
+        {...dialogProps(DIALOG.TOPICS)}
+        forecastId={forecast.id}
+      />
+      <AddCueCardsDialog
+        {...dialogProps(DIALOG.CUE_CARDS)}
+        forecastId={forecast.id}
+      />
+      <ConfirmDialog {...confirmProps} />
     </div>
   )
 }

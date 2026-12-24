@@ -1,3 +1,5 @@
+import { ErrorCodes } from '@/constants'
+import { ApiError } from '@/lib/api-error'
 import { act, renderHook } from '@testing-library/react'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -8,14 +10,16 @@ vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 type Item = { id: string; name: string }
 const item: Item = { id: 't1', name: 'Music' }
 
-const setup = (run: (item: Item) => Promise<{ message?: string } | void>) =>
+const setup = (run: (item: Item) => Promise<unknown>) =>
   renderHook(() =>
     useConfirmAction<Item>({
       describe: (target) => ({
         title: 'Tắt chủ đề',
         description: `Tắt "${target.name}"?`,
         confirmLabel: 'Tắt',
-        failure: 'Không thể tắt chủ đề',
+        success: 'Đã tắt chủ đề',
+        failure: 'Chưa tắt được chủ đề',
+        failureByCode: { [ErrorCodes.CONFLICT]: 'Chủ đề đang được dùng' },
         variant: 'destructive',
       }),
       run,
@@ -53,25 +57,16 @@ describe('useConfirmAction', () => {
     expect(result.current.confirmProps.open).toBe(false)
   })
 
-  it('runs the action on confirm, shows the message and closes', async () => {
-    const run = vi.fn().mockResolvedValue({ message: 'Đã tắt' })
+  it('runs the action on confirm, says so in its own words and closes', async () => {
+    const run = vi.fn().mockResolvedValue({ message: 'Topic updated' })
     const { result } = setup(run)
 
     act(() => result.current.request(item))
     await act(() => result.current.confirmProps.onConfirm())
 
     expect(run).toHaveBeenCalledWith(item)
-    expect(toast.success).toHaveBeenCalledWith('Đã tắt')
+    expect(toast.success).toHaveBeenCalledWith('Đã tắt chủ đề')
     expect(result.current.confirmProps.open).toBe(false)
-  })
-
-  it('falls back to the title when the answer has no message', async () => {
-    const { result } = setup(vi.fn().mockResolvedValue(undefined))
-
-    act(() => result.current.request(item))
-    await act(() => result.current.confirmProps.onConfirm())
-
-    expect(toast.success).toHaveBeenCalledWith('Tắt chủ đề')
   })
 
   it('shows the error of a failed action and closes', async () => {
@@ -82,18 +77,24 @@ describe('useConfirmAction', () => {
     act(() => result.current.request(item))
     await act(() => result.current.confirmProps.onConfirm())
 
-    expect(toast.error).toHaveBeenCalledWith('Topic not found')
+    expect(toast.error).toHaveBeenCalledWith('Chưa tắt được chủ đề')
     expect(toast.success).not.toHaveBeenCalled()
     expect(result.current.confirmProps.open).toBe(false)
   })
 
-  it('uses its own failure text when the error is not an Error', async () => {
-    const { result } = setup(vi.fn().mockRejectedValue('boom'))
+  it('names the cause it knows', async () => {
+    const { result } = setup(
+      vi
+        .fn()
+        .mockRejectedValue(
+          new ApiError(409, { errorCode: ErrorCodes.CONFLICT }),
+        ),
+    )
 
     act(() => result.current.request(item))
     await act(() => result.current.confirmProps.onConfirm())
 
-    expect(toast.error).toHaveBeenCalledWith('Không thể tắt chủ đề')
+    expect(toast.error).toHaveBeenCalledWith('Chủ đề đang được dùng')
   })
 
   it('cannot be closed while the action runs', async () => {

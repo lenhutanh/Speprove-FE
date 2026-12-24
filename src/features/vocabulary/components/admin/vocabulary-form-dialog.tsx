@@ -1,57 +1,68 @@
 'use client'
 
-import { Form, FormInput, FormSelect, FormTextarea } from '@/components/form'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Form, FormInput, FormSelect } from '@/components/form'
+import { BankPickerPanel } from '@/components/shared/bank-picker-dialog'
+import { FormDialog, FormSubmit } from '@/components/shared/form-dialog'
+import { ImportJsonPanel } from '@/components/shared/import-json-panel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { DEFAULT_PAGE_SIZE, ErrorCodes } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
-import { usePermission } from '@/hooks'
+import { useDebounce, usePermission } from '@/hooks'
+import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import {
-  VOCABULARY_CEFR,
+  VOCABULARY_CEFR_OPTIONS,
   VOCABULARY_LIMITS,
-  VOCABULARY_TYPE,
-  VOCABULARY_TYPE_LABEL,
+  VOCABULARY_TYPE_OPTIONS,
 } from '../../vocabulary.constants'
 import {
   useCreateWordMutation,
+  useImportWordsMutation,
+  useLinkWordsMutation,
   useUpdateWordMutation,
+  useVocabularyListQuery,
 } from '../../vocabulary.query'
-import { wordSchema, type WordFormValues } from '../../vocabulary.schema'
+import {
+  importWordsSchema,
+  wordSchema,
+  type WordFormValues,
+} from '../../vocabulary.schema'
 import type { AdminVocabulary, UpdateWordPayload } from '../../vocabulary.type'
-import { VocabularyImportPanel } from './vocabulary-import-panel'
-import { VocabularyPickerPanel } from './vocabulary-picker-panel'
 
-const ADD_MODE = { SINGLE: 'single', PICK: 'pick', JSON: 'json' } as const
+const IMPORT_MAX_BYTES = 256 * 1024
+
+const SAMPLE = JSON.stringify(
+  [
+    {
+      text: 'unwind',
+      type: 'VERB',
+      cefr: 'C1',
+      meaningVi: 'thư giãn',
+      example: 'A walk helps me unwind.',
+      ipaUs: '/ʌnˈwaɪnd/',
+      ipaUk: '/ʌnˈwaɪnd/',
+    },
+  ],
+  null,
+  2,
+)
+
+const TOO_MANY_WORDS = {
+  [ErrorCodes.BUSINESS_RULE_VIOLATION]:
+    'Chưa gắn được: câu này còn là bản nháp, hoặc một từ đã gắn quá nhiều câu.',
+}
 
 interface VocabularyFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** The word to edit; left out to add words */
   word?: AdminVocabulary | null
+  /** The question that the new words are linked to */
   questionId?: string
 }
-
-const toFormValues = (word?: AdminVocabulary | null) =>
-  ({
-    text: word?.text ?? '',
-    type: word?.type ?? '',
-    cefr: word?.cefr ?? '',
-    meaningVi: word?.meaning ?? '',
-    example: word?.example ?? '',
-    ipaUs: word?.ipaUs ?? '',
-    ipaUk: word?.ipaUk ?? '',
-  }) as WordFormValues
 
 export function VocabularyFormDialog({
   open,
@@ -59,42 +70,83 @@ export function VocabularyFormDialog({
   word,
   questionId,
 }: VocabularyFormDialogProps) {
-  const isEdit = Boolean(word)
-  const createMutation = useCreateWordMutation()
-  const updateMutation = useUpdateWordMutation()
-  const isSubmitting = createMutation.isPending || updateMutation.isPending
   const { can } = usePermission()
   const canCreate = can(PERMISSION.VOCABULARY.CREATE)
-  const modes = [
-    canCreate && { value: ADD_MODE.SINGLE, label: 'Thêm một từ' },
+  const close = () => onOpenChange(false)
+
+  const tabs = [
     questionId &&
       can(PERMISSION.VOCABULARY.UPDATE) && {
-        value: ADD_MODE.PICK,
-        label: 'Chọn từ có sẵn',
+        value: 'pick',
+        label: 'Từ có sẵn',
+        content: <WordPicker questionId={questionId} onClose={close} />,
       },
-    canCreate && { value: ADD_MODE.JSON, label: 'Nhập từ JSON' },
-  ].filter((item) => !!item)
-  const [selectedMode, setSelectedMode] = useState<string>()
-  const mode = isEdit
-    ? ADD_MODE.SINGLE
-    : (selectedMode ?? modes[0]?.value ?? ADD_MODE.SINGLE)
+    canCreate && {
+      value: 'single',
+      label: questionId ? 'Từ mới' : 'Một từ',
+      content: <WordForm questionId={questionId} onClose={close} />,
+    },
+    canCreate && {
+      value: 'json',
+      label: questionId ? 'JSON' : 'Nhập từ JSON',
+      content: <WordImport questionId={questionId} onClose={close} />,
+    },
+  ].filter((tab) => !!tab)
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={word ? 'Sửa từ' : questionId ? 'Thêm từ cho câu này' : 'Thêm từ'}
+      description={word && 'Thay đổi áp dụng cho mọi câu hỏi đang gắn từ này.'}
+    >
+      {word ? (
+        <WordForm word={word} onClose={close} />
+      ) : (
+        <Tabs defaultValue={tabs[0]?.value} className='min-w-0 gap-4'>
+          <TabsList variant='solid'>
+            {tabs.map(({ value, label }) => (
+              <TabsTrigger key={value} value={value}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {tabs.map(({ value, content }) => (
+            <TabsContent key={value} value={value}>
+              {content}
+            </TabsContent>
+          ))}
+        </Tabs>
+      )}
+    </FormDialog>
+  )
+}
+
+interface WordFormProps {
+  word?: AdminVocabulary
+  questionId?: string
+  onClose: () => void
+}
+
+function WordForm({ word, questionId, onClose }: WordFormProps) {
+  const createMutation = useCreateWordMutation()
+  const updateMutation = useUpdateWordMutation()
 
   const form = useForm<WordFormValues>({
     resolver: zodResolver(wordSchema),
-    values: toFormValues(word),
+    defaultValues: {
+      text: word?.text ?? '',
+      type: word?.type,
+      cefr: word?.cefr,
+      meaningVi: word?.meaning ?? '',
+      example: word?.example ?? '',
+      ipaUs: word?.ipaUs ?? '',
+      ipaUk: word?.ipaUk ?? '',
+    },
   })
-  const { isDirty, dirtyFields } = form.formState
+  const { dirtyFields, isDirty, isSubmitting } = form.formState
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isSubmitting) return
-    if (!nextOpen) {
-      form.reset()
-      setSelectedMode(undefined)
-    }
-    onOpenChange(nextOpen)
-  }
-
-  const onSubmit = async (values: WordFormValues) => {
+  const save = async (values: WordFormValues) => {
     if (word) {
       const body = Object.fromEntries(
         Object.entries(values).filter(
@@ -102,7 +154,7 @@ export function VocabularyFormDialog({
         ),
       ) as UpdateWordPayload
       await updateMutation.mutateAsync({ id: word.id, body })
-      toast.success('Cập nhật từ vựng thành công')
+      toast.success('Đã lưu từ')
     } else {
       const { ipaUs, ipaUk, ...rest } = values
       await createMutation.mutateAsync({
@@ -111,140 +163,178 @@ export function VocabularyFormDialog({
         ...(ipaUk && { ipaUk }),
         ...(questionId && { questionIds: [questionId] }),
       })
-      toast.success('Đã thêm từ vựng')
+      toast.success(`Đã thêm “${values.text}”`)
     }
-    handleOpenChange(false)
+    onClose()
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className='max-h-[90vh] overflow-y-auto sm:max-w-2xl'>
-        <DialogHeader>
-          <DialogTitle>
-            {isEdit ? 'Chỉnh sửa từ vựng' : 'Thêm từ vựng'}
-          </DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? 'Thay đổi áp dụng cho mọi câu hỏi đang dùng từ này.'
-              : questionId
-                ? 'Tạo từ mới, chọn từ trong kho hoặc nhập nhiều từ. Từ được gắn vào câu hỏi này.'
-                : 'Thêm một từ hoặc nhập nhiều từ vào kho.'}
-          </DialogDescription>
-        </DialogHeader>
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa lưu được từ. Bạn thử lại nhé.', {
+          ...TOO_MANY_WORDS,
+          [ErrorCodes.DUPLICATE_ENTRY]: 'Kho đã có từ này với loại từ đó rồi.',
+        })
+      }
+    >
+      <FormInput
+        control={form.control}
+        name='text'
+        label='Từ hoặc cụm từ'
+        maxLength={VOCABULARY_LIMITS.TEXT_MAX}
+      />
+      <div className='grid gap-4 sm:grid-cols-2'>
+        <FormSelect
+          control={form.control}
+          name='type'
+          label='Loại từ'
+          placeholder='Chọn loại từ'
+          options={VOCABULARY_TYPE_OPTIONS}
+        />
+        <FormSelect
+          control={form.control}
+          name='cefr'
+          label='CEFR'
+          placeholder='Chọn trình độ'
+          options={VOCABULARY_CEFR_OPTIONS}
+        />
+        <FormInput
+          control={form.control}
+          name='ipaUs'
+          label='Phiên âm Mỹ'
+          placeholder='/ˈnɔɪzi/'
+          maxLength={VOCABULARY_LIMITS.IPA_MAX}
+        />
+        <FormInput
+          control={form.control}
+          name='ipaUk'
+          label='Phiên âm Anh'
+          placeholder='/ˈnɔɪzi/'
+          maxLength={VOCABULARY_LIMITS.IPA_MAX}
+        />
+      </div>
+      <FormInput
+        control={form.control}
+        name='meaningVi'
+        label='Nghĩa tiếng Việt'
+        maxLength={VOCABULARY_LIMITS.MEANING_MAX}
+      />
+      <FormInput
+        control={form.control}
+        name='example'
+        label='Câu ví dụ'
+        maxLength={VOCABULARY_LIMITS.EXAMPLE_MAX}
+      />
+      <FormSubmit isLoading={isSubmitting} disabled={Boolean(word) && !isDirty}>
+        {word ? 'Lưu thay đổi' : 'Thêm từ'}
+      </FormSubmit>
+    </Form>
+  )
+}
 
-        <Tabs value={mode} onValueChange={setSelectedMode} className='min-w-0'>
-          {!isEdit && (
-            <TabsList>
-              {modes.map((item) => (
-                <TabsTrigger key={item.value} value={item.value}>
-                  {item.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          )}
+interface WordImportProps {
+  questionId?: string
+  onClose: () => void
+}
 
-          <TabsContent value={ADD_MODE.SINGLE} className='pt-2'>
-            <Form form={form} onSubmit={onSubmit} className='min-w-0 space-y-4'>
-              <FormInput
-                control={form.control}
-                name='text'
-                label='Từ hoặc cụm từ'
-                placeholder='VD: bustling'
-                maxLength={VOCABULARY_LIMITS.TEXT_MAX}
-                required
-              />
-              <div className='grid gap-4 sm:grid-cols-2'>
-                <FormSelect
-                  control={form.control}
-                  name='type'
-                  label='Loại từ'
-                  placeholder='Chọn loại từ'
-                  options={Object.values(VOCABULARY_TYPE).map((value) => ({
-                    value,
-                    label: VOCABULARY_TYPE_LABEL[value],
-                  }))}
-                  required
-                />
-                <FormSelect
-                  control={form.control}
-                  name='cefr'
-                  label='Cấp độ CEFR'
-                  placeholder='Chọn cấp độ'
-                  options={Object.values(VOCABULARY_CEFR).map((value) => ({
-                    value,
-                    label: value,
-                  }))}
-                  required
-                />
-              </div>
-              <div className='grid gap-4 sm:grid-cols-2'>
-                <FormInput
-                  control={form.control}
-                  name='ipaUs'
-                  label='Phiên âm US'
-                  placeholder='VD: /ˈskedʒ.uːl/'
-                  maxLength={VOCABULARY_LIMITS.IPA_MAX}
-                />
-                <FormInput
-                  control={form.control}
-                  name='ipaUk'
-                  label='Phiên âm UK'
-                  placeholder='VD: /ˈʃedʒ.uːl/'
-                  maxLength={VOCABULARY_LIMITS.IPA_MAX}
-                />
-              </div>
-              <FormTextarea
-                control={form.control}
-                name='meaningVi'
-                label='Nghĩa tiếng Việt'
-                maxLength={VOCABULARY_LIMITS.MEANING_MAX}
-              />
-              <FormTextarea
-                control={form.control}
-                name='example'
-                label='Câu ví dụ'
-                maxLength={VOCABULARY_LIMITS.EXAMPLE_MAX}
-              />
+function WordImport({ questionId, onClose }: WordImportProps) {
+  const importMutation = useImportWordsMutation()
 
-              <DialogFooter>
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => handleOpenChange(false)}
-                  disabled={isSubmitting}
-                >
-                  Huỷ
-                </Button>
-                <Button
-                  type='submit'
-                  disabled={isSubmitting || (isEdit && !isDirty)}
-                >
-                  {isSubmitting && <Loader2 className='size-4 animate-spin' />}
-                  {isEdit ? 'Lưu thay đổi' : 'Thêm từ'}
-                </Button>
-              </DialogFooter>
-            </Form>
-          </TabsContent>
+  return (
+    <ImportJsonPanel
+      onClose={onClose}
+      sample={SAMPLE}
+      maxBytes={IMPORT_MAX_BYTES}
+      schema={importWordsSchema}
+      summarize={(words) =>
+        `${words.length} từ, tối đa ${VOCABULARY_LIMITS.IMPORT_MAX}`
+      }
+      submitLabel={(words) => (words ? `Nhập ${words.length} từ` : 'Nhập từ')}
+      note={
+        questionId
+          ? 'Từ đã có trong kho thì dùng lại, không tạo trùng.'
+          : 'Từ đã có trong kho thì bỏ qua.'
+      }
+      failureByCode={TOO_MANY_WORDS}
+      onSubmit={async (words) => {
+        const { created, linked, skipped } = (
+          await importMutation.mutateAsync({ questionId, words })
+        ).data
+        return questionId
+          ? `Đã tạo ${created} từ mới, gắn ${linked} từ vào câu này, bỏ qua ${skipped} từ đã gắn.`
+          : `Đã tạo ${created} từ mới, bỏ qua ${skipped} từ đã có trong kho.`
+      }}
+    />
+  )
+}
 
-          {!isEdit && questionId && (
-            <TabsContent value={ADD_MODE.PICK} className='pt-2'>
-              <VocabularyPickerPanel
-                questionId={questionId}
-                onClose={() => handleOpenChange(false)}
-              />
-            </TabsContent>
-          )}
+interface WordPickerProps {
+  questionId: string
+  onClose: () => void
+}
 
-          {!isEdit && (
-            <TabsContent value={ADD_MODE.JSON} className='pt-2'>
-              <VocabularyImportPanel
-                questionId={questionId}
-                onClose={() => handleOpenChange(false)}
-              />
-            </TabsContent>
-          )}
-        </Tabs>
-      </DialogContent>
-    </Dialog>
+function WordPicker({ questionId, onClose }: WordPickerProps) {
+  const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const { data, isLoading } = useVocabularyListQuery({
+    search: useDebounce(search, 500) || undefined,
+    page,
+    limit: DEFAULT_PAGE_SIZE,
+  })
+  const linkMutation = useLinkWordsMutation()
+  const words = data?.data ?? []
+
+  const linkWords = async (vocabularyIds: string[]) => {
+    try {
+      const { linked } = (
+        await linkMutation.mutateAsync({
+          vocabularyIds,
+          questionIds: [questionId],
+        })
+      ).data
+      toast.success(`Đã gắn ${linked} từ`)
+      onClose()
+    } catch (error) {
+      toast.error(
+        describeFailure(
+          error,
+          'Chưa gắn được từ. Bạn thử lại nhé.',
+          TOO_MANY_WORDS,
+        ),
+      )
+    }
+  }
+
+  return (
+    <BankPickerPanel
+      searchPlaceholder='Tìm trong kho từ'
+      options={words.map((word) => ({
+        id: word.id,
+        label: word.text,
+        meta: [word.meaning, word.cefr].filter(Boolean).join(', '),
+      }))}
+      existingIds={
+        new Set(
+          words
+            .filter((word) => word.questionIds.includes(questionId))
+            .map((word) => word.id),
+        )
+      }
+      existingLabel='Đã gắn vào câu này'
+      isLoading={isLoading}
+      isSubmitting={linkMutation.isPending}
+      searchValue={search}
+      onSearchChange={(value) => {
+        setSearch(value)
+        setPage(1)
+      }}
+      meta={data?.meta}
+      onPageChange={setPage}
+      submitLabel={(count) => (count > 0 ? `Gắn ${count} từ` : 'Gắn từ')}
+      onConfirm={linkWords}
+    />
   )
 }

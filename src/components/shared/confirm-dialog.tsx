@@ -31,30 +31,39 @@ export function ConfirmDialog({
   title,
   description,
   confirmLabel,
-  cancelLabel = 'Hủy',
   variant = 'default',
+  cancelLabel = variant === 'destructive' ? 'Giữ lại' : 'Để sau',
   isLoading = false,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
+      <AlertDialogContent className='rounded-2xl data-[size=default]:sm:max-w-md'>
+        <AlertDialogHeader className='place-items-start text-left'>
+          <AlertDialogTitle className='text-xl leading-7 font-bold'>
+            {title}
+          </AlertDialogTitle>
+          <AlertDialogDescription className='text-[15px]'>
+            {description}
+          </AlertDialogDescription>
         </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isLoading} onClick={onCancel}>
-            {cancelLabel}
-          </AlertDialogCancel>
+        <AlertDialogFooter className='grid grid-cols-2 gap-2.5'>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={isLoading}
             variant={variant}
+            size='touch'
           >
             {confirmLabel}
           </AlertDialogAction>
+          <AlertDialogCancel
+            disabled={isLoading}
+            onClick={onCancel}
+            size='touch'
+          >
+            {cancelLabel}
+          </AlertDialogCancel>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

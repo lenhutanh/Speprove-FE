@@ -1,6 +1,6 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
 import { PERMISSION } from '@/constants/permission'
-import { QuestionScopeView } from '@/features/question-bank/components/admin/question-scope-view'
+import { CueCardDetailView } from '@/features/question-bank/components/admin/cue-card-detail-view'
 
 export default async function AdminCueCardPage({
   params,
@@ -13,7 +13,7 @@ export default async function AdminCueCardPage({
     <PermissionGuard
       permission={[PERMISSION.QUESTION.VIEW, PERMISSION.QUESTION.LIST]}
     >
-      <QuestionScopeView kind='cue-card' id={id} />
+      <CueCardDetailView questionId={id} />
     </PermissionGuard>
   )
 }

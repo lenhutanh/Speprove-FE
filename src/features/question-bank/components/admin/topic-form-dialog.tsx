@@ -1,30 +1,24 @@
 'use client'
 
 import { Form, FormInput, FormSelect } from '@/components/form'
-import { ImportJsonPanel } from '@/components/shared/import-json-panel'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+  FormDialog,
+  FormNote,
+  FormSubmit,
+} from '@/components/shared/form-dialog'
+import { ImportJsonPanel } from '@/components/shared/import-json-panel'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { CONTENT_DIFFICULTY } from '@/constants'
+import { CONTENT_DIFFICULTY, ErrorCodes } from '@/constants'
+import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Loader2 } from 'lucide-react'
-import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import {
   ADD_MODE,
   CONTENT_DIFFICULTY_OPTIONS,
+  DRAFT_NOTE,
   IMPORT_FILE_MAX_BYTES,
   TOPIC_LIMITS,
-  type AddMode,
 } from '../../question-bank.constants'
 import {
   useCreateTopicMutation,
@@ -40,6 +34,11 @@ import type { TopicType } from '../../question-bank.type'
 
 const SAMPLE = JSON.stringify(['Hometown', 'Music', 'Travel'], null, 2)
 
+interface TopicFormProps {
+  topic?: TopicType | null
+  onClose: () => void
+}
+
 interface TopicFormDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -51,46 +50,98 @@ export function TopicFormDialog({
   onOpenChange,
   topic,
 }: TopicFormDialogProps) {
-  const isEdit = Boolean(topic)
+  const close = () => onOpenChange(false)
+
+  return (
+    <FormDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={topic ? 'Sửa chủ đề' : 'Thêm chủ đề'}
+    >
+      {topic ? (
+        <TopicForm topic={topic} onClose={close} />
+      ) : (
+        <Tabs defaultValue={ADD_MODE.SINGLE} className='min-w-0 gap-4'>
+          <TabsList variant='solid'>
+            <TabsTrigger value={ADD_MODE.SINGLE}>Một chủ đề</TabsTrigger>
+            <TabsTrigger value={ADD_MODE.JSON}>Nhập từ JSON</TabsTrigger>
+          </TabsList>
+          <TabsContent value={ADD_MODE.SINGLE}>
+            <TopicForm onClose={close} />
+          </TabsContent>
+          <TabsContent value={ADD_MODE.JSON}>
+            <TopicImport onClose={close} />
+          </TabsContent>
+        </Tabs>
+      )}
+    </FormDialog>
+  )
+}
+
+function TopicForm({ topic, onClose }: TopicFormProps) {
   const createMutation = useCreateTopicMutation()
   const updateMutation = useUpdateTopicMutation()
-  const importMutation = useImportTopicsMutation()
-  const isSubmitting = createMutation.isPending || updateMutation.isPending
-  const [mode, setMode] = useState<AddMode>(ADD_MODE.SINGLE)
 
   const form = useForm<TopicFormValues>({
     resolver: zodResolver(topicSchema),
-    values: {
+    defaultValues: {
       name: topic?.name ?? '',
       difficulty: topic?.difficulty ?? CONTENT_DIFFICULTY.MEDIUM,
     },
   })
-  const { isDirty } = form.formState
+  const { isDirty, isSubmitting } = form.formState
 
-  const handleOpenChange = (nextOpen: boolean) => {
-    if (isSubmitting) return
-    if (!nextOpen) {
-      form.reset()
-      setMode(ADD_MODE.SINGLE)
-    }
-    onOpenChange(nextOpen)
-  }
-
-  const onSubmit = async (values: TopicFormValues) => {
+  const save = async (values: TopicFormValues) => {
     if (topic) {
-      if (isDirty) {
-        const res = await updateMutation.mutateAsync({
-          id: topic.id,
-          body: values,
-        })
-        toast.success(res.message || 'Cập nhật chủ đề thành công')
-      }
+      await updateMutation.mutateAsync({ id: topic.id, body: values })
+      toast.success('Đã lưu chủ đề')
     } else {
-      const res = await createMutation.mutateAsync(values)
-      toast.success(res.message || 'Đã thêm chủ đề dưới dạng bản nháp')
+      await createMutation.mutateAsync(values)
+      toast.success(`Đã thêm ${values.name}, đang là bản nháp`)
     }
-    handleOpenChange(false)
+    onClose()
   }
+
+  return (
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa lưu được chủ đề. Bạn thử lại nhé.', {
+          [ErrorCodes.DUPLICATE_ENTRY]: 'Đã có chủ đề tên này rồi.',
+        })
+      }
+    >
+      <FormInput
+        control={form.control}
+        name='name'
+        label='Tên chủ đề'
+        placeholder='Ví dụ: Cooking'
+        maxLength={TOPIC_LIMITS.NAME_MAX}
+      />
+      <FormSelect
+        control={form.control}
+        name='difficulty'
+        label='Độ khó'
+        options={CONTENT_DIFFICULTY_OPTIONS}
+      />
+      {!topic && <FormNote>{DRAFT_NOTE}</FormNote>}
+      <FormSubmit
+        isLoading={isSubmitting}
+        disabled={Boolean(topic) && !isDirty}
+      >
+        {topic ? 'Lưu thay đổi' : 'Thêm chủ đề'}
+      </FormSubmit>
+    </Form>
+  )
+}
+
+function TopicImport({ onClose }: { onClose: () => void }) {
+  const importMutation = useImportTopicsMutation()
+  const form = useForm<Pick<TopicFormValues, 'difficulty'>>({
+    defaultValues: { difficulty: CONTENT_DIFFICULTY.MEDIUM },
+  })
 
   const importNames = async (names: string[]) => {
     const { created, reused } = (
@@ -99,96 +150,33 @@ export function TopicFormDialog({
         difficulty: form.getValues('difficulty'),
       })
     ).data
-    return `Đã tạo ${created} chủ đề nháp mới, dùng lại ${reused} chủ đề đã có (giữ nguyên trạng thái và độ khó). Kích hoạt các chủ đề nháp để dùng.`
+    return `Đã tạo ${created} chủ đề nháp, giữ nguyên ${reused} chủ đề đã có.`
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className='sm:max-w-md'>
-        <DialogHeader>
-          <DialogTitle>
-            {isEdit ? 'Chỉnh sửa chủ đề' : 'Thêm chủ đề'}
-          </DialogTitle>
-          <DialogDescription>
-            {isEdit
-              ? 'Đổi tên hoặc độ khó của chủ đề. Các câu hỏi Part 1 của chủ đề được giữ nguyên.'
-              : 'Chủ đề mới là bản nháp. Kích hoạt chủ đề trong danh sách để dùng.'}
-          </DialogDescription>
-        </DialogHeader>
-
-        <Tabs value={mode} onValueChange={(value) => setMode(value as AddMode)}>
-          {!isEdit && (
-            <TabsList>
-              <TabsTrigger value={ADD_MODE.SINGLE}>Thêm một chủ đề</TabsTrigger>
-              <TabsTrigger value={ADD_MODE.JSON}>Nhập từ JSON</TabsTrigger>
-            </TabsList>
-          )}
-
-          <TabsContent value={ADD_MODE.SINGLE} className='pt-2'>
-            <Form form={form} onSubmit={onSubmit} className='min-w-0 space-y-4'>
-              <FormInput
-                control={form.control}
-                name='name'
-                label='Tên chủ đề'
-                placeholder='VD: Hometown'
-                maxLength={TOPIC_LIMITS.NAME_MAX}
-                required
-              />
-              <FormSelect
-                control={form.control}
-                name='difficulty'
-                label='Độ khó'
-                options={CONTENT_DIFFICULTY_OPTIONS}
-                required
-              />
-
-              <DialogFooter>
-                <Button
-                  type='button'
-                  variant='outline'
-                  onClick={() => handleOpenChange(false)}
-                  disabled={isSubmitting}
-                >
-                  Huỷ
-                </Button>
-                <Button
-                  type='submit'
-                  disabled={isSubmitting || (isEdit && !isDirty)}
-                >
-                  {isSubmitting && <Loader2 className='size-4 animate-spin' />}
-                  {isEdit ? 'Lưu thay đổi' : 'Thêm chủ đề'}
-                </Button>
-              </DialogFooter>
-            </Form>
-          </TabsContent>
-
-          {!isEdit && (
-            <TabsContent value={ADD_MODE.JSON} className='space-y-4 pt-2'>
-              <FormSelect
-                control={form.control}
-                name='difficulty'
-                label='Độ khó của các chủ đề mới'
-                options={CONTENT_DIFFICULTY_OPTIONS}
-                required
-              />
-              <ImportJsonPanel
-                onClose={() => handleOpenChange(false)}
-                sample={SAMPLE}
-                placeholder='["Hometown", "Music"]'
-                submitLabel='Nhập chủ đề'
-                maxBytes={IMPORT_FILE_MAX_BYTES}
-                schema={importTopicsSchema}
-                summarize={(items) => (
-                  <Badge variant='secondary'>
-                    {items.length} chủ đề (tối đa {TOPIC_LIMITS.IMPORT_MAX})
-                  </Badge>
-                )}
-                onSubmit={importNames}
-              />
-            </TabsContent>
-          )}
-        </Tabs>
-      </DialogContent>
-    </Dialog>
+    <div className='space-y-4'>
+      <Form form={form} onSubmit={() => undefined} size='touch'>
+        <FormSelect
+          control={form.control}
+          name='difficulty'
+          label='Độ khó của chủ đề mới'
+          options={CONTENT_DIFFICULTY_OPTIONS}
+        />
+      </Form>
+      <ImportJsonPanel
+        onClose={onClose}
+        sample={SAMPLE}
+        maxBytes={IMPORT_FILE_MAX_BYTES}
+        schema={importTopicsSchema}
+        summarize={(names) =>
+          `${names.length} chủ đề, tối đa ${TOPIC_LIMITS.IMPORT_MAX}`
+        }
+        submitLabel={(names) =>
+          names ? `Nhập ${names.length} chủ đề` : 'Nhập chủ đề'
+        }
+        note='Chủ đề đã có thì giữ nguyên, không tạo trùng.'
+        onSubmit={importNames}
+      />
+    </div>
   )
 }

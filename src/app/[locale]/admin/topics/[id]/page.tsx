@@ -1,6 +1,6 @@
 import { PermissionGuard } from '@/components/shared/permission-guard'
 import { PERMISSION } from '@/constants/permission'
-import { QuestionScopeView } from '@/features/question-bank/components/admin/question-scope-view'
+import { TopicDetailView } from '@/features/question-bank/components/admin/topic-detail-view'
 
 export default async function AdminTopicPage({
   params,
@@ -13,7 +13,7 @@ export default async function AdminTopicPage({
     <PermissionGuard
       permission={[PERMISSION.TOPIC.VIEW, PERMISSION.QUESTION.LIST]}
     >
-      <QuestionScopeView kind='topic' id={id} />
+      <TopicDetailView topicId={id} />
     </PermissionGuard>
   )
 }

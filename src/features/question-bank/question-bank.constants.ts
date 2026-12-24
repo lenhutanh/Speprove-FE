@@ -1,4 +1,4 @@
-import { CONTENT_DIFFICULTY, CONTENT_STATUS } from '@/constants'
+import { CONTENT_DIFFICULTY, CONTENT_STATUS, PART_KIND } from '@/constants'
 
 export const TOPIC_LIMITS = {
   NAME_MIN: 1,
@@ -27,6 +27,10 @@ export const CONTENT_STATUS_LABEL = {
   [CONTENT_STATUS.INACTIVE]: 'Tạm dừng',
 } as const
 
+export const CONTENT_STATUS_OPTIONS = Object.values(CONTENT_STATUS).map(
+  (value) => ({ value, label: CONTENT_STATUS_LABEL[value] }),
+)
+
 export const CONTENT_DIFFICULTY_LABEL = {
   [CONTENT_DIFFICULTY.EASY]: 'Dễ',
   [CONTENT_DIFFICULTY.MEDIUM]: 'Trung bình',
@@ -37,4 +41,12 @@ export const CONTENT_DIFFICULTY_OPTIONS = Object.values(CONTENT_DIFFICULTY).map(
   (value) => ({ value, label: CONTENT_DIFFICULTY_LABEL[value] }),
 )
 
+export const PART_OPTIONS = Object.values(PART_KIND).map((part) => ({
+  value: String(part),
+  label: `Part ${part}`,
+}))
+
 export const BANK_PICKER_LIMIT = 20
+
+export const DRAFT_NOTE =
+  'Mục mới là bản nháp. Soát xong thì kích hoạt để người học thấy.'

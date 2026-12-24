@@ -1,9 +1,14 @@
 import { apiClient } from '@/lib/api-client'
-import type { ApiResponse, ForecastType } from '@/types'
+import type { ApiResponse, ForecastTopicType, ForecastType } from '@/types'
 import type {
+  AdminForecastQuestionType,
+  AdminForecastTopicType,
+  AdminForecastType,
   CreateForecastPayload,
   ForecastAdminListQuery,
   ForecastPeriodStatus,
+  ForecastQuestionListQuery,
+  ForecastTopicListQuery,
   ImportForecastPayload,
   ImportQuestionsPayload,
   ImportTopicsPayload,
@@ -13,7 +18,9 @@ import type {
 
 export const forecastAdminApi = {
   getAll: (params?: ForecastAdminListQuery) =>
-    apiClient.get<ApiResponse<ForecastType[]>>('/v1/forecast/all', { params }),
+    apiClient.get<ApiResponse<AdminForecastType[]>>('/v1/forecast/all', {
+      params,
+    }),
 
   getPeriodStatus: () =>
     apiClient.get<ApiResponse<ForecastPeriodStatus>>(
@@ -21,7 +28,7 @@ export const forecastAdminApi = {
     ),
 
   getById: (id: string) =>
-    apiClient.get<ApiResponse<ForecastType>>('/v1/forecast/:id', {
+    apiClient.get<ApiResponse<AdminForecastType>>('/v1/forecast/:id', {
       pathParams: { id },
     }),
 
@@ -53,4 +60,38 @@ export const forecastAdminApi = {
 
   importQuestions: (body: ImportQuestionsPayload) =>
     apiClient.post<ApiResponse<null>>('/v1/forecast-question/import', body),
+
+  getTopics: (params: ForecastTopicListQuery) =>
+    apiClient.get<ApiResponse<AdminForecastTopicType[]>>('/v1/forecast-topic', {
+      params,
+    }),
+
+  getTopic: (id: string) =>
+    apiClient.get<ApiResponse<ForecastTopicType>>('/v1/forecast-topic/:id', {
+      pathParams: { id },
+    }),
+
+  getQuestions: (params: ForecastQuestionListQuery) =>
+    apiClient.get<ApiResponse<AdminForecastQuestionType[]>>(
+      '/v1/forecast-question',
+      { params },
+    ),
+
+  getQuestion: (id: string) =>
+    apiClient.get<ApiResponse<AdminForecastQuestionType>>(
+      '/v1/forecast-question/:id',
+      { pathParams: { id } },
+    ),
+
+  removeTopic: (id: string) =>
+    apiClient.delete<ApiResponse<{ removedQuestions: number }>>(
+      '/v1/forecast-question/topic-links/:id',
+      { pathParams: { id } },
+    ),
+
+  removeQuestion: (id: string) =>
+    apiClient.delete<ApiResponse<{ removedQuestions: number }>>(
+      '/v1/forecast-question/:id',
+      { pathParams: { id } },
+    ),
 }

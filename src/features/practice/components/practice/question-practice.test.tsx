@@ -38,7 +38,7 @@ vi.mock('@/components/providers/socket-provider', () => {
   return { useSocket: () => ({ socket, isConnected: true }) }
 })
 vi.mock('next/navigation', async () => ({
-  useParams: () => ({ questionId: 'link-1' }),
+  useParams: () => ({ forecastSlug: 'quy-3-2026.f1', questionId: 'link-1' }),
   useSearchParams: (await import('@/testing/mock-url')).useMockSearchParams,
   notFound: () => {
     throw new Error('not found')
@@ -160,6 +160,26 @@ describe('QuestionPractice', () => {
     expect(screen.getByRole('link', { name: 'Thoát' })).toHaveAttribute(
       'href',
       '/forecast/quy-3-2026.f1?part=1&unit=link-Cooking',
+    )
+  })
+
+  it.each([
+    ['/?', 'Chọn câu khác', '/forecast/quy-3-2026.f1'],
+    ['/?from=learning-path&task=t1', 'Về lộ trình', '/learning-path'],
+  ])('explains a question that left the set (%s)', async (url, label, href) => {
+    openPage({ url })
+    server.use(
+      http.get('*/v1/forecast-question/link-1', () =>
+        HttpResponse.json({ success: false }, { status: 404 }),
+      ),
+    )
+
+    expect(
+      await screen.findByText('Câu này không còn trong bộ đề'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: label })).toHaveAttribute(
+      'href',
+      href,
     )
   })
 

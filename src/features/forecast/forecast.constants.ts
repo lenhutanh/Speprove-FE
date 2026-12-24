@@ -1,5 +1,4 @@
-import { FORECAST_STATUS, type Part2Category } from '@/constants'
-import type { ForecastStatus } from '@/types'
+import { FORECAST_STATUS } from '@/constants'
 
 export const FORECAST_LIMITS = {
   NAME_MIN: 1,
@@ -23,15 +22,6 @@ export const FORECAST_LIMITS = {
 
 export const MONTHS_PER_QUARTER = 4
 
-export const CUE_CARD_CATEGORY_LABELS: Record<Part2Category, string> = {
-  PERSON: 'Người',
-  PLACE: 'Nơi chốn',
-  OBJECT: 'Đồ vật',
-  EVENT: 'Sự kiện',
-  ACTIVITY: 'Hoạt động',
-  FAVOURITE: 'Yêu thích',
-}
-
 export const FORECAST_PERIOD_STATUS = {
   CURRENT: 'CURRENT',
   OUTDATED: 'OUTDATED',
@@ -41,24 +31,8 @@ export const FORECAST_PERIOD_STATUS = {
 export const latestForecastYear = () =>
   new Date().getFullYear() + FORECAST_LIMITS.YEARS_AHEAD_MAX
 
-export const FORECAST_STATUS_FLOW: Record<
-  ForecastStatus,
-  readonly ForecastStatus[]
-> = {
-  [FORECAST_STATUS.DRAFT]: [FORECAST_STATUS.PUBLISHED],
-  [FORECAST_STATUS.PUBLISHED]: [FORECAST_STATUS.ARCHIVED],
-  [FORECAST_STATUS.ARCHIVED]: [FORECAST_STATUS.PUBLISHED],
-}
-
-export const FORECAST_STATUS_LABELS: Record<ForecastStatus, string> = {
-  [FORECAST_STATUS.DRAFT]: 'Bản nháp',
-  [FORECAST_STATUS.PUBLISHED]: 'Đã xuất bản',
-  [FORECAST_STATUS.ARCHIVED]: 'Lưu trữ',
-}
-
-export const FORECAST_STATUS_TRANSITION_LABELS: Record<ForecastStatus, string> =
-  {
-    [FORECAST_STATUS.DRAFT]: 'Chuyển về nháp',
-    [FORECAST_STATUS.PUBLISHED]: 'Xuất bản',
-    [FORECAST_STATUS.ARCHIVED]: 'Lưu trữ',
-  }
+export const FORECAST_STATUS_OPTIONS = [
+  { value: FORECAST_STATUS.DRAFT, label: 'Bản nháp' },
+  { value: FORECAST_STATUS.PUBLISHED, label: 'Đã xuất bản' },
+  { value: FORECAST_STATUS.ARCHIVED, label: 'Lưu trữ' },
+]

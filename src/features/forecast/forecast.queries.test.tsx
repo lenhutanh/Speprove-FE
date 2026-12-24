@@ -14,6 +14,8 @@ import {
   useImportForecastMutation,
   useImportForecastQuestionsMutation,
   useImportForecastTopicsMutation,
+  useRemoveForecastQuestionMutation,
+  useRemoveForecastTopicMutation,
   useSetForecastStatusMutation,
   useUpdateForecastMutation,
 } from './forecast.queries'
@@ -26,7 +28,6 @@ function createWrapper() {
     },
   })
   const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
-  const removeSpy = vi.spyOn(queryClient, 'removeQueries')
 
   function Wrapper({ children }: { children: ReactNode }) {
     return (
@@ -34,7 +35,7 @@ function createWrapper() {
     )
   }
 
-  return { Wrapper, invalidateSpy, removeSpy }
+  return { Wrapper, invalidateSpy }
 }
 
 describe('forecastAdminKeys & forecast.queries', () => {
@@ -112,7 +113,7 @@ describe('forecastAdminKeys & forecast.queries', () => {
       ),
     )
 
-    const { Wrapper, invalidateSpy, removeSpy } = createWrapper()
+    const { Wrapper, invalidateSpy } = createWrapper()
 
     const createHook = renderHook(() => useCreateForecastMutation(), {
       wrapper: Wrapper,
@@ -142,9 +143,6 @@ describe('forecastAdminKeys & forecast.queries', () => {
       wrapper: Wrapper,
     })
     await deleteHook.result.current.mutateAsync('f1')
-    expect(removeSpy).toHaveBeenCalledWith({
-      queryKey: forecastAdminKeys.detail('f1'),
-    })
 
     const importForecastHook = renderHook(() => useImportForecastMutation(), {
       wrapper: Wrapper,
@@ -163,7 +161,7 @@ describe('forecastAdminKeys & forecast.queries', () => {
     await importTopicsHook.result.current.mutateAsync({ topics: ['t1'] })
 
     const importQuestionsHook = renderHook(
-      () => useImportForecastQuestionsMutation('f1'),
+      () => useImportForecastQuestionsMutation(),
       { wrapper: Wrapper },
     )
     await importQuestionsHook.result.current.mutateAsync({
@@ -174,7 +172,7 @@ describe('forecastAdminKeys & forecast.queries', () => {
     })
 
     expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: forecastAdminKeys.lists(),
+      queryKey: forecastAdminKeys.all,
     })
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['forecast-topic-list'],
@@ -182,5 +180,33 @@ describe('forecastAdminKeys & forecast.queries', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['forecast-question-list'],
     })
+  })
+
+  it('refreshes the pages of admins and learners after a removal', async () => {
+    server.use(
+      http.delete('*/v1/forecast-question/topic-links/:id', () =>
+        HttpResponse.json({ success: true, data: { removedQuestions: 3 } }),
+      ),
+      http.delete('*/v1/forecast-question/:id', () =>
+        HttpResponse.json({ success: true, data: { removedQuestions: 1 } }),
+      ),
+    )
+
+    for (const useRemove of [
+      useRemoveForecastTopicMutation,
+      useRemoveForecastQuestionMutation,
+    ]) {
+      const { Wrapper, invalidateSpy } = createWrapper()
+      const { result } = renderHook(() => useRemove(), { wrapper: Wrapper })
+      await result.current.mutateAsync('link-1')
+
+      for (const queryKey of [
+        forecastAdminKeys.all,
+        ['forecast-topic-list'],
+        ['forecast-question-list'],
+      ]) {
+        expect(invalidateSpy).toHaveBeenCalledWith({ queryKey })
+      }
+    }
   })
 })

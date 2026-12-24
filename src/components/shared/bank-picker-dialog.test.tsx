@@ -1,80 +1,87 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { stubPointerApis } from '@/testing/admin-page'
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { ComponentProps } from 'react'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { BankPickerDialog } from './bank-picker-dialog'
 
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
+vi.mock(
+  '@/i18n/navigation',
+  async () => (await import('@/testing/admin-page')).mockAdminNavigation,
+)
+
+beforeAll(stubPointerApis)
+
+type Props = ComponentProps<typeof BankPickerDialog>
+
+const renderPicker = (props: Partial<Props> = {}) => {
+  const onConfirm = vi.fn().mockResolvedValue(undefined)
+  const onSearchChange = vi.fn()
+  render(
+    <BankPickerDialog
+      open
+      onOpenChange={vi.fn()}
+      title='Thêm chủ đề'
+      searchPlaceholder='Tìm chủ đề'
+      options={[
+        { id: '1', label: 'Hometown', meta: '3 câu hỏi' },
+        { id: '2', label: 'Work', meta: '4 câu hỏi' },
+        { id: '3', label: 'Music', disabledReason: 'Còn là bản nháp' },
+      ]}
+      existingIds={new Set(['1'])}
+      existingLabel='Đã có trong bộ đề'
+      searchValue=''
+      onSearchChange={onSearchChange}
+      submitLabel={(count) => (count ? `Thêm ${count} chủ đề` : 'Thêm chủ đề')}
+      onConfirm={onConfirm}
+      {...props}
+    />,
+  )
+  return { onConfirm, onSearchChange }
+}
+
 describe('BankPickerDialog', () => {
-  it('renders options, disables existing items, toggles selection, and confirms', async () => {
-    const onConfirm = vi.fn().mockResolvedValue(undefined)
-    const onSearchChange = vi.fn()
-    const onOpenChange = vi.fn()
+  it('sends the picked items, and counts them on the button', async () => {
+    const { onConfirm } = renderPicker()
+    const user = userEvent.setup()
 
-    render(
-      <BankPickerDialog
-        open
-        onOpenChange={onOpenChange}
-        title='Chọn chủ đề'
-        description='Mô tả chọn chủ đề'
-        searchPlaceholder='Tìm chủ đề...'
-        options={[
-          { id: '1', label: 'Hometown', meta: <span>Part 1</span> },
-          { id: '2', label: 'Work' },
-        ]}
-        existingIds={new Set(['1'])}
-        searchValue='Ho'
-        onSearchChange={onSearchChange}
-        onConfirm={onConfirm}
-      />,
-    )
+    expect(screen.getByRole('button', { name: 'Thêm chủ đề' })).toBeDisabled()
+    await user.click(screen.getByText('Work'))
+    await user.click(screen.getByRole('button', { name: 'Thêm 1 chủ đề' }))
 
-    expect(screen.getByText('Chọn chủ đề')).toBeInTheDocument()
-    expect(screen.getByText('Mô tả chọn chủ đề')).toBeInTheDocument()
-    expect(screen.getByText('Hometown')).toBeInTheDocument()
-    expect(screen.getByText('Work')).toBeInTheDocument()
-
-    // Clear search
-    fireEvent.click(screen.getByLabelText('Xoá tìm kiếm'))
-    expect(onSearchChange).toHaveBeenCalledWith('')
-
-    // Select 'Work'
-    fireEvent.click(screen.getByText('Work'))
-    const confirmBtn = screen.getByRole('button', { name: /Thêm \(1\)/i })
-    expect(confirmBtn).not.toBeDisabled()
-
-    fireEvent.click(confirmBtn)
-    await waitFor(() => {
-      expect(onConfirm).toHaveBeenCalledWith(['2'])
-    })
+    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith(['2']))
   })
 
-  it('renders loading and empty states', () => {
-    const { rerender } = render(
-      <BankPickerDialog
-        open
-        onOpenChange={vi.fn()}
-        title='Loading'
-        options={[]}
-        isLoading
-        searchValue=''
-        onSearchChange={vi.fn()}
-        onConfirm={vi.fn()}
-      />,
-    )
+  it('locks what is already there and what cannot be used, with the reason', () => {
+    renderPicker()
 
-    expect(screen.queryByText('Không có dữ liệu')).not.toBeInTheDocument()
+    const [existing, free, draft] = screen.getAllByRole('checkbox')
+    expect(existing).toBeChecked()
+    expect(existing).toBeDisabled()
+    expect(screen.getByText('Đã có trong bộ đề')).toBeInTheDocument()
+    expect(free).toBeEnabled()
+    expect(draft).toBeDisabled()
+    expect(screen.getByText('Còn là bản nháp')).toBeInTheDocument()
+  })
 
-    rerender(
-      <BankPickerDialog
-        open
-        onOpenChange={vi.fn()}
-        title='Empty'
-        options={[]}
-        isLoading={false}
-        searchValue=''
-        onSearchChange={vi.fn()}
-        onConfirm={vi.fn()}
-      />,
-    )
+  it('clears the search', async () => {
+    const { onSearchChange } = renderPicker({ searchValue: 'Ho' })
 
-    expect(screen.getByText('Không có dữ liệu')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Xóa tìm kiếm' }))
+
+    expect(onSearchChange).toHaveBeenCalledWith('')
+  })
+
+  it('says when nothing is found, but not while it still loads', () => {
+    const text = 'Không tìm thấy mục nào trong kho'
+    renderPicker({ options: [], isLoading: true })
+    expect(screen.queryByText(text)).not.toBeInTheDocument()
+
+    renderPicker({ options: [] })
+    expect(screen.getByText(text)).toBeInTheDocument()
   })
 })

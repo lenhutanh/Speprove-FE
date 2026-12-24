@@ -18,7 +18,6 @@ const route = {
   admin: '/admin',
   adminAnalytics: '/admin/analytics',
   adminAccount: '/admin/account',
-  adminNotifications: '/admin/notifications',
   adminForecasts: '/admin/forecasts',
   adminTopics: '/admin/topics',
   adminQuestions: '/admin/questions',

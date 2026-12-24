@@ -1,23 +1,30 @@
 'use client'
 
+import { FormNote, FormSubmit } from '@/components/shared/form-dialog'
 import { Button } from '@/components/ui/button'
-import { DialogFooter } from '@/components/ui/dialog'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { FileUp, Loader2 } from 'lucide-react'
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react'
+import { describeFailure } from '@/utils/failure-text.util'
+import { CircleCheck, FileUp } from 'lucide-react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import type { ZodType } from 'zod'
 
 interface ImportJsonPanelProps<T> {
   onClose: () => void
   sample: string
-  placeholder?: string
-  submitLabel: string
   maxBytes: number
-  disabledReason?: string
   schema: ZodType<T>
-  summarize: (data: T) => ReactNode
+  /** What the text holds, such as "3 chủ đề, tối đa 100" */
+  summarize: (data: T) => string
+  /** The button, once the text is valid and before that */
+  submitLabel: (data?: T) => string
+  /** What happens to an item that is already there */
+  note?: string
+  /** Why nothing can be sent yet */
+  disabledReason?: string
+  /** What to say when the import fails, by error code */
+  failureByCode?: Record<string, string>
   onSubmit: (data: T) => Promise<string>
 }
 
@@ -33,12 +40,13 @@ const formatBytes = (bytes: number) => `${Math.round(bytes / 1024)} KB`
 export function ImportJsonPanel<T>({
   onClose,
   sample,
-  placeholder = 'Dán JSON tại đây...',
-  submitLabel,
   maxBytes,
-  disabledReason,
   schema,
   summarize,
+  submitLabel,
+  note,
+  disabledReason,
+  failureByCode,
   onSubmit,
 }: ImportJsonPanelProps<T>) {
   const fieldId = useId()
@@ -71,6 +79,13 @@ export function ImportJsonPanel<T>({
     return { data: result.data }
   }, [rawJson, maxBytes, schema])
 
+  const error = fileError ?? parsed.error
+
+  const replaceText = (text: string) => {
+    setFileError(undefined)
+    setRawJson(text)
+  }
+
   const handleFileUpload = async (
     event: React.ChangeEvent<HTMLInputElement>,
   ) => {
@@ -83,8 +98,7 @@ export function ImportJsonPanel<T>({
       )
       return
     }
-    setFileError(undefined)
-    setRawJson(await file.text())
+    replaceText(await file.text())
   }
 
   const handleSubmit = async () => {
@@ -92,115 +106,102 @@ export function ImportJsonPanel<T>({
     setIsSubmitting(true)
     try {
       setReport(await onSubmit(parsed.data))
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Import thất bại')
+    } catch (failure) {
+      toast.error(
+        describeFailure(
+          failure,
+          'Chưa nhập được. Bạn thử lại nhé.',
+          failureByCode,
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
+  if (report !== null) {
+    return (
+      <div className='min-w-0 space-y-4'>
+        <p className='bg-mint text-mint-foreground flex gap-2.5 rounded-xl p-4 text-[15px]'>
+          <CircleCheck className='mt-0.5 size-5 shrink-0' />
+          {report}
+        </p>
+        <FormSubmit type='button' onClick={onClose}>
+          Xong
+        </FormSubmit>
+      </div>
+    )
+  }
+
   return (
     <div className='min-w-0 space-y-4'>
-      {report !== null ? (
-        <div className='border-border bg-muted/40 rounded-md border p-4 text-sm'>
-          {report}
-        </div>
-      ) : (
-        <div className='min-w-0 space-y-3'>
-          <div className='flex flex-wrap items-center justify-between gap-2'>
-            <Label htmlFor={fieldId}>Nội dung JSON</Label>
-            <div className='flex items-center gap-2'>
-              <input
-                ref={fileInputRef}
-                type='file'
-                accept='application/json,.json'
-                className='hidden'
-                aria-label='Chọn file JSON'
-                onChange={handleFileUpload}
-              />
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                onClick={() => fileInputRef.current?.click()}
-              >
-                <FileUp className='size-4' />
-                Chọn file .json
-              </Button>
-              <Button
-                type='button'
-                variant='ghost'
-                size='sm'
-                onClick={() => {
-                  setFileError(undefined)
-                  setRawJson(sample)
-                }}
-              >
-                Chèn mẫu
-              </Button>
-            </div>
-          </div>
+      <div className='space-y-2'>
+        <Label htmlFor={fieldId} className='text-[15px] font-semibold'>
+          Dán JSON vào đây
+        </Label>
+        <Textarea
+          id={fieldId}
+          className='bg-card [field-sizing:fixed] h-48 min-w-0 resize-y rounded-xl px-3.5 py-3 font-mono text-sm break-all'
+          value={rawJson}
+          onChange={(event) => replaceText(event.target.value)}
+          placeholder={sample}
+          spellCheck={false}
+        />
+      </div>
 
-          <Textarea
-            id={fieldId}
-            rows={12}
-            className='[field-sizing:fixed] h-64 max-h-72 min-w-0 resize-y overflow-y-auto font-mono text-xs break-all'
-            value={rawJson}
-            onChange={(e) => {
-              setFileError(undefined)
-              setRawJson(e.target.value)
-            }}
-            placeholder={placeholder}
-          />
+      <div className='flex flex-wrap items-center gap-2'>
+        <input
+          ref={fileInputRef}
+          type='file'
+          accept='application/json,.json'
+          className='hidden'
+          aria-label='Chọn file JSON'
+          onChange={handleFileUpload}
+        />
+        <Button
+          type='button'
+          variant='outline'
+          size='touch'
+          onClick={() => fileInputRef.current?.click()}
+        >
+          <FileUp />
+          Chọn file
+        </Button>
+        <Button
+          type='button'
+          variant='ghost'
+          size='touch'
+          onClick={() => replaceText(sample)}
+        >
+          Chèn mẫu
+        </Button>
+        {parsed.data !== undefined && (
+          <span
+            role='status'
+            className='text-primary ml-auto text-[15px] font-semibold'
+          >
+            {summarize(parsed.data)}
+          </span>
+        )}
+      </div>
 
-          {disabledReason && (
-            <p className='text-muted-foreground text-xs'>{disabledReason}</p>
-          )}
-
-          {(fileError || parsed.error) && (
-            <p role='alert' className='text-destructive text-xs'>
-              {fileError ?? parsed.error}
-            </p>
-          )}
-
-          {parsed.data !== undefined && (
-            <div className='border-border bg-muted/40 flex flex-wrap items-center gap-2 rounded-md border p-3 text-xs'>
-              {summarize(parsed.data)}
-            </div>
-          )}
-        </div>
+      {error && (
+        <p role='alert' className='text-destructive text-sm'>
+          {error}
+        </p>
+      )}
+      {(disabledReason ?? note) && (
+        <FormNote>{disabledReason ?? note}</FormNote>
       )}
 
-      <DialogFooter>
-        {report !== null ? (
-          <Button type='button' onClick={onClose}>
-            Xong
-          </Button>
-        ) : (
-          <>
-            <Button
-              type='button'
-              variant='outline'
-              onClick={onClose}
-              disabled={isSubmitting}
-            >
-              Huỷ
-            </Button>
-            <Button
-              type='button'
-              onClick={handleSubmit}
-              disabled={
-                parsed.data === undefined ||
-                isSubmitting ||
-                Boolean(disabledReason)
-              }
-            >
-              {isSubmitting && <Loader2 className='size-4 animate-spin' />}
-              {submitLabel}
-            </Button>
-          </>
-        )}
-      </DialogFooter>
+      <FormSubmit
+        type='button'
+        onClick={handleSubmit}
+        isLoading={isSubmitting}
+        disabled={parsed.data === undefined || Boolean(disabledReason)}
+      >
+        {submitLabel(parsed.data)}
+      </FormSubmit>
     </div>
   )
 }

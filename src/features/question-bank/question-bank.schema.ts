@@ -62,7 +62,7 @@ export const questionSchema = z.discriminatedUnion('part', [
   z.object({
     part: z.literal(PART_KIND.TWO),
     content: questionContentSchema,
-    category: z.enum(PART2_CATEGORY, { message: 'Vui lòng chọn nhóm' }),
+    category: z.enum(PART2_CATEGORY, { message: 'Vui lòng chọn loại' }),
     difficulty: difficultySchema,
     bulletPoints: bulletLinesSchema,
   }),
@@ -75,6 +75,8 @@ export const questionSchema = z.discriminatedUnion('part', [
 
 export const updateQuestionSchema = z.object({
   content: questionContentSchema,
+  topicId: z.string().optional(),
+  parentId: z.string().optional(),
   category: z.enum(PART2_CATEGORY).optional(),
   difficulty: difficultySchema.optional(),
   bulletPoints: bulletLinesSchema.optional(),
@@ -138,7 +140,7 @@ export const importTopicsSchema = z
 
 const importCueCardSchema = z.object({
   content: questionContentSchema,
-  category: z.enum(PART2_CATEGORY, { message: 'Nhóm cue card không hợp lệ' }),
+  category: z.enum(PART2_CATEGORY, { message: 'Loại cue card không hợp lệ' }),
   difficulty: difficultySchema.optional(),
   bulletPoints: z
     .array(

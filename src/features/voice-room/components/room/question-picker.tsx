@@ -12,12 +12,15 @@ import {
   InputGroupInput,
 } from '@/components/ui/input-group'
 import { Skeleton } from '@/components/ui/skeleton'
-import { PART_GROUP, type Part2Category } from '@/constants'
+import {
+  PART2_CATEGORY_OPTIONS,
+  PART_GROUP,
+  type Part2Category,
+} from '@/constants'
 import {
   CategorySelect,
   PartTabs,
 } from '@/features/forecast/components/question-filters'
-import { CUE_CARD_CATEGORY_LABELS } from '@/features/forecast/forecast.constants'
 import { useForecasts } from '@/features/forecast/use-forecasts'
 import {
   matchesUnit,
@@ -153,7 +156,7 @@ function UnitNote({
   }
   return cueCard ? (
     <span className='text-muted-foreground block text-sm font-normal'>
-      {CUE_CARD_CATEGORY_LABELS[cueCard.category as Part2Category]}
+      {PART2_CATEGORY_OPTIONS[cueCard.category as Part2Category].label}
     </span>
   ) : null
 }

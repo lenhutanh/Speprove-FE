@@ -31,13 +31,6 @@ export function PricingListView() {
 
   const columns: DataTableColumn<PricingRule>[] = [
     {
-      id: 'index',
-      header: '#',
-      headerClassName: 'w-14 text-center',
-      cellClassName: 'text-muted-foreground text-center',
-      cell: (_, index) => index + 1,
-    },
-    {
       id: 'part',
       header: 'Phần',
       headerClassName: 'w-2/5',

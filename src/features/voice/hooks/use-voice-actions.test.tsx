@@ -1,3 +1,4 @@
+import { ErrorCodes } from '@/constants'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
@@ -44,18 +45,16 @@ describe('useVoiceActions', () => {
   })
 
   it.each([
-    [VOICE_ACTION.ENABLE, 'Kích hoạt giọng đọc', 'default'],
-    [VOICE_ACTION.DISABLE, 'Tạm dừng giọng đọc', 'destructive'],
-    [VOICE_ACTION.MAKE_DEFAULT, 'Đặt giọng mặc định', 'default'],
-  ] as const)('asks to confirm %s', (action, title, variant) => {
+    [VOICE_ACTION.ENABLE, 'Kích hoạt giọng Aria?'],
+    [VOICE_ACTION.DISABLE, 'Tạm dừng giọng Aria?'],
+    [VOICE_ACTION.MAKE_DEFAULT, 'Đặt Aria làm giọng mặc định?'],
+  ] as const)('asks to confirm %s', (action, title) => {
     const { result } = renderActions()
 
     act(() => result.current.request(action, voice))
 
     expect(result.current.confirmProps.open).toBe(true)
     expect(result.current.confirmProps.title).toBe(title)
-    expect(result.current.confirmProps.variant).toBe(variant)
-    expect(result.current.confirmProps.description).toContain('Aria')
   })
 
   it('sends nothing when the confirm is cancelled', () => {
@@ -76,9 +75,9 @@ describe('useVoiceActions', () => {
   })
 
   it.each([
-    [VOICE_ACTION.ENABLE, 'ACTIVE'],
-    [VOICE_ACTION.DISABLE, 'INACTIVE'],
-  ] as const)('sends the status of %s', async (action, status) => {
+    [VOICE_ACTION.ENABLE, 'ACTIVE', 'Đã kích hoạt giọng Aria'],
+    [VOICE_ACTION.DISABLE, 'INACTIVE', 'Đã tạm dừng giọng Aria'],
+  ] as const)('sends the status of %s', async (action, status, text) => {
     let body: unknown
     server.use(
       http.put('*/v1/voice/:id/status', async ({ request }) => {
@@ -92,7 +91,7 @@ describe('useVoiceActions', () => {
     await act(() => result.current.confirmProps.onConfirm())
 
     expect(body).toEqual({ status })
-    expect(toast.success).toHaveBeenCalledWith('Done')
+    expect(toast.success).toHaveBeenCalledWith(text)
     expect(result.current.confirmProps.open).toBe(false)
   })
 
@@ -110,14 +109,18 @@ describe('useVoiceActions', () => {
     await act(() => result.current.confirmProps.onConfirm())
 
     await waitFor(() => expect(called).toBe('v1'))
-    expect(toast.success).toHaveBeenCalledWith('Đặt giọng mặc định')
+    expect(toast.success).toHaveBeenCalledWith('Aria là giọng mặc định')
   })
 
-  it('shows the backend message when the request fails', async () => {
+  it('says why the default voice cannot be paused', async () => {
     server.use(
       http.put('*/v1/voice/:id/status', () =>
         HttpResponse.json(
-          { success: false, message: 'Make another voice the default' },
+          {
+            success: false,
+            message: 'Make another voice the default',
+            errorCode: ErrorCodes.BAD_REQUEST,
+          },
           { status: 400 },
         ),
       ),
@@ -127,7 +130,9 @@ describe('useVoiceActions', () => {
     act(() => result.current.request(VOICE_ACTION.DISABLE, voice))
     await act(() => result.current.confirmProps.onConfirm())
 
-    expect(toast.error).toHaveBeenCalledWith('Make another voice the default')
+    expect(toast.error).toHaveBeenCalledWith(
+      'Đây là giọng mặc định. Đặt giọng khác làm mặc định trước đã.',
+    )
     expect(result.current.confirmProps.open).toBe(false)
   })
 })

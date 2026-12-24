@@ -1,22 +1,48 @@
-import { Badge } from '@/components/ui/badge'
 import { cn } from 'cn'
 
-type StatusVariant = 'default' | 'secondary' | 'destructive' | 'outline'
+const TONE_CLASS = {
+  good: 'bg-mint-strong text-mint-foreground',
+  waiting: 'bg-sun text-sun-foreground',
+  quiet: 'bg-secondary text-secondary-foreground',
+  bad: 'bg-rose text-rose-foreground',
+} as const
 
-const STATUS_CONFIG: Record<string, { label: string; variant: StatusVariant }> =
-  {
-    DRAFT: { label: 'Bản nháp', variant: 'secondary' },
-    PUBLISHED: { label: 'Đã xuất bản', variant: 'default' },
-    ARCHIVED: { label: 'Lưu trữ', variant: 'outline' },
-    ACTIVE: { label: 'Hoạt động', variant: 'default' },
-    INACTIVE: { label: 'Đã tắt', variant: 'secondary' },
-    LOCKED: { label: 'Đã khóa', variant: 'destructive' },
-    SUCCESS: { label: 'Thành công', variant: 'default' },
-    PENDING: { label: 'Đang chờ', variant: 'secondary' },
-    CANCELED: { label: 'Đã hủy', variant: 'outline' },
-    EXPIRED: { label: 'Hết hạn', variant: 'outline' },
-    FAILED: { label: 'Thất bại', variant: 'destructive' },
-  }
+export type BadgeTone = keyof typeof TONE_CLASS
+
+const STATUS_CONFIG: Record<string, { label: string; tone: BadgeTone }> = {
+  DRAFT: { label: 'Bản nháp', tone: 'waiting' },
+  PUBLISHED: { label: 'Đã xuất bản', tone: 'good' },
+  ARCHIVED: { label: 'Lưu trữ', tone: 'quiet' },
+  ACTIVE: { label: 'Hoạt động', tone: 'good' },
+  INACTIVE: { label: 'Tạm dừng', tone: 'quiet' },
+  LOCKED: { label: 'Đã khóa', tone: 'bad' },
+  SUCCESS: { label: 'Thành công', tone: 'good' },
+  PENDING: { label: 'Đang chờ', tone: 'waiting' },
+  CANCELED: { label: 'Đã hủy', tone: 'quiet' },
+  EXPIRED: { label: 'Hết hạn', tone: 'quiet' },
+  FAILED: { label: 'Thất bại', tone: 'bad' },
+}
+
+interface ToneBadgeProps {
+  tone: BadgeTone
+  children: string
+  className?: string
+}
+
+/** A short word on a tinted background: a status, a difficulty, a level. */
+export function ToneBadge({ tone, children, className }: ToneBadgeProps) {
+  return (
+    <span
+      className={cn(
+        'inline-flex w-fit shrink-0 items-center rounded-md px-2.5 py-0.75 text-[13px] leading-4.5 font-semibold whitespace-nowrap',
+        TONE_CLASS[tone],
+        className,
+      )}
+    >
+      {children}
+    </span>
+  )
+}
 
 interface StatusBadgeProps {
   status: string
@@ -25,15 +51,11 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, label, className }: StatusBadgeProps) {
-  const key = status.toUpperCase()
-  const config = STATUS_CONFIG[key] ?? {
-    label: status,
-    variant: 'outline' as const,
-  }
+  const config = STATUS_CONFIG[status.toUpperCase()]
 
   return (
-    <Badge variant={config.variant} className={cn('font-medium', className)}>
-      {label ?? config.label}
-    </Badge>
+    <ToneBadge tone={config?.tone ?? 'quiet'} className={className}>
+      {label ?? config?.label ?? status}
+    </ToneBadge>
   )
 }

@@ -158,7 +158,7 @@ describe('bank list queries', () => {
 })
 
 describe('bank mutations', () => {
-  it('refreshes the topic lists after a topic is created', async () => {
+  it('refreshes the bank after a topic is created', async () => {
     server.use(
       http.post('*/v1/topic', () =>
         HttpResponse.json({ success: true, data: { id: 't1' } }),
@@ -173,10 +173,10 @@ describe('bank mutations', () => {
       result.current.mutateAsync({ name: 'Music', difficulty: 'MEDIUM' }),
     )
 
-    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.topicsAll()])
+    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.all])
   })
 
-  it('refreshes the topic and the question lists after a topic is renamed or turned off', async () => {
+  it('refreshes the bank after a topic is renamed or turned off', async () => {
     server.use(
       http.put('*/v1/topic/:id', () =>
         HttpResponse.json({ success: true, data: { id: 't1' } }),
@@ -206,15 +206,10 @@ describe('bank mutations', () => {
       }),
     )
 
-    expect(invalidatedKeys(invalidateSpy)).toEqual([
-      bankKeys.topicsAll(),
-      bankKeys.questionsAll(),
-      bankKeys.topicsAll(),
-      bankKeys.questionsAll(),
-    ])
+    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.all, bankKeys.all])
   })
 
-  it('refreshes the question lists after a question is created, edited, turned off or imported', async () => {
+  it('refreshes the bank after a question is created, edited, turned off or imported', async () => {
     server.use(
       http.post('*/v1/question', () =>
         HttpResponse.json({ success: true, data: { id: 'q1' } }),
@@ -271,9 +266,7 @@ describe('bank mutations', () => {
     )
 
     expect(report.data).toEqual({ created: 2, reused: 1 })
-    expect(invalidatedKeys(invalidateSpy)).toEqual(
-      Array(4).fill(bankKeys.questionsAll()),
-    )
+    expect(invalidatedKeys(invalidateSpy)).toEqual(Array(4).fill(bankKeys.all))
   })
 
   it('also refreshes when a request fails, and keeps the error', async () => {
@@ -289,7 +282,7 @@ describe('bank mutations', () => {
       ).rejects.toBeTruthy()
     })
 
-    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.topicsAll()])
+    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.all])
   })
 })
 

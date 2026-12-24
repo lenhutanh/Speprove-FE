@@ -1,18 +1,24 @@
 import type { ConfirmDialogProps } from '@/components/shared/confirm-dialog'
+import { describeFailure } from '@/utils/failure-text.util'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
-interface ConfirmTexts {
+export interface ConfirmTexts {
   title: string
   description: string
   confirmLabel: string
+  /** What to say when it worked */
+  success: string
+  /** What to say when it did not work */
   failure: string
+  /** The causes that have their own text, by error code */
+  failureByCode?: Record<string, string>
   variant?: ConfirmDialogProps['variant']
 }
 
 interface UseConfirmActionOptions<T> {
   describe: (item: T) => ConfirmTexts
-  run: (item: T) => Promise<{ message?: string } | void>
+  run: (item: T) => Promise<unknown>
 }
 
 export const useConfirmAction = <T>({
@@ -28,10 +34,10 @@ export const useConfirmAction = <T>({
     if (pending === null || !texts) return
     setIsLoading(true)
     try {
-      const res = await run(pending)
-      toast.success((res && res.message) || texts.title)
+      await run(pending)
+      toast.success(texts.success)
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : texts.failure)
+      toast.error(describeFailure(error, texts.failure, texts.failureByCode))
     } finally {
       setIsLoading(false)
       setPending(null)

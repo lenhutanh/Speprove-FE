@@ -34,6 +34,8 @@ const tabsListVariants = cva(
         line: 'gap-1 bg-transparent',
         segmented:
           'grid w-full auto-cols-fr grid-flow-col gap-1 rounded-xl bg-muted p-1 group-data-[orientation=horizontal]/tabs:h-auto',
+        solid:
+          'grid w-full auto-cols-fr grid-flow-col gap-1 rounded-xl border bg-card p-1 group-data-[orientation=horizontal]/tabs:h-auto',
       },
     },
     defaultVariants: {
@@ -71,6 +73,7 @@ function TabsTrigger({
         'data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground',
         'after:bg-foreground after:absolute after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100',
         'group-data-[variant=segmented]/tabs-list:data-[state=active]:bg-card group-data-[variant=segmented]/tabs-list:data-[state=active]:text-primary group-data-[variant=segmented]/tabs-list:min-h-11 group-data-[variant=segmented]/tabs-list:rounded-lg group-data-[variant=segmented]/tabs-list:text-base group-data-[variant=segmented]/tabs-list:data-[state=active]:font-bold group-data-[variant=segmented]/tabs-list:data-[state=active]:shadow-sm',
+        'group-data-[variant=solid]/tabs-list:data-[state=active]:bg-primary group-data-[variant=solid]/tabs-list:data-[state=active]:text-primary-foreground dark:group-data-[variant=solid]/tabs-list:data-[state=active]:bg-primary dark:group-data-[variant=solid]/tabs-list:data-[state=active]:text-primary-foreground group-data-[variant=solid]/tabs-list:min-h-10 group-data-[variant=solid]/tabs-list:rounded-lg group-data-[variant=solid]/tabs-list:text-[15px] group-data-[variant=solid]/tabs-list:font-semibold dark:group-data-[variant=solid]/tabs-list:data-[state=active]:border-transparent',
         className,
       )}
       {...props}

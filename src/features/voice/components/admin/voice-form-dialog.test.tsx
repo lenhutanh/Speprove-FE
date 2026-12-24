@@ -1,41 +1,22 @@
-import messages from '@/messages/vi.json'
+import { ErrorCodes } from '@/constants'
+import { stubPointerApis } from '@/testing/admin-page'
 import { adminAria, adminConnor, engineVoices } from '@/testing/fixtures/voice'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { NextIntlClientProvider } from 'next-intl'
 import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VoiceFormDialog } from './voice-form-dialog'
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
-beforeAll(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    },
-  )
-  Element.prototype.scrollIntoView = vi.fn()
-})
+beforeAll(stubPointerApis)
 
 function renderDialog(props: Partial<Parameters<typeof VoiceFormDialog>[0]>) {
   const onOpenChange = vi.fn()
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  render(
-    <NextIntlClientProvider locale='vi' messages={messages}>
-      <QueryClientProvider client={queryClient}>
-        <VoiceFormDialog open onOpenChange={onOpenChange} {...props} />
-      </QueryClientProvider>
-    </NextIntlClientProvider>,
-  )
+  renderScreen(<VoiceFormDialog open onOpenChange={onOpenChange} {...props} />)
   return { onOpenChange }
 }
 
@@ -77,7 +58,7 @@ describe('VoiceFormDialog (add)', () => {
 
     await user.click(await screen.findByRole('combobox'))
     await user.type(
-      screen.getByPlaceholderText('Tìm theo tên, mã hoặc giọng vùng...'),
+      screen.getByPlaceholderText('Tìm theo tên hoặc giọng vùng'),
       'Úc',
     )
 
@@ -98,7 +79,7 @@ describe('VoiceFormDialog (add)', () => {
     const { onOpenChange } = renderDialog({})
 
     await pickVoice(user, 'Sonia')
-    expect(screen.getByLabelText(/Tên giọng/)).toHaveValue('Sonia')
+    expect(screen.getByLabelText(/Tên hiện cho người học/)).toHaveValue('Sonia')
     await user.click(screen.getByRole('button', { name: 'Thêm giọng' }))
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
@@ -109,7 +90,7 @@ describe('VoiceFormDialog (add)', () => {
       pitch: 0,
     })
     expect(toast.success).toHaveBeenCalledWith(
-      expect.stringContaining('Giọng đang là bản nháp'),
+      'Đã thêm giọng Sonia, đang là bản nháp',
     )
   })
 
@@ -143,7 +124,11 @@ describe('VoiceFormDialog (add)', () => {
     server.use(
       http.post('*/v1/voice', () =>
         HttpResponse.json(
-          { success: false, message: 'Voice name is already used' },
+          {
+            success: false,
+            message: 'Voice name is already used',
+            errorCode: ErrorCodes.DUPLICATE_ENTRY,
+          },
           { status: 409 },
         ),
       ),
@@ -154,8 +139,8 @@ describe('VoiceFormDialog (add)', () => {
     await pickVoice(user, 'Sonia')
     await user.click(screen.getByRole('button', { name: 'Thêm giọng' }))
 
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Voice name is already used'),
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Tên này đã có giọng khác dùng.',
     )
     expect(onOpenChange).not.toHaveBeenCalledWith(false)
   })
@@ -165,7 +150,9 @@ describe('VoiceFormDialog (add)', () => {
     renderDialog({})
 
     expect(
-      await screen.findByText('Tất cả giọng của engine đã có trong danh sách'),
+      await screen.findByText(
+        'Mọi giọng có thể dùng đều đã ở trong danh sách.',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -178,19 +165,9 @@ describe('VoiceFormDialog (add)', () => {
     renderDialog({})
 
     expect(
-      await screen.findByText('Không tải được danh sách giọng của engine'),
+      await screen.findByText(/Chưa tải được danh sách giọng/),
     ).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Thêm giọng' })).toBeDisabled()
-  })
-
-  it('closes with the cancel button', async () => {
-    useEngineVoices()
-    const user = userEvent.setup()
-    const { onOpenChange } = renderDialog({})
-
-    await user.click(screen.getByRole('button', { name: 'Huỷ' }))
-
-    expect(onOpenChange).toHaveBeenCalledWith(false)
   })
 })
 
@@ -207,11 +184,13 @@ describe('VoiceFormDialog (edit)', () => {
     )
     renderDialog({ voice: adminConnor })
 
-    expect(screen.getByText('en-IE-ConnorNeural')).toBeInTheDocument()
-    expect(screen.getByText('Nam')).toBeInTheDocument()
-    expect(screen.getByText('Anh-Ireland')).toBeInTheDocument()
+    expect(
+      screen.getByText('en-IE-ConnorNeural, nam, Anh-Ireland.'),
+    ).toBeInTheDocument()
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument()
-    expect(screen.getByLabelText(/Tên giọng/)).toHaveValue('Connor')
+    expect(screen.getByLabelText(/Tên hiện cho người học/)).toHaveValue(
+      'Connor',
+    )
     expect(requested).toBe(false)
   })
 
@@ -222,7 +201,7 @@ describe('VoiceFormDialog (edit)', () => {
     const save = screen.getByRole('button', { name: 'Lưu thay đổi' })
     expect(save).toBeDisabled()
 
-    await user.type(screen.getByLabelText(/Tên giọng/), '2')
+    await user.type(screen.getByLabelText(/Tên hiện cho người học/), '2')
 
     expect(save).toBeEnabled()
   })
@@ -238,14 +217,14 @@ describe('VoiceFormDialog (edit)', () => {
     const user = userEvent.setup()
     const { onOpenChange } = renderDialog({ voice: adminAria })
 
-    const name = screen.getByLabelText(/Tên giọng/)
+    const name = screen.getByLabelText(/Tên hiện cho người học/)
     await user.clear(name)
     await user.type(name, 'Aria Two')
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false))
     expect(body).toEqual({ name: 'Aria Two' })
-    expect(toast.success).toHaveBeenCalledWith('Saved')
+    expect(toast.success).toHaveBeenCalledWith('Đã lưu giọng đọc')
   })
 
   it('warns that the sample is rendered again when speed or pitch changes', async () => {
@@ -253,7 +232,7 @@ describe('VoiceFormDialog (edit)', () => {
     renderDialog({ voice: adminAria })
 
     expect(
-      screen.queryByText(/Giọng đọc mẫu sẽ được tạo lại/),
+      screen.queryByText(/Bản nghe thử sẽ được tạo lại/),
     ).not.toBeInTheDocument()
 
     const pitch = screen.getByLabelText(/Cao độ/)
@@ -261,7 +240,7 @@ describe('VoiceFormDialog (edit)', () => {
     await user.type(pitch, '5')
 
     expect(
-      await screen.findByText(/Giọng đọc mẫu sẽ được tạo lại/),
+      await screen.findByText(/Bản nghe thử sẽ được tạo lại/),
     ).toBeInTheDocument()
   })
 })
