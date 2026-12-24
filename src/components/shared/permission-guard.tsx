@@ -3,6 +3,7 @@
 import { EmptyState } from '@/components/shared/empty-state'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { getGroupLabel } from '@/constants'
 import { useAuth, usePermission, type PermissionMode } from '@/hooks'
 import { Link, useRouter } from '@/i18n/navigation'
 import route from '@/routes'
@@ -51,7 +52,7 @@ function AccessDenied() {
     <EmptyState
       icon={<LockKeyhole />}
       title='Bạn chưa có quyền xem mục này'
-      description={`Cần quyền này thì nhờ một quản trị viên thêm vào nhóm ${user?.group?.name ?? 'của bạn'}.`}
+      description={`Cần quyền này thì nhờ một quản trị viên thêm vào nhóm ${user?.group ? getGroupLabel(user.group.name) : 'của bạn'}.`}
       action={
         <Button asChild variant='outline' size='touch'>
           <Link href={route.admin}>Về dashboard</Link>

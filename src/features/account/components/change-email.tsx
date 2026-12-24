@@ -6,7 +6,7 @@ import {
 } from '@/components/form'
 import { ResendCode } from '@/components/shared/resend-code'
 import { Button } from '@/components/ui/button'
-import { VERIFY_TARGET } from '@/constants'
+import { ErrorCodes, VERIFY_TARGET } from '@/constants'
 import { useAuth } from '@/hooks'
 import { useChangeEmailMutation, useVerifyChangeEmailMutation } from '@/queries'
 import type {
@@ -14,6 +14,7 @@ import type {
   UserResType,
   VerifyChangeEmailType,
 } from '@/types'
+import { describeFailure } from '@/utils/failure-text.util'
 import { saveOtpCooldown } from '@/utils/otp-cooldown.util'
 import { changeEmailSchema, verifyChangeEmailSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -71,7 +72,18 @@ function AddressStep({ user, onSent, onClose }: AddressStepProps) {
   if (mustSignIn) return <SignInAgain action='đổi email' onClose={onClose} />
 
   return (
-    <Form form={form} onSubmit={send} size='touch' className='max-w-105'>
+    <Form
+      form={form}
+      onSubmit={send}
+      size='touch'
+      className='max-w-105'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa gửi được mã. Bạn thử lại nhé.', {
+          [ErrorCodes.BAD_REQUEST]: 'Mật khẩu hiện tại chưa đúng.',
+          [ErrorCodes.DUPLICATE_ENTRY]: 'Email này đã có tài khoản khác dùng.',
+        })
+      }
+    >
       <h2 className='text-lg font-bold'>Đổi email</h2>
       <p className='text-muted-foreground text-[15px] wrap-anywhere'>
         Email đang dùng: {user.email}
@@ -121,7 +133,18 @@ function CodeStep({ user, request, onClose }: CodeStepProps) {
   }
 
   return (
-    <Form form={form} onSubmit={confirm} size='touch' className='max-w-105'>
+    <Form
+      form={form}
+      onSubmit={confirm}
+      size='touch'
+      className='max-w-105'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa đổi được email. Bạn thử lại nhé.', {
+          [ErrorCodes.OTP_INVALID]: 'Mã chưa đúng hoặc đã hết hạn.',
+          [ErrorCodes.DUPLICATE_ENTRY]: 'Email này đã có tài khoản khác dùng.',
+        })
+      }
+    >
       <h2 className='text-lg font-bold'>Nhập mã xác minh</h2>
       <p className='text-muted-foreground text-[15px] wrap-anywhere'>
         Mình vừa gửi mã 6 số tới {request.email}. Mã dùng được trong 3 phút.

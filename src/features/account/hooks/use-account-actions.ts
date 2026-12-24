@@ -7,29 +7,30 @@ export const useAccountStatusAction = () => {
   const mutation = useSetAccountStatusMutation()
 
   return useConfirmAction<AdminAccount>({
-    describe: (account) =>
-      account.status === ACCOUNT_STATUS.ACTIVE
+    describe: ({ status, fullName }) =>
+      status === ACCOUNT_STATUS.ACTIVE
         ? {
-            title: 'Khóa tài khoản',
-            description: `"${account.fullName}" sẽ bị đăng xuất ngay và không đăng nhập lại được cho đến khi mở khóa.`,
-            confirmLabel: 'Khóa',
-            success: 'Đã khóa tài khoản',
+            title: `Khóa tài khoản của ${fullName}?`,
+            description: `${fullName} sẽ bị đăng xuất ngay và không đăng nhập lại được cho tới khi bạn mở khóa.`,
+            confirmLabel: 'Khóa tài khoản',
+            cancelLabel: 'Để sau',
+            success: `Đã khóa tài khoản của ${fullName}`,
             failure: 'Chưa khóa được tài khoản. Bạn thử lại nhé.',
             variant: 'destructive',
           }
         : {
-            title: 'Mở khóa tài khoản',
-            description: `"${account.fullName}" sẽ đăng nhập lại được.`,
+            title: `Mở khóa cho ${fullName}?`,
+            description: `${fullName} sẽ đăng nhập và dùng tiếp được như trước.`,
             confirmLabel: 'Mở khóa',
-            success: 'Đã mở khóa tài khoản',
+            success: `Đã mở khóa cho ${fullName}`,
             failure: 'Chưa mở khóa được tài khoản. Bạn thử lại nhé.',
           },
-    run: (account) =>
+    run: ({ id, status }) =>
       mutation.mutateAsync({
-        id: account.id,
+        id,
         body: {
           status:
-            account.status === ACCOUNT_STATUS.ACTIVE
+            status === ACCOUNT_STATUS.ACTIVE
               ? ACCOUNT_STATUS.LOCKED
               : ACCOUNT_STATUS.ACTIVE,
         },

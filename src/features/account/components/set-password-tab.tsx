@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { useAuth } from '@/hooks'
 import { useSetPasswordMutation } from '@/queries'
 import { SetPasswordType } from '@/types'
+import { describeFailure } from '@/utils/failure-text.util'
 import { setPasswordSchema } from '@/validations'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
@@ -10,7 +11,12 @@ import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { isRecentSignInRequired, SignInAgain } from './sign-in-again'
 
-export default function SetPasswordTab() {
+interface SetPasswordTabProps {
+  /** Left out where the form is the whole tab */
+  onClose?: () => void
+}
+
+export default function SetPasswordTab({ onClose }: SetPasswordTabProps) {
   const [mustSignIn, setMustSignIn] = useState(false)
   const { user, setUser } = useAuth()
   const setPassword = useSetPasswordMutation()
@@ -21,8 +27,9 @@ export default function SetPasswordTab() {
 
   const save = async (values: SetPasswordType) => {
     try {
-      const { message } = await setPassword.mutateAsync(values)
-      toast.success(message)
+      await setPassword.mutateAsync(values)
+      toast.success('Đã đặt mật khẩu')
+      onClose?.()
       if (user) setUser({ ...user, hasPassword: true })
     } catch (error) {
       if (!isRecentSignInRequired(error)) throw error
@@ -37,7 +44,15 @@ export default function SetPasswordTab() {
   }
 
   return (
-    <Form form={form} onSubmit={save} size='touch' className='max-w-105'>
+    <Form
+      form={form}
+      onSubmit={save}
+      size='touch'
+      className='max-w-105'
+      describeError={(error) =>
+        describeFailure(error, 'Chưa đặt được mật khẩu. Bạn thử lại nhé.')
+      }
+    >
       <div>
         <h2 className='text-lg font-bold'>Đặt mật khẩu</h2>
         <p className='text-muted-foreground text-[15px]'>
@@ -57,9 +72,16 @@ export default function SetPasswordTab() {
         label='Nhập lại mật khẩu'
         autoComplete='new-password'
       />
-      <Button type='submit' size='xl' disabled={form.formState.isSubmitting}>
-        Lưu mật khẩu
-      </Button>
+      <div className='flex flex-wrap gap-3'>
+        <Button type='submit' size='xl' disabled={form.formState.isSubmitting}>
+          Lưu mật khẩu
+        </Button>
+        {onClose && (
+          <Button type='button' variant='outline' size='xl' onClick={onClose}>
+            Hủy
+          </Button>
+        )}
+      </div>
     </Form>
   )
 }

@@ -30,7 +30,8 @@ export type UserResType = {
   fullName: string
   avatarUrl?: string
   isSuperAdmin: boolean
-  group: GroupResType
+  /** Null when the group of the account was deleted */
+  group: GroupResType | null
   status: AccountStatusType
   createdAt: string
   selectedVoiceId?: string

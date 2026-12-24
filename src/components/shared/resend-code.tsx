@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { HTTP_STATUS } from '@/constants'
 import { isApiError } from '@/lib/api-error'
 import type { ApiResponse, OtpCooldownResType } from '@/types'
+import { describeFailure } from '@/utils/failure-text.util'
 import {
   readOtpCooldownRemaining,
   saveOtpCooldown,
@@ -33,12 +34,14 @@ export function ResendCode({ target, email, resend }: ResendCodeProps) {
     setCooldown(saveOtpCooldown(target, email, seconds))
   const { mutate, isPending } = useMutation({
     mutationFn: resend,
-    onSuccess: ({ message, data }) => {
-      toast.success(message)
+    onSuccess: ({ data }) => {
+      toast.success('Đã gửi mã mới')
       wait(data.cooldownSeconds)
     },
     onError: (error) => {
-      toast.error(error.message)
+      toast.error(
+        describeFailure(error, 'Chưa gửi lại được mã. Bạn thử lại nhé.'),
+      )
       wait(secondsToWait(error))
     },
   })

@@ -1,11 +1,24 @@
 import type { ComponentProps } from 'react'
 import { vi } from 'vitest'
 
+const STAFF = {
+  id: 'acc-me',
+  fullName: 'Le Minh',
+  email: 'me@example.com',
+  avatarUrl: '',
+  phone: null,
+  hasPassword: true,
+  isSuperAdmin: false,
+  group: { id: 'grp-admin', name: 'Admin', permissions: [] },
+}
+
 /** What the mocked hooks and router of an admin page answer with. */
 export const adminPage = {
+  user: { ...STAFF },
   permissions: new Set<string>(),
   params: {} as Record<string, string>,
   setQueryParams: vi.fn(),
+  setUser: vi.fn(),
   push: vi.fn(),
   replace: vi.fn(),
 }
@@ -16,6 +29,7 @@ export function openAdminPage(
   params: Record<string, string> = {},
 ) {
   vi.clearAllMocks()
+  adminPage.user = { ...STAFF }
   adminPage.permissions = new Set(permissions)
   adminPage.params = params
 }
@@ -33,7 +47,8 @@ const can = (
 
 /** Stands in for `@/hooks`. */
 export const mockAdminHooks = {
-  usePermission: () => ({ can }),
+  useAuth: () => ({ user: adminPage.user, setUser: adminPage.setUser }),
+  usePermission: () => ({ can, permissions: [...adminPage.permissions] }),
   useQueryParams: () => ({
     paramsObj: adminPage.params,
     setQueryParams: adminPage.setQueryParams,

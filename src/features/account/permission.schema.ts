@@ -10,11 +10,11 @@ export const permissionGroupSchema = z.object({
     .trim()
     .min(
       PERMISSION_LIMITS.GROUP_NAME_MIN,
-      `Tên nhóm tối thiểu ${PERMISSION_LIMITS.GROUP_NAME_MIN} ký tự`,
+      `Tên mục tối thiểu ${PERMISSION_LIMITS.GROUP_NAME_MIN} ký tự`,
     )
     .max(
       PERMISSION_LIMITS.GROUP_NAME_MAX,
-      `Tên nhóm tối đa ${PERMISSION_LIMITS.GROUP_NAME_MAX} ký tự`,
+      `Tên mục tối đa ${PERMISSION_LIMITS.GROUP_NAME_MAX} ký tự`,
     ),
 })
 
@@ -48,7 +48,7 @@ export const permissionSchema = z.object({
       PERMISSION_LIMITS.DESCRIPTION_MAX,
       `Mô tả tối đa ${PERMISSION_LIMITS.DESCRIPTION_MAX} ký tự`,
     ),
-  permissionGroupId: z.string().min(1, 'Chọn nhóm quyền'),
+  permissionGroupId: z.string().min(1, 'Chọn mục cho quyền này'),
 })
 
 export type PermissionGroupFormValues = z.infer<typeof permissionGroupSchema>
