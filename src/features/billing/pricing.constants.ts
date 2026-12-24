@@ -5,7 +5,7 @@ export const PRICING_TYPE = {
 
 export const PRICING_TYPE_LABEL = {
   PRACTICE: 'Luyện tập',
-  MOCK: 'Mock test',
+  MOCK: 'Thi thử',
 } as const
 
 export const PRICING_LIMITS = {

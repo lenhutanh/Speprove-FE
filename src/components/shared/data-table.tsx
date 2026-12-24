@@ -51,11 +51,8 @@ interface DataTableProps<TData> {
   emptyTitle?: string
   emptyDescription?: ReactNode
   emptyAction?: ReactNode
-  /** Above the table, in the same card */
-  toolbar?: ReactNode
-  onRowClick?: (row: TData) => void
-  isRowSelected?: (row: TData) => boolean
   getRowId?: (row: TData, index: number) => string
+  className?: string
 }
 
 /** The one table of the admin pages. The first column names the row. */
@@ -74,10 +71,8 @@ export function DataTable<TData>({
   emptyTitle = `Chưa có ${noun} nào`,
   emptyDescription,
   emptyAction,
-  toolbar,
-  onRowClick,
-  isRowSelected,
   getRowId,
+  className,
 }: DataTableProps<TData>) {
   const { paramsObj, setQueryParams } = useQueryParams()
 
@@ -135,8 +130,12 @@ export function DataTable<TData>({
   }
 
   return (
-    <div className='border-border bg-card overflow-hidden rounded-xl border'>
-      {toolbar}
+    <div
+      className={cn(
+        'border-border bg-card overflow-hidden rounded-xl border',
+        className,
+      )}
+    >
       <Table className='text-[15px] leading-5.5' aria-busy={isLoading}>
         <TableHeader>
           <TableRow className='hover:bg-transparent'>
@@ -185,11 +184,7 @@ export function DataTable<TData>({
                     (row as { id?: string }).id ??
                     index
                   }
-                  data-state={isRowSelected?.(row) ? 'selected' : undefined}
-                  className={
-                    onRowClick ? 'cursor-pointer' : 'hover:bg-transparent'
-                  }
-                  onClick={onRowClick && (() => onRowClick(row))}
+                  className='hover:bg-transparent'
                 >
                   {columns.map((column, columnIndex) => {
                     const className = cn(

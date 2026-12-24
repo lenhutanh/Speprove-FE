@@ -35,10 +35,9 @@ describe('usePaymentFilters', () => {
       page: '0',
     }
 
-    const { query, hasFilter, range } = filters()
+    const { query, range } = filters()
 
     expect(query).toEqual({ limit: 12 })
-    expect(hasFilter).toBe(false)
     expect(range).toEqual({ from: undefined, to: undefined })
   })
 

@@ -2,135 +2,133 @@
 
 import {
   ChartContainer,
-  ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
 import type { AnswerDay, RevenueDay } from '@/features/analytics/analytics.type'
-import { formatNumber, formatVnd } from '@/utils'
-import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from 'recharts'
+import { formatNumber, formatVnd, parseIsoDate } from '@/utils'
+import { Bar, BarChart, LabelList, XAxis, YAxis } from 'recharts'
 
-const REVENUE_CONFIG = {
-  amount: { label: 'Doanh thu', color: 'var(--chart-2)' },
+const CONFIG = {
+  value: { color: 'var(--primary-ink)' },
 } satisfies ChartConfig
 
-const ANSWER_CONFIG = {
-  practice: {
-    label: 'Luyện tập',
-    theme: { light: 'var(--chart-1)', dark: 'var(--chart-4)' },
-  },
-  mock: { label: 'Thi thử', color: 'var(--chart-2)' },
-} satisfies ChartConfig
-
-const ANIMATION_MS = 600
-
-const compactNumber = new Intl.NumberFormat('vi-VN', { notation: 'compact' })
+const WEEK = 7
+const WEEKDAYS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
 
 const formatDay = (date: string) => date.split('-').slice(1).reverse().join('/')
 
-interface DailyChartProps {
-  config: ChartConfig
-  data: (RevenueDay | AnswerDay)[]
-  formatValue: (value: number) => string
+const formatWeekday = (date: string) =>
+  WEEKDAYS[parseIsoDate(date)?.getDay() ?? 0]
+
+type Day = { date: string; value: number; note: string }
+
+/** Names the highest day, and in a week the lowest one too. */
+const withLabels = (days: Day[], formatLabel: (value: number) => string) => {
+  const values = days.map(({ value }) => value)
+  const named = new Set([values.indexOf(Math.max(...values))])
+  if (days.length <= WEEK) named.add(values.indexOf(Math.min(...values)))
+
+  return days.map((day, index) => ({
+    ...day,
+    label: named.has(index) ? formatLabel(day.value) : '',
+  }))
 }
 
-function DailyChart({ config, data, formatValue }: DailyChartProps) {
-  const series = Object.keys(config)
+interface DailyChartProps {
+  days: Day[]
+  formatLabel: (value: number) => string
+}
 
+function DailyChart({ days, formatLabel }: DailyChartProps) {
   return (
-    <ChartContainer config={config} className='aspect-auto h-62.5 w-full'>
-      <AreaChart data={data} margin={{ left: 0, right: 12 }}>
-        <defs>
-          {series.map((key) => (
-            <linearGradient
-              key={key}
-              id={`fill-${key}`}
-              x1='0'
-              y1='0'
-              x2='0'
-              y2='1'
-            >
-              <stop
-                offset='5%'
-                stopColor={`var(--color-${key})`}
-                stopOpacity={0.5}
-              />
-              <stop
-                offset='95%'
-                stopColor={`var(--color-${key})`}
-                stopOpacity={0.05}
-              />
-            </linearGradient>
-          ))}
-        </defs>
-        <CartesianGrid vertical={false} />
+    <ChartContainer
+      config={CONFIG}
+      className='aspect-auto h-52 w-full text-[13px]'
+    >
+      <BarChart
+        data={withLabels(days, formatLabel)}
+        margin={{ top: 24, right: 0, bottom: 0, left: 0 }}
+        barCategoryGap='20%'
+      >
         <XAxis
           dataKey='date'
           tickLine={false}
-          axisLine={false}
+          axisLine={{ stroke: 'var(--border)' }}
           tickMargin={8}
-          minTickGap={32}
-          tickFormatter={formatDay}
+          minTickGap={16}
+          tickFormatter={days.length <= WEEK ? formatWeekday : formatDay}
         />
-        <YAxis
-          width={52}
-          tickLine={false}
-          axisLine={false}
-          allowDecimals={false}
-          tickFormatter={(value: number) => compactNumber.format(value)}
-        />
+        <YAxis hide />
         <ChartTooltip
+          cursor={{ fill: 'var(--muted)', opacity: 0.5 }}
           content={
             <ChartTooltipContent
+              hideIndicator
               labelFormatter={(_, payload) =>
                 formatDay(String(payload[0]?.payload.date))
               }
-              formatter={(value, name, item) => (
-                <>
-                  <span
-                    className='size-2.5 shrink-0 self-center rounded-[2px]'
-                    style={{ backgroundColor: item.color }}
-                  />
-                  <span className='text-foreground font-medium tabular-nums'>
-                    {formatValue(Number(value))}
-                  </span>
-                  <span className='text-muted-foreground'>
-                    {config[String(name)]?.label}
-                  </span>
-                </>
+              formatter={(_value, _name, item) => (
+                <span className='text-foreground font-medium tabular-nums'>
+                  {String(item.payload.note)}
+                </span>
               )}
             />
           }
         />
-        {series.map((key) => (
-          <Area
-            key={key}
-            dataKey={key}
-            type='monotone'
-            stroke={`var(--color-${key})`}
-            strokeWidth={2}
-            fill={`url(#fill-${key})`}
-            animationDuration={ANIMATION_MS}
+        <Bar
+          dataKey='value'
+          fill='var(--color-value)'
+          radius={[4, 4, 0, 0]}
+          maxBarSize={44}
+          isAnimationActive={false}
+        >
+          <LabelList
+            dataKey='label'
+            position='top'
+            offset={8}
+            className='fill-foreground font-semibold tabular-nums'
           />
-        ))}
-        {series.length > 1 && (
-          <ChartLegend itemSorter={null} content={<ChartLegendContent />} />
-        )}
-      </AreaChart>
+        </Bar>
+      </BarChart>
     </ChartContainer>
   )
 }
 
 export function RevenueChart({ days }: { days: RevenueDay[] }) {
   return (
-    <DailyChart config={REVENUE_CONFIG} data={days} formatValue={formatVnd} />
+    <DailyChart
+      days={days.map(({ date, amount }) => ({
+        date,
+        value: amount,
+        note: formatVnd(amount),
+      }))}
+      formatLabel={(amount) => formatNumber(Math.round(amount / 1000))}
+    />
   )
 }
 
+const describeAnswers = (practice: number, mock: number) =>
+  `Luyện tập ${formatNumber(practice)} lượt, thi thử ${formatNumber(mock)} lượt`
+
 export function AnswerChart({ days }: { days: AnswerDay[] }) {
+  const practice = days.reduce((sum, day) => sum + day.practice, 0)
+  const mock = days.reduce((sum, day) => sum + day.mock, 0)
+
   return (
-    <DailyChart config={ANSWER_CONFIG} data={days} formatValue={formatNumber} />
+    <>
+      <DailyChart
+        days={days.map((day) => ({
+          date: day.date,
+          value: day.practice + day.mock,
+          note: describeAnswers(day.practice, day.mock),
+        }))}
+        formatLabel={formatNumber}
+      />
+      <p className='text-muted-foreground mt-3 text-sm'>
+        {describeAnswers(practice, mock)}.
+      </p>
+    </>
   )
 }

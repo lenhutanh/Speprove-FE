@@ -21,10 +21,11 @@ export const BAND_SCORE_TEXT_VARIANTS: Record<BandScoreVariant, string> = {
   default: 'text-muted-foreground',
 }
 
-export const BAND_SCORE_BG_VARIANTS: Record<BandScoreVariant, string> = {
-  success: 'bg-emerald-500',
-  caution: 'bg-amber-500',
-  warning: 'bg-orange-500',
-  destructive: 'bg-red-500',
-  default: 'bg-muted-foreground',
+/** The colour of a bar that stands for a band, in a chart or in a row. */
+export const BAND_SCORE_FILL: Record<BandScoreVariant, string> = {
+  success: 'var(--band-high-fill)',
+  caution: 'var(--band-high-fill)',
+  warning: 'var(--band-mid-fill)',
+  destructive: 'var(--band-low-fill)',
+  default: 'var(--muted-foreground)',
 }

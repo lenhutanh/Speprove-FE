@@ -1,24 +1,19 @@
-'use client'
-
 import { EmptyState } from '@/components/shared/empty-state'
-import { ErrorState } from '@/components/shared/error-state'
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { StatsResult } from '@/features/analytics/analytics.query'
 import { cn } from 'cn'
 import type { ReactNode } from 'react'
 
+/** A table inside a block has no frame of its own. */
+export const TABLE_IN_BLOCK = 'rounded-none border-0'
+
 interface StatsBlockProps<T> {
   title: string
-  description?: string
+  description?: ReactNode
   action?: ReactNode
+  /** The content is a table, which reaches the edges of the card */
+  isTable?: boolean
   className?: string
   result: StatsResult<T>
   isEmpty: (data: T) => boolean
@@ -26,10 +21,12 @@ interface StatsBlockProps<T> {
   children: (data: T) => ReactNode
 }
 
+/** One card of the numbers: a title, then its chart or table. */
 export function StatsBlock<T>({
   title,
   description,
   action,
+  isTable = false,
   className,
   result,
   isEmpty,
@@ -37,36 +34,66 @@ export function StatsBlock<T>({
   children,
 }: StatsBlockProps<T>) {
   const data = result.data?.data
+  const hasContent = data !== undefined && !result.isError && !isEmpty(data)
 
   const renderContent = () => {
     if (result.isError) {
       return (
-        <ErrorState
-          title='Không tải được số liệu'
-          onRetry={() => result.refetch()}
+        <EmptyState
+          size='sm'
+          title='Chưa tải được số liệu'
+          action={
+            <Button
+              variant='outline'
+              size='touch'
+              onClick={() => result.refetch()}
+            >
+              Thử lại
+            </Button>
+          }
         />
       )
     }
-    if (data === undefined) return <Skeleton className='h-62.5 w-full' />
-    if (isEmpty(data)) return <EmptyState size='sm' title={emptyText} />
-    return children(data)
+    if (data === undefined) return <Skeleton className='h-52 w-full' />
+    return isEmpty(data) ? (
+      <EmptyState size='sm' title={emptyText} />
+    ) : (
+      children(data)
+    )
   }
 
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
-        {action && <CardAction>{action}</CardAction>}
-      </CardHeader>
-      <CardContent
+    <section
+      aria-label={title}
+      className={cn(
+        'bg-card min-w-0 overflow-hidden rounded-xl border',
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          'flex flex-wrap items-center justify-between gap-3 px-3.5 py-3.5',
+          !isTable && 'sm:px-5',
+        )}
+      >
+        <div className='min-w-0 flex-1 basis-56'>
+          <h2 className='text-lg leading-7 font-bold'>{title}</h2>
+          {description && (
+            <p className='text-muted-foreground text-sm'>{description}</p>
+          )}
+        </div>
+        {action}
+      </div>
+      <div
         className={cn(
           'transition-opacity',
+          !(isTable && hasContent) && 'px-3.5 pb-4',
+          !isTable && 'sm:px-5',
           result.isPlaceholderData && 'opacity-60',
         )}
       >
         {renderContent()}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   )
 }

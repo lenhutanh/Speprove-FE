@@ -96,4 +96,5 @@ export type MockTestStats = {
   completed: number
   abandoned: number
   failed: number
+  averageBand: number | null
 }

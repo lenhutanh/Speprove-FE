@@ -1,58 +1,37 @@
 'use client'
 
+import { ChoiceSelect } from '@/components/shared/filter-bar'
 import { PageHeader } from '@/components/shared/page-header'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { FORECAST_STATUS } from '@/constants'
 import {
   useContentStatsQuery,
   useLearnerOverviewQuery,
   useMockTestStatsQuery,
 } from '@/features/analytics/analytics.query'
-import type {
-  ForecastOption,
-  LearnerOverview,
-} from '@/features/analytics/analytics.type'
-import {
-  formatBand,
-  formatBandDelta,
-} from '@/features/analytics/analytics.util'
+import type { LearnerOverview } from '@/features/analytics/analytics.type'
+import { bandChange } from '@/features/analytics/analytics.util'
 import { useAnalyticsParams } from '@/features/analytics/hooks/use-analytics-params'
+import { quarterTitle } from '@/features/forecast/forecast.util'
 import { formatNumber } from '@/utils'
-import { ContentSection } from './content-section'
-import { CriteriaStrip } from './criteria-strip'
+import { ContentBlock } from './content-block'
+import { CriteriaBars } from './criteria-bars'
 import { LevelChart } from './level-chart'
 import { MockResultTable } from './mock-result-table'
 import { StatsBlock } from './stats-block'
 import { StatsToolbar } from './stats-toolbar'
 
-const hasNoLearner = (rows: { learners: number }[]) =>
-  rows.every(({ learners }) => learners === 0)
+const NO_SCORE = 'Chưa có lượt nào được chấm trong bộ đề này'
 
-const defaultForecastOf = (forecasts: ForecastOption[]) =>
-  forecasts.find((item) => item.status === FORECAST_STATUS.PUBLISHED) ??
-  forecasts[0]
-
-const formatLevelDescription = (data?: LearnerOverview) => {
-  if (!data) return 'Theo band trung bình của mỗi người trong forecast'
-  const total = data.levels.reduce((sum, { learners }) => sum + learners, 0)
-  if (total === 0) return 'Theo band trung bình của mỗi người trong forecast'
-
-  const parts = [`${formatNumber(total)} người học có điểm`]
-  if (data.average.current !== null) {
-    const delta = formatBandDelta(data.average.current, data.average.previous)
-    const diff =
-      delta && data.previous
-        ? ` (${delta} so với Q${data.previous.quarter}/${data.previous.year})`
-        : ''
-    parts.unshift(`TB ${formatBand(data.average.current)}${diff}`)
-  }
-  return parts.join(' · ')
+const describeLevels = ({ levels, average, previous }: LearnerOverview) => {
+  const { current } = average
+  if (current === null) return undefined
+  const learners = levels.reduce((sum, level) => sum + level.learners, 0)
+  const change = bandChange(average)
+  const comparison =
+    change && previous
+      ? `, ${change.value === 0 ? 'bằng' : `${change.text.toLowerCase()} so với`} ${quarterTitle(previous)}`
+      : ''
+  return `${formatNumber(learners)} người có điểm. Trung bình ${current.toFixed(1)}${comparison}.`
 }
 
 export function AnalyticsView() {
@@ -62,77 +41,74 @@ export function AnalyticsView() {
   const mockTests = useMockTestStatsQuery({ forecastId })
   const content = useContentStatsQuery({ forecastId, part })
 
-  const overviewData = overview.data?.data
-  const forecasts = overviewData?.forecasts ?? []
-  const defaultForecast = defaultForecastOf(forecasts)
-  const selectedId = overviewData?.forecast?.id ?? forecastId
-
-  const forecastFilter =
-    forecasts.length > 0 ? (
-      <Select
-        value={selectedId}
-        onValueChange={(next) =>
-          setForecastId(next === defaultForecast?.id ? null : next)
-        }
-      >
-        <SelectTrigger
-          size='sm'
-          aria-label='Chọn forecast'
-          className='min-w-44'
-        >
-          <SelectValue placeholder='Chọn forecast' />
-        </SelectTrigger>
-        <SelectContent>
-          {forecasts.map((item) => (
-            <SelectItem key={item.id} value={item.id}>
-              Quý {item.quarter}/{item.year}
-              {item.status === FORECAST_STATUS.PUBLISHED ? ' (Đang mở)' : ''}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    ) : null
+  const data = overview.data?.data
+  const forecasts = data?.forecasts ?? []
+  const defaultForecast =
+    forecasts.find(({ status }) => status === FORECAST_STATUS.PUBLISHED) ??
+    forecasts[0]
 
   return (
-    <div className='space-y-6'>
+    <div className='min-w-0 space-y-5'>
       <PageHeader
         title='Phân tích học tập'
-        description='Trình độ người học, tình trạng thi thử và hiệu quả nội dung theo từng forecast.'
+        description='Trình độ người học và nội dung nào đang được luyện.'
         actions={
-          <StatsToolbar
-            results={[overview, mockTests, content]}
-            filter={forecastFilter}
-          />
+          <StatsToolbar results={[overview, mockTests, content]}>
+            {forecasts.length > 0 && (
+              <ChoiceSelect
+                label='Bộ đề'
+                options={forecasts.map((forecast) => ({
+                  value: forecast.id,
+                  label: quarterTitle(forecast),
+                }))}
+                value={data?.forecast?.id ?? forecastId}
+                onChange={(id) =>
+                  setForecastId(id === defaultForecast?.id ? null : id)
+                }
+                className='w-40'
+              />
+            )}
+          </StatsToolbar>
         }
       />
 
-      <div className='grid grid-cols-1 gap-4 xl:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-4 lg:grid-cols-2'>
         <StatsBlock
-          title='Trình độ người học'
-          description={formatLevelDescription(overviewData)}
-          className='min-w-0'
+          title='Người học theo band trung bình'
+          description={data && describeLevels(data)}
           result={overview}
-          isEmpty={({ levels }) => hasNoLearner(levels)}
-          emptyText='Chưa có lượt nào được chấm trong forecast này'
+          isEmpty={({ levels }) =>
+            levels.every(({ learners }) => learners === 0)
+          }
+          emptyText={NO_SCORE}
         >
           {({ levels }) => <LevelChart levels={levels} />}
         </StatsBlock>
-
         <StatsBlock
-          title='Kết quả thi thử'
-          description='Bỏ dở là chưa nộp sau 24 giờ. Bài đang làm hoặc đang chấm chưa được tính vào tỷ lệ.'
-          className='min-w-0'
-          result={mockTests}
-          isEmpty={(rows) => rows.every(({ tests }) => tests === 0)}
-          emptyText='Chưa có bài thi thử nào trong forecast này'
+          title='Điểm trung bình bốn tiêu chí'
+          description={
+            data?.previous && `So với ${quarterTitle(data.previous)}`
+          }
+          result={overview}
+          isEmpty={({ average }) => average.current === null}
+          emptyText={NO_SCORE}
         >
-          {(rows) => <MockResultTable rows={rows} />}
+          {({ criteria }) => <CriteriaBars criteria={criteria} />}
         </StatsBlock>
       </div>
 
-      <CriteriaStrip result={overview} />
+      <StatsBlock
+        title='Kết quả thi thử'
+        description='Bỏ dở là quá 24 giờ mà chưa nộp.'
+        isTable
+        result={mockTests}
+        isEmpty={(rows) => rows.every(({ tests }) => tests === 0)}
+        emptyText='Chưa có bài thi thử nào trong bộ đề này'
+      >
+        {(rows) => <MockResultTable rows={rows} />}
+      </StatsBlock>
 
-      <ContentSection forecast={overviewData?.forecast} content={content} />
+      <ContentBlock result={content} />
     </div>
   )
 }

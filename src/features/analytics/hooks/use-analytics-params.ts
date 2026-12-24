@@ -1,7 +1,9 @@
 import { OBJECT_ID_RULE, PART_KIND, type PartKind } from '@/constants'
 import {
+  CONTENT_ORDER,
   DEFAULT_STATS_DAYS,
   STATS_DAYS,
+  type ContentOrder,
   type StatsDays,
 } from '@/features/analytics/analytics.constants'
 import { useQueryParams } from '@/hooks'
@@ -30,6 +32,14 @@ export const useAnalyticsParams = () => {
     setPart: (part: PartKind) =>
       setQueryParams(
         { part: part === PART_KIND.ONE ? null : part },
+        { replace: true },
+      ),
+    order:
+      Object.values(CONTENT_ORDER).find((item) => item === paramsObj.order) ??
+      CONTENT_ORDER.LOWEST,
+    setOrder: (order: ContentOrder) =>
+      setQueryParams(
+        { order: order === CONTENT_ORDER.LOWEST ? null : order },
         { replace: true },
       ),
   }
