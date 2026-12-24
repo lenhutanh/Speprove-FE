@@ -34,7 +34,7 @@ export default function SessionSteps({ tasks, currentId }: SessionStepsProps) {
                 done
                   ? 'bg-primary text-primary-foreground'
                   : isCurrent
-                    ? 'bg-card text-primary-ink border-primary border-3'
+                    ? 'bg-card text-primary border-primary border-3'
                     : 'bg-muted text-muted-foreground',
                 done && isCurrent && 'ring-primary/30 ring-4',
               )}

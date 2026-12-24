@@ -2,89 +2,49 @@
 
 import { useSocket } from '@/components/providers/socket-provider'
 import { SOCKET_EVENTS } from '@/constants'
-import { paymentKeys, usePaymentQuery } from '@/features/billing/payment.query'
-import {
-  PaymentResponse,
-  PaymentUpdatedEvent,
-} from '@/features/billing/payment.type'
+import { PAYMENT_STATUS } from '@/features/billing/payment.constants'
+import { usePaymentQuery } from '@/features/billing/payment.query'
+import { PaymentUpdatedEvent } from '@/features/billing/payment.type'
 import { useCountdown } from '@/hooks'
-import { ApiResponse } from '@/types'
-import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo } from 'react'
 
-function getRemainingSeconds(expiresAt?: string): number {
-  if (!expiresAt) return 0
-  const expireTime = new Date(expiresAt).getTime()
-  if (Number.isNaN(expireTime)) return 0
-  const diff = Math.floor((expireTime - Date.now()) / 1000)
-  return diff > 0 ? diff : 0
-}
+const secondsUntil = (iso: string | undefined) =>
+  iso
+    ? Math.max(0, Math.floor((new Date(iso).getTime() - Date.now()) / 1000))
+    : 0
 
-export function usePaymentStatus(
-  payment: PaymentResponse | null,
-  open: boolean,
-) {
-  const queryClient = useQueryClient()
+/** Follows one payment. Money that arrives after the code expired still counts. */
+export function usePaymentStatus(paymentId: string) {
   const { socket } = useSocket()
+  const { data, isError, refetch } = usePaymentQuery(paymentId)
+  const payment = data?.data
 
-  const initialSeconds = useMemo(
-    () => (open ? getRemainingSeconds(payment?.expiresAt) : 0),
-    [open, payment?.expiresAt],
+  const seconds = useMemo(
+    () => secondsUntil(payment?.expiresAt),
+    [payment?.expiresAt],
   )
-
-  const { display, isExpired } = useCountdown(initialSeconds)
-  const paymentId = payment?.id ?? ''
-
-  const paymentQuery = usePaymentQuery(paymentId, {
-    enabled: Boolean(paymentId) && open && !isExpired,
-    refetchOnWindowFocus: true,
-  })
-
-  const { refetch } = paymentQuery
+  const { display, isExpired } = useCountdown(seconds)
 
   useEffect(() => {
-    if (!socket || !open || !paymentId) return
+    if (!socket) return
 
-    const handlePaymentUpdated = (event: PaymentUpdatedEvent) => {
-      if (event.paymentId !== paymentId) return
-
-      queryClient.setQueryData<ApiResponse<PaymentResponse>>(
-        paymentKeys.detail(paymentId),
-        (prev) => {
-          if (!prev?.data) {
-            return payment
-              ? {
-                  success: true,
-                  message: 'Updated via socket',
-                  data: { ...payment, status: event.status },
-                }
-              : prev
-          }
-          return {
-            ...prev,
-            data: { ...prev.data, status: event.status },
-          }
-        },
-      )
+    const refresh = () => void refetch()
+    const onUpdated = (event: PaymentUpdatedEvent) => {
+      if (event.paymentId === paymentId) refresh()
     }
-
-    const handleReconnect = () => {
-      void refetch()
-    }
-
-    socket.on(SOCKET_EVENTS.PAYMENT_UPDATED, handlePaymentUpdated)
-    socket.on('connect', handleReconnect)
-
+    socket.on(SOCKET_EVENTS.PAYMENT_UPDATED, onUpdated)
+    socket.on('connect', refresh)
     return () => {
-      socket.off(SOCKET_EVENTS.PAYMENT_UPDATED, handlePaymentUpdated)
-      socket.off('connect', handleReconnect)
+      socket.off(SOCKET_EVENTS.PAYMENT_UPDATED, onUpdated)
+      socket.off('connect', refresh)
     }
-  }, [socket, open, paymentId, payment, queryClient, refetch])
+  }, [socket, paymentId, refetch])
 
   return {
-    paymentDetail: paymentQuery.data?.data ?? payment,
-    display,
-    isExpired,
-    isError: paymentQuery.isError,
+    payment,
+    isError,
+    timeLeft: display,
+    isPaid: payment?.status === PAYMENT_STATUS.SUCCESS,
+    isOver: payment?.status !== PAYMENT_STATUS.PENDING || isExpired,
   }
 }

@@ -1,3 +1,4 @@
+import { useAudioDevices } from '@/hooks/use-audio-devices'
 import messages from '@/messages/vi.json'
 import { useAppPreference } from '@/store'
 import { render, screen } from '@testing-library/react'
@@ -34,10 +35,12 @@ const microphone = (deviceId: string, label: string) => ({
 
 const askForMicrophone = vi.fn()
 
+const Check = () => <MicrophoneCheck devices={useAudioDevices()} />
+
 function openCheck() {
   render(
     <NextIntlClientProvider locale='vi' messages={messages}>
-      <MicrophoneCheck />
+      <Check />
     </NextIntlClientProvider>,
   )
 }

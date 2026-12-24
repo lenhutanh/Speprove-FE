@@ -11,6 +11,7 @@ import {
 } from '@/features/learning-path/learning-path.constants'
 import type {
   LearningPath,
+  PaceOption,
   PathMilestone,
   PathSession,
   PathTask,
@@ -81,6 +82,30 @@ export function currentMilestone(
   return path?.journey?.milestones.find(
     ({ state }) => state === MILESTONE_STATE.CURRENT,
   )
+}
+
+/** What is still to pay before the session is finished. */
+export function costLeft({ tasks }: PathSession): number {
+  return tasks
+    .filter((task) => !task.done && !task.scoring)
+    .reduce((sum, task) => sum + task.points, 0)
+}
+
+/** How long credits last: "khoảng 3 tuần học 3 buổi, mỗi buổi 30 phút". Null for less than one session. */
+export function studyTime(
+  points: number,
+  sessionsPerWeek: number,
+  { minutes, byDays }: PaceOption,
+): string | null {
+  const weekly = byDays[sessionsPerWeek]?.credits
+  if (!weekly) return null
+
+  const weeks = Math.floor(points / weekly)
+  const sessions = Math.floor((points * sessionsPerWeek) / weekly)
+  if (sessions === 0) return null
+  return weeks > 0
+    ? `khoảng ${weeks} tuần học ${sessionsPerWeek} buổi, mỗi buổi ${minutes} phút`
+    : `khoảng ${sessions} buổi, mỗi buổi ${minutes} phút`
 }
 
 export function focusReason(criterion: Criterion): string {

@@ -52,3 +52,5 @@ export function useAudioDevices() {
     askForMicrophone,
   }
 }
+
+export type AudioDevices = ReturnType<typeof useAudioDevices>

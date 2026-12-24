@@ -1,4 +1,5 @@
 export { Form } from './form'
+export { FormCodeInput } from './form-code-input'
 export { FormImageField, type FormImageFieldProps } from './form-image-field'
 export { FormInput } from './form-input'
 export { FormPasswordInput } from './form-password-input'

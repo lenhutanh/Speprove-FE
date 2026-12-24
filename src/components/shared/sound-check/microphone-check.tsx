@@ -5,7 +5,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { useRecorder } from '@/hooks'
 import { pausePlayingAudio } from '@/hooks/use-audio'
-import { useAudioDevices } from '@/hooks/use-audio-devices'
+import type { AudioDevices } from '@/hooks/use-audio-devices'
 import { logger } from '@/lib/logger'
 import { useAppPreference } from '@/store'
 import { CircleAlert, Mic, Square } from 'lucide-react'
@@ -15,10 +15,9 @@ import { DeviceSelect } from './device-select'
 import { LevelMeter } from './level-meter'
 
 /** Choose a microphone, say something, hear it again. */
-export function MicrophoneCheck() {
+export function MicrophoneCheck({ devices }: { devices: AudioDevices }) {
   const t = useTranslations('errors.recorder')
   const { deviceId, setDeviceId } = useAppPreference()
-  const { microphones, ...access } = useAudioDevices()
   const recorder = useRecorder()
   const [sampleUrl, setSampleUrl] = useState<string | null>(null)
 
@@ -41,7 +40,7 @@ export function MicrophoneCheck() {
     }
   }
 
-  const errorKind = access.errorKind ?? recorder.errorKind
+  const errorKind = devices.errorKind ?? recorder.errorKind
   if (errorKind) {
     return (
       <div className='flex flex-col items-start gap-3.5'>
@@ -55,7 +54,7 @@ export function MicrophoneCheck() {
           type='button'
           size='xl'
           variant='outline'
-          onClick={() => void access.askForMicrophone().then(start)}
+          onClick={() => void devices.askForMicrophone().then(start)}
         >
           Thử lại
         </Button>
@@ -68,7 +67,7 @@ export function MicrophoneCheck() {
       <DeviceSelect
         label='Thiết bị thu'
         defaultName='Micro mặc định'
-        devices={microphones}
+        devices={devices.microphones}
         value={deviceId}
         onChange={(next) => {
           setDeviceId(next)

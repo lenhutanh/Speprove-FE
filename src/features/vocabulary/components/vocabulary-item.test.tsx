@@ -1,4 +1,5 @@
 import messages from '@/messages/vi.json'
+import { useAppPreference } from '@/store'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
@@ -8,12 +9,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { Vocabulary } from '../vocabulary.type'
 import VocabularyItem from './vocabulary-item'
-
-let currentVoiceId: string | undefined = 'voice-1'
-
-vi.mock('@/store', () => ({
-  useAppPreference: () => ({ voiceId: currentVoiceId }),
-}))
 
 function renderItem(vocabulary: Vocabulary) {
   const queryClient = new QueryClient({
@@ -30,7 +25,7 @@ function renderItem(vocabulary: Vocabulary) {
 
 describe('VocabularyItem', () => {
   beforeEach(() => {
-    currentVoiceId = 'voice-1'
+    useAppPreference.setState({ voiceId: 'voice-1' })
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
     vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {})
   })
@@ -120,7 +115,7 @@ describe('VocabularyItem', () => {
     await waitFor(() => expect(requested).toBe(1))
     unmount()
 
-    currentVoiceId = undefined
+    useAppPreference.setState({ voiceId: undefined })
     renderItem(word)
     await user.click(screen.getByRole('button'))
     expect(requested).toBe(1)

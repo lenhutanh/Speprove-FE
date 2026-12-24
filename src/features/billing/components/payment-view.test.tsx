@@ -1,204 +1,228 @@
-import { creditLogKeys } from '@/features/billing/credit-log.query'
-import { accountKeys } from '@/queries'
+import { SOCKET_EVENTS } from '@/constants'
+import type { PaymentResponse } from '@/features/billing/payment.type'
+import { buildFakeSocket } from '@/testing/fake-socket'
 import { mockPackages, mockPayment } from '@/testing/fixtures/billing'
+import {
+  mockActivePath,
+  mockPaceOptions,
+} from '@/testing/fixtures/learning-path'
+import { currentQuery, openUrl } from '@/testing/mock-url'
+import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { toast } from 'sonner'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { axe } from 'vitest-axe'
 import { PaymentView } from './payment-view'
 
-const qrProps = vi.hoisted(() => ({
-  current: null as null | {
-    onClose: () => void
-    onSuccess: (points: number) => void
-    onFailed: () => void
-  },
+const mocks = vi.hoisted(() => ({
+  socket: undefined as unknown,
+  env: { NEXT_PUBLIC_SUPPORT_URL: '' },
 }))
 
-vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+vi.mock('@/components/providers/socket-provider', () => ({
+  useSocket: () => ({ socket: mocks.socket, isConnected: true }),
 }))
-vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
+vi.mock('@/config/env', async (original) => {
+  const { default: config, ...rest } =
+    await original<typeof import('@/config/env')>()
+  return { ...rest, default: Object.assign(mocks.env, config) }
+})
+vi.mock('@/hooks/use-auth', () => ({
+  default: () => ({ user: { id: 'u1', balance: 25 } }),
 }))
+vi.mock('next/navigation', async (original) => {
+  const { useMockSearchParams } = await import('@/testing/mock-url')
+  return {
+    ...(await original<typeof import('next/navigation')>()),
+    useSearchParams: useMockSearchParams,
+  }
+})
+vi.mock('@/i18n/navigation', async () => {
+  const { mockNavigation } = await import('@/testing/mock-url')
+  return mockNavigation
+})
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
-vi.mock('./qr-modal', () => ({
-  QRModal: (props: NonNullable<typeof qrProps.current>) => {
-    qrProps.current = props
-    return <div data-testid='qr-modal' />
-  },
-}))
-vi.mock('./success-dialog', () => ({
-  SuccessDialog: ({ points }: { points: number }) => (
-    <div data-testid='success-dialog'>{points}</div>
-  ),
-}))
 
-function renderView() {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  })
-  const invalidate = vi.spyOn(queryClient, 'invalidateQueries')
-  render(
-    <QueryClientProvider client={queryClient}>
-      <PaymentView />
-    </QueryClientProvider>,
-  )
-  return { invalidate }
+const ok = (data: unknown) => HttpResponse.json({ success: true, data })
+let fake: ReturnType<typeof buildFakeSocket>
+let payment: PaymentResponse
+
+const openPage = (query = '') => {
+  openUrl(`/payment${query}`)
+  return renderScreen(<PaymentView />)
 }
 
-const createButton = () => screen.getByRole('button', { name: 'create_qr' })
+const press = async (name: string) =>
+  userEvent.click(await screen.findByRole('button', { name }))
 
-async function selectPackage(
-  user: ReturnType<typeof userEvent.setup>,
-  price: string,
-) {
-  await user.click(
-    await screen.findByRole('button', { name: new RegExp(price) }),
+beforeEach(() => {
+  vi.clearAllMocks()
+  mocks.env.NEXT_PUBLIC_SUPPORT_URL = ''
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
   )
-}
+  HTMLCanvasElement.prototype.getContext = vi.fn(() => null)
+  fake = buildFakeSocket()
+  mocks.socket = fake.socket
+  payment = { ...mockPayment, points: 1200, amount: 100000 }
+  server.use(
+    http.get('*/v1/learning-path/me', () => ok(mockActivePath)),
+    http.get('*/v1/learning-path/pace-options', () => ok(mockPaceOptions)),
+    http.get('*/v1/payment/:id', () => ok(payment)),
+  )
+})
 
-describe('PaymentView', () => {
-  beforeEach(() => {
-    vi.clearAllMocks()
-    qrProps.current = null
+describe('choice of a package', () => {
+  it('[AC25] shows what the credits are good for and passes axe', async () => {
+    const { container } = openPage()
+
+    expect(
+      await screen.findByRole('radio', {
+        name: /1\.200 credit.*Tặng thêm 20%/,
+      }),
+    ).toBeChecked()
+    expect(
+      await screen.findByText(
+        'Đủ cho khoảng 12 tuần học 3 buổi, mỗi buổi 30 phút.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/còn thiếu/)).toBeInTheDocument()
+    expect((await axe(container)).violations).toEqual([])
   })
 
-  it('[AC2] lists the packages from the API with the bonus label only where there is one', async () => {
-    renderView()
-
-    const first = await screen.findByRole('button', { name: /50\.000đ/ })
-    const second = screen.getByRole('button', { name: /100\.000đ/ })
-    expect(first).not.toHaveTextContent('%')
-    expect(second).toHaveTextContent('+20%')
-    expect(second).toHaveTextContent('1200')
-  })
-
-  it('[AC2] keeps the pay button off and the total at 0 until a package is chosen', async () => {
-    const user = userEvent.setup()
-    renderView()
-    await screen.findByRole('button', { name: /50\.000đ/ })
-
-    expect(createButton()).toBeDisabled()
-    expect(screen.getByText('total_payment').parentElement).toHaveTextContent(
-      '0₫',
-    )
-
-    await selectPackage(user, '100\\.000đ')
-
-    expect(createButton()).toBeEnabled()
-    expect(screen.getByText('total_payment').parentElement).toHaveTextContent(
-      '100.000₫',
-    )
-  })
-
-  it('[AC2] creates the payment for the chosen package and method and opens the QR', async () => {
-    const user = userEvent.setup()
+  it('[AC2] creates the payment of the chosen package and keeps it in the address', async () => {
     let body: unknown
     server.use(
       http.post('*/v1/payment', async ({ request }) => {
         body = await request.json()
-        return HttpResponse.json({ success: true, data: mockPayment })
+        return ok(mockPayment)
       }),
     )
-    renderView()
+    openPage()
 
-    await selectPackage(user, '100\\.000đ')
-    await user.click(createButton())
+    await userEvent.click(await screen.findByRole('radio', { name: /500/ }))
+    await press('Tạo mã chuyển khoản')
 
-    expect(await screen.findByTestId('qr-modal')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Chuyển 50.000đ' }),
+    ).toBeInTheDocument()
     expect(body).toEqual({
-      packageId: mockPackages[1].id,
+      packageId: mockPackages[0].id,
       method: 'bank_transfer',
     })
+    expect(currentQuery().get('payment')).toBe(mockPayment.id)
   })
 
-  it('[AC2] shows the server message and opens no QR when the payment is refused', async () => {
-    const user = userEvent.setup()
+  it('[AC2] says why the payment was refused and stays on the packages', async () => {
     server.use(
       http.post('*/v1/payment', () =>
         HttpResponse.json(
-          { success: false, message: 'Credit package is not on sale' },
+          { success: false, message: 'Gói này đã ngừng bán' },
           { status: 400 },
         ),
       ),
     )
-    renderView()
-
-    await selectPackage(user, '50\\.000đ')
-    await user.click(createButton())
+    openPage()
+    await press('Tạo mã chuyển khoản')
 
     await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('Credit package is not on sale'),
+      expect(toast.error).toHaveBeenCalledWith('Gói này đã ngừng bán'),
     )
-    expect(screen.queryByTestId('qr-modal')).toBeNull()
+    expect(screen.getByRole('radiogroup')).toBeInTheDocument()
   })
 
-  it('[AC2] shows the generic error when the answer carries no data', async () => {
-    const user = userEvent.setup()
+  it('[AC2] has nothing to pay when no package is on sale', async () => {
+    server.use(http.get('*/v1/credit-package', () => ok([])))
+    openPage()
+
+    expect(
+      await screen.findByText('Hiện chưa có gói nạp nào'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Tạo mã/ })).toBeNull()
+  })
+})
+
+describe('a payment in progress', () => {
+  it('[AC3] is still there after a reload, and shows the credits when the money arrives', async () => {
+    openPage('?payment=pay-1')
+    expect(
+      await screen.findByRole('img', { name: 'Mã QR chuyển khoản' }),
+    ).toBeInTheDocument()
+    expect(screen.getByText(mockPayment.accountNumber)).toBeInTheDocument()
+
+    payment = { ...payment, status: 'success' }
+    act(() =>
+      fake.receive(SOCKET_EVENTS.PAYMENT_UPDATED, { paymentId: 'other' }),
+    )
+    expect(screen.queryByText(/đã vào tài khoản/)).toBeNull()
+    act(() =>
+      fake.receive(SOCKET_EVENTS.PAYMENT_UPDATED, { paymentId: 'pay-1' }),
+    )
+
+    expect(await screen.findByText(/đã vào tài khoản/)).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Học tiếp theo lộ trình' }),
+    ).toHaveAttribute('href', '/learning-path')
+  })
+
+  it('[AC3] reads the payment again after the connection was lost', async () => {
+    openPage('?payment=pay-1')
+    await screen.findByRole('heading', { name: 'Chuyển 100.000đ' })
+
+    payment = { ...payment, status: 'success' }
+    act(() => fake.receive('connect'))
+
+    expect(await screen.findByText(/đã vào tài khoản/)).toBeInTheDocument()
+  })
+
+  it('goes back to the page that needed the credits, never to another site', async () => {
+    payment = { ...payment, status: 'success' }
+    const { unmount } = openPage('?payment=pay-1&returnUrl=/mock-test/m1')
+    expect(
+      await screen.findByRole('link', { name: 'Làm tiếp' }),
+    ).toHaveAttribute('href', '/mock-test/m1')
+    unmount()
+
+    openPage('?payment=pay-1&returnUrl=https://evil.com')
+    expect(
+      await screen.findByRole('link', { name: 'Học tiếp theo lộ trình' }),
+    ).toHaveAttribute('href', '/learning-path')
+  })
+
+  it('makes a new code for the same package when the first one is over', async () => {
+    payment = { ...payment, status: 'expired' }
+    let body: unknown
     server.use(
-      http.post('*/v1/payment', () =>
-        HttpResponse.json({ success: false, data: null }),
-      ),
+      http.post('*/v1/payment', async ({ request }) => {
+        body = await request.json()
+        return ok({ ...mockPayment, id: 'pay-2' })
+      }),
     )
-    renderView()
+    openPage('?payment=pay-1')
+    await screen.findByRole('heading', { name: 'Mã này hết hạn rồi' })
+    await screen.findByRole('button', { name: 'Tạo mã mới' })
+    expect(screen.queryByRole('link', { name: 'Nhắn hỗ trợ' })).toBeNull()
+    await press('Tạo mã mới')
 
-    await selectPackage(user, '50\\.000đ')
-    await user.click(createButton())
-
-    await waitFor(() =>
-      expect(toast.error).toHaveBeenCalledWith('generic_error'),
-    )
-    expect(screen.queryByTestId('qr-modal')).toBeNull()
+    await waitFor(() => expect(currentQuery().get('payment')).toBe('pay-2'))
+    expect(body).toMatchObject({ packageId: mockPackages[1].id })
   })
 
-  it('[AC2] a paid payment closes the QR, refreshes the balance and the credit log and shows the credit', async () => {
-    const user = userEvent.setup()
-    const { invalidate } = renderView()
+  it('shows the way to write to us only when there is one', async () => {
+    mocks.env.NEXT_PUBLIC_SUPPORT_URL = 'https://m.me/speprove'
+    payment = { ...payment, status: 'canceled' }
+    openPage('?payment=pay-1')
 
-    await selectPackage(user, '100\\.000đ')
-    await user.click(createButton())
-    await screen.findByTestId('qr-modal')
-    qrProps.current!.onSuccess(1200)
-
-    expect(await screen.findByTestId('success-dialog')).toHaveTextContent(
-      '1200',
-    )
-    await waitFor(() => expect(screen.queryByTestId('qr-modal')).toBeNull())
-    const keys = invalidate.mock.calls.map(
-      ([filters]) => (filters as { queryKey: readonly unknown[] }).queryKey,
-    )
-    expect(keys).toEqual([accountKeys.profile(), creditLogKeys.all])
-  })
-
-  it('[AC2] a failed payment shows an error and a closed QR can be opened again', async () => {
-    const user = userEvent.setup()
-    renderView()
-
-    await selectPackage(user, '50\\.000đ')
-    await user.click(createButton())
-    await screen.findByTestId('qr-modal')
-    qrProps.current!.onFailed()
-    qrProps.current!.onClose()
-
-    expect(toast.error).toHaveBeenCalledWith('payment_failed')
-    await waitFor(() => expect(screen.queryByTestId('qr-modal')).toBeNull())
-    await user.click(createButton())
-    expect(await screen.findByTestId('qr-modal')).toBeInTheDocument()
-  })
-
-  it('[AC2] shows no package and keeps the pay button off when the list is empty', async () => {
-    server.use(
-      http.get('*/v1/credit-package', () =>
-        HttpResponse.json({ success: true, data: [] }),
-      ),
-    )
-    renderView()
-
-    await waitFor(() => expect(createButton()).toBeDisabled())
-    expect(screen.queryByRole('button', { name: /đ/ })).toBeNull()
+    expect(
+      await screen.findByRole('link', { name: 'Nhắn hỗ trợ' }),
+    ).toHaveAttribute('href', 'https://m.me/speprove')
   })
 })

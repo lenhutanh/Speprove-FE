@@ -9,7 +9,7 @@ export function Waiting({ text }: { text: string }) {
       role='status'
       className='flex flex-col items-center gap-4 text-center text-lg font-semibold'
     >
-      <Spinner aria-hidden className='text-primary-ink size-8' />
+      <Spinner aria-hidden className='text-primary size-8' />
       {text}
     </div>
   )

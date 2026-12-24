@@ -1,4 +1,5 @@
 import { ErrorCodes } from '@/constants'
+import { useAppPreference } from '@/store'
 import { buildFakeSocket } from '@/testing/fake-socket'
 import { buildRoom, mockPinned } from '@/testing/fixtures/voice-room'
 import { openUrl } from '@/testing/mock-url'
@@ -25,7 +26,10 @@ interface FakeParticipant {
 
 interface LiveKitProps {
   audio: boolean
-  options: { audioCaptureDefaults: { deviceId?: string } }
+  options: {
+    audioCaptureDefaults: { deviceId?: string }
+    audioOutput: { deviceId?: string }
+  }
   onDisconnected: (reason?: number) => void
   children: ReactNode
 }
@@ -51,9 +55,13 @@ vi.mock('@livekit/components-react', () => ({
     mocks.liveKit = props
     return props.children
   },
-  RoomAudioRenderer: ({ muted }: { muted: boolean }) => (
-    <i data-testid='room-sound' data-muted={muted} />
-  ),
+  RoomAudioRenderer: ({
+    muted,
+    volume,
+  }: {
+    muted: boolean
+    volume: number
+  }) => <i data-testid='room-sound' data-muted={muted} data-volume={volume} />,
   useParticipants: () => mocks.participants,
   useConnectionState: () => ConnectionState.Connected,
   useLocalParticipant: () => ({
@@ -70,9 +78,6 @@ vi.mock('@/hooks', () => ({
   useRequiredUser: () => ({ id: mocks.userId, fullName: mocks.userId }),
 }))
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }))
-vi.mock('@/store', () => ({
-  useAppPreference: () => ({ deviceId: 'mic-2', voiceId: null }),
-}))
 vi.mock('./question-picker', () => ({
   QuestionPicker: ({ onPin }: { onPin: (id: string | null) => void }) => (
     <>
@@ -175,6 +180,11 @@ beforeEach(() => {
   mocks.isMicrophoneEnabled = true
   mocks.canPublish = true
   Element.prototype.scrollTo = vi.fn()
+  useAppPreference.setState({
+    deviceId: 'mic-2',
+    speakerId: 'speaker-2',
+    volume: 0.8,
+  })
 })
 
 describe('way into a room', () => {
@@ -216,11 +226,16 @@ describe('way into a room', () => {
     ).toBeInTheDocument()
   })
 
-  it('[AC22] speaks through the microphone of the settings', async () => {
+  it('[AC22] uses the microphone, the speaker and the volume of the settings', async () => {
     openAs('ha')
     await screen.findByRole('heading', { name: 'Luyện Part 2 tối thứ Năm' })
 
     expect(liveKit().options.audioCaptureDefaults.deviceId).toBe('mic-2')
+    expect(liveKit().options.audioOutput.deviceId).toBe('speaker-2')
+    expect(screen.getByTestId('room-sound')).toHaveAttribute(
+      'data-volume',
+      '0.8',
+    )
     expect(liveKit().audio).toBe(true)
   })
 })
@@ -280,13 +295,34 @@ describe('people on the stage', () => {
     )
   })
 
-  it('gives a member no control over others', async () => {
+  it('[AC19] introduces a person to everyone, without control over them', async () => {
     openAs('ha')
-    await screen.findByText('An')
+    server.use(
+      http.get('*/v1/voice-room/:id/participants/:userId', ({ params }) =>
+        ok(
+          params.userId === 'minh'
+            ? {
+                occupation: 'STUDENT',
+                interests: ['TRAVEL', 'MOVIES'],
+                bio: 'Mình hay run khi nói Part 2.',
+              }
+            : { occupation: null, interests: [], bio: null },
+        ),
+      ),
+    )
 
+    await press('Minh, Đang nghe')
+    const card = await screen.findByRole('dialog', { name: 'Minh' })
+    expect(await within(card).findByText('Sinh viên')).toBeInTheDocument()
+    expect(card).toHaveTextContent('Thích du lịch, phim ảnh')
+    expect(card).toHaveTextContent('Mình hay run khi nói Part 2.')
+    expect(within(card).queryByRole('button')).toBeNull()
+
+    await press('An, Chủ phòng')
     expect(
-      screen.queryByRole('button', { name: /Minh/ }),
-    ).not.toBeInTheDocument()
+      await screen.findByText('An chưa giới thiệu gì.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Hà, Bạn' })).toBeNull()
     expect(
       screen.queryByRole('button', { name: 'Cài đặt phòng' }),
     ).not.toBeInTheDocument()

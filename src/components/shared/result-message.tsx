@@ -10,7 +10,7 @@ const TONES = {
 
 interface ResultMessageProps {
   icon: ReactNode
-  title: string
+  title: ReactNode
   description?: ReactNode
   actions?: ReactNode
   tone?: keyof typeof TONES

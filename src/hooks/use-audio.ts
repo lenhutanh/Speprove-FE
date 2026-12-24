@@ -1,12 +1,23 @@
 'use client'
 
 import { logger } from '@/lib/logger'
+import { useAppPreference } from '@/store'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 let playingAudio: HTMLAudioElement | null = null
 
 /** Only one sound plays at a time; the recorder also needs silence. */
 export const pausePlayingAudio = () => playingAudio?.pause()
+
+/** Uses the speaker and the volume chosen in the settings. Safari cannot choose a speaker. */
+function applyOutput(audio: HTMLAudioElement) {
+  const { speakerId, volume } = useAppPreference.getState()
+  audio.volume = volume
+  if (!audio.setSinkId || audio.sinkId === (speakerId ?? '')) return
+  audio
+    .setSinkId(speakerId ?? '')
+    .catch((error) => logger.warn('Failed to use the chosen speaker:', error))
+}
 
 export interface UseAudioOptions {
   url?: string
@@ -49,6 +60,7 @@ export function useAudio({
 
   const open = useCallback((source: string) => {
     const audio = new Audio(source)
+    applyOutput(audio)
     audio.onplay = () => {
       if (playingAudio !== audio) playingAudio?.pause()
       playingAudio = audio
@@ -64,6 +76,14 @@ export function useAudio({
     audioRef.current = audio
     return audio
   }, [])
+
+  useEffect(
+    () =>
+      useAppPreference.subscribe(() => {
+        if (audioRef.current) applyOutput(audioRef.current)
+      }),
+    [],
+  )
 
   const close = useCallback(() => {
     clearTimeout(timerRef.current)

@@ -1,6 +1,7 @@
 import { authApiRequest } from '@/api-requests'
 import route from '@/routes'
 import {
+  ChangeEmailType,
   ChangePasswordType,
   ForgotPasswordType,
   LoginBodyType,
@@ -8,6 +9,7 @@ import {
   ResendOtpBodyType,
   ResetPasswordType,
   SetPasswordType,
+  VerifyChangeEmailType,
   VerifyOtpBodyType,
 } from '@/types'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -102,6 +104,21 @@ export const useSetPasswordMutation = () => {
   return useMutation({
     mutationKey: ['set-password'],
     mutationFn: (body: SetPasswordType) => authApiRequest.setPassword(body),
+  })
+}
+
+export const useChangeEmailMutation = () => {
+  return useMutation({
+    mutationKey: ['change-email'],
+    mutationFn: (body: ChangeEmailType) => authApiRequest.changeEmail(body),
+  })
+}
+
+export const useVerifyChangeEmailMutation = () => {
+  return useMutation({
+    mutationKey: ['verify-change-email'],
+    mutationFn: (body: VerifyChangeEmailType) =>
+      authApiRequest.verifyChangeEmail(body),
   })
 }
 

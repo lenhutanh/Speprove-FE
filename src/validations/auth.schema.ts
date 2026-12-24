@@ -100,6 +100,18 @@ export const setPasswordSchema = z
     path: ['confirmPassword'],
   })
 
+export const changeEmailSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, REQUIRED_MESSAGE)
+    .regex(EMAIL_RULE, EMAIL_RULE_MESSAGE),
+  /** Missing for an account that signs in with Google only */
+  currentPassword: z.string().min(1, REQUIRED_MESSAGE).optional(),
+})
+
+export const verifyChangeEmailSchema = verifyOtpSchema.pick({ otp: true })
+
 export const resendOtpSchema = z.object({
   email: z
     .string()

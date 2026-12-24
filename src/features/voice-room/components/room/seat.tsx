@@ -20,7 +20,7 @@ import { personStatus, type RoomPerson } from '../../voice-room.util'
 
 interface SeatProps {
   person: RoomPerson
-  /** What can be done with this person. Without it the seat cannot be pressed. */
+  /** Opens when the seat is pressed. Without it the seat cannot be pressed. */
   renderMenu?: (close: () => void) => ReactNode
 }
 

@@ -1,4 +1,5 @@
 import { AudioPlayer, SoundButton } from '@/components/shared/audio-player'
+import { useAppPreference } from '@/store'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -10,12 +11,18 @@ class FakeAudio {
   onpause?: () => void
   onloadedmetadata?: () => void
   duration = NaN
+  volume = 1
+  sinkId = ''
   playing = false
   currentTime = 0
 
   constructor() {
     audios.push(this)
   }
+
+  setSinkId = vi.fn(async (id: string) => {
+    this.sinkId = id
+  })
 
   play = vi.fn(async () => {
     this.playing = true
@@ -52,6 +59,15 @@ describe('AudioPlayer', () => {
     )
     expect(audios[0].playing).toBe(true)
     expect(resolveUrl).toHaveBeenCalledTimes(1)
+  })
+
+  it('[AC25] plays through the speaker and at the volume of the settings, also after they change', async () => {
+    useAppPreference.setState({ speakerId: 's-2', volume: 0.4 })
+    render(<AudioPlayer url='https://cdn.test/a.mp3' />)
+    expect(audios[0]).toMatchObject({ sinkId: 's-2', volume: 0.4 })
+
+    act(() => useAppPreference.setState({ speakerId: null, volume: 1 }))
+    expect(audios[0]).toMatchObject({ sinkId: '', volume: 1 })
   })
 
   it('stops the other player when one starts', async () => {

@@ -1,146 +1,97 @@
+import { BandScore } from '@/components/shared/band-score'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { BAND_SCORE_BADGE_VARIANTS } from '@/constants'
-import { MOCK_TEST_STATUS } from '@/features/practice/mock-test.constants'
-import { MockTestResponseDto } from '@/features/practice/mock-test.type'
-import { testName } from '@/features/practice/mock-test.util'
-import { Link } from '@/i18n/navigation'
-import { getBandScoreMeta } from '@/lib'
-import { cn } from 'cn'
-import { formatDistanceToNow } from 'date-fns'
-import { enUS, vi } from 'date-fns/locale'
 import {
-  AlertCircle,
-  CircleDollarSign,
-  Clock,
-  Eye,
-  Loader2,
-  Play,
-} from 'lucide-react'
-import { useLocale, useTranslations } from 'next-intl'
+  MOCK_TEST_STATUS,
+  OPEN_MOCK_TEST_STATUSES,
+} from '@/features/practice/mock-test.constants'
+import type { MockTestResponseDto } from '@/features/practice/mock-test.type'
+import { isMockTestType, testName } from '@/features/practice/mock-test.util'
+import { Link } from '@/i18n/navigation'
+import route from '@/routes'
+import { formatDate } from '@/utils'
+import { cn } from 'cn'
+import type { ReactNode } from 'react'
 
-interface MockTestItemProps {
-  session: MockTestResponseDto
+export function MockTestItem({ test }: { test: MockTestResponseDto }) {
+  return (
+    <li className='flex min-h-18 items-center justify-between gap-3'>
+      <div>
+        <p className='font-semibold'>{testName(test.type)}</p>
+        <p className='text-muted-foreground text-sm'>
+          {formatDate(test.startedAt)}
+        </p>
+      </div>
+      <div className='flex items-center gap-3.5'>
+        <Outcome test={test} />
+      </div>
+    </li>
+  )
 }
 
-export default function MockTestItem({ session }: MockTestItemProps) {
-  const locale = useLocale()
-  const tHistory = useTranslations('mock_test.history')
-  const dateLocale = locale === 'vi' ? vi : enUS
+function Outcome({ test }: { test: MockTestResponseDto }) {
+  const page = `${route.mockTest}/${test.id}`
 
-  const parsedDate = session.startedAt ? new Date(session.startedAt) : null
-  const timeAgo =
-    parsedDate && !isNaN(parsedDate.getTime())
-      ? formatDistanceToNow(parsedDate, {
-          addSuffix: true,
-          locale: dateLocale,
-        })
-      : ''
-
-  let statusBadge: React.ReactNode = null
-  let actionButton: React.ReactNode = null
-
-  const isFailedRefunded =
-    session.status === MOCK_TEST_STATUS.FAILED && session.refundedAt != null
-  const isFailedNotRefunded =
-    session.status === MOCK_TEST_STATUS.FAILED && session.refundedAt == null
-
-  if (
-    session.status === MOCK_TEST_STATUS.NOT_STARTED ||
-    session.status === MOCK_TEST_STATUS.IN_PROGRESS
-  ) {
-    statusBadge = (
-      <Badge
-        variant='outline'
-        className='border-border text-muted-foreground gap-1 rounded-md bg-transparent px-2 py-0.5 text-sm font-normal'
-      >
-        <Clock className='size-3.5' />
-        {tHistory('status_in_progress')}
-      </Badge>
-    )
-    actionButton = (
-      <Button asChild size='sm'>
-        <Link href={`/mock-test/${session.id}`}>
-          <Play className='fill-current' />
-          {tHistory('action_resume')}
-        </Link>
-      </Button>
-    )
-  } else if (session.status === MOCK_TEST_STATUS.PROCESSING) {
-    statusBadge = (
-      <Badge
-        variant='outline'
-        className='border-border text-muted-foreground gap-1 rounded-md bg-transparent px-2 py-0.5 text-sm font-normal'
-      >
-        <Loader2 className='size-3.5 animate-spin' />
-        {tHistory('status_processing')}
-      </Badge>
-    )
-  } else if (session.status === MOCK_TEST_STATUS.COMPLETED) {
-    const overallScore = session.result?.overall ?? 0
-    const bandScoreMeta = getBandScoreMeta(overallScore)
-    statusBadge = (
-      <Badge
-        variant='outline'
-        className={cn(
-          'rounded-md px-2 py-0.5 text-sm font-bold',
-          BAND_SCORE_BADGE_VARIANTS[bandScoreMeta.variant],
-        )}
-      >
-        Band {overallScore.toFixed(1)}
-      </Badge>
-    )
-    actionButton = (
-      <Button asChild variant='outline' size='sm'>
-        <Link href={`/mock-test/${session.id}/result`}>
-          <Eye className='size-4' />
-          {tHistory('action_view_result')}
-        </Link>
-      </Button>
-    )
-  } else if (isFailedNotRefunded) {
-    statusBadge = (
-      <Badge
-        variant='outline'
-        className='border-destructive text-destructive gap-1 rounded-md bg-transparent px-2 py-0.5 text-sm font-normal'
-      >
-        <AlertCircle className='size-3.5' />
-        {tHistory('status_failed')}
-      </Badge>
-    )
-  } else if (isFailedRefunded) {
-    statusBadge = (
-      <Badge
-        variant='outline'
-        className='border-border text-muted-foreground gap-1 rounded-md bg-transparent px-2 py-0.5 text-sm font-normal'
-      >
-        <CircleDollarSign className='size-3.5' />
-        {tHistory('status_refunded')}
-      </Badge>
+  if (OPEN_MOCK_TEST_STATUSES.includes(test.status)) {
+    return (
+      <>
+        <Tag>Đang dở</Tag>
+        <Action href={page}>Làm tiếp</Action>
+      </>
     )
   }
+  if (test.status === MOCK_TEST_STATUS.COMPLETED) {
+    return (
+      <>
+        <BandScore value={test.result?.overall} className='text-[17px]' />
+        <Action href={`${page}/result`}>Xem</Action>
+      </>
+    )
+  }
+  if (test.status === MOCK_TEST_STATUS.FAILED) {
+    return (
+      <>
+        <Tag className='bg-rose text-rose-foreground'>
+          {test.refundedAt ? 'Lỗi, đã hoàn' : 'Lỗi'}
+        </Tag>
+        <Action
+          href={
+            isMockTestType(test.type)
+              ? `${route.mockTest}?type=${test.type}`
+              : route.learningPath
+          }
+        >
+          Thi lại
+        </Action>
+      </>
+    )
+  }
+  return <Tag>Đang chấm</Tag>
+}
 
+function Tag({
+  className,
+  children,
+}: {
+  className?: string
+  children: string
+}) {
   return (
-    <div className='bg-card hover:bg-accent/5 border-border flex flex-col gap-3 rounded-xl border p-4 transition-all duration-200 sm:grid sm:grid-cols-[1fr_1fr_1fr_1fr] sm:items-center'>
-      <div className='flex w-full items-center justify-between sm:contents'>
-        <div className='text-foreground truncate text-sm font-semibold sm:pr-2 sm:text-base'>
-          {testName(session.type)}
-        </div>
+    <Badge
+      variant='secondary'
+      className={cn('rounded-lg px-2.5 py-1 text-[13px]', className)}
+    >
+      {children}
+    </Badge>
+  )
+}
 
-        <div className='flex shrink-0 items-center sm:w-full'>
-          {statusBadge}
-        </div>
-      </div>
-
-      <div className='border-border/40 flex w-full items-center justify-between border-t border-dashed pt-2 sm:contents sm:border-0 sm:pt-0'>
-        <div className='text-muted-foreground text-xs whitespace-nowrap sm:w-full sm:text-sm'>
-          {timeAgo}
-        </div>
-
-        <div className='flex w-auto shrink-0 sm:w-full sm:justify-end'>
-          {actionButton}
-        </div>
-      </div>
-    </div>
+function Action({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className='text-primary flex min-h-11 items-center text-[15px] font-semibold whitespace-nowrap hover:underline'
+    >
+      {children}
+    </Link>
   )
 }

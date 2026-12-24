@@ -1,7 +1,7 @@
 import { RadioGroupItem } from '@/components/ui/radio-group'
 import { cn } from 'cn'
 import type { ReactNode } from 'react'
-import { TILE_CLASS } from './tile'
+import { CHOSEN_ROW_CLASS, TILE_CLASS } from './tile'
 
 interface ChoiceRowProps {
   value: string
@@ -21,7 +21,8 @@ export function ChoiceRow({
     <label
       className={cn(
         TILE_CLASS,
-        'has-data-[state=checked]:border-primary has-data-[state=checked]:bg-mint flex min-h-17 cursor-pointer items-center gap-3.5 px-4.5 py-3.5 has-data-[state=checked]:shadow-[inset_0_0_0_1px_var(--primary-ink)]',
+        CHOSEN_ROW_CLASS,
+        'flex min-h-17 cursor-pointer items-center gap-3.5 px-4.5 py-3.5',
       )}
     >
       <RadioGroupItem value={value} className='size-5' />

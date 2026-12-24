@@ -8,6 +8,7 @@ export const PASSWORD_RULE_MESSAGE =
   'Mật khẩu phải có từ 8 đến 72 ký tự, bao gồm ít nhất 1 chữ cái và 1 chữ số'
 export const PASSWORD_BYTES_MESSAGE = 'Mật khẩu không được vượt quá 72 bytes'
 
+export const OTP_LENGTH = 6
 export const OTP_RULE = /^\d{6}$/
 export const OTP_RULE_MESSAGE = 'Mã OTP phải bao gồm đúng 6 chữ số'
 
@@ -120,6 +121,7 @@ export function formatCountdown(s: number): string {
 export const VERIFY_TARGET = {
   REGISTER: 'verify-register',
   FORGOT_PASSWORD: 'verify-forgot-password',
+  CHANGE_EMAIL: 'change-email',
 } as const
 
 export const OTP_TYPE = {

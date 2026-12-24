@@ -48,7 +48,7 @@ export default function VoiceRoomView() {
           role='status'
           className='flex flex-col items-center gap-4 text-lg font-semibold'
         >
-          <Spinner aria-hidden className='text-primary-ink size-8' />
+          <Spinner aria-hidden className='text-primary size-8' />
           Đang vào phòng
         </div>
       </RoomFrame>

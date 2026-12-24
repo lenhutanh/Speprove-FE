@@ -19,7 +19,16 @@ interface FormProps<
   form: UseFormReturn<TInput, unknown, TOutput>
   onSubmit: (values: TOutput) => void | Promise<unknown>
   children: React.ReactNode
+  /** `touch` makes every field as tall as the large buttons, for learner pages */
+  size?: 'default' | 'touch'
 }
+
+const TOUCH_CLASS = cn(
+  '[&_[data-slot=field-label]]:text-[15px] [&_[data-slot=field-label]]:font-semibold',
+  '[&_[data-slot=input]]:bg-card [&_[data-slot=input]]:h-12.5 [&_[data-slot=input]]:rounded-xl [&_[data-slot=input]]:px-3.5 [&_[data-slot=input]]:text-base',
+  '[&_[data-slot=input-group]]:bg-card [&_[data-slot=input-group]]:h-12.5 [&_[data-slot=input-group]]:rounded-xl [&_[data-slot=input-group-control]]:text-base',
+  '[&_[data-slot=textarea]]:bg-card [&_[data-slot=textarea]]:min-h-21 [&_[data-slot=textarea]]:rounded-xl [&_[data-slot=textarea]]:px-3.5 [&_[data-slot=textarea]]:py-3 [&_[data-slot=textarea]]:text-base',
+)
 
 export function Form<
   TInput extends FieldValues,
@@ -27,6 +36,7 @@ export function Form<
 >({
   form,
   onSubmit,
+  size = 'default',
   className,
   children,
   ...props
@@ -60,7 +70,7 @@ export function Form<
     <FormProvider {...form}>
       <form
         onSubmit={form.handleSubmit(handleFormSubmit)}
-        className={cn('space-y-4', className)}
+        className={cn('space-y-4', size === 'touch' && TOUCH_CLASS, className)}
         noValidate
         {...props}
       >

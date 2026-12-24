@@ -25,6 +25,10 @@ const notificationApiRequest = {
     apiClient.patch<ApiResponse<unknown>>('/v1/notification/read-all'),
   registerDevice: (body: RegisterDeviceBody) =>
     apiClient.post<ApiResponse<unknown>>('/v1/notification/device-token', body),
+  removeDevice: (body: Pick<RegisterDeviceBody, 'fid'>) =>
+    apiClient.delete<ApiResponse<unknown>>('/v1/notification/device-token', {
+      body,
+    }),
 }
 
 export default notificationApiRequest

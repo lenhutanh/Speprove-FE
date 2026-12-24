@@ -57,7 +57,7 @@ export function PartAnswers({
                 {answer.question.content}
               </span>
               <BandScore value={answer.summary?.overall} />
-              <ChevronRight className='text-primary-ink' />
+              <ChevronRight className='text-primary' />
             </Button>
           </li>
         ))}

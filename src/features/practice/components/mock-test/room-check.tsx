@@ -7,6 +7,7 @@ import { LEVEL_TEST_MINUTES } from '@/features/practice/mock-test.constants'
 import type { MockTestResponseDto } from '@/features/practice/mock-test.type'
 import { isLevelTest } from '@/features/practice/mock-test.util'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
+import { useAudioDevices } from '@/hooks/use-audio-devices'
 
 interface RoomCheckProps {
   test: MockTestResponseDto
@@ -16,6 +17,7 @@ interface RoomCheckProps {
 /** The speaker and the microphone, tried before the time starts. */
 export function RoomCheck({ test, onEnter }: RoomCheckProps) {
   const getSample = useVoiceSample()
+  const devices = useAudioDevices()
 
   return (
     <section className='bg-card mx-auto flex w-full max-w-140 flex-col gap-4.5 rounded-xl border px-5 py-5 sm:px-6'>
@@ -43,7 +45,7 @@ export function RoomCheck({ test, onEnter }: RoomCheckProps) {
       </div>
       <div className='flex flex-col gap-3.5 border-t pt-4.5'>
         <h2 className='text-lg font-bold'>Micro</h2>
-        <MicrophoneCheck />
+        <MicrophoneCheck devices={devices} />
       </div>
       <Button size='xl' onClick={onEnter}>
         Vào phòng thi

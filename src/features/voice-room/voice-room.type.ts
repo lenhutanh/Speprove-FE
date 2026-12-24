@@ -1,4 +1,4 @@
-import type { PaginationMeta } from '@/types'
+import type { PaginationMeta, UserResType } from '@/types'
 import type {
   VoiceRoomLevel,
   VoiceRoomPolicy,
@@ -52,6 +52,11 @@ export interface JoinedRoom {
   token: string
   serverUrl: string
 }
+
+/** What a person says about themselves in the profile */
+export type Introduction = Required<
+  Pick<UserResType, 'bio' | 'occupation' | 'interests'>
+>
 
 export interface VoiceRoomListQuery {
   page?: number

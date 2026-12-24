@@ -1,5 +1,10 @@
-import type { AccountStatusType } from '@/features/account/account.constants'
+import type {
+  AccountStatusType,
+  Interest,
+  Occupation,
+} from '@/features/account/account.constants'
 import {
+  changeEmailSchema,
   changePasswordSchema,
   forgotPasswordSchema,
   loginSchema,
@@ -7,6 +12,7 @@ import {
   resendOtpSchema,
   resetPasswordSchema,
   setPasswordSchema,
+  verifyChangeEmailSchema,
   verifyOtpSchema,
 } from '@/validations/auth.schema'
 import z from 'zod'
@@ -31,6 +37,10 @@ export type UserResType = {
   balance: number
   hasPassword: boolean
   phone?: string | null
+  /** The introduction that people of the same voice room can read */
+  bio?: string | null
+  occupation?: Occupation | null
+  interests?: Interest[]
   targetBand?: number | null
   examDate?: string | null
   /** Null until the learner answered the survey */
@@ -45,6 +55,8 @@ export type ForgotPasswordType = z.infer<typeof forgotPasswordSchema>
 export type ResetPasswordType = z.infer<typeof resetPasswordSchema>
 export type ChangePasswordType = z.infer<typeof changePasswordSchema>
 export type SetPasswordType = z.infer<typeof setPasswordSchema>
+export type ChangeEmailType = z.infer<typeof changeEmailSchema>
+export type VerifyChangeEmailType = z.infer<typeof verifyChangeEmailSchema>
 
 export type OtpCooldownResType = {
   cooldownSeconds: number

@@ -2,6 +2,7 @@ import { apiClient } from '@/lib/api-client'
 import type { ApiResponse } from '@/types'
 import type {
   CreateRoomBody,
+  Introduction,
   JoinedRoom,
   PinnedQuestion,
   UpdateRoomBody,
@@ -28,6 +29,10 @@ const voiceRoomApi = {
       { inviteCode },
       { pathParams: { id } },
     ),
+  getIntroduction: (id: string, userId: string) =>
+    apiClient.get<ApiResponse<Introduction>>(`${ROOM}/participants/:userId`, {
+      pathParams: { id, userId },
+    }),
   leave: (id: string) =>
     apiClient.post<ApiResponse<null>>(
       `${ROOM}/leave`,

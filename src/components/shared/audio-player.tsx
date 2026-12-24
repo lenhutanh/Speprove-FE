@@ -139,7 +139,7 @@ export function SoundButton({
       onClick={() => void toggle()}
       disabled={isPending || !canPlay}
       aria-label={isPlaying ? `Dừng: ${label}` : label}
-      className={cn(!showLabel && 'text-primary-ink', className)}
+      className={cn(!showLabel && 'text-primary', className)}
     >
       {isPending ? (
         <Spinner />

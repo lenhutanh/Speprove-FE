@@ -39,9 +39,10 @@ const END_OF: Partial<Record<DisconnectReason, RoomMessageKind>> = {
 }
 
 export function LiveRoom({ room, entry, user, onEnd }: LiveRoomProps) {
-  const { deviceId } = useAppPreference()
+  const { deviceId, speakerId, volume } = useAppPreference()
   const [options] = useState(() => ({
     audioCaptureDefaults: { deviceId: deviceId ?? undefined },
+    audioOutput: { deviceId: speakerId ?? undefined },
   }))
   const isHost = room.host.id === user.id
   const hostOnlySpeaks = room.speakingPolicy === VOICE_ROOM_POLICY.HOST_ONLY
@@ -112,7 +113,7 @@ export function LiveRoom({ room, entry, user, onEnd }: LiveRoomProps) {
       }}
       className='flex min-h-svh flex-col lg:h-svh'
     >
-      <RoomAudioRenderer muted={isDeafened} />
+      <RoomAudioRenderer muted={isDeafened} volume={volume} />
       <WorkspaceBar
         backHref={route.voiceRooms}
         backLabel='Danh sách phòng'

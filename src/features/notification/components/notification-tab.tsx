@@ -1,18 +1,14 @@
 'use client'
 
+import { EmptyState } from '@/components/shared/empty-state'
+import { ErrorState } from '@/components/shared/error-state'
 import { AppPagination } from '@/components/shared/pagination'
 import { Button } from '@/components/ui/button'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { notificationPageSchema } from '@/features/account/account.schema'
 import NotificationItemContent from '@/features/notification/components/notification-item'
+import { PushSetting } from '@/features/notification/components/push-setting'
 import { useOpenNotification } from '@/features/notification/hooks/use-open-notification'
 import { NOTIFICATION_PAGE_SIZE } from '@/features/notification/notification.constants'
 import {
@@ -22,11 +18,9 @@ import {
 } from '@/features/notification/notification.query'
 import { useValidatedSearchParams } from '@/hooks'
 import { Bell } from 'lucide-react'
-import { useTranslations } from 'next-intl'
 import { useEffect } from 'react'
 
 export default function NotificationTab() {
-  const t = useTranslations('notification')
   const { params, setParams } = useValidatedSearchParams(notificationPageSchema)
   const unreadOnly = params.unread === 'true'
   const page = Math.max(Number(params.page) || 1, 1)
@@ -55,71 +49,64 @@ export default function NotificationTab() {
   }, [isPastEnd, lastPage, setParams])
 
   return (
-    <div className='space-y-4'>
+    <div className='flex flex-col gap-5'>
       <div className='flex flex-wrap items-center justify-between gap-3'>
         <Tabs
           value={unreadOnly ? 'unread' : 'all'}
           onValueChange={(value) =>
             setParams({ unread: value === 'unread' ? 'true' : undefined })
           }
+          className='w-full max-w-60'
         >
-          <TabsList>
-            <TabsTrigger value='all'>{t('filter_all')}</TabsTrigger>
-            <TabsTrigger value='unread'>{t('filter_unread')}</TabsTrigger>
+          <TabsList variant='segmented' aria-label='Lọc thông báo'>
+            <TabsTrigger value='all'>Tất cả</TabsTrigger>
+            <TabsTrigger value='unread'>Chưa đọc</TabsTrigger>
           </TabsList>
         </Tabs>
         <Button
-          variant='outline'
-          size='sm'
+          variant='link'
           disabled={!unread?.data.count || isPending}
           onClick={() => markAllAsRead()}
+          className='h-11 p-0 text-[15px] font-semibold'
         >
-          {t('mark_all')}
+          Đọc hết
         </Button>
       </div>
 
       {isLoading || isPastEnd ? (
-        <div className='space-y-3'>
-          <Skeleton className='h-20 w-full rounded-xl' />
-          <Skeleton className='h-20 w-full rounded-xl' />
-          <Skeleton className='h-20 w-full rounded-xl' />
-        </div>
+        <Skeleton className='h-72 rounded-xl' />
       ) : isError ? (
-        <div className='bg-card border-border flex flex-col items-center justify-center gap-3 rounded-xl border p-8 text-center'>
-          <p className='text-destructive text-sm font-medium'>
-            {t('loading_error')}
-          </p>
-          <Button variant='outline' size='sm' onClick={() => refetch()}>
-            {t('retry')}
-          </Button>
-        </div>
+        <ErrorState
+          title='Chưa tải được thông báo'
+          onRetry={() => void refetch()}
+        />
       ) : items.length === 0 ? (
-        <Empty className='py-12'>
-          <EmptyHeader>
-            <EmptyMedia variant='icon'>
-              <Bell />
-            </EmptyMedia>
-            <EmptyTitle>{t(unreadOnly ? 'empty_unread' : 'empty')}</EmptyTitle>
-            <EmptyDescription>{t('empty_desc')}</EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+        <EmptyState
+          bordered={false}
+          icon={<Bell />}
+          title={
+            unreadOnly ? 'Bạn đã đọc hết thông báo' : 'Chưa có thông báo nào'
+          }
+        />
       ) : (
-        <>
-          <div className='flex flex-col gap-3'>
+        <div>
+          <ul className='divide-y border-t'>
             {items.map((notification) => (
-              <Button
-                key={notification.id}
-                variant='ghost'
-                onClick={() => open(notification)}
-                className='bg-card h-auto w-full justify-start rounded-xl border p-4 text-left whitespace-normal'
-              >
-                <NotificationItemContent notification={notification} />
-              </Button>
+              <li key={notification.id}>
+                <Button
+                  variant='ghost'
+                  onClick={() => open(notification)}
+                  className='h-auto w-full rounded-none px-0 py-4 text-base whitespace-normal'
+                >
+                  <NotificationItemContent notification={notification} />
+                </Button>
+              </li>
             ))}
-          </div>
+          </ul>
           <AppPagination meta={data?.meta} />
-        </>
+        </div>
       )}
+      <PushSetting />
     </div>
   )
 }
