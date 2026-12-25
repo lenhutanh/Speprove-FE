@@ -162,6 +162,45 @@ describe('SurveyWizard', () => {
     expect(screen.queryByRole('img', { name: /credit/ })).toBeNull()
   })
 
+  it('[learning-path-v2 AC37] says before saving that the target does not fit, and takes the one that does', async () => {
+    mockServer(mockActivePath)
+    server.use(
+      http.get('*/v1/learning-path/pace-options', ({ request }) => {
+        const query = new URL(request.url).searchParams
+        const isTight =
+          query.get('examDate') === '2099-03-01' && query.get('target') === '7'
+        return HttpResponse.json({
+          success: true,
+          data: mockPaceOptions.map((option) => ({
+            ...option,
+            byDays: {
+              3: {
+                ...option.byDays[3],
+                fits: !isTight,
+                reachableBand: isTight ? 5.5 : null,
+              },
+            },
+          })),
+        })
+      }),
+    )
+    const user = renderWizard({ targetBand: 7, examDate: '2099-03-01' })
+    await user.click(screen.getByRole('radio', { name: 'Mình biết rồi' }))
+    for (let i = 0; i < 4; i++) await press(user, 'Tiếp tục')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Đặt mục tiêu 5.5' }),
+    )
+    await waitFor(() => expect(screen.queryByText(/hơi gấp/)).toBeNull())
+    await press(user, 'Xem lộ trình của mình')
+
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        expect.objectContaining({ targetBand: 5.5, examDate: '2099-03-01' }),
+      ]),
+    )
+  })
+
   it('stays on the last question when the answers could not be saved', async () => {
     mockServer()
     server.use(

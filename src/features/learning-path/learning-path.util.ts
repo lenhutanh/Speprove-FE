@@ -23,8 +23,8 @@ import type {
   ReviewItem,
   StageFocus,
 } from '@/features/learning-path/learning-path.type'
-import { parseIsoDate } from '@/utils'
-import { format, isSameDay, startOfDay } from 'date-fns'
+import { parseIsoDate, toIsoDate } from '@/utils'
+import { addDays, format, isSameDay, startOfDay } from 'date-fns'
 
 export function bandRange(from: number, to: number): number[] {
   return Array.from(
@@ -49,6 +49,9 @@ export function weekdayName(iso: string): string {
   return day ? weekdayOf(day) : ''
 }
 
+const inSentence = (label: string) =>
+  label.charAt(0).toLowerCase() + label.slice(1)
+
 /** "Hôm nay", a weekday of this week, "Thứ Hai tới" for next week, else the date. */
 export function dayLabel(iso: string, now = new Date()): string {
   const day = parseIsoDate(iso)
@@ -64,10 +67,23 @@ export function dayLabel(iso: string, now = new Date()): string {
   return format(day, 'dd/MM')
 }
 
+/** The server compares only with an exam that is still to come. */
+export function comingExam(
+  examDate: string | null,
+  now = new Date(),
+): string | undefined {
+  return examDate && examDate >= toIsoDate(now) ? examDate : undefined
+}
+
 /** The same label after other words: "Buổi 3, thứ Sáu". */
 export function dayInSentence(iso: string, now?: Date): string {
-  const label = dayLabel(iso, now)
-  return label.charAt(0).toLowerCase() + label.slice(1)
+  return inSentence(dayLabel(iso, now))
+}
+
+/** "thứ Năm", of a day or of one some days after it. */
+export function weekdayInSentence(iso: string, daysLater = 0): string {
+  const day = parseIsoDate(iso)
+  return day ? inSentence(weekdayOf(addDays(day, daysLater))) : ''
 }
 
 /** The name to greet a person with: the last word of a Vietnamese full name. */

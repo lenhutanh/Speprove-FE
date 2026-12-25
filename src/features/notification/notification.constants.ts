@@ -14,6 +14,7 @@ export const NOTIFICATION_TARGETS: Record<string, string> = {
   assessment_failed_refunded: CREDIT_LOG_PATH,
   mock_test_completed: TEST_RESULT_PATH,
   level_test_failed: TEST_RESULT_PATH,
+  path_reminder: '/learning-path',
   payment_overdue: ORDER_PATH,
   payment_underpaid: ORDER_PATH,
   scoring_failing: '/admin',

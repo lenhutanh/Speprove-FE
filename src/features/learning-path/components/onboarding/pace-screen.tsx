@@ -3,20 +3,26 @@
 import { ChoiceRow } from '@/components/shared/choice-row'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
+import ScheduleNotes from '@/features/learning-path/components/fields/schedule-notes'
 import {
   PACE,
   PACE_LABELS,
   type Pace,
 } from '@/features/learning-path/learning-path.constants'
 import { usePaceOptionsQuery } from '@/features/learning-path/learning-path.query'
-import { suggestTarget } from '@/features/learning-path/learning-path.util'
+import {
+  comingExam,
+  suggestTarget,
+} from '@/features/learning-path/learning-path.util'
 import { SurveyQuestion, type SurveyScreenProps } from './survey-screen'
 
 export default function PaceScreen({ answers, onChange }: SurveyScreenProps) {
-  const { speakingBand, targetBand, studyDays, pace } = answers
+  const { speakingBand, hasExamDate, examDate, studyDays, pace } = answers
+  const targetBand = answers.targetBand ?? suggestTarget(speakingBand)
   const { data, isPending } = usePaceOptionsQuery({
     from: speakingBand ?? undefined,
-    target: targetBand ?? suggestTarget(speakingBand),
+    target: targetBand,
+    examDate: comingExam(hasExamDate ? examDate : null),
   })
 
   return (
@@ -48,6 +54,14 @@ export default function PaceScreen({ answers, onChange }: SurveyScreenProps) {
           )
         })}
       </RadioGroup>
+      <ScheduleNotes
+        options={data?.data ?? []}
+        speakingBand={speakingBand}
+        targetBand={targetBand}
+        studyDays={studyDays}
+        pace={pace}
+        onChange={onChange}
+      />
     </SurveyQuestion>
   )
 }

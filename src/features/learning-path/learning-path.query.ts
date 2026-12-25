@@ -115,20 +115,31 @@ export const useStartLevelTestMutation = () => {
   })
 }
 
-/** Closes a review session, or skips the Mini test. */
-export const useFinishSessionMutation = () => {
+/** A small change of the path. The answer of the server is the whole path. */
+const usePathMutation = <T>(
+  change: (input: T) => Promise<ApiResponse<LearningPath>>,
+) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (sessionId: string) =>
-      learningPathApiRequest.finishSession(sessionId),
+    mutationFn: change,
     onSuccess: (path) =>
       queryClient.setQueryData<ApiResponse<LearningPath>>(
         learningPathKeys.mine(),
         path,
       ),
-    // Another tab may have closed it already
+    // Another tab may have changed the path already
     onError: () =>
       queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() }),
   })
 }
+
+/** Closes a review session, or skips the Mini test. */
+export const useFinishSessionMutation = () =>
+  usePathMutation(learningPathApiRequest.finishSession)
+
+export const useSwapTaskMutation = () =>
+  usePathMutation(learningPathApiRequest.swapTask)
+
+export const useSaveReminderMutation = () =>
+  usePathMutation(learningPathApiRequest.saveReminder)

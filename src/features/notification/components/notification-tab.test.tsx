@@ -1,3 +1,4 @@
+import { mockActivePath } from '@/testing/fixtures/learning-path'
 import { mockNotification } from '@/testing/fixtures/notification'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -41,6 +42,9 @@ let listQueries: string[]
 
 const serve = (items: unknown[], totalPages = 1) =>
   server.use(
+    http.get('*/v1/learning-path/me', () =>
+      HttpResponse.json({ success: true, data: { reminder: null } }),
+    ),
     http.get('*/v1/notification/unread-count', () =>
       HttpResponse.json({ success: true, data: { count: items.length } }),
     ),
@@ -84,6 +88,7 @@ describe('NotificationTab', () => {
   })
 
   it('[AC4] offers a retry when the list fails', async () => {
+    serve([])
     server.use(
       http.get('*/v1/notification/unread-count', () =>
         HttpResponse.json({ success: true, data: { count: 0 } }),
@@ -135,5 +140,23 @@ describe('NotificationTab', () => {
 
     expect(screen.getByRole('checkbox')).toBeDisabled()
     expect(screen.getByText(/Trình duyệt đang chặn/)).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC58] says that reminders stay in the bell until push is on', async () => {
+    serve([])
+    server.use(
+      http.get('*/v1/learning-path/me', () =>
+        HttpResponse.json({ success: true, data: mockActivePath }),
+      ),
+    )
+    push.getPushState.mockReturnValue('default')
+    vi.stubGlobal('Notification', { requestPermission: async () => 'granted' })
+    render(<NotificationTab />, { wrapper })
+
+    expect(await screen.findByText(/chỉ hiện ở chuông/)).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Báo cả khi mình không mở trang' }),
+    )
+    expect(screen.queryByText(/chỉ hiện ở chuông/)).toBeNull()
   })
 })

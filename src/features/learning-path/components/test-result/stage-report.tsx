@@ -29,6 +29,15 @@ import { FileText } from 'lucide-react'
 const NOT_FOUND = 404
 
 function Findings({ grown, weak }: Pick<Report, 'grown' | 'weak'>) {
+  // The lowest criterion can also be the one that grew most
+  if (grown && grown === weak) {
+    return (
+      <p>
+        Tiến bộ nhiều nhất là <strong>{CRITERION_NAMES[grown]}</strong>, nhưng
+        đây vẫn là phần nên chú ý thêm.
+      </p>
+    )
+  }
   return (
     <ul className='space-y-1.5'>
       {grown && (

@@ -46,7 +46,7 @@ function LastAnswer({
   return (
     <div className='flex flex-wrap items-center gap-x-4 gap-y-1'>
       <p className='min-w-0 flex-[1_1_16rem]'>
-        Lần trước <BandScore value={answer.summary?.overall} />.{' '}
+        Lần gần nhất <BandScore value={answer.summary?.overall} />.{' '}
         <span className='text-muted-foreground'>{improve}</span>
       </p>
       <Button asChild variant='link' className='h-11 px-0'>

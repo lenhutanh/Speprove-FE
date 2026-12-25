@@ -5,6 +5,7 @@ import type {
   PaceOptionsParams,
   PageParams,
   Progress,
+  ReminderSetting,
   ReviewItem,
   SaveGoalBody,
   StageReport,
@@ -28,10 +29,21 @@ const learningPathApiRequest = {
     }),
   saveGoal: (body: SaveGoalBody) =>
     apiClient.put<ApiResponse<LearningPath>>('/v1/learning-path/goal', body),
+  saveReminder: (body: ReminderSetting) =>
+    apiClient.put<ApiResponse<LearningPath>>(
+      '/v1/learning-path/reminder',
+      body,
+    ),
   startTest: (body: StartTestBody) =>
     apiClient.post<ApiResponse<{ mockTestId: string }>>(
       '/v1/learning-path/test',
       body,
+    ),
+  swapTask: (id: string) =>
+    apiClient.put<ApiResponse<LearningPath>>(
+      '/v1/learning-path/task/:id/swap',
+      undefined,
+      { pathParams: { id } },
     ),
   getReport: (testId: string) =>
     apiClient.get<ApiResponse<StageReport>>(

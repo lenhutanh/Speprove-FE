@@ -70,6 +70,13 @@ const question = buildQuestion('Do you enjoy cooking?', {
   next: { id: 'link-2', content: 'Who cooks in your home?' },
 } as Partial<ForecastQuestionType>)
 
+const cueCard = {
+  ...question,
+  part: 2,
+  content: 'Describe a meal you enjoyed',
+  bulletPoints: ['Where it was'],
+} as unknown as ForecastQuestionType
+
 let answers: AttemptListItem[]
 
 interface PageOptions {
@@ -210,6 +217,46 @@ describe('QuestionPractice', () => {
       'href',
       '/practice/link-1/answer/answer-new',
     )
+  })
+
+  it('[learning-path-v2 Q3] gives a minute and a note before a cue card, which can be skipped', async () => {
+    sessionStorage.clear()
+    openPage({ shown: cueCard })
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Chuẩn bị 1 phút trước' }),
+    )
+    expect(screen.getByRole('timer')).toHaveTextContent('01:00')
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Ghi chú của bạn' }),
+      'my grandma, pho',
+    )
+    expect(mocks.recorder.startRecording).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nói luôn' }))
+    expect(mocks.recorder.startRecording).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('my grandma, pho')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('[learning-path-v2 Q3] does not record by itself when the minute is over', async () => {
+    openPage({ shown: cueCard })
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Chuẩn bị 1 phút trước' }),
+    )
+
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+    expect(
+      await screen.findByRole('button', { name: 'Bắt đầu ghi âm' }),
+    ).toBeInTheDocument()
+    now.mockRestore()
+    expect(mocks.recorder.startRecording).not.toHaveBeenCalled()
+  })
+
+  it('offers no preparation for the other parts', async () => {
+    openPage()
+    await screen.findByRole('button', { name: 'Bắt đầu ghi âm' })
+    expect(screen.queryByRole('button', { name: /^Chuẩn bị/ })).toBeNull()
   })
 
   it('does not send an answer under 10 seconds', async () => {

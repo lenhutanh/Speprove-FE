@@ -15,6 +15,10 @@ import {
 import { useAttemptStages } from '@/features/practice/attempt.query'
 import type { AttemptListItem } from '@/features/practice/attempt.type'
 import { StageSteps } from '@/features/practice/components/practice/stage-steps'
+import {
+  NoteTextarea,
+  PreparationTime,
+} from '@/features/practice/components/preparation'
 import { useAnswerRecording } from '@/features/practice/hooks/use-answer-recording'
 import {
   RECORDING_TROUBLES,
@@ -24,8 +28,10 @@ import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastQuestionType } from '@/types'
-import { CircleAlert, RotateCcw, Send } from 'lucide-react'
+import { CircleAlert, RotateCcw, Send, Timer } from 'lucide-react'
 import { useState } from 'react'
+
+const CUE_CARD_PART = 2
 
 interface RecorderPanelProps {
   question: ForecastQuestionType
@@ -47,6 +53,8 @@ export function RecorderPanel({
 }: RecorderPanelProps) {
   const { user, isAuthenticated, isLoading } = useAuth()
   const [sentId, setSentId] = useState<string | null>(null)
+  const [isPreparing, setIsPreparing] = useState(false)
+  const [note, setNote] = useCardNote(question.questionId)
   const sent = answers?.find(({ id }) => id === sentId)
 
   const recording = useAnswerRecording({
@@ -66,6 +74,7 @@ export function RecorderPanel({
       onShortOfCredit()
       return
     }
+    setIsPreparing(false)
     setSentId(null)
     void recording.start()
   }
@@ -109,19 +118,47 @@ export function RecorderPanel({
         />
       )
     }
+    if (isPreparing) {
+      return (
+        <Preparation
+          note={note}
+          onNote={setNote}
+          onSpeak={start}
+          onOver={() => setIsPreparing(false)}
+        />
+      )
+    }
+    const canPrepare = question.part === CUE_CARD_PART && !recording.isRecording
     return (
-      <RecordButton
-        isRecording={recording.isRecording}
-        analyser={recording.analyser}
-        secondsLeft={recording.secondsLeft}
-        onStart={start}
-        onStop={() => void recording.finish()}
-        hint={
-          recording.isRecording
-            ? 'Đang nghe bạn nói. Nói xong thì bấm để dừng.'
-            : `Bấm để nói, từ ${MIN_RECORDING_SECONDS} đến ${recording.maxSeconds} giây.`
-        }
-      />
+      <div className='flex w-full max-w-130 flex-col items-center gap-4'>
+        {question.part === CUE_CARD_PART && note && (
+          <p className='bg-muted max-h-24 w-full overflow-y-auto rounded-xl px-4 py-3 whitespace-pre-line'>
+            {note}
+          </p>
+        )}
+        <RecordButton
+          isRecording={recording.isRecording}
+          analyser={recording.analyser}
+          secondsLeft={recording.secondsLeft}
+          onStart={start}
+          onStop={() => void recording.finish()}
+          hint={
+            recording.isRecording
+              ? 'Đang nghe bạn nói. Nói xong thì bấm để dừng.'
+              : `Bấm để nói, từ ${MIN_RECORDING_SECONDS} đến ${recording.maxSeconds} giây.`
+          }
+        />
+        {canPrepare && (
+          <Button
+            variant='outline'
+            size='touch'
+            onClick={() => setIsPreparing(true)}
+          >
+            <Timer />
+            Chuẩn bị 1 phút trước
+          </Button>
+        )}
+      </div>
     )
   }
 
@@ -133,6 +170,44 @@ export function RecorderPanel({
     >
       {content()}
     </section>
+  )
+}
+
+/** Kept for the tab only: it helps to speak and is not part of the answer. */
+function useCardNote(questionId: string) {
+  const key = `practice_note_${questionId}`
+  const [note, setNote] = useState(() => sessionStorage.getItem(key) ?? '')
+  const save = (text: string) => {
+    setNote(text)
+    sessionStorage.setItem(key, text)
+  }
+  return [note, save] as const
+}
+
+/** The recording does not start by itself here: an answer is paid for. */
+function Preparation({
+  note,
+  onNote,
+  onSpeak,
+  onOver,
+}: {
+  note: string
+  onNote: (text: string) => void
+  onSpeak: () => void
+  onOver: () => void
+}) {
+  return (
+    <div className='grid w-full max-w-190 items-center gap-4 sm:grid-cols-[1fr_auto] sm:gap-8'>
+      <NoteTextarea
+        aria-label='Ghi chú của bạn'
+        value={note}
+        onChange={(event) => onNote(event.target.value)}
+        className='min-h-28'
+      />
+      <PreparationTime skipLabel='Nói luôn' onSkip={onSpeak} onOver={onOver}>
+        để chuẩn bị
+      </PreparationTime>
+    </div>
   )
 }
 

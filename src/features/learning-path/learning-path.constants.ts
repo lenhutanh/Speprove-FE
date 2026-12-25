@@ -86,6 +86,8 @@ export type Encouragement = (typeof ENCOURAGEMENT)[keyof typeof ENCOURAGEMENT]
 export const NEWS_TYPE = {
   STEP_DONE: 'STEP_DONE',
   MILESTONE_PASSED: 'MILESTONE_PASSED',
+  /** Many sessions of a stage were missed */
+  MANY_MISSED: 'MANY_MISSED',
 } as const
 export type NewsType = (typeof NEWS_TYPE)[keyof typeof NEWS_TYPE]
 
@@ -150,6 +152,14 @@ export const WEEKDAYS = [
 export const HISTORY_PAGE_SIZE = 8
 
 export const STUDY_DAYS_MIN = 3
+/** With the longest sessions, this many days leave little time to rest. */
+/** Full hours that a reminder can come at. */
+export const REMINDER_HOURS = Array.from(
+  { length: 17 },
+  (_, index) => index + 6,
+)
+
+export const DENSE_STUDY_DAYS = 6
 export const DEFAULT_STUDY_DAYS = [1, 3, 5]
 
 export const BAND_STEP = 0.5

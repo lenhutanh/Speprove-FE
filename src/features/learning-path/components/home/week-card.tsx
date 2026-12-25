@@ -9,6 +9,7 @@ import type {
 import {
   dayInSentence,
   sessionName,
+  weekdayInSentence,
   weekdayName,
 } from '@/features/learning-path/learning-path.util'
 import { toIsoDate } from '@/utils'
@@ -28,12 +29,17 @@ function dayNote(date: string, state: DayState, today: string): string {
 
 function weekNote(week: PathWeek, name: string, today: string) {
   const next = week.days.find((day) => day.state === DAY_STATE.NEXT)
-  if (!next) return 'Bạn đã học đủ tuần này. Tuần mới bắt đầu vào thứ Hai.'
-  const waits = `${name} vẫn chờ bạn tới hết Chủ nhật.`
+  // A week begins on the weekday the path began, which can be any day
+  if (!next) {
+    return `Bạn đã học đủ tuần này. Tuần mới bắt đầu vào ${weekdayInSentence(week.endDate, 1)}.`
+  }
+  const waits = `${name} vẫn chờ bạn tới hết ${weekdayInSentence(week.endDate)}.`
   if (next.date > today) {
     return `${name} hẹn bạn ${dayInSentence(next.date)}. Rảnh sớm hơn thì học trước cũng được.`
   }
-  return next.date === today ? `Hôm nay bận thì để cuối tuần. ${waits}` : waits
+  return next.date === today && today < week.endDate
+    ? `Hôm nay bận thì để hôm khác. ${waits}`
+    : waits
 }
 
 interface WeekCardProps {

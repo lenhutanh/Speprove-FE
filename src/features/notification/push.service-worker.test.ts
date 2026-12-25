@@ -54,6 +54,7 @@ describe('push service worker', () => {
   it.each([
     [{ type: 'payment_succeeded', refId: 'p1' }, '/account?tab=credit-log'],
     [{ type: 'mock_test_completed', refId: 'm1' }, '/mock-test/m1/result'],
+    [{ type: 'path_reminder' }, '/learning-path'],
     [
       { type: 'payment_overdue', refId: 'p1', refCode: 'SP17' },
       '/admin/payments?search=SP17',

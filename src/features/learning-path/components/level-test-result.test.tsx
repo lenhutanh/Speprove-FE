@@ -38,6 +38,7 @@ const session = {
   type: 'placement',
   status: 'COMPLETED',
   totalQuestions: 6,
+  startedAt: '2026-12-25T00:50:00.000Z',
   result: {
     overall: 5,
     average: 5.1,
@@ -207,6 +208,21 @@ describe('LevelTestResult', () => {
     expect(screen.queryByText(/Bạn đang ở khoảng/)).toBeNull()
   })
 
+  it('[learning-path-v2 AC25] names one criterion once when it grew most and is still the lowest', async () => {
+    server.use(
+      http.get('*/v1/learning-path/report/m1', () =>
+        HttpResponse.json({
+          success: true,
+          data: { ...report, grown: 'grammar' },
+        }),
+      ),
+    )
+    openResult({ type: 'mini' }, {}, 'mini')
+
+    expect(await screen.findByText(/đây vẫn là phần/)).toBeInTheDocument()
+    expect(screen.queryByText(/^Nên chú ý thêm/)).toBeNull()
+  })
+
   it('[learning-path-v2 AC24] offers a silent Mini test again', async () => {
     const test = { state: 'SILENT' as const, mockTestId: 'm1', mock: null }
     openResult(
@@ -257,6 +273,18 @@ describe('LevelTestResult', () => {
     expect(screen.getByRole('button', { name: /Thi lại ngay/ })).toBeEnabled()
   })
 
+  it('[learning-path-v2 AC29] names no part when all have the same score', async () => {
+    const byPart = lowPart3.byPart.map((part) => ({ ...part, overall: 5 }))
+    openResult(
+      { type: 'milestone', result: { ...lowPart3, byPart } },
+      {},
+      'milestone',
+    )
+
+    expect(await screen.findByText(/Còn thiếu 0\.5 band\./)).toBeInTheDocument()
+    expect(screen.queryByText(/kéo xuống/)).toBeNull()
+  })
+
   it('[learning-path-v2 AC29] shows the level after a passed milestone', async () => {
     const passed = { from: 4.5, to: 5, weeks: 3, sessions: 9, criterion: null }
     openResult(
@@ -278,6 +306,35 @@ describe('LevelTestResult', () => {
     expect(
       await screen.findByRole('heading', { name: 'Bạn đang ở khoảng 5.0–5.5' }),
     ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC29] does not measure an old test against the milestone of now', async () => {
+    openResult(
+      { type: 'milestone', startedAt: '2026-11-01T01:00:00.000Z' },
+      {
+        news: [
+          {
+            key: 'm2',
+            type: 'MILESTONE_PASSED',
+            points: 50,
+            at: '2026-12-20T01:00:00.000Z',
+            passed: {
+              from: 5,
+              to: 5.5,
+              weeks: 3,
+              sessions: 9,
+              criterion: null,
+            },
+          },
+        ],
+      },
+      'milestone',
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: /Bạn đang ở khoảng/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/mốc là/)).toBeNull()
   })
 
   it('waits for the score, and continues a test that is not finished', () => {

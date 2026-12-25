@@ -7,7 +7,10 @@ import LevelTestAction from '@/features/learning-path/components/level-test-acti
 import MeasuredLevel from '@/features/learning-path/components/test-result/measured-level'
 import MilestoneMissed from '@/features/learning-path/components/test-result/milestone-missed'
 import StageReport from '@/features/learning-path/components/test-result/stage-report'
-import { SPEAKING_BAND } from '@/features/learning-path/learning-path.constants'
+import {
+  NEWS_TYPE,
+  SPEAKING_BAND,
+} from '@/features/learning-path/learning-path.constants'
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
 import type {
   LearningPath,
@@ -116,9 +119,8 @@ function RetryNeeded({
   )
 }
 
-/** A passed milestone is in the news of the path under the id of its test. */
 function LevelResult({
-  session: { id, totalQuestions },
+  session: { totalQuestions, startedAt },
   result,
   kind,
 }: {
@@ -145,8 +147,11 @@ function LevelResult({
     }
     const target = currentMilestone(path)?.band
     const overall = result.overall ?? SPEAKING_BAND.MIN
-    const isPassed = path?.news.some(({ key }) => key === id)
-    if (path && !isPassed && target !== undefined && overall < target) {
+    // This test passed its milestone, or a later one did: then the milestone of the path is another one
+    const isBehind = path?.news.some(
+      ({ type, at }) => type === NEWS_TYPE.MILESTONE_PASSED && at >= startedAt,
+    )
+    if (path && !isBehind && target !== undefined && overall < target) {
       return (
         <MilestoneMissed
           result={result}

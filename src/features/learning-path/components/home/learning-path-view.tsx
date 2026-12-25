@@ -8,14 +8,18 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import GoalDialog from '@/features/learning-path/components/goal-dialog'
 import {
+  DAY_STATE,
   SESSION_KIND,
   STOP_STATE,
   TEST_STATE,
 } from '@/features/learning-path/learning-path.constants'
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
 import type {
+  GoalDraft,
   LearningPath,
   PathSession,
+  PathStop,
+  PathWeek,
 } from '@/features/learning-path/learning-path.type'
 import {
   currentMilestone,
@@ -88,7 +92,19 @@ function PathSkeleton() {
 interface ActivePathProps {
   path: LearningPath
   name: string
-  onAdjust: (band?: number) => void
+  onAdjust: (offer?: Partial<GoalDraft>) => void
+}
+
+/** Why a session shows no questions. */
+function closedNote({ state }: PathStop, week: PathWeek | null): string {
+  if (state === STOP_STATE.DONE) return 'Bạn đã học xong buổi này.'
+  if (state !== STOP_STATE.NEXT) {
+    return 'Câu của buổi này hiện ra khi bạn học xong các buổi trước.'
+  }
+  const isWeekDone = !week?.days.some((day) => day.state === DAY_STATE.NEXT)
+  return isWeekDone
+    ? 'Câu của buổi này hiện ra khi tuần mới bắt đầu.'
+    : 'Bộ đề chưa có câu hợp với buổi này. Bạn quay lại sau nhé.'
 }
 
 function ActivePath({ path, name, onAdjust }: ActivePathProps) {
@@ -239,11 +255,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                     {sessionName({ ...selected, order: selected.number })}
                     {selected.date && `, ${dayInSentence(selected.date)}`}
                   </h2>
-                  <p className='text-[15px]'>
-                    {selected.state === STOP_STATE.DONE
-                      ? 'Bạn đã học xong buổi này.'
-                      : 'Câu của buổi này hiện ra khi bạn học xong các buổi trước.'}
-                  </p>
+                  <p className='text-[15px]'>{closedNote(selected, week)}</p>
                   {isOther && backButton}
                 </section>
               )
@@ -275,11 +287,11 @@ export default function LearningPathView() {
     enabled: Boolean(user),
   })
   const [isAdjusting, setIsAdjusting] = useState(false)
-  const [offeredBand, setOfferedBand] = useState<number | null>(null)
+  const [offer, setOffer] = useState<Partial<GoalDraft>>()
   const path = data?.data
 
-  const adjust = (band?: number) => {
-    setOfferedBand(band ?? null)
+  const adjust = (changes?: Partial<GoalDraft>) => {
+    setOffer(changes)
     setIsAdjusting(true)
   }
 
@@ -313,7 +325,8 @@ export default function LearningPathView() {
             news={path.news}
             name={givenName(user.fullName)}
             nextBand={currentMilestone(path)?.band ?? null}
-            onNewGoal={() => adjust()}
+            studyDays={path.goal.studyDays}
+            onAdjust={adjust}
           />
           {path.starter ? (
             <StarterView
@@ -332,9 +345,8 @@ export default function LearningPathView() {
             isOpen={isAdjusting}
             onClose={() => setIsAdjusting(false)}
             goal={path.goal}
-            band={offeredBand ?? path.level?.overall ?? null}
-            levelBand={path.level?.overall ?? null}
-            measuredBand={path.level?.measured ?? null}
+            level={path.level}
+            offer={offer}
           />
         </>
       )}

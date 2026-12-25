@@ -3,7 +3,6 @@
 import { RecordButton } from '@/components/shared/recorder'
 import { ResultMessage } from '@/components/shared/result-message'
 import { Button } from '@/components/ui/button'
-import { formatCountdown } from '@/constants'
 import { CueCard } from '@/features/practice/components/mock-test/cue-card'
 import { ExaminerSpeaking } from '@/features/practice/components/mock-test/examiner-speaking'
 import {
@@ -11,16 +10,14 @@ import {
   Waiting,
 } from '@/features/practice/components/mock-test/room-messages'
 import { YourTurn } from '@/features/practice/components/mock-test/your-turn'
+import { PreparationTime } from '@/features/practice/components/preparation'
 import { useAnswerRecording } from '@/features/practice/hooks/use-answer-recording'
 import { useCueCardNote } from '@/features/practice/hooks/use-cue-card-note'
 import type { CurrentQuestion } from '@/features/practice/mock-test.type'
 import { RECORDING_TROUBLES } from '@/features/practice/recording-trouble.constants'
 import { isMarked, setMark } from '@/features/practice/round-marks'
-import { useCountdown } from '@/hooks'
 import { CircleAlert, VolumeX } from 'lucide-react'
 import { useState } from 'react'
-
-const PREPARE_SECONDS = 60
 
 type Step = 'listen' | 'get-ready' | 'speak' | 'sent'
 
@@ -121,7 +118,15 @@ export function QuestionRound({
     return (
       <>
         <CueCard question={question} note={note} isSpeaking={false} />
-        <PreparationTime onOver={speak} />
+        <div className='max-md:bg-background max-md:sticky max-md:bottom-0 max-md:py-3'>
+          <PreparationTime
+            skipLabel='Mình sẵn sàng rồi'
+            onSkip={speak}
+            onOver={speak}
+          >
+            để chuẩn bị, hết giờ thì tới lượt bạn nói
+          </PreparationTime>
+        </div>
       </>
     )
   }
@@ -180,21 +185,5 @@ export function QuestionRound({
         />
       </div>
     </>
-  )
-}
-
-function PreparationTime({ onOver }: { onOver: () => void }) {
-  const { remaining } = useCountdown(PREPARE_SECONDS, onOver)
-
-  return (
-    <div className='max-md:bg-background flex flex-col items-center gap-3 text-center max-md:sticky max-md:bottom-0 max-md:py-3'>
-      <strong role='timer' className='text-4xl tabular-nums sm:text-5xl'>
-        {formatCountdown(remaining)}
-      </strong>
-      <p>để chuẩn bị, hết giờ thì tới lượt bạn nói</p>
-      <Button size='xl' onClick={onOver}>
-        Mình sẵn sàng rồi
-      </Button>
-    </div>
   )
 }

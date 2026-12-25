@@ -4,10 +4,15 @@ import { Button } from '@/components/ui/button'
 import LevelTestAction from '@/features/learning-path/components/level-test-action'
 import {
   PATH_STAGE,
+  TARGET_BAND,
   TEST_STATE,
   type TestState,
 } from '@/features/learning-path/learning-path.constants'
-import type { LearningPath } from '@/features/learning-path/learning-path.type'
+import type {
+  GoalDraft,
+  LearningPath,
+  PathLevel,
+} from '@/features/learning-path/learning-path.type'
 import {
   LEVEL_TEST_NAMES,
   LEVEL_TEST_TYPE,
@@ -45,10 +50,38 @@ function Notice({
   )
 }
 
+function TightNotice({
+  reachableBand,
+  level,
+  button,
+}: {
+  reachableBand: number | null
+  level: PathLevel | null
+  button: (label: string, offer?: Partial<GoalDraft>) => ReactNode
+}) {
+  const isOffered = reachableBand !== null && reachableBand >= TARGET_BAND.MIN
+  return (
+    <Notice
+      title='Ngày thi hơi gấp so với mục tiêu'
+      action={
+        isOffered
+          ? button(`Đặt mục tiêu ${reachableBand.toFixed(1)}`, {
+              targetBand: reachableBand,
+            })
+          : button('Điều chỉnh')
+      }
+    >
+      {reachableBand === null
+        ? `Từ giờ tới ngày thi chưa đủ để lên nửa band. Khoảng thời gian này hợp để luyện chắc band ${level ? `${level.overall.toFixed(1)} ` : ''}hiện tại.`
+        : `Theo nhịp hiện tại, tới ngày thi bạn kịp mốc ${reachableBand.toFixed(1)}. Bạn cũng có thể học thêm ngày hoặc tăng nhịp học.`}
+    </Notice>
+  )
+}
+
 interface PathNoticesProps {
   path: LearningPath
-  /** Opens the goal dialog, with a band already filled in when there is one */
-  onAdjust: (band?: number) => void
+  /** Opens the goal form, with what the page suggests already filled in */
+  onAdjust: (offer?: Partial<GoalDraft>) => void
 }
 
 export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
@@ -59,8 +92,8 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
     (test.state !== TEST_STATE.AVAILABLE ||
       // A paid one waits on the card of the goal: the page does not push it
       (test.kind === LEVEL_TEST_TYPE.MILESTONE && test.points === 0))
-  const adjustButton = (label: string, band?: number) => (
-    <Button size='touch' onClick={() => onAdjust(band)}>
+  const adjustButton = (label: string, offer?: Partial<GoalDraft>) => (
+    <Button size='touch' onClick={() => onAdjust(offer)}>
       {label}
     </Button>
   )
@@ -84,17 +117,7 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
           Đặt mục tiêu cao hơn để mở các mốc mới.
         </Notice>
       )}
-      {tight && (
-        <Notice
-          title='Ngày thi hơi gấp so với mục tiêu'
-          action={adjustButton('Điều chỉnh')}
-        >
-          {tight.reachableBand === null
-            ? 'Từ giờ tới ngày thi chưa đủ thời gian để lên nửa band.'
-            : `Theo nhịp hiện tại, tới ngày thi bạn kịp mốc ${tight.reachableBand.toFixed(1)}.`}{' '}
-          Bạn có thể học thêm ngày, tăng nhịp học hoặc đổi mục tiêu.
-        </Notice>
-      )}
+      {tight && <TightNotice {...tight} level={level} button={adjustButton} />}
       {isTestShown && (
         <Notice
           title={LEVEL_TEST_NAMES[test.kind]}
@@ -116,10 +139,9 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
               ? `Bài kiểm tra đo được band ${levelHint.suggested.toFixed(1)}`
               : `Bạn đang nói ở khoảng band ${levelHint.suggested.toFixed(1)}`
           }
-          action={adjustButton(
-            `Dùng ${levelHint.suggested.toFixed(1)}`,
-            levelHint.suggested,
-          )}
+          action={adjustButton(`Dùng ${levelHint.suggested.toFixed(1)}`, {
+            speakingBand: levelHint.suggested,
+          })}
         >
           {levelHint.suggested === level.measured
             ? 'Band này khác với band'

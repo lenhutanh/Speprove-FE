@@ -10,13 +10,15 @@ import { Link } from '@/i18n/navigation'
 import route from '@/routes'
 import CriteriaCards from './criteria-cards'
 
+/** Undefined when all parts have the same score. */
 function weakestPart(
   byPart: MockTestPartResult[],
 ): MockTestPartResult | undefined {
-  return byPart
+  const scored = byPart
     .filter(({ overall }) => overall !== null)
     .toSorted((a, b) => a.overall! - b.overall!)
-    .at(0)
+  const [lowest] = scored
+  return lowest?.overall === scored.at(-1)?.overall ? undefined : lowest
 }
 
 interface MilestoneMissedProps {
@@ -67,8 +69,8 @@ export default function MilestoneMissed({
         )}
       </div>
       <p className='text-muted-foreground text-sm'>
-        Học xong chặng này, nếu điểm đủ thì bạn có một bài mới miễn phí. Đây là
-        ước lượng của AI, không phải điểm IELTS chính thức.
+        Học xong chặng này thì bạn có một bài mới miễn phí. Đây là ước lượng của
+        AI, không phải điểm IELTS chính thức.
       </p>
     </div>
   )

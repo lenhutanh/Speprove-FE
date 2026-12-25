@@ -1,6 +1,10 @@
 import { Credit } from '@/components/shared/credit'
 import { Button } from '@/components/ui/button'
-import type { PathSession } from '@/features/learning-path/learning-path.type'
+import { TASK_TYPE } from '@/features/learning-path/learning-path.constants'
+import type {
+  PathSession,
+  PathTask,
+} from '@/features/learning-path/learning-path.type'
 import {
   describeTask,
   nextTask,
@@ -11,6 +15,10 @@ import { Link } from '@/i18n/navigation'
 import type { ReactNode } from 'react'
 import TaskRow from '../task-row'
 import SessionFrame from './session-frame'
+import SwapButton from './swap-button'
+
+const canSwap = ({ type, done, scoring }: PathTask) =>
+  type === TASK_TYPE.ANSWER && !done && !scoring
 
 interface SessionCardProps {
   title: string
@@ -66,6 +74,10 @@ export default function SessionCard({
               task={task}
               number={index + 1}
               {...describeTask(task, session, undefined)}
+              // A session that is only looked at has its own action
+              action={
+                !action && canSwap(task) && <SwapButton taskId={task.id} />
+              }
             />
           ))}
         </ol>

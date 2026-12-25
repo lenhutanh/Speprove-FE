@@ -84,6 +84,12 @@ export type PathGoal = {
   pace: Pace
 }
 
+/** What the goal form edits. */
+export type GoalDraft = PathGoal & {
+  /** Null when it is not known */
+  speakingBand: number | null
+}
+
 export type PathLevel = {
   overall: number
   source: LevelSource
@@ -205,8 +211,13 @@ export type LearningPath = {
   journey: { milestones: PathMilestone[] } | null
   tight: { reachableBand: number | null } | null
   news: PathNews[]
+  /** Null before the survey */
+  reminder: ReminderSetting | null
   balance: number
 }
+
+/** `hour` is a full hour in Vietnam */
+export type ReminderSetting = { isOn: boolean; hour: number }
 
 /** Null when no answer gives the figure */
 export type CriteriaAverages = Record<Criterion, number | null>
@@ -242,16 +253,27 @@ export type HistoryWeek = {
 
 export type PageParams = { page: number; limit: number }
 
-export type PaceOptionsParams = { from?: number; target?: number }
+export type PaceOptionsParams = {
+  from?: number
+  target?: number
+  examDate?: string
+}
+
+export type PaceEstimate = {
+  credits: number
+  weeks: number
+  totalWeeks: number | null
+  /** Whether the target is reached before the exam. Null when it cannot be told */
+  fits: boolean | null
+  /** The highest band before the exam, when the target does not fit. Null when not even half a band does */
+  reachableBand: number | null
+}
 
 export type PaceOption = {
   pace: Pace
   minutes: number
   /** By the number of study days, "3" to "7" */
-  byDays: Record<
-    string,
-    { credits: number; weeks: number; totalWeeks: number | null }
-  >
+  byDays: Record<string, PaceEstimate>
 }
 
 export type SurveyAnswers = {

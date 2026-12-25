@@ -1,9 +1,12 @@
 import { Checkbox } from '@/components/ui/checkbox'
-import { usePush } from '@/features/notification/hooks/use-push'
+import type { usePush } from '@/features/notification/hooks/use-push'
 
-export function PushSetting() {
-  const { permission, isOn, turnOn, turnOff } = usePush()
-
+export function PushSetting({
+  permission,
+  isOn,
+  turnOn,
+  turnOff,
+}: ReturnType<typeof usePush>) {
   if (permission === 'unsupported') return null
 
   const isBlocked = permission === 'denied'

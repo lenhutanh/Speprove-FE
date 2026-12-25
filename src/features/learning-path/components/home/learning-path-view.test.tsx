@@ -11,7 +11,13 @@ import {
 } from '@/testing/fixtures/learning-path'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import {
+  cleanup,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
@@ -102,7 +108,7 @@ describe('LearningPathView', () => {
       '/forecast/quy-4-2026/practice/fq-cue?from=learning-path&task=task-1',
     )
     expect(screen.getByText('2 trên 3 buổi')).toBeInTheDocument()
-    expect(screen.getByText(/chờ bạn tới hết Chủ nhật/)).toBeInTheDocument()
+    expect(screen.getByText(/chờ bạn tới hết chủ nhật/)).toBeInTheDocument()
     expect(await heading('Mục tiêu 6.5')).toBeInTheDocument()
   })
 
@@ -192,6 +198,37 @@ describe('LearningPathView', () => {
     expect(
       screen.getByRole('button', { name: 'Làm lại miễn phí' }),
     ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC37] offers the target that fits, to be saved in the goal form', async () => {
+    const bodies: unknown[] = []
+    const user = openPage({ ...mockActivePath, tight: { reachableBand: 5.5 } })
+    server.use(
+      http.put('*/v1/learning-path/goal', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ success: true, data: mockActivePath })
+      }),
+    )
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Đặt mục tiêu 5.5' }),
+    )
+    await user.click(
+      await screen.findByRole('button', { name: 'Lưu thay đổi' }),
+    )
+
+    await waitFor(() =>
+      expect(bodies).toEqual([expect.objectContaining({ targetBand: 5.5 })]),
+    )
+  })
+
+  it('[learning-path-v2 AC38] offers no lower target when not even half a band fits', async () => {
+    openPage({ ...mockActivePath, tight: { reachableBand: null } })
+
+    expect(
+      await screen.findByText(/luyện chắc band 5\.0 hiện tại/),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Đặt mục tiêu/ })).toBeNull()
   })
 
   it('[AC49] offers the measured band and saves it only when the learner agrees', async () => {
@@ -310,6 +347,94 @@ describe('LearningPathView', () => {
 
     expect(await screen.findByText(/nghỉ một buổi/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Xong buổi ôn' })).toBeEnabled()
+  })
+
+  it('names the day on which the week of this learner ends and begins', async () => {
+    const week = {
+      ...mockActivePath.week!,
+      startDate: '2026-12-18',
+      endDate: '2026-12-24',
+    }
+    openPage({ ...mockActivePath, week })
+    expect(
+      await screen.findByText(/chờ bạn tới hết thứ Năm/),
+    ).toBeInTheDocument()
+
+    cleanup()
+    const days = week.days.map((day) => ({ ...day, state: 'DONE' as const }))
+    openPage({ ...mockActivePath, week: { ...week, days } })
+    expect(
+      await screen.findByText(/Tuần mới bắt đầu vào thứ Sáu/),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC18] says why the next session has no questions yet', async () => {
+    const path = { ...mockActivePath, session: null }
+    openPage(path)
+    expect(await screen.findByText(/Bộ đề chưa có câu/)).toBeInTheDocument()
+
+    cleanup()
+    const week = mockActivePath.week!
+    const days = week.days.map((day) => ({ ...day, state: 'DONE' as const }))
+    openPage({ ...path, week: { ...week, days } })
+    expect(
+      await screen.findByText(/hiện ra khi tuần mới bắt đầu/),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC48] swaps a question that was not answered', async () => {
+    const swapped = vi.fn()
+    const session = mockActivePath.session!
+    const [card, ...others] = session.tasks
+    const user = openPage({
+      ...mockActivePath,
+      session: { ...session, tasks: [{ ...card, scoring: true }, ...others] },
+    })
+    server.use(
+      http.put('*/v1/learning-path/task/:id/swap', ({ params }) => {
+        swapped(params.id)
+        const question = { ...others[0].question!, content: 'A new question?' }
+        return HttpResponse.json({
+          success: true,
+          data: {
+            ...mockActivePath,
+            session: {
+              ...session,
+              tasks: [card, { ...others[0], id: 'task-9', question }],
+            },
+          },
+        })
+      }),
+    )
+
+    const buttons = await screen.findAllByRole('button', {
+      name: 'Đổi câu khác',
+    })
+    expect(buttons).toHaveLength(others.length)
+    await user.click(buttons[0])
+
+    expect(await screen.findByText(/A new question\?/)).toBeInTheDocument()
+    expect(swapped).toHaveBeenCalledWith(others[0].id)
+  })
+
+  it('[learning-path-v2 AC48] says so when no other question is left', async () => {
+    const user = openPage(mockActivePath)
+    server.use(
+      http.put('*/v1/learning-path/task/:id/swap', () =>
+        HttpResponse.json({ success: false }, { status: 409 }),
+      ),
+    )
+
+    const [button] = await screen.findAllByRole('button', {
+      name: 'Đổi câu khác',
+    })
+    await user.click(button)
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining('Không còn câu khác'),
+      ),
+    )
   })
 
   it('[learning-path-v2 AC52] suggests questions to repeat without counting them', async () => {
@@ -485,6 +610,84 @@ describe('LearningPathView', () => {
     expect(
       screen.queryByRole('heading', { name: 'Bài kiểm tra mốc' }),
     ).toBeNull()
+  })
+
+  const missedNews = [
+    {
+      key: 'step-1',
+      type: 'STEP_DONE' as const,
+      points: 10,
+      at: '2026-12-25T01:00:00.000Z',
+      passed: null,
+    },
+    {
+      key: 'step-1-missed',
+      type: 'MANY_MISSED' as const,
+      points: 0,
+      at: '2026-12-25T01:00:00.000Z',
+      passed: null,
+    },
+  ]
+  const fourDays = {
+    ...mockActivePath,
+    goal: { ...mockActivePath.goal!, studyDays: [1, 3, 5, 6] },
+    news: missedNews,
+  }
+
+  it('[learning-path-v2 AC51] asks once whether the schedule is too dense, and takes one day away', async () => {
+    const user = openPage(fourDays)
+
+    expect(
+      await screen.findByRole('alertdialog', {
+        name: 'Lịch học có hơi dày không?',
+      }),
+    ).toBeInTheDocument()
+    expect(toast.success).toHaveBeenCalledTimes(1)
+    await user.click(screen.getByRole('button', { name: 'Bớt 1 ngày' }))
+
+    const form = await screen.findByRole('dialog', {
+      name: 'Điều chỉnh lộ trình',
+    })
+    expect(
+      within(form)
+        .getAllByRole('button', { pressed: true })
+        .map((day) => day.textContent),
+    ).toHaveLength(3)
+
+    openPage(fourDays)
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('heading', { name: 'Buổi hôm nay', hidden: true }),
+      ).toHaveLength(2),
+    )
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('[learning-path-v2 AC51] keeps the schedule when the learner wants to', async () => {
+    const user = openPage(fourDays)
+
+    await user.click(await screen.findByRole('button', { name: 'Giữ nguyên' }))
+
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(screen.queryByRole('dialog')).toBeNull()
+  })
+
+  it('[learning-path-v2 AC51] does not ask a learner with 3 days, or about an older stage', async () => {
+    openPage({ ...mockActivePath, news: missedNews })
+    openPage({
+      ...fourDays,
+      news: [
+        ...missedNews,
+        { ...missedNews[0], key: 'step-2', at: '2026-12-25T01:30:00.000Z' },
+      ],
+    })
+
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('heading', { name: 'Buổi hôm nay' }),
+      ).toHaveLength(2),
+    )
+    expect(screen.queryByRole('alertdialog')).toBeNull()
   })
 
   const passedNews = (points = 50) => [

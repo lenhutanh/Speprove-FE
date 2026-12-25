@@ -11,6 +11,7 @@ describe('[AC6] getNotificationPath', () => {
     ['assessment_failed_refunded', '/account?tab=credit-log'],
     ['mock_test_completed', '/mock-test/m1/result'],
     ['level_test_failed', '/mock-test/m1/result'],
+    ['path_reminder', '/learning-path'],
     ['payment_overdue', '/admin/payments?search=SP17'],
     ['payment_underpaid', '/admin/payments?search=SP17'],
     ['scoring_failing', '/admin'],

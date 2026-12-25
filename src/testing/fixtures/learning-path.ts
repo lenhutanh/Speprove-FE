@@ -10,17 +10,41 @@ export const mockPaceOptions: PaceOption[] = [
   {
     pace: 'LIGHT',
     minutes: 15,
-    byDays: { 3: { credits: 50, weeks: 20, totalWeeks: 63 } },
+    byDays: {
+      3: {
+        credits: 50,
+        weeks: 20,
+        totalWeeks: 63,
+        fits: true,
+        reachableBand: null,
+      },
+    },
   },
   {
     pace: 'NORMAL',
     minutes: 30,
-    byDays: { 3: { credits: 100, weeks: 10, totalWeeks: 34 } },
+    byDays: {
+      3: {
+        credits: 100,
+        weeks: 10,
+        totalWeeks: 34,
+        fits: true,
+        reachableBand: null,
+      },
+    },
   },
   {
     pace: 'FAST',
     minutes: 45,
-    byDays: { 3: { credits: 150, weeks: 7, totalWeeks: 23 } },
+    byDays: {
+      3: {
+        credits: 150,
+        weeks: 7,
+        totalWeeks: 23,
+        fits: true,
+        reachableBand: null,
+      },
+    },
   },
 ]
 
@@ -231,6 +255,7 @@ export const mockActivePath: LearningPath = {
   },
   tight: null,
   news: [],
+  reminder: { isOn: true, hour: 19 },
   balance: 100,
 }
 
