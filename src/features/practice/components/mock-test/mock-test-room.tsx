@@ -14,18 +14,25 @@ import {
 } from '@/features/practice/components/mock-test/room-messages'
 import { TestEnd } from '@/features/practice/components/mock-test/test-end'
 import {
+  ANSWERABLE_MOCK_TEST_STATUSES,
   MOCK_TEST_STATUS,
-  OPEN_MOCK_TEST_STATUSES,
 } from '@/features/practice/mock-test.constants'
 import {
+  mockTestKeys,
   useGetCurrentQuestionQuery,
   useMockTestQuery,
 } from '@/features/practice/mock-test.query'
-import { isLevelTest, testName } from '@/features/practice/mock-test.util'
+import {
+  isExpired,
+  isLevelTest,
+  testName,
+} from '@/features/practice/mock-test.util'
+import { clearMarks } from '@/features/practice/round-marks'
 import { useNavigate } from '@/hooks'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
-import { CloudOff } from 'lucide-react'
+import { useQueryClient } from '@tanstack/react-query'
+import { Clock, CloudOff } from 'lucide-react'
 import { useParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
@@ -34,13 +41,16 @@ export default function MockTestRoom() {
   const { mockTestId } = useParams<{ mockTestId: string }>()
   const navigate = useNavigate()
   const { socket } = useSocket()
+  const queryClient = useQueryClient()
   const [hasEntered, setHasEntered] = useState(false)
+  const [isRetrying, setIsRetrying] = useState(false)
   const [isLeaving, setIsLeaving] = useState(false)
 
-  const details = useMockTestQuery(mockTestId)
+  // The result page may have left it as it was before the scoring
+  const details = useMockTestQuery(mockTestId, { refetchOnMount: 'always' })
   const test = details.data?.data
-  const isFree = isLevelTest(test?.type)
-  const exitTo = isFree ? route.learningPath : route.mockTest
+  const isRetry = test?.status === MOCK_TEST_STATUS.RETRY
+  const exitTo = isLevelTest(test?.type) ? route.learningPath : route.mockTest
 
   const current = useGetCurrentQuestionQuery(mockTestId, {
     enabled: hasEntered,
@@ -51,16 +61,16 @@ export default function MockTestRoom() {
     if (!socket) return
 
     const onUpdate = (update: { mockTestId?: string; status?: string }) => {
-      if (
-        update.mockTestId !== mockTestId ||
-        update.status !== MOCK_TEST_STATUS.FAILED
-      ) {
-        return
+      if (update.mockTestId !== mockTestId) return
+      if (update.status === MOCK_TEST_STATUS.RETRY) {
+        setHasEntered(false)
+        void queryClient.invalidateQueries({
+          queryKey: mockTestKeys.detail(mockTestId),
+        })
       }
+      if (update.status !== MOCK_TEST_STATUS.FAILED) return
       toast.error(
-        isFree
-          ? 'Bài làm đã dừng vì lỗi hệ thống. Bạn làm lại miễn phí nhé.'
-          : 'Bài thi đã dừng vì lỗi hệ thống. Credit đã về lại tài khoản của bạn.',
+        'Bài thi đã dừng vì lỗi hệ thống. Credit đã về lại tài khoản của bạn.',
       )
       navigate(`${route.mockTest}/${mockTestId}/result`)
     }
@@ -69,7 +79,19 @@ export default function MockTestRoom() {
     return () => {
       socket.off(SOCKET_EVENTS.MOCK_TEST_UPDATED, onUpdate)
     }
-  }, [socket, mockTestId, isFree, navigate])
+  }, [socket, mockTestId, navigate, queryClient])
+
+  const enter = () => {
+    if (isRetry) {
+      clearMarks(mockTestId)
+      // Still "finished" from before the scoring
+      queryClient.removeQueries({
+        queryKey: mockTestKeys.currentQuestion(mockTestId),
+      })
+    }
+    setIsRetrying(isRetry)
+    setHasEntered(true)
+  }
 
   const leaveLink = (
     <Button asChild size='xl' variant='outline'>
@@ -104,9 +126,24 @@ export default function MockTestRoom() {
       )
     }
     if (!test) return <Waiting text='Đang mở phòng thi' />
+    if (!hasEntered && isExpired(test)) {
+      return (
+        <ResultMessage
+          icon={<Clock />}
+          tone='warning'
+          title='Bài này đã quá 24 giờ'
+          description='Lần này không tính là một lượt thi. Bài mới có câu hỏi mới và bạn không mất thêm credit.'
+          actions={
+            <Button asChild size='xl'>
+              <Link href={exitTo}>Về lộ trình</Link>
+            </Button>
+          }
+        />
+      )
+    }
     if (!hasEntered) {
-      return OPEN_MOCK_TEST_STATUSES.includes(test.status) ? (
-        <RoomCheck test={test} onEnter={() => setHasEntered(true)} />
+      return ANSWERABLE_MOCK_TEST_STATUSES.includes(test.status) ? (
+        <RoomCheck test={test} onEnter={enter} />
       ) : (
         <TestEnd mockTestId={mockTestId} />
       )
@@ -155,7 +192,9 @@ export default function MockTestRoom() {
           round &&
           (round.isFinished
             ? `Đủ ${test.totalQuestions} câu`
-            : `Câu ${round.questionIndex + 1} trên ${test.totalQuestions}`)
+            : isRetrying
+              ? `Thu lại câu ${round.questionIndex + 1}`
+              : `Câu ${round.questionIndex + 1} trên ${test.totalQuestions}`)
         }
       >
         <strong className='truncate'>{test && testName(test.type)}</strong>

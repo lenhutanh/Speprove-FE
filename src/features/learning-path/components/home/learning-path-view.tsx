@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import GoalDialog from '@/features/learning-path/components/goal-dialog'
 import {
-  LEVEL_SOURCE,
   SESSION_KIND,
   STOP_STATE,
   TEST_STATE,
@@ -26,7 +25,6 @@ import {
   stageFocus,
   stageTitle,
 } from '@/features/learning-path/learning-path.util'
-import { useOpenLevelTest } from '@/features/learning-path/use-open-level-test'
 import { LEVEL_TEST_TYPE } from '@/features/practice/mock-test.constants'
 import { useRequiredUser } from '@/hooks'
 import { Link } from '@/i18n/navigation'
@@ -38,6 +36,7 @@ import { useState } from 'react'
 import GoalCard from './goal-card'
 import JourneyRoad from './journey-road'
 import MiniTestCard from './mini-test-card'
+import PathEncouragement from './path-encouragement'
 import PathNews from './path-news'
 import PathNotices from './path-notices'
 import { RepeatCard, ReviewCard } from './review-card'
@@ -55,16 +54,20 @@ function OpenSession({
   title,
   session,
   band,
+  testReward,
 }: {
   title: string
   session: PathSession
   band: number | undefined
+  testReward: number
 }) {
   switch (session.kind) {
     case SESSION_KIND.REVIEW:
       return <ReviewSession title={title} session={session} band={band} />
     case SESSION_KIND.MINI_TEST:
-      return <MiniTestCard title={title} session={session} />
+      return (
+        <MiniTestCard title={title} session={session} reward={testReward} />
+      )
     default:
       return <SessionCard title={title} session={session} />
   }
@@ -94,7 +97,6 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
   const nextStop = step?.stops.find((stop) => stop.state === STOP_STATE.NEXT)
   const [view, setView] = useState<View>(VIEW.STEP)
   const [picked, setPicked] = useState<number | null>(null)
-  const { openLevelTest } = useOpenLevelTest()
 
   const selected =
     step?.stops.find((stop) => stop.number === picked) ?? nextStop
@@ -102,10 +104,10 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
   const nextBand = currentMilestone(path)?.band
   const isToday = session ? session.date <= toIsoDate(new Date()) : false
   const milestones = journey?.milestones ?? []
-  const canCheckBand =
-    level?.source === LEVEL_SOURCE.ENTERED &&
-    test?.kind === LEVEL_TEST_TYPE.PLACEMENT &&
-    test.state === TEST_STATE.AVAILABLE
+  // Tests that the page does not push: they wait on the card of the goal
+  const isQuietTest =
+    test?.state === TEST_STATE.AVAILABLE &&
+    (test.kind === LEVEL_TEST_TYPE.PLACEMENT || test.points > 0)
 
   const backButton = (
     <Button variant='outline' size='xl' onClick={() => setPicked(null)}>
@@ -146,8 +148,18 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                       `. Chủ đề: ${step.themes.map(({ name }) => name).join(', ')}`}
                   </p>
                   <p className='hidden lg:block'>
-                    {stageFocus(step, level?.overall)}
+                    {stageFocus(step.focus, level?.overall)}
                   </p>
+                  <PathEncouragement path={path} />
+                  {step.lastTestId && (
+                    <Button asChild variant='link' className='h-11 px-0'>
+                      <Link
+                        href={`${route.learningPathReport}/${step.lastTestId}`}
+                      >
+                        Xem báo cáo chặng {step.number - 1}
+                      </Link>
+                    </Button>
+                  )}
                 </div>
               )
             )}
@@ -218,6 +230,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                 }
                 session={session}
                 band={level?.overall}
+                testReward={step?.rewards.test ?? 0}
               />
             ) : (
               selected && (
@@ -245,7 +258,8 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                 goal={goal}
                 level={level}
                 onAdjust={() => onAdjust()}
-                onCheckBand={canCheckBand ? openLevelTest : undefined}
+                nextBand={nextBand}
+                test={isQuietTest ? test : undefined}
               />
             )}
           </div>
@@ -320,6 +334,7 @@ export default function LearningPathView() {
             goal={path.goal}
             band={offeredBand ?? path.level?.overall ?? null}
             levelBand={path.level?.overall ?? null}
+            measuredBand={path.level?.measured ?? null}
           />
         </>
       )}

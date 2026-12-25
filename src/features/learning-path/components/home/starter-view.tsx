@@ -21,7 +21,8 @@ const TEST_HINTS = {
   [TEST_STATE.AVAILABLE]: null,
   [TEST_STATE.IN_PROGRESS]: null,
   [TEST_STATE.SCORING]: 'Bài đo đang được chấm. Có kết quả là có lộ trình.',
-  [TEST_STATE.FAILED]: 'Bài đo trước gặp lỗi khi chấm nên không tính.',
+  [TEST_STATE.RETRY]:
+    'Có câu hệ thống chưa chấm được. Bạn chỉ cần thu lại mấy câu đó.',
   [TEST_STATE.SILENT]:
     'Bài đo trước chưa nghe được tiếng của bạn. Kiểm tra micro rồi đo lại nhé.',
 }

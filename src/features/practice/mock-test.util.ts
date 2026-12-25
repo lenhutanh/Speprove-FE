@@ -6,6 +6,7 @@ import {
   type LevelTestType,
   type MockTestType,
 } from '@/features/practice/mock-test.constants'
+import type { MockTestResponseDto } from '@/features/practice/mock-test.type'
 
 export function isLevelTest(
   type: string | null | undefined,
@@ -17,6 +18,11 @@ export function isMockTestType(
   type: string | null | undefined,
 ): type is MockTestType {
   return Object.values(MOCK_TEST_TYPE).some((item) => item === type)
+}
+
+/** An open milestone test closes 24 hours after its start. */
+export function isExpired({ expiresAt }: MockTestResponseDto): boolean {
+  return expiresAt !== undefined && new Date(expiresAt) <= new Date()
 }
 
 export function testName(type: string | null | undefined): string {

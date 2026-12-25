@@ -7,6 +7,8 @@ import type {
   Progress,
   ReviewItem,
   SaveGoalBody,
+  StageReport,
+  StartTestBody,
 } from '@/features/learning-path/learning-path.type'
 import { apiClient } from '@/lib/api-client'
 import type { ApiResponse } from '@/types'
@@ -26,9 +28,15 @@ const learningPathApiRequest = {
     }),
   saveGoal: (body: SaveGoalBody) =>
     apiClient.put<ApiResponse<LearningPath>>('/v1/learning-path/goal', body),
-  startTest: () =>
+  startTest: (body: StartTestBody) =>
     apiClient.post<ApiResponse<{ mockTestId: string }>>(
       '/v1/learning-path/test',
+      body,
+    ),
+  getReport: (testId: string) =>
+    apiClient.get<ApiResponse<StageReport>>(
+      '/v1/learning-path/report/:testId',
+      { pathParams: { testId } },
     ),
   finishSession: (id: string) =>
     apiClient.put<ApiResponse<LearningPath>>(

@@ -21,6 +21,7 @@ import type {
   PathStep,
   PathTask,
   ReviewItem,
+  StageFocus,
 } from '@/features/learning-path/learning-path.type'
 import { parseIsoDate } from '@/utils'
 import { format, isSameDay, startOfDay } from 'date-fns'
@@ -115,8 +116,9 @@ export function studyTime(
 
 /** What this stage works on, in one sentence (AC25). */
 export function stageFocus(
-  { focus }: PathStep,
+  focus: StageFocus,
   band: number | undefined,
+  stage = 'Chặng này',
 ): string {
   const work =
     focus.part !== null
@@ -127,7 +129,7 @@ export function stageFocus(
   const attention = focus.criterion
     ? `, chú ý ${CRITERION_NAMES[focus.criterion]}`
     : ''
-  return `Chặng này ${work}${attention}.`
+  return `${stage} ${work}${attention}.`
 }
 
 /** "Chặng 2, đang tới mốc 5.5" */

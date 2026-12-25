@@ -75,6 +75,9 @@ interface RoomOptions {
   type?: string
   status?: string
   questions?: CurrentQuestion[]
+  /** The place of the first question in the test */
+  firstIndex?: number
+  expiresAt?: string
   onAnswer?: (body: Record<string, string>, key: string | null) => Response
   onNote?: (body: unknown) => void
 }
@@ -86,11 +89,21 @@ function openRoom({
   questions = [spoken('q1'), spoken('q2')],
   onAnswer = () => ok(buildAnswer('answer-new')),
   onNote,
+  firstIndex = 0,
+  expiresAt,
 }: RoomOptions = {}) {
   let index = 0
+  let current = status
   server.use(
     http.get('*/v1/mock-test/:id', () =>
-      ok({ id: MOCK_TEST_ID, type, status, voiceId: 'v1', totalQuestions: 6 }),
+      ok({
+        id: MOCK_TEST_ID,
+        type,
+        status: current,
+        voiceId: 'v1',
+        totalQuestions: 6,
+        expiresAt,
+      }),
     ),
     http.get('*/v1/mock-test/:id/current-question', () =>
       ok(
@@ -98,7 +111,7 @@ function openRoom({
           ? {
               isFinished: false,
               instruction: null,
-              questionIndex: index,
+              questionIndex: firstIndex + index,
               question: questions[index],
             }
           : { isFinished: true, instruction: null, question: null },
@@ -128,6 +141,13 @@ function openRoom({
       </QueryClientProvider>
     </NextIntlClientProvider>,
   )
+  return {
+    /** The scoring failed: the server asks for the first answer again */
+    askAgain: () => {
+      index = 0
+      current = 'RETRY'
+    },
+  }
 }
 
 const press = async (name: string) =>
@@ -339,32 +359,67 @@ describe('MockTestRoom', () => {
     expect(await screen.findByText('Bạn thi xong rồi!')).toBeInTheDocument()
   })
 
-  it.each([
-    ['mock_p1', 'Credit đã về lại tài khoản'],
-    ['placement', 'Bạn làm lại miễn phí nhé'],
-  ])(
-    '[AC18] tells the learner of a %s test that failed and opens the result',
-    async (type, text) => {
-      openRoom({ type })
-      await screen.findByText('Thử loa và micro')
+  it('[AC18] tells the learner of a test that failed and opens the result', async () => {
+    openRoom()
+    await screen.findByText('Thử loa và micro')
 
-      act(() => {
-        mocks.onUpdate?.({ mockTestId: 'other', status: 'FAILED' })
-        mocks.onUpdate?.({ mockTestId: MOCK_TEST_ID, status: 'PROCESSING' })
-      })
-      expect(mocks.navigate).not.toHaveBeenCalled()
+    act(() => {
+      mocks.onUpdate?.({ mockTestId: 'other', status: 'FAILED' })
+      mocks.onUpdate?.({ mockTestId: MOCK_TEST_ID, status: 'PROCESSING' })
+    })
+    expect(mocks.navigate).not.toHaveBeenCalled()
 
-      act(() =>
-        mocks.onUpdate?.({ mockTestId: MOCK_TEST_ID, status: 'FAILED' }),
-      )
-      expect(mocks.toastError).toHaveBeenCalledWith(
-        expect.stringContaining(text),
-      )
-      expect(mocks.navigate).toHaveBeenCalledWith(
-        `/mock-test/${MOCK_TEST_ID}/result`,
-      )
-    },
-  )
+    act(() => mocks.onUpdate?.({ mockTestId: MOCK_TEST_ID, status: 'FAILED' }))
+    expect(mocks.toastError).toHaveBeenCalledWith(
+      expect.stringContaining('Credit đã về lại tài khoản'),
+    )
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      `/mock-test/${MOCK_TEST_ID}/result`,
+    )
+  })
+
+  it('[learning-path-v2 AC33] goes straight to the answer that is recorded again', async () => {
+    sessionStorage.setItem(`mock_${MOCK_TEST_ID}_heard`, 'q4')
+    openRoom({
+      type: 'mini',
+      status: 'RETRY',
+      questions: [spoken('q4')],
+      firstIndex: 3,
+    })
+
+    expect(
+      await screen.findByText(/Bạn chỉ thu lại mấy câu đó, miễn phí/),
+    ).toBeInTheDocument()
+    await press('Thu lại')
+
+    expect(await screen.findByText('Giám khảo đang nói')).toBeInTheDocument()
+    expect(screen.getByText('Thu lại câu 4')).toBeInTheDocument()
+    await hearOut('https://cdn.test/q4.mp3')
+    await answer(12)
+
+    expect(await screen.findByText('Bạn thi xong rồi!')).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC33] asks at the end when an answer could not be scored', async () => {
+    const room = openRoom({ type: 'mini', questions: [spoken('q1')] })
+    await press('Vào phòng thi')
+    await hearOut('https://cdn.test/q1.mp3')
+    await answer(12)
+    await screen.findByText('Bạn thi xong rồi!')
+
+    room.askAgain()
+    act(() => mocks.onUpdate?.({ mockTestId: MOCK_TEST_ID, status: 'RETRY' }))
+    await press('Thu lại')
+
+    expect(await screen.findByText('Thu lại câu 1')).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC31] does not open a milestone test after 24 hours', async () => {
+    openRoom({ type: 'milestone', expiresAt: '2020-01-01T00:00:00.000Z' })
+
+    expect(await screen.findByText('Bài này đã quá 24 giờ')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Vào phòng thi' })).toBeNull()
+  })
 
   it('[learning-path AC8] says before a level test that it is free and how long it takes', async () => {
     openRoom({ type: 'placement' })

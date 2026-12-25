@@ -1,4 +1,7 @@
-import type { LearningPath } from '@/features/learning-path/learning-path.type'
+import type {
+  LearningPath,
+  SessionTest,
+} from '@/features/learning-path/learning-path.type'
 import {
   buildReviewItem,
   mockActivePath,
@@ -19,6 +22,7 @@ import LearningPathView from './learning-path-view'
 const navigate = vi.fn()
 
 vi.mock('@/hooks', () => ({
+  useAuth: () => ({ user: { balance: 100 } }),
   useNavigate: () => navigate,
   useRequiredUser: () => ({ id: 'u1', fullName: 'Nguyễn Văn An' }),
   useMediaQuery: () => true,
@@ -181,7 +185,7 @@ describe('LearningPathView', () => {
     openPage({
       ...mockActivePath,
       tight: { reachableBand: 5.5 },
-      test: { kind: 'placement', state: 'SILENT', mockTestId: 'm1' },
+      test: { kind: 'placement', state: 'SILENT', mockTestId: 'm1', points: 0 },
     })
 
     expect(await screen.findByText(/bạn kịp mốc 5\.5/)).toBeInTheDocument()
@@ -336,17 +340,38 @@ describe('LearningPathView', () => {
     expect(await heading('Muốn nói thêm một câu?')).toBeInTheDocument()
   })
 
-  it('[learning-path-v2 AC49] lets the learner skip the Mini test', async () => {
+  const miniTest = (test: Partial<SessionTest> = {}): LearningPath => ({
+    ...mockActivePath,
+    session: {
+      ...mockReviewSession,
+      id: 'session-test',
+      kind: 'MINI_TEST',
+      tasks: [],
+      test: { state: 'AVAILABLE', mockTestId: null, mock: null, ...test },
+    },
+  })
+
+  it('[learning-path-v2 AC22] starts the Mini test for free', async () => {
+    const bodies: unknown[] = []
+    const user = openPage(miniTest())
+    server.use(
+      http.post('*/v1/learning-path/test', async ({ request }) => {
+        bodies.push(await request.json())
+        return HttpResponse.json({ success: true, data: { mockTestId: 'm5' } })
+      }),
+    )
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Làm Mini test' }),
+    )
+
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith('/mock-test/m5'))
+    expect(bodies).toEqual([{ kind: 'mini', acceptedPoints: 0 }])
+  })
+
+  it('[learning-path-v2 AC49] names what is lost before it skips the Mini test', async () => {
     const closed = vi.fn()
-    const user = openPage({
-      ...mockActivePath,
-      session: {
-        ...mockReviewSession,
-        id: 'session-test',
-        kind: 'MINI_TEST',
-        tasks: [],
-      },
-    })
+    const user = openPage(miniTest())
     server.use(
       http.put('*/v1/learning-path/session/:id/finish', ({ params }) => {
         closed(params.id)
@@ -355,8 +380,111 @@ describe('LearningPathView', () => {
     )
 
     await user.click(await screen.findByRole('button', { name: /^Bỏ qua/ }))
+    const dialog = await screen.findByRole('alertdialog')
+    expect(dialog).toHaveTextContent(/không có báo cáo của chặng này/)
+    expect(
+      within(dialog).getByRole('img', { name: /10 credit/ }),
+    ).toBeInTheDocument()
+    expect(closed).not.toHaveBeenCalled()
 
+    await user.click(within(dialog).getByRole('button', { name: 'Bỏ qua' }))
     await waitFor(() => expect(closed).toHaveBeenCalledWith('session-test'))
+  })
+
+  it('[learning-path-v2 Q1] puts the full mock test first shortly before the exam', async () => {
+    openPage(miniTest({ mock: { type: 'full_test', points: 50 } }))
+
+    expect(
+      await screen.findByRole('link', { name: /Thi thử cả bài/ }),
+    ).toHaveAttribute('href', '/mock-test?type=full_test')
+    expect(screen.getByRole('button', { name: 'Làm Mini test' })).toBeEnabled()
+  })
+
+  it('[learning-path-v2 AC49] cannot skip a Mini test that is being scored', async () => {
+    openPage(miniTest({ state: 'SCORING', mockTestId: 'm5' }))
+
+    expect(
+      await screen.findByRole('link', { name: 'Xem tiến trình chấm' }),
+    ).toHaveAttribute('href', '/mock-test/m5')
+    expect(screen.queryByRole('button', { name: /^Bỏ qua/ })).toBeNull()
+  })
+
+  it('[learning-path-v2 AC55] encourages with the practice average', async () => {
+    openPage({
+      ...mockActivePath,
+      level: { ...mockActivePath.level!, practice: 5.3 },
+      encouragement: 'NEAR_MILESTONE',
+    })
+
+    expect(
+      await screen.findByText('Điểm luyện của bạn đang 5.3, gần mốc 5.5 rồi!'),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC55] says that one session is left in the stage', async () => {
+    openPage({ ...mockActivePath, encouragement: 'LAST_SESSION' })
+
+    expect(
+      await screen.findByText('Chỉ còn một buổi nữa là xong chặng này!'),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC25] links to the report of the stage before', async () => {
+    openPage({
+      ...mockActivePath,
+      step: { ...mockActivePath.step!, number: 3, lastTestId: 'm4' },
+    })
+
+    expect(
+      await screen.findByRole('link', { name: 'Xem báo cáo chặng 2' }),
+    ).toHaveAttribute('href', '/learning-path/report/m4')
+  })
+
+  it('[learning-path-v2 AC34, AC36] names the measured band next to a higher learning band', async () => {
+    const user = openPage({
+      ...mockActivePath,
+      level: {
+        ...mockActivePath.level!,
+        overall: 5.5,
+        measured: 5,
+        practice: 5.3,
+      },
+    })
+
+    const card = (await heading('Mục tiêu 6.5')).closest('section')!
+    const figures = within(card)
+      .getAllByRole('term')
+      .map((term) => term.parentElement!.textContent)
+    expect(figures).toEqual([
+      'Band đang học5.5',
+      'Bài kiểm tra đo được5.0',
+      'Điểm luyện trung bình5.3',
+      'Mốc kế tiếp5.5',
+    ])
+
+    await user.click(within(card).getByRole('button', { name: 'Điều chỉnh' }))
+    expect(
+      await screen.findByText(/Thấp nhất 5\.0, là band bài kiểm tra đã đo/),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC28] keeps a paid test on the card of the goal, not above the session', async () => {
+    openPage({
+      ...mockActivePath,
+      test: {
+        kind: 'milestone',
+        state: 'AVAILABLE',
+        mockTestId: null,
+        points: 50,
+      },
+    })
+
+    expect(
+      await screen.findByRole('button', { name: /Thi lại bài lên mốc/ }),
+    ).toBeEnabled()
+    expect(
+      screen.queryByRole('heading', { name: 'Bài kiểm tra mốc' }),
+    ).toBeNull()
   })
 
   const passedNews = (points = 50) => [
@@ -439,7 +567,12 @@ describe('LearningPathView', () => {
   it('[AC40] shows an open milestone test above the session', async () => {
     openPage({
       ...mockActivePath,
-      test: { kind: 'milestone', state: 'AVAILABLE', mockTestId: null },
+      test: {
+        kind: 'milestone',
+        state: 'AVAILABLE',
+        mockTestId: null,
+        points: 0,
+      },
     })
 
     const notice = await heading('Bài kiểm tra mốc')

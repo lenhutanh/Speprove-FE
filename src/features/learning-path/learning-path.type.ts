@@ -1,6 +1,7 @@
 import type {
   Criterion,
   DayState,
+  Encouragement,
   LevelSource,
   MilestoneState,
   NewsType,
@@ -54,6 +55,13 @@ export type PathTask = {
   first: { attemptId: string; result: TaskScores } | null
 }
 
+/** `mock`: in the last 30 days before the exam a full mock test can take its place. */
+export type SessionTest = {
+  state: TestState
+  mockTestId: string | null
+  mock: { type: MockTestType; points: number } | null
+}
+
 export type PathSession = {
   /** Null in weeks saved before sessions had an id */
   id: string | null
@@ -65,6 +73,8 @@ export type PathSession = {
   minutes: number
   points: number
   tasks: PathTask[]
+  /** Only for the Mini test that is open now */
+  test: SessionTest | null
 }
 
 export type PathGoal = {
@@ -81,16 +91,36 @@ export type PathLevel = {
   from: number | null
   to: number | null
   criteria: CriteriaScores | null
+  /** The highest band of a placement or milestone test, the lower limit of the band */
+  measured: number | null
+  /** The practice average with one decimal */
+  practice: number | null
 }
 
 export type LevelTest = {
   kind: LevelTestType
   state: TestState
   mockTestId: string | null
+  /** 0 for a free test */
+  points: number
 }
+
+export type StartTestBody = { kind: LevelTestType; acceptedPoints: number }
 
 /** `part` is null when no session moved to a weak part, `criterion` without a score. */
 export type StageFocus = { part: PathPart | null; criterion: Criterion | null }
+
+/** What a stage gave, once its test is done. */
+export type StageReport = {
+  stage: number
+  themes: { id: string; name: string }[]
+  parts: { part: PathPart; practice: number | null; test: number | null }[]
+  grown: Criterion | null
+  weak: Criterion | null
+  /** The work of the next stage */
+  next: StageFocus
+  points: number
+}
 
 /** A learned question that is worth repeating. */
 export type ReviewItem = {
@@ -128,6 +158,8 @@ export type PathStep = {
   focus: StageFocus
   rewards: { sessions: number; test: number }
   stops: PathStop[]
+  /** The test of the stage before, when it has a report */
+  lastTestId: string | null
 }
 
 export type PathMilestone = {
@@ -169,6 +201,7 @@ export type LearningPath = {
   review: ReviewItem[]
   /** One question of the last session of today that is worth repeating */
   repeat: ReviewItem | null
+  encouragement: Encouragement | null
   journey: { milestones: PathMilestone[] } | null
   tight: { reachableBand: number | null } | null
   news: PathNews[]

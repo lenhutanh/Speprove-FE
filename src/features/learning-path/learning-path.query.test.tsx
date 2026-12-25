@@ -105,7 +105,11 @@ describe('learning path queries', () => {
     const { result } = renderHook(() => useStartLevelTestMutation(), {
       wrapper: Wrapper,
     })
-    await act(() => result.current.mutateAsync().catch(() => undefined))
+    await act(() =>
+      result.current
+        .mutateAsync({ kind: 'placement', acceptedPoints: 0 })
+        .catch(() => undefined),
+    )
 
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: learningPathKeys.mine(),

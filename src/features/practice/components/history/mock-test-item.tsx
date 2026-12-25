@@ -39,6 +39,14 @@ function Outcome({ test }: { test: MockTestResponseDto }) {
       </>
     )
   }
+  if (test.status === MOCK_TEST_STATUS.RETRY) {
+    return (
+      <>
+        <Tag>Có câu lỗi</Tag>
+        <Action href={page}>Thu lại</Action>
+      </>
+    )
+  }
   if (test.status === MOCK_TEST_STATUS.COMPLETED) {
     return (
       <>

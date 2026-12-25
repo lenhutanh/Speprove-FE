@@ -9,6 +9,7 @@ const route = {
   onboarding: '/onboarding',
   learningPath: '/learning-path',
   learningPathReview: '/learning-path/review',
+  learningPathReport: '/learning-path/report',
   progress: '/learning-path/progress',
   forecast: '/forecast',
   payment: '/payment',

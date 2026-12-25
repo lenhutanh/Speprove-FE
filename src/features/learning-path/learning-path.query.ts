@@ -4,6 +4,7 @@ import type {
   PaceOptionsParams,
   PageParams,
   SaveGoalBody,
+  StartTestBody,
 } from '@/features/learning-path/learning-path.type'
 import { accountKeys } from '@/queries'
 import type { ApiResponse } from '@/types'
@@ -20,6 +21,7 @@ export const learningPathKeys = {
   progress: () => ['learning-path', 'progress'] as const,
   weeks: (params: PageParams) => ['learning-path', 'week', params] as const,
   review: (params: PageParams) => ['learning-path', 'review', params] as const,
+  report: (testId: string) => ['learning-path', 'report', testId] as const,
   paceOptions: (params: PaceOptionsParams) =>
     ['learning-path', 'pace-options', params] as const,
 }
@@ -73,6 +75,15 @@ export const useReviewListQuery = (params: PageParams) => {
   })
 }
 
+/** A report never changes. A test that closed no stage has none: the API answers 404. */
+export const useStageReportQuery = (testId: string) => {
+  return useQuery({
+    queryKey: learningPathKeys.report(testId),
+    queryFn: () => learningPathApiRequest.getReport(testId),
+    staleTime: Infinity,
+  })
+}
+
 export const useSaveGoalMutation = () => {
   const queryClient = useQueryClient()
 
@@ -92,9 +103,15 @@ export const useStartLevelTestMutation = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => learningPathApiRequest.startTest(),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() }),
+    mutationFn: (body: StartTestBody) => learningPathApiRequest.startTest(body),
+    onSettled: (_data, _error, { acceptedPoints }) => {
+      if (acceptedPoints > 0) {
+        void queryClient.invalidateQueries({ queryKey: accountKeys.profile() })
+      }
+      return queryClient.invalidateQueries({
+        queryKey: learningPathKeys.mine(),
+      })
+    },
   })
 }
 

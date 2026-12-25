@@ -15,10 +15,12 @@ import {
 import type { ReactNode } from 'react'
 
 const TEST_MESSAGES: Record<TestState, string> = {
-  AVAILABLE: 'đã mở, miễn phí. Bạn làm lúc nào sẵn sàng cũng được.',
+  AVAILABLE:
+    'đã mở, miễn phí. Bạn làm lúc nào sẵn sàng cũng được. Bắt đầu rồi thì có 24 giờ để làm xong.',
   IN_PROGRESS: 'của bạn còn dở.',
   SCORING: 'của bạn đang được chấm.',
-  FAILED: 'gặp lỗi khi chấm nên không tính. Bạn làm lại miễn phí nhé.',
+  RETRY:
+    'có câu hệ thống chưa chấm được. Bạn chỉ cần thu lại mấy câu đó, miễn phí.',
   SILENT:
     'chưa nghe được tiếng của bạn nên không tính. Kiểm tra micro rồi làm lại nhé.',
 }
@@ -54,8 +56,9 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
   const target = goal?.targetBand.toFixed(1)
   const isTestShown =
     test &&
-    (test.kind === LEVEL_TEST_TYPE.MILESTONE ||
-      test.state !== TEST_STATE.AVAILABLE)
+    (test.state !== TEST_STATE.AVAILABLE ||
+      // A paid one waits on the card of the goal: the page does not push it
+      (test.kind === LEVEL_TEST_TYPE.MILESTONE && test.points === 0))
   const adjustButton = (label: string, band?: number) => (
     <Button size='touch' onClick={() => onAdjust(band)}>
       {label}
@@ -108,14 +111,20 @@ export default function PathNotices({ path, onAdjust }: PathNoticesProps) {
       )}
       {levelHint && level && (
         <Notice
-          title={`Bạn đang nói ở khoảng band ${levelHint.suggested.toFixed(1)}`}
+          title={
+            levelHint.suggested === level.measured
+              ? `Bài kiểm tra đo được band ${levelHint.suggested.toFixed(1)}`
+              : `Bạn đang nói ở khoảng band ${levelHint.suggested.toFixed(1)}`
+          }
           action={adjustButton(
             `Dùng ${levelHint.suggested.toFixed(1)}`,
             levelHint.suggested,
           )}
         >
-          Đây là điểm trung bình 10 câu gần nhất, khác với band{' '}
-          {level.overall.toFixed(1)} bạn đã nhập.
+          {levelHint.suggested === level.measured
+            ? 'Band này khác với band'
+            : 'Đây là điểm trung bình 10 câu gần nhất, khác với band'}{' '}
+          {level.overall.toFixed(1)} bạn đang học.
         </Notice>
       )}
     </>

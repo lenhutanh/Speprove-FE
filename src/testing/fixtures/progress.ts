@@ -64,6 +64,7 @@ export const mockWeeks: HistoryWeek[] = [
         minutes: 30,
         points: 40,
         state: 'STARTED',
+        test: null,
         tasks: [
           buildTask({ id: 'words', type: 'VOCAB', points: 0, done: true }),
           buildTask({ id: 'cue' }),
@@ -78,6 +79,7 @@ export const mockWeeks: HistoryWeek[] = [
         minutes: 30,
         points: 20,
         state: 'MISSED',
+        test: null,
         tasks: [buildTask({ id: 'missed' })],
       },
     ],

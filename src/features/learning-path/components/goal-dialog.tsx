@@ -38,6 +38,8 @@ interface GoalFormProps {
   /** The band now, or a suggested one */
   band: number | null
   levelBand: number | null
+  /** The highest band of a test: the learner cannot choose a lower one */
+  measuredBand: number | null
   onClose: () => void
 }
 
@@ -60,7 +62,13 @@ function GoalField({
   )
 }
 
-function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
+function GoalForm({
+  goal,
+  band,
+  levelBand,
+  measuredBand,
+  onClose,
+}: GoalFormProps) {
   const [draft, setDraft] = useState({ ...goal, speakingBand: band })
   const change = (changes: Partial<typeof draft>) =>
     setDraft((current) => ({ ...current, ...changes }))
@@ -108,10 +116,15 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
             id='goal-band'
             value={speakingBand}
             onChange={(value) => change({ speakingBand: value })}
-            min={SPEAKING_BAND.MIN}
+            min={measuredBand ?? SPEAKING_BAND.MIN}
             max={SPEAKING_BAND.MAX}
             className='w-full'
           />
+          {measuredBand !== null && measuredBand > SPEAKING_BAND.MIN && (
+            <p className='text-muted-foreground text-sm'>
+              Thấp nhất {measuredBand.toFixed(1)}, là band bài kiểm tra đã đo.
+            </p>
+          )}
         </GoalField>
         <GoalField label='Band mục tiêu' htmlFor='goal-target'>
           <BandSelect

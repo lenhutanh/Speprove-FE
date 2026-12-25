@@ -3,11 +3,24 @@
 import { SoundButton } from '@/components/shared/audio-player'
 import { MicrophoneCheck } from '@/components/shared/sound-check'
 import { Button } from '@/components/ui/button'
-import { LEVEL_TEST_MINUTES } from '@/features/practice/mock-test.constants'
+import {
+  LEVEL_TEST_MINUTES,
+  LEVEL_TEST_TYPE,
+  MOCK_TEST_STATUS,
+  type LevelTestType,
+} from '@/features/practice/mock-test.constants'
 import type { MockTestResponseDto } from '@/features/practice/mock-test.type'
 import { isLevelTest } from '@/features/practice/mock-test.util'
 import { useVoiceSample } from '@/features/voice/hooks/use-voice-sample'
 import { useAudioDevices } from '@/hooks/use-audio-devices'
+
+/** A milestone test may have been paid for, so nothing is said about its price. */
+function lengthOf(type: LevelTestType, questions: number): string {
+  const length = `khoảng ${LEVEL_TEST_MINUTES[type]} phút, gồm ${questions} câu. `
+  return type === LEVEL_TEST_TYPE.MILESTONE
+    ? `Bài này ${length}`
+    : `Miễn phí, ${length}`
+}
 
 interface RoomCheckProps {
   test: MockTestResponseDto
@@ -18,6 +31,7 @@ interface RoomCheckProps {
 export function RoomCheck({ test, onEnter }: RoomCheckProps) {
   const getSample = useVoiceSample()
   const devices = useAudioDevices()
+  const isRetry = test.status === MOCK_TEST_STATUS.RETRY
 
   return (
     <section className='bg-card mx-auto flex w-full max-w-140 flex-col gap-4.5 rounded-xl border px-5 py-5 sm:px-6'>
@@ -25,8 +39,9 @@ export function RoomCheck({ test, onEnter }: RoomCheckProps) {
         Thử loa và micro
       </h1>
       <p className='text-muted-foreground'>
-        {isLevelTest(test.type) &&
-          `Miễn phí, khoảng ${LEVEL_TEST_MINUTES} phút, gồm ${test.totalQuestions} câu. `}
+        {isRetry
+          ? 'Hệ thống chưa chấm được vài câu của bạn. Bạn chỉ thu lại mấy câu đó, miễn phí. '
+          : isLevelTest(test.type) && lengthOf(test.type, test.totalQuestions)}
         Giám khảo chỉ nói, câu hỏi không hiện chữ. Vào phòng thi mới bắt đầu
         tính giờ.
       </p>
@@ -48,7 +63,7 @@ export function RoomCheck({ test, onEnter }: RoomCheckProps) {
         <MicrophoneCheck devices={devices} />
       </div>
       <Button size='xl' onClick={onEnter}>
-        Vào phòng thi
+        {isRetry ? 'Thu lại' : 'Vào phòng thi'}
       </Button>
     </section>
   )

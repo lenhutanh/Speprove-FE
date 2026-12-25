@@ -94,6 +94,8 @@ export const mockActivePath: LearningPath = {
     from: 5,
     to: 5.5,
     criteria: { fluency: 4.5, lexical: 5.5, grammar: 5, pronunciation: 5.5 },
+    measured: 5,
+    practice: null,
   },
   levelHint: null,
   starter: null,
@@ -106,6 +108,7 @@ export const mockActivePath: LearningPath = {
     date: '2026-12-25',
     minutes: 30,
     points: 40,
+    test: null,
     tasks: [
       buildTask(),
       buildTask({
@@ -149,6 +152,7 @@ export const mockActivePath: LearningPath = {
     ],
     focus: { criterion: 'fluency', part: 3 },
     rewards: { sessions: 10, test: 10 },
+    lastTestId: null,
     stops: [
       {
         number: 1,
@@ -163,6 +167,7 @@ export const mockActivePath: LearningPath = {
           date: '2026-12-21',
           minutes: 30,
           points: 30,
+          test: null,
           tasks: [
             buildTask({
               id: 'done-1',
@@ -216,6 +221,7 @@ export const mockActivePath: LearningPath = {
   },
   review: [],
   repeat: null,
+  encouragement: null,
   journey: {
     milestones: [
       { band: 5.5, weeks: 10, state: 'CURRENT', reward: 50 },
@@ -244,12 +250,13 @@ export const mockStarterPath: LearningPath = {
       { part: 3, done: false },
     ],
   },
-  test: { kind: 'placement', state: 'AVAILABLE', mockTestId: null },
+  test: { kind: 'placement', state: 'AVAILABLE', mockTestId: null, points: 0 },
   session: {
     ...mockActivePath.session!,
     kind: 'MIXED',
     number: null,
     points: 20,
+    test: null,
     tasks: [buildTask()],
   },
 }
@@ -263,6 +270,7 @@ export const mockReviewSession: PathSession = {
   date: '2026-12-25',
   minutes: 15,
   points: 30,
+  test: null,
   tasks: [
     buildTask({
       id: 'review-1',

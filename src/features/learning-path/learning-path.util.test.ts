@@ -90,7 +90,7 @@ describe('learning path texts', () => {
   ] as const)(
     '[learning-path-v2 AC25] says for %o at %s: %s',
     (focus, band, text) => {
-      expect(stageFocus({ ...mockActivePath.step!, focus }, band)).toBe(text)
+      expect(stageFocus(focus, band)).toBe(text)
     },
   )
 

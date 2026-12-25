@@ -71,10 +71,17 @@ export const TEST_STATE = {
   AVAILABLE: 'AVAILABLE',
   IN_PROGRESS: 'IN_PROGRESS',
   SCORING: 'SCORING',
-  FAILED: 'FAILED',
+  /** Some answers could not be scored and are recorded again */
+  RETRY: 'RETRY',
   SILENT: 'SILENT',
 } as const
 export type TestState = (typeof TEST_STATE)[keyof typeof TEST_STATE]
+
+export const ENCOURAGEMENT = {
+  NEAR_MILESTONE: 'NEAR_MILESTONE',
+  LAST_SESSION: 'LAST_SESSION',
+} as const
+export type Encouragement = (typeof ENCOURAGEMENT)[keyof typeof ENCOURAGEMENT]
 
 export const NEWS_TYPE = {
   STEP_DONE: 'STEP_DONE',
