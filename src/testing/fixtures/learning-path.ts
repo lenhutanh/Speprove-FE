@@ -1,7 +1,9 @@
 import type {
   LearningPath,
   PaceOption,
+  PathSession,
   PathTask,
+  ReviewItem,
 } from '@/features/learning-path/learning-path.type'
 
 export const mockPaceOptions: PaceOption[] = [
@@ -36,6 +38,19 @@ const PART_3_QUESTION = {
   forecastQuestionId: 'fq-part-3',
   content: 'Why do people look for quiet places?',
 }
+
+export const buildReviewItem = (
+  id: string,
+  fields: Partial<ReviewItem> = {},
+): ReviewItem => ({
+  question: { ...PART_3_QUESTION, id, forecastQuestionId: `fq-${id}` },
+  part: 3,
+  band: 4.5,
+  attemptId: `attempt-${id}`,
+  improve: { criterion: 'grammar', text: null },
+  spokenAt: '2026-12-20T03:20:00.000Z',
+  ...fields,
+})
 
 export function buildTask(overrides: Partial<PathTask> = {}): PathTask {
   return {
@@ -84,25 +99,31 @@ export const mockActivePath: LearningPath = {
   starter: null,
   test: null,
   session: {
+    id: 'session-3',
+    kind: 'PART_2',
+    number: 3,
     order: 3,
     date: '2026-12-25',
     minutes: 30,
     points: 40,
     tasks: [
       buildTask(),
-      buildTask({ id: 'task-2', type: 'VOCAB', points: 0, wordCount: 8 }),
       buildTask({
-        id: 'task-3',
+        id: 'task-2',
         part: 3,
         points: 10,
         question: PART_3_QUESTION,
       }),
       buildTask({
-        id: 'task-4',
-        type: 'REDO',
+        id: 'task-3',
         part: 3,
         points: 10,
-        question: PART_3_QUESTION,
+        question: {
+          ...PART_3_QUESTION,
+          id: 'q-part-3b',
+          forecastQuestionId: 'fq-part-3b',
+          content: 'Are cities too noisy today?',
+        },
       }),
     ],
   },
@@ -111,24 +132,33 @@ export const mockActivePath: LearningPath = {
     endDate: '2026-12-27',
     sessionsDone: 2,
     sessionsPlanned: 3,
-    focus: { criterion: 'fluency', part: 3, average: 4.5 },
+    focus: { criterion: 'fluency', part: 3 },
     days: [
-      { date: '2026-12-21', state: 'DONE' },
-      { date: '2026-12-23', state: 'DONE' },
-      { date: '2026-12-25', state: 'NEXT' },
+      { date: '2026-12-21', kind: 'PART_1', state: 'DONE' },
+      { date: '2026-12-23', kind: 'PART_3', state: 'DONE' },
+      { date: '2026-12-25', kind: 'PART_2', state: 'NEXT' },
     ],
   },
   step: {
     number: 1,
     sessionsDone: 2,
     sessionsPlanned: 6,
-    reward: 20,
+    themes: [
+      { id: 'theme-1', name: 'Nhà ở và nơi chốn' },
+      { id: 'theme-2', name: 'Công việc và học tập' },
+    ],
+    focus: { criterion: 'fluency', part: 3 },
+    rewards: { sessions: 10, test: 10 },
     stops: [
       {
         number: 1,
+        kind: 'PART_1',
         state: 'DONE',
         date: null,
         session: {
+          id: 'session-1',
+          kind: 'PART_1',
+          number: 1,
           order: 1,
           date: '2026-12-21',
           minutes: 30,
@@ -144,24 +174,48 @@ export const mockActivePath: LearningPath = {
             }),
             buildTask({
               id: 'done-2',
-              type: 'REDO',
               part: 1,
               points: 5,
               done: true,
               attemptId: 'attempt-2',
               result: { ...SCORES, overall: 5.5, fluency: 5.5 },
-              first: { attemptId: 'attempt-1', result: SCORES },
             }),
           ],
         },
       },
-      { number: 2, state: 'DONE', date: null, session: null },
-      { number: 3, state: 'NEXT', date: '2026-12-25', session: null },
-      { number: 4, state: 'LATER', date: '2026-12-28', session: null },
-      { number: 5, state: 'LATER', date: '2026-12-30', session: null },
-      { number: 6, state: 'LATER', date: '2027-01-01', session: null },
+      { number: 2, kind: 'PART_3', state: 'DONE', date: null, session: null },
+      {
+        number: 3,
+        kind: 'PART_2',
+        state: 'NEXT',
+        date: '2026-12-25',
+        session: null,
+      },
+      {
+        number: 4,
+        kind: 'PART_1',
+        state: 'LATER',
+        date: '2026-12-28',
+        session: null,
+      },
+      {
+        number: 5,
+        kind: 'PART_3',
+        state: 'LATER',
+        date: '2026-12-30',
+        session: null,
+      },
+      {
+        number: 6,
+        kind: 'MINI_TEST',
+        state: 'LATER',
+        date: '2027-01-01',
+        session: null,
+      },
     ],
   },
+  review: [],
+  repeat: null,
   journey: {
     milestones: [
       { band: 5.5, weeks: 10, state: 'CURRENT', reward: 50 },
@@ -191,5 +245,40 @@ export const mockStarterPath: LearningPath = {
     ],
   },
   test: { kind: 'placement', state: 'AVAILABLE', mockTestId: null },
-  session: { ...mockActivePath.session!, points: 20, tasks: [buildTask()] },
+  session: {
+    ...mockActivePath.session!,
+    kind: 'MIXED',
+    number: null,
+    points: 20,
+    tasks: [buildTask()],
+  },
+}
+
+/** A light session with two questions to repeat, one of them done already. */
+export const mockReviewSession: PathSession = {
+  id: 'session-review',
+  kind: 'REVIEW',
+  number: 4,
+  order: 4,
+  date: '2026-12-25',
+  minutes: 15,
+  points: 30,
+  tasks: [
+    buildTask({
+      id: 'review-1',
+      type: 'REVIEW',
+      first: { attemptId: 'old-1', result: { ...SCORES, overall: 4 } },
+    }),
+    buildTask({
+      id: 'review-2',
+      type: 'REVIEW',
+      part: 3,
+      points: 10,
+      question: PART_3_QUESTION,
+      done: true,
+      attemptId: 'new-2',
+      result: { ...SCORES, overall: 5.5 },
+      first: { attemptId: 'old-2', result: { ...SCORES, overall: 4.5 } },
+    }),
+  ],
 }

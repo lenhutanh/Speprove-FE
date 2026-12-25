@@ -1,7 +1,6 @@
 'use client'
 
 import { ChoiceRow } from '@/components/shared/choice-row'
-import { Credit } from '@/components/shared/credit'
 import { RadioGroup } from '@/components/ui/radio-group'
 import { Skeleton } from '@/components/ui/skeleton'
 import {
@@ -44,14 +43,6 @@ export default function PaceScreen({ answers, onChange }: SurveyScreenProps) {
                   : isPending && (
                       <Skeleton className='mt-1 h-4 w-56 max-w-full' />
                     )
-              }
-              aside={
-                estimate && (
-                  <>
-                    <Credit amount={estimate.credits} />
-                    /tuần
-                  </>
-                )
               }
             />
           )

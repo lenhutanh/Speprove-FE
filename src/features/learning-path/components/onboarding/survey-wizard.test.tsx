@@ -149,7 +149,7 @@ describe('SurveyWizard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đang chọn 3 ngày')
   })
 
-  it('[AC47] shows the minutes, weeks and credits that the server counts', async () => {
+  it('[AC47, learning-path-v2 AC39] shows the minutes and weeks that the server counts, and no credits', async () => {
     mockServer()
     const user = renderWizard()
     for (let i = 0; i < 4; i++) await press(user, 'Tiếp tục')
@@ -159,7 +159,7 @@ describe('SurveyWizard', () => {
         '30 phút mỗi buổi, lên nửa band mất khoảng 10 tuần',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '100 credit' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /credit/ })).toBeNull()
   })
 
   it('stays on the last question when the answers could not be saved', async () => {

@@ -312,17 +312,51 @@ describe('QuestionPractice', () => {
     expect(screen.queryByRole('button', { name: 'Bắt đầu ghi âm' })).toBeNull()
   })
 
-  it('[AC22] opens a vocabulary task on its words, without the microphone', async () => {
-    openPage({ url: '/?from=learning-path&task=task-2&tab=vocabulary' })
+  it('[learning-path-v2 AC52] shows the last result, what to improve and five words', async () => {
+    answers = [
+      buildAnswer('answer-3', { status: 'SCORING', summary: undefined }),
+      buildAnswer('answer-2', { summary: buildSummary(5.5, { grammar: 5 }) }),
+      buildAnswer('answer-1', { summary: buildSummary(4) }),
+    ]
+    openPage()
+    server.use(
+      http.get('*/v1/attempt/answer-2', () =>
+        ok({
+          ...answers[1],
+          evaluation: { grammar: { limitations: ['Thiếu chia thì quá khứ.'] } },
+        }),
+      ),
+      http.get('*/v1/vocabulary', ({ request }) => {
+        const limit = Number(new URL(request.url).searchParams.get('limit'))
+        return ok(
+          Array.from({ length: Math.min(limit, 8) }, (_, index) => ({
+            id: `word-${index}`,
+            text: `word ${index}`,
+            meaning: `nghĩa ${index}`,
+          })),
+        )
+      }),
+    )
+
+    const help = within(
+      await screen.findByRole('region', { name: 'Trước khi nói' }),
+    )
+    expect(await help.findByText('Thiếu chia thì quá khứ.')).toBeInTheDocument()
+    expect(help.getByRole('img', { name: /^Band 5\.5/ })).toBeInTheDocument()
+    expect(help.getByRole('link', { name: 'Xem bài đó' })).toHaveAttribute(
+      'href',
+      '/practice/link-1/answer/answer-2',
+    )
+    expect(await help.findAllByRole('listitem')).toHaveLength(5)
+  })
+
+  it('shows no help for a new question without words', async () => {
+    openPage()
 
     expect(
-      await screen.findByRole('button', { name: 'Mình đã ôn xong' }),
+      await screen.findByRole('button', { name: 'Bắt đầu ghi âm' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Từ vựng' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(screen.queryByRole('button', { name: 'Bắt đầu ghi âm' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Trước khi nói' })).toBeNull()
   })
 })
 

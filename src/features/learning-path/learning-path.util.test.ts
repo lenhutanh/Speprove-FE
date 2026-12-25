@@ -1,4 +1,5 @@
 import {
+  buildReviewItem,
   buildTask,
   mockActivePath,
   mockPaceOptions,
@@ -10,7 +11,10 @@ import {
   dayLabel,
   describeTask,
   givenName,
+  improveText,
   nextTask,
+  sessionName,
+  stageFocus,
   studyTime,
   suggestTarget,
   taskHref,
@@ -52,12 +56,53 @@ describe('learning path texts', () => {
     expect(suggestTarget(band)).toBe(target)
   })
 
-  it('[AC21] names a repeat after the task it repeats and the focus of the week', () => {
-    const session = mockActivePath.session!
-    expect(describeTask(session.tasks[3], session, 'fluency')).toEqual({
-      name: 'Nói lại câu 3, ít ngắt quãng hơn',
+  it('[AC21] still names a repeat of an old week after the task it repeats', () => {
+    const answer = buildTask()
+    const redo = buildTask({ id: 'redo', type: 'REDO' })
+    const session = { ...mockActivePath.session!, tasks: [answer, redo] }
+    expect(describeTask(redo, session, 'fluency')).toEqual({
+      name: 'Nói lại câu 1, ít ngắt quãng hơn',
       detail: 'So sánh ngay với lần nói đầu',
     })
+  })
+
+  it.each([
+    ['PART_2', 3, 'Buổi 3'],
+    ['MIXED', null, 'Buổi 1'],
+    ['REVIEW', 4, 'Buổi ôn'],
+    ['MINI_TEST', 6, 'Mini test'],
+  ] as const)('calls a %s session "%s %s"', (kind, number, name) => {
+    expect(sessionName({ kind, number, order: 1 })).toBe(name)
+  })
+
+  it.each([
+    [
+      { part: 2, criterion: 'grammar' },
+      5.5,
+      'Chặng này tập trung Part 2, chú ý ngữ pháp.',
+    ],
+    [
+      { part: null, criterion: 'grammar' },
+      4.5,
+      'Chặng này xây nền với Part 1, chú ý ngữ pháp.',
+    ],
+    [{ part: null, criterion: null }, 5, 'Chặng này luyện đều cả ba phần.'],
+  ] as const)(
+    '[learning-path-v2 AC25] says for %o at %s: %s',
+    (focus, band, text) => {
+      expect(stageFocus({ ...mockActivePath.step!, focus }, band)).toBe(text)
+    },
+  )
+
+  it('[learning-path-v2 AC52] shows what the examiner wrote, else a general tip', () => {
+    const improve = { criterion: 'grammar' as const, text: null }
+    expect(improveText(buildReviewItem('q'))).toBe('Chú ý đúng ngữ pháp hơn.')
+    expect(
+      improveText(
+        buildReviewItem('q', { improve: { ...improve, text: 'Chia thì.' } }),
+      ),
+    ).toBe('Chia thì.')
+    expect(improveText(buildReviewItem('q', { improve: null }))).toBeNull()
   })
 })
 
@@ -68,19 +113,6 @@ describe('taskHref', () => {
     )
   })
 
-  it('opens the word tab for a vocabulary task', () => {
-    expect(taskHref(buildTask({ type: 'VOCAB' }))).toContain('tab=vocabulary')
-  })
-
-  it('opens the mock test of the part', () => {
-    const task = buildTask({
-      type: 'MOCK',
-      question: null,
-      mockType: 'mock_p2',
-    })
-    expect(taskHref(task)).toBe('/mock-test?type=mock_p2')
-  })
-
   it('has no page for a question that left the forecast', () => {
     const question = { ...buildTask().question!, forecastQuestionId: null }
     expect(taskHref(buildTask({ question }))).toBeNull()
@@ -89,20 +121,17 @@ describe('taskHref', () => {
 
 describe('nextTask', () => {
   const session = mockActivePath.session!
-  const [cueCard, words, answer, redo] = session.tasks
-  const withTasks = (...tasks: typeof session.tasks) => ({ ...session, tasks })
+  const [cueCard, ...others] = session.tasks
 
   it('skips an answer that is being scored, so nobody pays for it twice', () => {
-    expect(
-      nextTask(withTasks({ ...cueCard, scoring: true }, words, answer, redo)),
-    ).toBe(words)
+    const tasks = [{ ...cueCard, scoring: true }, ...others]
+    expect(nextTask({ ...session, tasks })).toBe(others[0])
   })
 
-  it('[AC31] keeps a repeat closed until the first answer has its score', () => {
-    expect(nextTask(withTasks({ ...answer, scoring: true }, redo))).toBe(
-      undefined,
-    )
-    expect(nextTask(withTasks({ ...answer, done: true }, redo))).toBe(redo)
+  it('skips a question that left the forecast', () => {
+    const question = { ...cueCard.question!, forecastSlug: null }
+    const tasks = [{ ...cueCard, question }, ...others]
+    expect(nextTask({ ...session, tasks })).toBe(others[0])
   })
 })
 

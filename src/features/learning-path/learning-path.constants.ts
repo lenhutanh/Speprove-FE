@@ -24,8 +24,21 @@ export const LEVEL_SOURCE = {
 } as const
 export type LevelSource = (typeof LEVEL_SOURCE)[keyof typeof LEVEL_SOURCE]
 
+export const SESSION_KIND = {
+  PART_1: 'PART_1',
+  PART_2: 'PART_2',
+  PART_3: 'PART_3',
+  REVIEW: 'REVIEW',
+  MINI_TEST: 'MINI_TEST',
+  /** Sessions of the starter week, and those planned before stages had themes */
+  MIXED: 'MIXED',
+} as const
+export type SessionKind = (typeof SESSION_KIND)[keyof typeof SESSION_KIND]
+
+/** `REDO`, `VOCAB` and `MOCK` are only in old weeks. */
 export const TASK_TYPE = {
   ANSWER: 'ANSWER',
+  REVIEW: 'REVIEW',
   REDO: 'REDO',
   VOCAB: 'VOCAB',
   MOCK: 'MOCK',
@@ -102,6 +115,19 @@ export const CRITERION_NAMES: Record<Criterion, string> = {
   grammar: 'ngữ pháp',
   pronunciation: 'phát âm',
 }
+
+/** What to do better, when the examiner wrote nothing for this answer. */
+export const CRITERION_TIPS: Record<Criterion, string> = {
+  fluency: 'Nói liền mạch hơn, bớt ngắt quãng.',
+  lexical: 'Dùng từ phong phú và đúng chủ đề hơn.',
+  grammar: 'Chú ý đúng ngữ pháp hơn.',
+  pronunciation: 'Phát âm rõ từng từ hơn.',
+}
+
+/** Below this band a stage builds the base with Part 1. */
+export const FOUNDATION_BELOW = 5
+
+export const REVIEW_PAGE_SIZE = 10
 
 /** Numbered as the API numbers them: 1 is Monday. */
 export const WEEKDAYS = [

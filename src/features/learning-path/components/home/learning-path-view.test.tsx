@@ -1,7 +1,9 @@
 import type { LearningPath } from '@/features/learning-path/learning-path.type'
 import {
+  buildReviewItem,
   mockActivePath,
   mockPaceOptions,
+  mockReviewSession,
   mockStarterPath,
 } from '@/testing/fixtures/learning-path'
 import { server } from '@/testing/server'
@@ -79,7 +81,15 @@ describe('LearningPathView', () => {
       within(road).getByRole('img', { name: '+20 credit' }),
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Tuần này tập trung vào độ trôi chảy/),
+      screen.getByText(
+        'Chặng 1, đang tới mốc 5.5. Chủ đề: Nhà ở và nơi chốn, Công việc và học tập',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Chặng này tập trung Part 3, chú ý độ trôi chảy.'),
+    ).toBeInTheDocument()
+    expect(
+      within(road).getByRole('button', { name: /^Mini test/ }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('link', { name: 'Bắt đầu buổi 3' }),
@@ -258,6 +268,95 @@ describe('LearningPathView', () => {
       ).toHaveLength(2),
     )
     expect(toast.success).toHaveBeenCalledTimes(1)
+  })
+
+  it('[learning-path-v2 AC53] repeats what the learner wants, then closes the review', async () => {
+    const closed = vi.fn()
+    const user = openPage({ ...mockActivePath, session: mockReviewSession })
+    server.use(
+      http.put('*/v1/learning-path/session/:id/finish', ({ params }) => {
+        closed(params.id)
+        return HttpResponse.json({ success: true, data: mockActivePath })
+      }),
+    )
+
+    expect(await screen.findByText(/không bắt buộc/)).toBeInTheDocument()
+    const [first, second] = screen.getAllByRole('link', { name: 'Luyện lại' })
+    expect(first).toHaveAttribute(
+      'href',
+      '/forecast/quy-4-2026/practice/fq-cue?from=learning-path&task=review-1',
+    )
+    expect(second).toBeInTheDocument()
+    expect(screen.getByText(/Lần trước 4\.0/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: /Band 5\.5/ })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Xong buổi ôn' }))
+
+    expect(
+      await screen.findByRole('link', { name: 'Bắt đầu buổi 3' }),
+    ).toBeInTheDocument()
+    expect(closed).toHaveBeenCalledWith('session-review')
+  })
+
+  it('[learning-path-v2 AC53] invites to rest when there is nothing to repeat', async () => {
+    openPage({
+      ...mockActivePath,
+      session: { ...mockReviewSession, tasks: [] },
+    })
+
+    expect(await screen.findByText(/nghỉ một buổi/)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Xong buổi ôn' })).toBeEnabled()
+  })
+
+  it('[learning-path-v2 AC52] suggests questions to repeat without counting them', async () => {
+    openPage({
+      ...mockActivePath,
+      review: [buildReviewItem('q-1'), buildReviewItem('q-2', { band: 4 })],
+    })
+
+    const card = (await heading('Nên ôn')).closest('section')!
+    expect(within(card).getAllByRole('listitem')).toHaveLength(2)
+    expect(
+      within(card).getByText(/lần gần nhất 4\.0\. Chú ý đúng ngữ pháp hơn/),
+    ).toBeInTheDocument()
+    expect(
+      within(card).getAllByRole('link', { name: 'Luyện lại' })[0],
+    ).toHaveAttribute(
+      'href',
+      '/forecast/quy-4-2026/practice/fq-q-1?from=learning-path',
+    )
+    expect(
+      within(card).getByRole('link', { name: 'Xem tất cả' }),
+    ).toHaveAttribute('href', '/learning-path/review')
+  })
+
+  it('[learning-path-v2 AC16] offers one question to repeat after a session', async () => {
+    openPage({ ...mockActivePath, repeat: buildReviewItem('q-1') })
+
+    expect(await heading('Muốn nói thêm một câu?')).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC49] lets the learner skip the Mini test', async () => {
+    const closed = vi.fn()
+    const user = openPage({
+      ...mockActivePath,
+      session: {
+        ...mockReviewSession,
+        id: 'session-test',
+        kind: 'MINI_TEST',
+        tasks: [],
+      },
+    })
+    server.use(
+      http.put('*/v1/learning-path/session/:id/finish', ({ params }) => {
+        closed(params.id)
+        return HttpResponse.json({ success: true, data: mockActivePath })
+      }),
+    )
+
+    await user.click(await screen.findByRole('button', { name: /^Bỏ qua/ }))
+
+    await waitFor(() => expect(closed).toHaveBeenCalledWith('session-test'))
   })
 
   const passedNews = (points = 50) => [

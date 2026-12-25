@@ -1,8 +1,8 @@
 import learningPathApiRequest from '@/features/learning-path/learning-path.api'
 import type {
-  HistoryParams,
   LearningPath,
   PaceOptionsParams,
+  PageParams,
   SaveGoalBody,
 } from '@/features/learning-path/learning-path.type'
 import { accountKeys } from '@/queries'
@@ -18,7 +18,8 @@ export const learningPathKeys = {
   all: ['learning-path'] as const,
   mine: () => ['learning-path', 'me'] as const,
   progress: () => ['learning-path', 'progress'] as const,
-  weeks: (params: HistoryParams) => ['learning-path', 'week', params] as const,
+  weeks: (params: PageParams) => ['learning-path', 'week', params] as const,
+  review: (params: PageParams) => ['learning-path', 'review', params] as const,
   paceOptions: (params: PaceOptionsParams) =>
     ['learning-path', 'pace-options', params] as const,
 }
@@ -54,10 +55,19 @@ export const useProgressQuery = () => {
   })
 }
 
-export const usePathWeeksQuery = (params: HistoryParams) => {
+export const usePathWeeksQuery = (params: PageParams) => {
   return useQuery({
     queryKey: learningPathKeys.weeks(params),
     queryFn: () => learningPathApiRequest.getWeeks(params),
+    placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
+  })
+}
+
+export const useReviewListQuery = (params: PageParams) => {
+  return useQuery({
+    queryKey: learningPathKeys.review(params),
+    queryFn: () => learningPathApiRequest.getReview(params),
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
   })
@@ -88,15 +98,20 @@ export const useStartLevelTestMutation = () => {
   })
 }
 
-export const useCompleteTaskMutation = () => {
+/** Closes a review session, or skips the Mini test. */
+export const useFinishSessionMutation = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (taskId: string) => learningPathApiRequest.completeTask(taskId),
+    mutationFn: (sessionId: string) =>
+      learningPathApiRequest.finishSession(sessionId),
     onSuccess: (path) =>
       queryClient.setQueryData<ApiResponse<LearningPath>>(
         learningPathKeys.mine(),
         path,
       ),
+    // Another tab may have closed it already
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() }),
   })
 }

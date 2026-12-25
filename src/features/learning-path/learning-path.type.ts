@@ -6,6 +6,7 @@ import type {
   NewsType,
   Pace,
   PathStage,
+  SessionKind,
   SessionState,
   StopState,
   TaskType,
@@ -27,6 +28,14 @@ export type CriteriaScores = Record<Criterion, number>
 
 export type TaskScores = CriteriaScores & { overall: number }
 
+export type PathQuestion = {
+  id: string
+  unitId: string | null
+  forecastQuestionId: string | null
+  forecastSlug: string | null
+  content: string
+}
+
 export type PathTask = {
   id: string
   type: TaskType
@@ -36,22 +45,21 @@ export type PathTask = {
   /** An answer was sent and waits for its score */
   scoring: boolean
   wordCount: number
-  question: {
-    id: string
-    unitId: string | null
-    forecastQuestionId: string | null
-    forecastSlug: string | null
-    content: string
-  } | null
+  question: PathQuestion | null
   mockType: MockTestType | null
   attemptId: string | null
   mockTestId: string | null
   result: TaskScores | null
-  /** Only for a repeat: the answer it is compared with */
+  /** Only for a review or a repeat: the answer it is compared with */
   first: { attemptId: string; result: TaskScores } | null
 }
 
 export type PathSession = {
+  /** Null in weeks saved before sessions had an id */
+  id: string | null
+  kind: SessionKind
+  /** The place in the stage; null in the starter week and in old weeks */
+  number: number | null
   order: number
   date: string
   minutes: number
@@ -81,17 +89,31 @@ export type LevelTest = {
   mockTestId: string | null
 }
 
+/** `part` is null when no session moved to a weak part, `criterion` without a score. */
+export type StageFocus = { part: PathPart | null; criterion: Criterion | null }
+
+/** A learned question that is worth repeating. */
+export type ReviewItem = {
+  question: PathQuestion
+  part: PathPart
+  band: number
+  attemptId: string
+  improve: { criterion: Criterion; text: string | null } | null
+  spokenAt: string
+}
+
 export type PathWeek = {
   startDate: string
   endDate: string
   sessionsDone: number
   sessionsPlanned: number
-  focus: { criterion: Criterion; part: PathPart; average: number } | null
-  days: { date: string; state: DayState }[]
+  focus: StageFocus | null
+  days: { date: string; kind: SessionKind; state: DayState }[]
 }
 
 export type PathStop = {
   number: number
+  kind: SessionKind
   state: StopState
   date: string | null
   /** Known for a finished stop */
@@ -102,7 +124,9 @@ export type PathStep = {
   number: number
   sessionsDone: number
   sessionsPlanned: number
-  reward: number
+  themes: { id: string; name: string }[]
+  focus: StageFocus
+  rewards: { sessions: number; test: number }
   stops: PathStop[]
 }
 
@@ -139,7 +163,12 @@ export type LearningPath = {
   test: LevelTest | null
   session: PathSession | null
   week: PathWeek | null
+  /** The stage; null in the starter phase */
   step: PathStep | null
+  /** "Nên ôn": the first questions of the list */
+  review: ReviewItem[]
+  /** One question of the last session of today that is worth repeating */
+  repeat: ReviewItem | null
   journey: { milestones: PathMilestone[] } | null
   tight: { reachableBand: number | null } | null
   news: PathNews[]
@@ -178,7 +207,7 @@ export type HistoryWeek = {
   sessions: HistorySession[]
 }
 
-export type HistoryParams = { page: number; limit: number }
+export type PageParams = { page: number; limit: number }
 
 export type PaceOptionsParams = { from?: number; target?: number }
 

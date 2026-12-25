@@ -1,6 +1,5 @@
 'use client'
 
-import { Credit } from '@/components/shared/credit'
 import { CHOSEN_TILE_CLASS, TILE_CLASS } from '@/components/shared/tile'
 import { Button } from '@/components/ui/button'
 import {
@@ -201,9 +200,6 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
                   </p>
                 </>
               )}
-              <p>
-                Mỗi tuần dùng khoảng <Credit amount={estimate.credits} />.
-              </p>
             </>
           )
         )}

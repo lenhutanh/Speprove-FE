@@ -65,7 +65,9 @@ export default function PathNews({
     if (latest.step) {
       writeSeen(news.map((item) => item.key))
       toast.success(
-        `Bạn đi hết một chặng rồi, tặng bạn ${latest.step.points} credit`,
+        latest.step.points > 0
+          ? `Bạn đi hết một chặng rồi, tặng bạn ${latest.step.points} credit`
+          : 'Bạn đi hết một chặng rồi',
       )
     }
   }, [news, queryClient])

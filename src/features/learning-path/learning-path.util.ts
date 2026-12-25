@@ -2,21 +2,26 @@ import { practiceHref } from '@/features/forecast/forecast.util'
 import {
   BAND_STEP,
   CRITERION_NAMES,
+  CRITERION_TIPS,
+  FOUNDATION_BELOW,
   FROM_PATH,
   MILESTONE_STATE,
   TARGET_BAND,
   TASK_TYPE,
   WEEKDAYS,
   type Criterion,
+  type SessionKind,
 } from '@/features/learning-path/learning-path.constants'
 import type {
   LearningPath,
   PaceOption,
   PathMilestone,
+  PathQuestion,
   PathSession,
+  PathStep,
   PathTask,
+  ReviewItem,
 } from '@/features/learning-path/learning-path.type'
-import route from '@/routes'
 import { parseIsoDate } from '@/utils'
 import { format, isSameDay, startOfDay } from 'date-fns'
 
@@ -108,8 +113,62 @@ export function studyTime(
     : `khoảng ${sessions} buổi, mỗi buổi ${minutes} phút`
 }
 
-export function focusReason(criterion: Criterion): string {
-  return `Tuần này tập trung vào ${CRITERION_NAMES[criterion]}, vì đó là tiêu chí đang thấp nhất của bạn.`
+/** What this stage works on, in one sentence (AC25). */
+export function stageFocus(
+  { focus }: PathStep,
+  band: number | undefined,
+): string {
+  const work =
+    focus.part !== null
+      ? `tập trung Part ${focus.part}`
+      : band !== undefined && band < FOUNDATION_BELOW
+        ? 'xây nền với Part 1'
+        : 'luyện đều cả ba phần'
+  const attention = focus.criterion
+    ? `, chú ý ${CRITERION_NAMES[focus.criterion]}`
+    : ''
+  return `Chặng này ${work}${attention}.`
+}
+
+/** "Chặng 2, đang tới mốc 5.5" */
+export function stageTitle(
+  { number }: PathStep,
+  nextBand: number | undefined,
+): string {
+  return nextBand === undefined
+    ? `Chặng ${number}`
+    : `Chặng ${number}, đang tới mốc ${nextBand.toFixed(1)}`
+}
+
+const KIND_NAMES: Partial<Record<SessionKind, string>> = {
+  REVIEW: 'Buổi ôn',
+  MINI_TEST: 'Mini test',
+}
+
+/** "Buổi 3", or the name of a review or Mini test. */
+export function sessionName({
+  kind,
+  number,
+  order,
+}: Pick<PathSession, 'kind' | 'number' | 'order'>): string {
+  return KIND_NAMES[kind] ?? `Buổi ${number ?? order}`
+}
+
+export function improveText({ improve }: ReviewItem): string | null {
+  return improve && (improve.text ?? CRITERION_TIPS[improve.criterion])
+}
+
+/** The practice page of a question, with the way back to the path. */
+export function questionHref(
+  { forecastSlug, forecastQuestionId }: PathQuestion,
+  taskId?: string,
+): string | null {
+  if (!forecastSlug || !forecastQuestionId) return null
+  const query = new URLSearchParams({
+    from: FROM_PATH,
+    ...(taskId && { task: taskId }),
+  })
+  return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
 }
 
 export function describeTask(
@@ -126,6 +185,8 @@ export function describeTask(
         name: isCueCard ? 'Trả lời cue card' : 'Trả lời câu hỏi',
         detail: question,
       }
+    case TASK_TYPE.REVIEW:
+      return { name: 'Luyện lại', detail: question }
     case TASK_TYPE.REDO: {
       const first = session.tasks.findIndex(
         (item) =>
@@ -151,25 +212,14 @@ export function describeTask(
   }
 }
 
-/** The first task that can be started; a repeat waits for the score of the first answer. */
+/** The first question that can still be answered. */
 export function nextTask({ tasks }: PathSession): PathTask | undefined {
-  const isFirstAnswerOpen = (redo: PathTask) =>
-    tasks.some(
-      (task) =>
-        task.type === TASK_TYPE.ANSWER &&
-        !task.done &&
-        task.question?.id === redo.question?.id,
-    )
   return tasks.find(
-    (task) =>
-      !task.done &&
-      !task.scoring &&
-      taskHref(task) !== null &&
-      !(task.type === TASK_TYPE.REDO && isFirstAnswerOpen(task)),
+    (task) => !task.done && !task.scoring && taskHref(task) !== null,
   )
 }
 
-/** Looks in the open session, then in the finished ones of the step. */
+/** Looks in the open session, then in the finished ones of the stage. */
 export function findSession(
   path: LearningPath | undefined,
   taskId: string | null,
@@ -187,16 +237,8 @@ export function findSession(
 }
 
 /** Null when the question has left the forecast. */
-export function taskHref(task: PathTask): string | null {
-  if (task.type === TASK_TYPE.MOCK) {
-    return `${route.mockTest}?type=${task.mockType}`
-  }
-  const { forecastSlug, forecastQuestionId } = task.question ?? {}
-  if (!forecastSlug || !forecastQuestionId) return null
-
-  const query = new URLSearchParams({ from: FROM_PATH, task: task.id })
-  if (task.type === TASK_TYPE.VOCAB) query.set('tab', 'vocabulary')
-  return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
+export function taskHref({ id, question }: PathTask): string | null {
+  return question && questionHref(question, id)
 }
 
 export function distanceToGoal(band: number, target: number): string {

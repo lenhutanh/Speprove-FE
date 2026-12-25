@@ -52,10 +52,13 @@ export const mockWeeks: HistoryWeek[] = [
     startDate: '2026-12-28',
     endDate: '2027-01-03',
     band: 5.5,
-    focus: { criterion: 'lexical', part: 1, average: 4.8 },
+    focus: { criterion: 'lexical', part: 1 },
     sessions: [
       { ...firstStop.session!, date: '2026-12-28', state: 'DONE' },
       {
+        id: 'week-2-session-2',
+        kind: 'MIXED',
+        number: null,
         order: 2,
         date: '2026-12-30',
         minutes: 30,
@@ -67,6 +70,9 @@ export const mockWeeks: HistoryWeek[] = [
         ],
       },
       {
+        id: 'week-2-session-3',
+        kind: 'PART_2',
+        number: 3,
         order: 3,
         date: '2027-01-01',
         minutes: 30,

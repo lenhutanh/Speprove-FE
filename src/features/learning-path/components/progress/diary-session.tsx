@@ -18,6 +18,7 @@ import type {
 } from '@/features/learning-path/learning-path.type'
 import {
   describeTask,
+  sessionName,
   weekdayName,
 } from '@/features/learning-path/learning-path.util'
 import { bestTask } from '@/features/learning-path/progress.util'
@@ -43,14 +44,15 @@ function SessionNote({ session }: { session: HistorySession }) {
   const { state, tasks, minutes } = session
   if (state === SESSION_STATE.MISSED) return 'Không sao, tuần sau đi tiếp'
   if (state === SESSION_STATE.OPEN)
-    return `${tasks.length} việc, ${minutes} phút`
+    return `${sessionName(session)}, ${minutes} phút`
+  if (tasks.length === 0) return sessionName(session)
 
   const done = tasks.filter((task) => task.done).length
   const best = bestTask(session)
   return (
     <>
       {state === SESSION_STATE.STARTED && `${done} trên `}
-      {tasks.length} việc
+      {tasks.length} câu
       {best && (
         <>
           , tốt nhất <BandScore value={best.result?.overall} /> ở{' '}
@@ -75,7 +77,8 @@ export default function DiarySession({
   const { date, state, tasks } = session
   const { label, className } = STATE_BADGES[state]
   const hasResults =
-    state === SESSION_STATE.DONE || state === SESSION_STATE.STARTED
+    tasks.length > 0 &&
+    (state === SESSION_STATE.DONE || state === SESSION_STATE.STARTED)
 
   const openButton = ({
     attemptId,

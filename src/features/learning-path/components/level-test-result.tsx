@@ -16,7 +16,7 @@ import {
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
 import {
   distanceToGoal,
-  focusReason,
+  stageFocus,
 } from '@/features/learning-path/learning-path.util'
 import {
   LEVEL_TEST_NAMES,
@@ -69,7 +69,6 @@ function MeasuredLevel({
   const { data } = useLearningPathQuery({ refetchOnMount: 'always' })
   const path = data?.data
   const overall = result.overall ?? SPEAKING_BAND.MIN
-  const focus = path?.week?.focus?.criterion
 
   return (
     <div className='flex flex-col gap-5 py-2 lg:py-6'>
@@ -114,12 +113,7 @@ function MeasuredLevel({
         ))}
       </ul>
 
-      {focus && (
-        <p>
-          {focusReason(focus)} Bạn trả lời một câu, xem kết quả, rồi nói lại
-          chính câu đó cho tốt hơn.
-        </p>
-      )}
+      {path?.step && <p>{stageFocus(path.step, path.level?.overall)}</p>}
       <Button asChild size='xl'>
         <Link href={route.learningPath}>Xem lộ trình của mình</Link>
       </Button>

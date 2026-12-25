@@ -1,13 +1,14 @@
 import type { LearningPath } from '@/features/learning-path/learning-path.type'
-import { mockActivePath } from '@/testing/fixtures/learning-path'
+import {
+  mockActivePath,
+  mockReviewSession,
+} from '@/testing/fixtures/learning-path'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
+import { render, screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import FinishWordsButton from './finish-words-button'
 import PathTaskBar from './path-task-bar'
 
 const mocks = vi.hoisted(() => ({ search: '' }))
@@ -41,7 +42,6 @@ function open(taskId: string, path: LearningPath) {
   render(
     <QueryClientProvider client={new QueryClient()}>
       <PathTaskBar action='5 credit' />
-      <FinishWordsButton />
     </QueryClientProvider>,
   )
 }
@@ -58,17 +58,17 @@ describe('a task of the learning path on the practice page', () => {
       screen.getByRole('link', { name: 'Về buổi hôm nay' }),
     ).toHaveAttribute('href', '/learning-path')
     const steps = await screen.findAllByRole('listitem')
-    expect(steps).toHaveLength(4)
+    expect(steps).toHaveLength(3)
     expect(steps[0]).toHaveAttribute('aria-current', 'step')
-    expect(screen.queryByRole('link', { name: 'Việc tiếp theo' })).toBeNull()
+    expect(screen.queryByRole('link', { name: 'Câu tiếp theo' })).toBeNull()
     expect(screen.getByText('5 credit')).toBeInTheDocument()
   })
 
-  it('leads to the next task as soon as the answer is sent', async () => {
+  it('leads to the next question as soon as the answer is sent', async () => {
     open('task-1', withTasks({ 'task-1': { scoring: true } }))
 
     expect(
-      await screen.findByRole('link', { name: 'Việc tiếp theo' }),
+      await screen.findByRole('link', { name: 'Câu tiếp theo' }),
     ).toHaveAttribute('href', expect.stringContaining('task=task-2'))
   })
 
@@ -78,7 +78,7 @@ describe('a task of the learning path on the practice page', () => {
       ...session,
       tasks: session.tasks.map((task) => ({ ...task, done: true })),
     }
-    open('task-4', {
+    open('task-3', {
       ...mockActivePath,
       session: null,
       step: {
@@ -92,26 +92,20 @@ describe('a task of the learning path on the practice page', () => {
     ).toHaveAttribute('href', '/learning-path')
   })
 
-  it('[AC22] marks the words as learned', async () => {
-    const completed = vi.fn()
-    open('task-2', withTasks({}))
-    server.use(
-      http.put('*/v1/learning-path/task/:id/complete', ({ params }) => {
-        completed(params.id)
-        return HttpResponse.json({
-          success: true,
-          data: withTasks({ 'task-2': { done: true } }),
-        })
-      }),
-    )
+  it('[learning-path-v2 AC53] leads back to the review, whatever was repeated', async () => {
+    open('review-2', { ...mockActivePath, session: mockReviewSession })
 
-    await userEvent.click(
-      await screen.findByRole('button', { name: 'Mình đã ôn xong' }),
-    )
+    expect(
+      await screen.findByRole('link', { name: 'Về buổi ôn' }),
+    ).toHaveAttribute('href', '/learning-path')
+  })
 
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Đã ôn xong' })).toBeDisabled(),
-    )
-    expect(completed).toHaveBeenCalledWith('task-2')
+  it('[learning-path-v2 AC52] leads back to the path from a question of the list', async () => {
+    open('', mockActivePath)
+
+    expect(
+      await screen.findByRole('link', { name: 'Về lộ trình' }),
+    ).toHaveAttribute('href', '/learning-path')
+    expect(screen.queryByRole('listitem')).toBeNull()
   })
 })
