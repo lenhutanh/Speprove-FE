@@ -1,7 +1,11 @@
 import { CONTENT_STATUS, ErrorCodes } from '@/constants'
 import { PERMISSION } from '@/constants/permission'
 import { adminPage, openAdminPage, stubPointerApis } from '@/testing/admin-page'
-import { mockTopics } from '@/testing/fixtures/question-bank'
+import {
+  mockThemeOverview,
+  mockThemes,
+  mockTopics,
+} from '@/testing/fixtures/question-bank'
 import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
 import { screen, waitFor, within } from '@testing-library/react'
@@ -99,6 +103,65 @@ describe('TopicListView', () => {
       difficulty: 'EASY',
       page: '3',
       limit: '12',
+    })
+  })
+
+  describe('[learning-path-v2 AC2] theme', () => {
+    const useThemes = () =>
+      server.use(
+        http.get('*/v1/theme', () =>
+          HttpResponse.json({ success: true, data: mockThemeOverview }),
+        ),
+      )
+
+    it('shows the theme of each topic, or that it has none', async () => {
+      useTopics([{ ...hometown, theme: { id: 't', name: 'Du lịch' } }, music])
+      renderScreen(<TopicListView />)
+
+      const row = (await screen.findByText('Hometown')).closest('tr')!
+      expect(within(row).getByText('Du lịch')).toBeInTheDocument()
+      const other = screen.getByText('Music').closest('tr')!
+      expect(within(other).getByText('Chưa có')).toBeInTheDocument()
+    })
+
+    it.each(['none', mockThemes[0].id])('filters by %s', async (themeId) => {
+      openAdminPage([...ALL, PERMISSION.THEME.LIST], { themeId })
+      useThemes()
+      useTopics([])
+      renderScreen(<TopicListView />)
+
+      await screen.findByText('Không có chủ đề phù hợp')
+      expect(requests.at(-1)!.get('themeId')).toBe(themeId)
+    })
+
+    it('offers every theme and "no theme" as a filter', async () => {
+      openAdminPage([...ALL, PERMISSION.THEME.LIST], { themeId: 'nope' })
+      useThemes()
+      useTopics()
+      renderScreen(<TopicListView />)
+      const user = userEvent.setup()
+
+      await screen.findByText('Hometown')
+      expect(requests.at(-1)!.has('themeId')).toBe(false)
+      await user.click(
+        await screen.findByRole('combobox', { name: 'Chủ đề lớn' }),
+      )
+      expect(
+        (await screen.findAllByRole('option')).map((item) => item.textContent),
+      ).toEqual([
+        'Mọi chủ đề lớn',
+        'Chưa có chủ đề lớn',
+        'Du lịch',
+        'Năng lượng',
+        'Pháp luật (đang ẩn)',
+      ])
+      await user.click(
+        screen.getByRole('option', { name: 'Chưa có chủ đề lớn' }),
+      )
+      expect(adminPage.setQueryParams).toHaveBeenCalledWith(
+        { themeId: 'none' },
+        { replace: true },
+      )
     })
   })
 

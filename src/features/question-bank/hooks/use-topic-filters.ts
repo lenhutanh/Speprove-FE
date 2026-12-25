@@ -5,9 +5,14 @@ import {
 } from '@/constants'
 import { useQueryParams } from '@/hooks'
 import type { TopicListQuery } from '../question-bank.type'
-import { parsePage } from '../question-bank.util'
+import { parsePage, parseThemeFilter } from '../question-bank.util'
 
-export const TOPIC_FILTER_KEYS = ['search', 'status', 'difficulty'] as const
+export const TOPIC_FILTER_KEYS = [
+  'search',
+  'status',
+  'difficulty',
+  'themeId',
+] as const
 
 export const useTopicFilters = (): TopicListQuery => {
   const { paramsObj } = useQueryParams()
@@ -20,6 +25,7 @@ export const useTopicFilters = (): TopicListQuery => {
     difficulty: Object.values(CONTENT_DIFFICULTY).find(
       (item) => item === paramsObj.difficulty,
     ),
+    themeId: parseThemeFilter(paramsObj.themeId),
     page: parsePage(paramsObj.page),
     limit: DEFAULT_PAGE_SIZE,
   }

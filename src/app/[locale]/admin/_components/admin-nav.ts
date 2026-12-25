@@ -7,6 +7,7 @@ import {
   CircleQuestionMark,
   Coins,
   CreditCard,
+  Layers,
   ReceiptText,
   Shield,
   Tag,
@@ -54,6 +55,12 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         href: route.adminForecasts,
         icon: BookOpen,
         permission: PERMISSION.FORECAST.LIST,
+      },
+      {
+        title: 'Chủ đề lớn',
+        href: route.adminThemes,
+        icon: Layers,
+        permission: PERMISSION.THEME.LIST,
       },
       {
         title: 'Chủ đề',

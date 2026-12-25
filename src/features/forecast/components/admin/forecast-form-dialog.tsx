@@ -14,6 +14,7 @@ import { ErrorCodes, FILE_PURPOSE } from '@/constants'
 import {
   ADD_MODE,
   IMPORT_FILE_MAX_BYTES,
+  WRONG_THEME_CODE,
 } from '@/features/question-bank/question-bank.constants'
 import { useUploadFileMutation } from '@/queries/file.query'
 import type { ForecastType } from '@/types'
@@ -311,6 +312,7 @@ function ForecastImport({ forecast, onImported }: ForecastImportProps) {
           : 'Nội dung đã có trong kho thì dùng lại, không tạo trùng.'
       }
       failureByCode={{
+        [ErrorCodes.VALIDATION_ERROR]: WRONG_THEME_CODE,
         [ErrorCodes.BUSINESS_RULE_VIOLATION]:
           'Chưa nhập được: có chủ đề hoặc câu hỏi còn là bản nháp trong kho, hoặc bộ đề vượt quá số câu cho phép.',
       }}

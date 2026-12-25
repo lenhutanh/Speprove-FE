@@ -7,12 +7,45 @@ import type {
   PartKind,
 } from '@/constants'
 
+export interface ThemeRef {
+  id: string
+  name: string
+}
+
+export type DifficultyCounts = Record<ContentDifficulty, number>
+
+export interface ThemeType extends ThemeRef {
+  /** Names the theme in an import, and stays after a rename */
+  slug: string
+  order: number
+  status: Exclude<ContentStatus, typeof CONTENT_STATUS.DRAFT>
+  counts: {
+    part1: DifficultyCounts
+    cueCards: DifficultyCounts
+    part3: DifficultyCounts
+  }
+  /** Fills a stage of 3 study days with 30 minutes */
+  isEnough: boolean
+}
+
+/** The counts are those of the published forecast. */
+export interface ThemeOverview {
+  forecastId: string | null
+  themes: ThemeType[]
+  withoutTheme: { topics: number; cueCards: number }
+}
+
+export interface ThemePayload {
+  name: string
+}
+
 export interface TopicType {
   id: string
   name: string
   slug: string
   difficulty: ContentDifficulty
   status: ContentStatus
+  theme?: ThemeRef | null
   /** Active questions of the topic, only in the list */
   questionCount?: number
   createdAt?: string
@@ -30,6 +63,8 @@ export interface QuestionType {
   parentContent?: string
   category?: Part2Category
   difficulty?: ContentDifficulty
+  /** Only a cue card has one */
+  theme?: ThemeRef | null
   bulletPoints?: string[]
   createdAt?: string
   updatedAt?: string
@@ -41,6 +76,8 @@ export interface TopicListQuery {
   search?: string
   status?: ContentStatus
   difficulty?: ContentDifficulty
+  /** The id of a theme, or `none` */
+  themeId?: string
 }
 
 export interface QuestionListQuery {
@@ -52,6 +89,8 @@ export interface QuestionListQuery {
   parentId?: string
   category?: Part2Category
   difficulty?: ContentDifficulty
+  /** The id of a theme, or `none` */
+  themeId?: string
   status?: ContentStatus
 }
 
@@ -62,6 +101,7 @@ export type QuestionScope =
 export interface TopicPayload {
   name: string
   difficulty: ContentDifficulty
+  themeId?: string | null
 }
 
 export interface SetStatusPayload {
@@ -85,6 +125,7 @@ export type CreateQuestionPayload =
       content: string
       category: Part2Category
       difficulty: ContentDifficulty
+      themeId?: string | null
       bulletPoints: string[]
     }
   | { part: 3; content: string; parentId: string }
@@ -95,6 +136,7 @@ export interface UpdateQuestionPayload {
   parentId?: string
   category?: Part2Category
   difficulty?: ContentDifficulty
+  themeId?: string | null
   bulletPoints?: string[]
 }
 
@@ -107,6 +149,7 @@ export type ImportQuestionsPayload =
         content: string
         category: Part2Category
         difficulty?: ContentDifficulty
+        theme?: string
         bulletPoints: string[]
       }[]
     }
@@ -114,6 +157,7 @@ export type ImportQuestionsPayload =
 export interface ImportTopicsPayload {
   names: string[]
   difficulty: ContentDifficulty
+  theme?: string
 }
 
 export interface ImportQuestionsReport {

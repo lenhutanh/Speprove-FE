@@ -25,13 +25,16 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm, type Resolver } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useThemeOptions } from '../../hooks/use-theme-options'
 import {
   ADD_MODE,
   BANK_PICKER_LIMIT,
   CONTENT_DIFFICULTY_OPTIONS,
   DRAFT_NOTE,
   IMPORT_FILE_MAX_BYTES,
+  NO_THEME,
   QUESTION_LIMITS,
+  WRONG_THEME_CODE,
 } from '../../question-bank.constants'
 import {
   useCreateQuestionMutation,
@@ -52,7 +55,11 @@ import type {
   QuestionType,
   UpdateQuestionPayload,
 } from '../../question-bank.type'
-import { joinBulletLines, splitBulletLines } from '../../question-bank.util'
+import {
+  joinBulletLines,
+  splitBulletLines,
+  toThemeId,
+} from '../../question-bank.util'
 
 const CUE_CARD_SAMPLE = JSON.stringify(
   [
@@ -86,7 +93,8 @@ const CONTENT_LABEL: Record<PartKind, string> = {
   [PART_KIND.THREE]: 'Câu hỏi Part 3',
 }
 
-const DIFFICULTY_NOTE = 'Độ khó chỉ dùng để xếp lộ trình, người học không thấy.'
+const PATH_NOTE =
+  'Độ khó và chủ đề lớn dùng để xếp lộ trình. Người học không thấy độ khó.'
 
 /** The topic of a Part 1 question, or the cue card of a Part 3 question. */
 export interface QuestionParent {
@@ -101,6 +109,7 @@ interface FormFields {
   parentId: string
   category?: Part2Category
   difficulty: ContentDifficulty
+  themeId: string
   bulletPoints: string
 }
 
@@ -158,6 +167,7 @@ const buildPayload = (values: FormFields): CreateQuestionPayload => {
       content,
       category: values.category as Part2Category,
       difficulty: values.difficulty,
+      ...(values.themeId !== NO_THEME && { themeId: values.themeId }),
       bulletPoints: splitBulletLines(values.bulletPoints),
     }
   }
@@ -180,6 +190,8 @@ function QuestionFields({
   const createMutation = useCreateQuestionMutation()
   const updateMutation = useUpdateQuestionMutation()
 
+  const { canChoose, formOptions } = useThemeOptions(question?.theme)
+
   const isCueCard = part === PART_KIND.TWO
   const parentField = part === PART_KIND.ONE ? 'topicId' : 'parentId'
   const [parent, setParent] = useState(lockedParent ?? getOwnParent(question))
@@ -196,6 +208,7 @@ function QuestionFields({
       ...(!isCueCard && { [parentField]: parent?.id ?? '' }),
       category: question?.category,
       difficulty: question?.difficulty ?? CONTENT_DIFFICULTY.MEDIUM,
+      themeId: question?.theme?.id ?? NO_THEME,
       bulletPoints: joinBulletLines(question?.bulletPoints),
     },
   })
@@ -209,6 +222,7 @@ function QuestionFields({
         ...(dirtyFields.parentId && { parentId: values.parentId }),
         ...(dirtyFields.category && { category: values.category }),
         ...(dirtyFields.difficulty && { difficulty: values.difficulty }),
+        ...(dirtyFields.themeId && { themeId: toThemeId(values.themeId) }),
         ...(dirtyFields.bulletPoints && {
           bulletPoints: splitBulletLines(values.bulletPoints),
         }),
@@ -281,10 +295,18 @@ function QuestionFields({
               options={CONTENT_DIFFICULTY_OPTIONS}
             />
           </div>
+          {canChoose && (
+            <FormSelect
+              control={form.control}
+              name='themeId'
+              label='Chủ đề lớn'
+              options={formOptions}
+            />
+          )}
         </>
       )}
       {(!question || isCueCard) && (
-        <FormNote>{question ? DIFFICULTY_NOTE : DRAFT_NOTE}</FormNote>
+        <FormNote>{question ? PATH_NOTE : DRAFT_NOTE}</FormNote>
       )}
       <FormSubmit
         isLoading={isSubmitting}
@@ -395,6 +417,8 @@ function QuestionImport({ part, parentId, onClose }: QuestionImportProps) {
     return (
       <ImportJsonPanel
         {...common}
+        note={`${common.note} Muốn xếp vào chủ đề lớn thì thêm "theme" với mã trong trang Chủ đề lớn.`}
+        failureByCode={{ [ErrorCodes.VALIDATION_ERROR]: WRONG_THEME_CODE }}
         sample={CUE_CARD_SAMPLE}
         schema={importCueCardsSchema}
         summarize={(cards) =>

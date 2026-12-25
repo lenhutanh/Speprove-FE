@@ -13,11 +13,13 @@ import { describeFailure } from '@/utils/failure-text.util'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
+import { useThemeOptions } from '../../hooks/use-theme-options'
 import {
   ADD_MODE,
   CONTENT_DIFFICULTY_OPTIONS,
   DRAFT_NOTE,
   IMPORT_FILE_MAX_BYTES,
+  NO_THEME,
   TOPIC_LIMITS,
 } from '../../question-bank.constants'
 import {
@@ -31,6 +33,7 @@ import {
   type TopicFormValues,
 } from '../../question-bank.schema'
 import type { TopicType } from '../../question-bank.type'
+import { toThemeId } from '../../question-bank.util'
 
 const SAMPLE = JSON.stringify(['Hometown', 'Music', 'Travel'], null, 2)
 
@@ -81,22 +84,28 @@ export function TopicFormDialog({
 function TopicForm({ topic, onClose }: TopicFormProps) {
   const createMutation = useCreateTopicMutation()
   const updateMutation = useUpdateTopicMutation()
+  const { canChoose, formOptions } = useThemeOptions(topic?.theme)
 
   const form = useForm<TopicFormValues>({
     resolver: zodResolver(topicSchema),
     defaultValues: {
       name: topic?.name ?? '',
       difficulty: topic?.difficulty ?? CONTENT_DIFFICULTY.MEDIUM,
+      themeId: topic?.theme?.id ?? NO_THEME,
     },
   })
-  const { isDirty, isSubmitting } = form.formState
+  const { dirtyFields, isDirty, isSubmitting } = form.formState
 
-  const save = async (values: TopicFormValues) => {
+  const save = async ({ themeId, ...values }: TopicFormValues) => {
+    const body = {
+      ...values,
+      ...(dirtyFields.themeId && { themeId: toThemeId(themeId) }),
+    }
     if (topic) {
-      await updateMutation.mutateAsync({ id: topic.id, body: values })
+      await updateMutation.mutateAsync({ id: topic.id, body })
       toast.success('Đã lưu chủ đề')
     } else {
-      await createMutation.mutateAsync(values)
+      await createMutation.mutateAsync(body)
       toast.success(`Đã thêm ${values.name}, đang là bản nháp`)
     }
     onClose()
@@ -126,6 +135,14 @@ function TopicForm({ topic, onClose }: TopicFormProps) {
         label='Độ khó'
         options={CONTENT_DIFFICULTY_OPTIONS}
       />
+      {canChoose && (
+        <FormSelect
+          control={form.control}
+          name='themeId'
+          label='Chủ đề lớn'
+          options={formOptions}
+        />
+      )}
       {!topic && <FormNote>{DRAFT_NOTE}</FormNote>}
       <FormSubmit
         isLoading={isSubmitting}
@@ -139,15 +156,21 @@ function TopicForm({ topic, onClose }: TopicFormProps) {
 
 function TopicImport({ onClose }: { onClose: () => void }) {
   const importMutation = useImportTopicsMutation()
-  const form = useForm<Pick<TopicFormValues, 'difficulty'>>({
-    defaultValues: { difficulty: CONTENT_DIFFICULTY.MEDIUM },
+  const { canChoose, formOptions, codeOf } = useThemeOptions()
+  const form = useForm<Pick<TopicFormValues, 'difficulty' | 'themeId'>>({
+    defaultValues: {
+      difficulty: CONTENT_DIFFICULTY.MEDIUM,
+      themeId: NO_THEME,
+    },
   })
 
   const importNames = async (names: string[]) => {
+    const theme = codeOf(form.getValues('themeId'))
     const { created, reused } = (
       await importMutation.mutateAsync({
         names,
         difficulty: form.getValues('difficulty'),
+        ...(theme && { theme }),
       })
     ).data
     return `Đã tạo ${created} chủ đề nháp, giữ nguyên ${reused} chủ đề đã có.`
@@ -162,6 +185,14 @@ function TopicImport({ onClose }: { onClose: () => void }) {
           label='Độ khó của chủ đề mới'
           options={CONTENT_DIFFICULTY_OPTIONS}
         />
+        {canChoose && (
+          <FormSelect
+            control={form.control}
+            name='themeId'
+            label='Chủ đề lớn của chủ đề mới'
+            options={formOptions}
+          />
+        )}
       </Form>
       <ImportJsonPanel
         onClose={onClose}

@@ -1,20 +1,37 @@
 import { PART2_CATEGORY, PART_KIND } from '@/constants'
 import { describe, expect, it } from 'vitest'
-import { QUESTION_LIMITS, TOPIC_LIMITS } from './question-bank.constants'
+import {
+  QUESTION_LIMITS,
+  THEME_LIMITS,
+  TOPIC_LIMITS,
+} from './question-bank.constants'
 import {
   importCueCardsSchema,
   importQuestionsSchema,
   questionSchema,
+  themeSchema,
   topicSchema,
   updateQuestionSchema,
 } from './question-bank.schema'
 
 const id = 'a'.repeat(24)
 
+describe('themeSchema', () => {
+  it('trims the name, bounds it and wants a letter or a digit', () => {
+    const read = (name: string) => themeSchema.safeParse({ name })
+
+    expect(read('  Ẩm thực ').data?.name).toBe('Ẩm thực')
+    expect(read('  ').success).toBe(false)
+    expect(read('???').success).toBe(false)
+    expect(read('a'.repeat(THEME_LIMITS.NAME_MAX)).success).toBe(true)
+    expect(read('a'.repeat(THEME_LIMITS.NAME_MAX + 1)).success).toBe(false)
+  })
+})
+
 describe('topicSchema', () => {
   it('trims the name and bounds it', () => {
     const read = (name: string) =>
-      topicSchema.safeParse({ name, difficulty: 'MEDIUM' })
+      topicSchema.safeParse({ name, difficulty: 'MEDIUM', themeId: 'none' })
 
     expect(read('  Music ').data?.name).toBe('Music')
     expect(read('   ').success).toBe(false)
@@ -41,6 +58,7 @@ describe('questionSchema', () => {
         content: 'Describe a place',
         category: PART2_CATEGORY.PLACE,
         difficulty: 'MEDIUM',
+        themeId: 'none',
         bulletPoints: '',
       }).success,
     ).toBe(true)
@@ -49,6 +67,7 @@ describe('questionSchema', () => {
         part: PART_KIND.TWO,
         content: 'Describe a place',
         difficulty: 'MEDIUM',
+        themeId: 'none',
         bulletPoints: '',
       }).success,
     ).toBe(false)
@@ -66,6 +85,7 @@ describe('questionSchema', () => {
       part: PART_KIND.TWO,
       category: PART2_CATEGORY.PLACE,
       difficulty: 'MEDIUM',
+      themeId: 'none',
     }
     const send = (content: string, bulletPoints = '') =>
       questionSchema.safeParse({ ...part2, content, bulletPoints }).success

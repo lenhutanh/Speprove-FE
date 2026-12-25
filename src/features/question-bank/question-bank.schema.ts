@@ -6,7 +6,11 @@ import {
   PART_KIND,
 } from '@/constants'
 import { z } from 'zod'
-import { QUESTION_LIMITS, TOPIC_LIMITS } from './question-bank.constants'
+import {
+  QUESTION_LIMITS,
+  THEME_LIMITS,
+  TOPIC_LIMITS,
+} from './question-bank.constants'
 import { findDuplicateIndexes, splitBulletLines } from './question-bank.util'
 
 export const difficultySchema = z.enum(CONTENT_DIFFICULTY, {
@@ -15,6 +19,31 @@ export const difficultySchema = z.enum(CONTENT_DIFFICULTY, {
 
 const idSchema = (message: string) =>
   z.string({ message }).regex(OBJECT_ID_RULE, OBJECT_ID_RULE_MESSAGE)
+
+/** Names a theme in an import */
+export const themeCodeSchema = z
+  .string({ message: 'Mã chủ đề lớn phải là một chuỗi' })
+  .trim()
+  .min(1, 'Mã chủ đề lớn không được để trống')
+  .max(
+    THEME_LIMITS.SLUG_MAX,
+    `Mã chủ đề lớn tối đa ${THEME_LIMITS.SLUG_MAX} ký tự`,
+  )
+
+export const themeSchema = z.object({
+  name: z
+    .string({ message: 'Vui lòng nhập tên chủ đề lớn' })
+    .trim()
+    .min(1, 'Tên chủ đề lớn không được để trống')
+    .max(
+      THEME_LIMITS.NAME_MAX,
+      `Tên chủ đề lớn tối đa ${THEME_LIMITS.NAME_MAX} ký tự`,
+    )
+    .refine(
+      (name) => /[\p{L}\p{N}]/u.test(name),
+      'Tên cần có ít nhất một chữ hoặc số',
+    ),
+})
 
 export const topicSchema = z.object({
   name: z
@@ -26,6 +55,7 @@ export const topicSchema = z.object({
       `Tên chủ đề tối đa ${TOPIC_LIMITS.NAME_MAX} ký tự`,
     ),
   difficulty: difficultySchema,
+  themeId: z.string(),
 })
 
 export const questionContentSchema = z
@@ -64,6 +94,7 @@ export const questionSchema = z.discriminatedUnion('part', [
     content: questionContentSchema,
     category: z.enum(PART2_CATEGORY, { message: 'Vui lòng chọn loại' }),
     difficulty: difficultySchema,
+    themeId: z.string(),
     bulletPoints: bulletLinesSchema,
   }),
   z.object({
@@ -79,6 +110,7 @@ export const updateQuestionSchema = z.object({
   parentId: z.string().optional(),
   category: z.enum(PART2_CATEGORY).optional(),
   difficulty: difficultySchema.optional(),
+  themeId: z.string().optional(),
   bulletPoints: bulletLinesSchema.optional(),
 })
 
@@ -142,6 +174,7 @@ const importCueCardSchema = z.object({
   content: questionContentSchema,
   category: z.enum(PART2_CATEGORY, { message: 'Loại cue card không hợp lệ' }),
   difficulty: difficultySchema.optional(),
+  theme: themeCodeSchema.optional(),
   bulletPoints: z
     .array(
       z
@@ -181,5 +214,6 @@ export const importCueCardsSchema = z
     }
   })
 
+export type ThemeFormValues = z.infer<typeof themeSchema>
 export type TopicFormValues = z.infer<typeof topicSchema>
 export type QuestionFormValues = z.infer<typeof questionSchema>

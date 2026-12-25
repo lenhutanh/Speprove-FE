@@ -4,7 +4,11 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query'
-import { questionAdminApi, topicAdminApi } from './question-bank.api'
+import {
+  questionAdminApi,
+  themeAdminApi,
+  topicAdminApi,
+} from './question-bank.api'
 import type {
   ActivateDraftsPayload,
   CreateQuestionPayload,
@@ -12,6 +16,7 @@ import type {
   ImportTopicsPayload,
   QuestionListQuery,
   SetStatusPayload,
+  ThemePayload,
   TopicListQuery,
   TopicPayload,
   UpdateQuestionPayload,
@@ -19,6 +24,7 @@ import type {
 
 export const bankKeys = {
   all: ['question-bank'] as const,
+  themes: () => [...bankKeys.all, 'themes'] as const,
   topicsAll: () => [...bankKeys.all, 'topics'] as const,
   topics: (params?: TopicListQuery) =>
     [...bankKeys.topicsAll(), params] as const,
@@ -27,6 +33,14 @@ export const bankKeys = {
   question: (id: string) => [...bankKeys.questionsAll(), 'detail', id] as const,
   questions: (params?: QuestionListQuery) =>
     [...bankKeys.questionsAll(), params] as const,
+}
+
+export const useThemeOverviewQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: bankKeys.themes(),
+    queryFn: () => themeAdminApi.getOverview(),
+    enabled,
+  })
 }
 
 export const useTopicListQuery = (params?: TopicListQuery, enabled = true) => {
@@ -79,6 +93,22 @@ const useBankMutation = <TVariables, TResult>(
     onSettled: () => queryClient.invalidateQueries({ queryKey: bankKeys.all }),
   })
 }
+
+export const useCreateThemeMutation = () =>
+  useBankMutation((body: ThemePayload) => themeAdminApi.create(body))
+
+export const useUpdateThemeMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: ThemePayload }) =>
+    themeAdminApi.update(id, body),
+  )
+
+export const useSetThemeStatusMutation = () =>
+  useBankMutation(({ id, body }: { id: string; body: SetStatusPayload }) =>
+    themeAdminApi.setStatus(id, body),
+  )
+
+export const useSetThemeOrderMutation = () =>
+  useBankMutation((ids: string[]) => themeAdminApi.setOrder(ids))
 
 export const useCreateTopicMutation = () =>
   useBankMutation((body: TopicPayload) => topicAdminApi.create(body))

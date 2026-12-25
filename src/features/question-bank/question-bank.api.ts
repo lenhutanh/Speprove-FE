@@ -10,11 +10,33 @@ import type {
   QuestionListQuery,
   QuestionType,
   SetStatusPayload,
+  ThemeOverview,
+  ThemePayload,
   TopicListQuery,
   TopicPayload,
   TopicType,
   UpdateQuestionPayload,
 } from './question-bank.type'
+
+export const themeAdminApi = {
+  getOverview: () => apiClient.get<ApiResponse<ThemeOverview>>('/v1/theme'),
+
+  create: (body: ThemePayload) =>
+    apiClient.post<ApiResponse<unknown>>('/v1/theme', body),
+
+  update: (id: string, body: ThemePayload) =>
+    apiClient.put<ApiResponse<unknown>>('/v1/theme/:id', body, {
+      pathParams: { id },
+    }),
+
+  setStatus: (id: string, body: SetStatusPayload) =>
+    apiClient.put<ApiResponse<unknown>>('/v1/theme/:id/status', body, {
+      pathParams: { id },
+    }),
+
+  setOrder: (ids: string[]) =>
+    apiClient.put<ApiResponse<null>>('/v1/theme/order', { ids }),
+}
 
 export const topicAdminApi = {
   getAll: (params?: TopicListQuery) =>

@@ -1,6 +1,11 @@
 import { ErrorCodes } from '@/constants'
-import { stubPointerApis } from '@/testing/admin-page'
-import { mockTopics } from '@/testing/fixtures/question-bank'
+import { PERMISSION } from '@/constants/permission'
+import { openAdminPage, stubPointerApis } from '@/testing/admin-page'
+import {
+  mockThemeOverview,
+  mockThemes,
+  mockTopics,
+} from '@/testing/fixtures/question-bank'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor, within } from '@testing-library/react'
@@ -10,6 +15,10 @@ import { toast } from 'sonner'
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TopicFormDialog } from './topic-form-dialog'
 
+vi.mock(
+  '@/hooks',
+  async () => (await import('@/testing/admin-page')).mockAdminHooks,
+)
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }))
 
 beforeAll(stubPointerApis)
@@ -36,7 +45,7 @@ function renderDialog(topic?: (typeof mockTopics)[number]) {
 }
 
 describe('TopicFormDialog', () => {
-  beforeEach(() => vi.clearAllMocks())
+  beforeEach(() => openAdminPage([PERMISSION.TOPIC.LIST]))
 
   it('creates a topic from the trimmed name and closes', async () => {
     const body = vi.fn()
@@ -176,6 +185,114 @@ describe('TopicFormDialog', () => {
       expect(body).toHaveBeenCalledWith({ name: 'Home', difficulty: 'EASY' }),
     )
   })
+
+  describe('[learning-path-v2 AC2] theme', () => {
+    const [travel, energy, law] = mockThemes
+    const body = vi.fn()
+    const record = async ({ request }: { request: Request }) => {
+      body(await request.json())
+      return HttpResponse.json({
+        success: true,
+        data: { created: 1, reused: 0 },
+      })
+    }
+
+    beforeEach(() => {
+      openAdminPage([PERMISSION.TOPIC.LIST, PERMISSION.THEME.LIST])
+      server.use(
+        http.get('*/v1/theme', () =>
+          HttpResponse.json({ success: true, data: mockThemeOverview }),
+        ),
+        http.post('*/v1/topic', record),
+        http.post('*/v1/topic/import', record),
+        http.put('*/v1/topic/:id', record),
+      )
+    })
+
+    const pickTheme = async (
+      user: ReturnType<typeof userEvent.setup>,
+      name: string,
+    ) => {
+      await user.click(
+        await screen.findByRole('combobox', { name: /Chủ đề lớn/ }),
+      )
+      await user.click(await screen.findByRole('option', { name }))
+    }
+
+    it('goes with a new topic, and a hidden theme is not offered', async () => {
+      renderDialog()
+      const user = userEvent.setup()
+
+      await user.type(screen.getByLabelText(/Tên chủ đề/), 'Weather')
+      await pickTheme(user, energy.name)
+      await user.click(screen.getByRole('combobox', { name: /Chủ đề lớn/ }))
+      expect(
+        screen.queryByRole('option', { name: new RegExp(law.name) }),
+      ).not.toBeInTheDocument()
+      await user.keyboard('{Escape}')
+      await user.click(screen.getByRole('button', { name: 'Thêm chủ đề' }))
+
+      await waitFor(() =>
+        expect(body).toHaveBeenCalledWith({
+          name: 'Weather',
+          difficulty: 'MEDIUM',
+          themeId: energy.id,
+        }),
+      )
+    })
+
+    it('can be taken away, also when the theme is hidden now', async () => {
+      renderDialog({
+        ...mockTopics[0],
+        theme: { id: law.id, name: law.name },
+      })
+      const user = userEvent.setup()
+
+      const field = screen.getByRole('combobox', { name: /Chủ đề lớn/ })
+      expect(field).toHaveTextContent(law.name)
+      await waitFor(() =>
+        expect(field).toHaveTextContent(`${law.name} (đang ẩn)`),
+      )
+      await pickTheme(user, 'Chưa có chủ đề lớn')
+      await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+      await waitFor(() =>
+        expect(body).toHaveBeenCalledWith({
+          name: 'Hometown',
+          difficulty: 'EASY',
+          themeId: null,
+        }),
+      )
+    })
+
+    it('goes by its code with the names of an import', async () => {
+      renderDialog()
+      const user = userEvent.setup()
+
+      await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+      await pickTheme(user, travel.name)
+      await user.click(screen.getByRole('button', { name: 'Chèn mẫu' }))
+      await user.click(screen.getByRole('button', { name: 'Nhập 3 chủ đề' }))
+
+      await waitFor(() =>
+        expect(body).toHaveBeenCalledWith({
+          names: ['Hometown', 'Music', 'Travel'],
+          difficulty: 'MEDIUM',
+          theme: 'travel',
+        }),
+      )
+    })
+
+    it('is not shown to an account that may not read themes', () => {
+      openAdminPage([PERMISSION.TOPIC.LIST])
+      renderDialog()
+
+      expect(
+        screen.queryByRole('combobox', { name: /Chủ đề lớn/ }),
+      ).not.toBeInTheDocument()
+    })
+  })
+
   it('changes the difficulty alone', async () => {
     const body = vi.fn()
     server.use(

@@ -5,11 +5,13 @@ import {
   mockCueCard,
   mockPart1Question,
   mockPart3Question,
+  mockThemeOverview,
+  mockThemes,
   mockTopics,
 } from '@/testing/fixtures/question-bank'
 import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
-import { screen, waitFor } from '@testing-library/react'
+import { cleanup, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import type { ComponentProps } from 'react'
@@ -200,6 +202,80 @@ describe('QuestionFormDialog', () => {
     await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
 
     await waitFor(() => expect(lastBody()).toEqual({ difficulty: 'EASY' }))
+  })
+
+  it('[learning-path-v2 AC2] sets the theme of a cue card, and of no other part', async () => {
+    openAdminPage([PERMISSION.TOPIC.LIST, PERMISSION.THEME.LIST])
+    server.use(
+      http.get('*/v1/theme', () =>
+        HttpResponse.json({ success: true, data: mockThemeOverview }),
+      ),
+    )
+    const { user } = renderDialog({
+      part: PART_KIND.TWO,
+      question: mockCueCard,
+    })
+
+    await user.click(
+      await screen.findByRole('combobox', { name: 'Chủ đề lớn' }),
+    )
+    await user.click(await screen.findByRole('option', { name: 'Du lịch' }))
+    await user.click(screen.getByRole('button', { name: 'Lưu thay đổi' }))
+
+    await waitFor(() =>
+      expect(lastBody()).toEqual({ themeId: mockThemes[0].id }),
+    )
+    cleanup()
+    renderDialog({ part: PART_KIND.ONE, question: mockPart1Question })
+    expect(
+      screen.queryByRole('combobox', { name: 'Chủ đề lớn' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('imports a cue card with the code of its theme', async () => {
+    const { user } = renderDialog({ part: PART_KIND.TWO })
+    const cards = [
+      { content: 'Describe a trip', category: 'PLACE', theme: 'travel' },
+    ]
+
+    await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    await user.click(screen.getByLabelText('Dán JSON vào đây'))
+    await user.paste(JSON.stringify(cards))
+    await user.click(screen.getByRole('button', { name: 'Nhập 1 cue card' }))
+
+    await waitFor(() =>
+      expect(lastBody()).toEqual({
+        part: 2,
+        cueCards: [{ ...cards[0], bulletPoints: [] }],
+      }),
+    )
+    await user.click(await screen.findByRole('button', { name: 'Xong' }))
+  })
+
+  it('explains an import with a theme code that does not exist', async () => {
+    server.use(
+      http.post('*/v1/question/import', () =>
+        HttpResponse.json(
+          {
+            success: false,
+            message: 'Unknown theme: nope',
+            errorCode: ErrorCodes.VALIDATION_ERROR,
+          },
+          { status: 422 },
+        ),
+      ),
+    )
+    const { user } = renderDialog({ part: PART_KIND.TWO })
+
+    await user.click(screen.getByRole('tab', { name: 'Nhập từ JSON' }))
+    await user.click(screen.getByRole('button', { name: 'Chèn mẫu' }))
+    await user.click(screen.getByRole('button', { name: 'Nhập 1 cue card' }))
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        expect.stringContaining('mã chủ đề lớn'),
+      ),
+    )
   })
 
   it('moves a question to another topic', async () => {
