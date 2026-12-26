@@ -86,6 +86,7 @@ export function buildTask(overrides: Partial<PathTask> = {}): PathTask {
     scoring: false,
     wordCount: 0,
     question: CUE_CARD_QUESTION,
+    unitName: null,
     mockType: null,
     attemptId: null,
     mockTestId: null,
@@ -120,6 +121,7 @@ export const mockActivePath: LearningPath = {
     criteria: { fluency: 4.5, lexical: 5.5, grammar: 5, pronunciation: 5.5 },
     measured: 5,
     practice: null,
+    stageScore: null,
   },
   levelHint: null,
   starter: null,
@@ -244,7 +246,6 @@ export const mockActivePath: LearningPath = {
     ],
   },
   review: [],
-  repeat: null,
   encouragement: null,
   journey: {
     milestones: [

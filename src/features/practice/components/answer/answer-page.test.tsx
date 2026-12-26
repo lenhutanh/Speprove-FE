@@ -4,6 +4,7 @@ import {
   buildSummary,
   mockAnswerDetail,
 } from '@/testing/fixtures/attempt'
+import { mockActivePath } from '@/testing/fixtures/learning-path'
 import { openUrl } from '@/testing/mock-url'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
@@ -42,8 +43,12 @@ vi.mock('@/i18n/navigation', async () => {
 
 const ok = (data: unknown) => HttpResponse.json({ success: true, data })
 
-function openPage(older: AttemptListItem[] = [], detail = mockAnswerDetail) {
-  openUrl('/?')
+function openPage(
+  older: AttemptListItem[] = [],
+  detail = mockAnswerDetail,
+  url = '/?',
+) {
+  openUrl(url)
   server.use(
     http.get('*/v1/attempt/answer-2', () => ok(detail)),
     http.get('*/v1/attempt', () => ok([detail, ...older])),
@@ -118,6 +123,64 @@ describe('AnswerPage', () => {
     expect(
       screen.getByRole('link', { name: 'Nói lại lần nữa' }),
     ).toHaveAttribute('href', '/forecast/quy-3-2026.f1/practice/link-1')
+  })
+
+  /** The answer of 5.5 belongs to the first task of a session, whose second one is open. */
+  const openFromPath = (band: number) => {
+    const [first, ...others] = mockActivePath.session!.tasks
+    const path = {
+      ...mockActivePath,
+      level: { ...mockActivePath.level!, overall: band },
+      session: {
+        ...mockActivePath.session!,
+        tasks: [{ ...first, done: true }, ...others],
+      },
+    }
+    server.use(http.get('*/v1/learning-path/me', () => ok(path)))
+    openPage([], undefined, `/?from=learning-path&task=${first.id}`)
+    return first
+  }
+
+  it('[learning-path-v2 AC16] names one thing to improve below the learning band, with the price of a repeat', async () => {
+    const task = openFromPath(6)
+
+    expect(
+      await screen.findByText('Dừng 1.2 giây sau "and".', {
+        selector: '[data-slot=repeat-hint] *',
+      }),
+    ).toBeInTheDocument()
+    const repeat = screen.getByRole('link', { name: /^Nói lại/ })
+    expect(
+      within(repeat).getByRole('img', { name: `${task.points} credit` }),
+    ).toBeInTheDocument()
+    expect(repeat).toHaveAttribute(
+      'href',
+      expect.stringContaining(`task=${task.id}`),
+    )
+    expect(
+      screen.getByRole('link', { name: 'Câu tiếp theo' }),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC16] praises an answer that reaches the learning band', async () => {
+    openFromPath(5.5)
+
+    expect(
+      await screen.findByText(/Câu này đạt band 5\.5 rồi/),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Câu tiếp theo' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('link', { name: 'Nói lại lần nữa' }),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC16] suggests nothing outside the path', async () => {
+    openPage()
+
+    await screen.findByRole('heading', { name: 'Kết quả câu này' })
+    expect(document.querySelector('[data-slot=repeat-hint]')).toBeNull()
   })
 
   it('[AC13] lights the word being heard', async () => {

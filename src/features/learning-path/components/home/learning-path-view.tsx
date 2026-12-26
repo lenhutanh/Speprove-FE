@@ -43,7 +43,7 @@ import MiniTestCard from './mini-test-card'
 import PathEncouragement from './path-encouragement'
 import PathNews from './path-news'
 import PathNotices from './path-notices'
-import { RepeatCard, ReviewCard } from './review-card'
+import ReviewCard from './review-card'
 import ReviewSession from './review-session'
 import SessionCard from './session-card'
 import StarterView from './starter-view'
@@ -73,7 +73,7 @@ function OpenSession({
         <MiniTestCard title={title} session={session} reward={testReward} />
       )
     default:
-      return <SessionCard title={title} session={session} />
+      return <SessionCard title={title} session={session} band={band} />
   }
 }
 
@@ -108,8 +108,7 @@ function closedNote({ state }: PathStop, week: PathWeek | null): string {
 }
 
 function ActivePath({ path, name, onAdjust }: ActivePathProps) {
-  const { step, session, week, journey, goal, level, test, review, repeat } =
-    path
+  const { step, session, week, journey, goal, level, test, review } = path
   const nextStop = step?.stops.find((stop) => stop.state === STOP_STATE.NEXT)
   const [view, setView] = useState<View>(VIEW.STEP)
   const [picked, setPicked] = useState<number | null>(null)
@@ -234,6 +233,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                 key={selected.number}
                 title={`${sessionName({ ...selected, order: selected.number })}, ${dayInSentence(selected.session.date)}`}
                 session={selected.session}
+                band={level?.overall}
                 action={backButton}
               />
             ) : !isOther && session ? (
@@ -262,7 +262,6 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
             )}
           </div>
           <div className='mx-4 mt-4 grid gap-4 lg:m-0 lg:gap-6'>
-            {repeat && <RepeatCard item={repeat} />}
             {week && <WeekCard week={week} next={nextStop} />}
             <ReviewCard items={review} />
             {goal && (
@@ -271,7 +270,8 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
                 level={level}
                 onAdjust={() => onAdjust()}
                 nextBand={nextBand}
-                test={isQuietTest ? test : undefined}
+                test={test}
+                isQuietTest={isQuietTest}
               />
             )}
           </div>

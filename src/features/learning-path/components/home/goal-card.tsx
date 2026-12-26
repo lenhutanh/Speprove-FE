@@ -16,14 +16,15 @@ interface GoalCardProps {
   level: PathLevel | null
   /** The next milestone */
   nextBand: number | undefined
-  /** A test the learner can take but does not need */
-  test?: LevelTest
+  test: LevelTest | null
+  /** The learner can take the test but does not need it: it is offered here only */
+  isQuietTest: boolean
   onAdjust: () => void
 }
 
 /** Two bands are named only when the learner studies at another one than a test measured. */
 function bandFigures(
-  { overall, measured, practice }: PathLevel,
+  { overall, measured, practice, stageScore }: PathLevel,
   nextBand: number | undefined,
 ): [label: string, band: number][] {
   const isOther = measured !== null && measured !== overall
@@ -32,13 +33,26 @@ function bandFigures(
     ...(isOther
       ? [['Bài kiểm tra đo được', measured] as [string, number]]
       : []),
-    ...(practice !== null
-      ? [['Điểm luyện trung bình', practice] as [string, number]]
-      : []),
+    ...(stageScore !== null
+      ? [['Điểm chặng vừa rồi', stageScore] as [string, number]]
+      : practice !== null
+        ? [['Điểm luyện trung bình', practice] as [string, number]]
+        : []),
     ...(nextBand !== undefined
       ? [['Mốc kế tiếp', nextBand] as [string, number]]
       : []),
   ]
+}
+
+/** What opens a free milestone test: only the score of a stage. One that was used does not count again. */
+function whatOpensTest(stageScore: number | null, band: number): string {
+  const target = band.toFixed(1)
+  if (stageScore !== null && stageScore >= band) {
+    return `Thêm một chặng đạt ${target} là có bài kiểm tra lên mốc miễn phí nữa.`
+  }
+  const rest =
+    stageScore === null ? '' : `, còn thiếu ${(band - stageScore).toFixed(1)}`
+  return `Chặng nào đạt ${target} thì có bài kiểm tra lên mốc miễn phí${rest}.`
 }
 
 export default function GoalCard({
@@ -46,8 +60,11 @@ export default function GoalCard({
   level,
   nextBand,
   test,
+  isQuietTest,
   onAdjust,
 }: GoalCardProps) {
+  const hasFreeTest =
+    test?.kind === LEVEL_TEST_TYPE.MILESTONE && test.points === 0
   const exam = goal.examDate
     ? `Thi ${formatDate(parseIsoDate(goal.examDate))}`
     : 'Chưa có ngày thi'
@@ -78,7 +95,12 @@ export default function GoalCard({
           ))}
         </dl>
       )}
-      {test && (
+      {level && nextBand !== undefined && !hasFreeTest && (
+        <p className='text-muted-foreground w-full text-sm'>
+          {whatOpensTest(level.stageScore, nextBand)}
+        </p>
+      )}
+      {test && isQuietTest && (
         <LevelTestAction
           test={test}
           startLabel={

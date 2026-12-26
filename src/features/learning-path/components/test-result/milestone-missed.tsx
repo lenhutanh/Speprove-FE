@@ -30,7 +30,7 @@ interface MilestoneMissedProps {
   test: LevelTest | null
 }
 
-/** Going on with the stage comes first: it ends with a new free test. */
+/** Going on with the stage comes first: one that reaches the milestone opens a new free test. */
 export default function MilestoneMissed({
   result,
   overall,
@@ -69,8 +69,8 @@ export default function MilestoneMissed({
         )}
       </div>
       <p className='text-muted-foreground text-sm'>
-        Học xong chặng này thì bạn có một bài mới miễn phí. Đây là ước lượng của
-        AI, không phải điểm IELTS chính thức.
+        Chặng nào đạt {target.toFixed(1)} thì bạn có một bài mới miễn phí. Đây
+        là ước lượng của AI, không phải điểm IELTS chính thức.
       </p>
     </div>
   )

@@ -9,7 +9,7 @@ import { toast } from 'sonner'
 import TaskRow from '../task-row'
 import SessionFrame from './session-frame'
 
-/** Nothing to repeat, or only questions that are at the band already. */
+/** Nothing to repeat, questions that are due, or only the ones not spoken for longest. */
 function reviewLead({ tasks }: PathSession, band: number | undefined): string {
   if (tasks.length === 0) {
     return 'Chưa có câu nào cần ôn. Hôm nay bạn nghỉ một buổi cũng được.'
@@ -19,7 +19,7 @@ function reviewLead({ tasks }: PathSession, band: number | undefined): string {
   )
   return isLow
     ? 'Mấy câu này điểm còn thấp hơn band của bạn. Luyện lại câu nào tùy bạn, không bắt buộc.'
-    : 'Không còn câu nào thấp hơn band của bạn. Nghỉ một buổi, hoặc nói lại mấy câu đã lâu chưa luyện.'
+    : 'Chưa có câu nào tới lúc ôn. Nghỉ một buổi, hoặc nói lại mấy câu đã lâu chưa luyện.'
 }
 
 interface ReviewSessionProps {

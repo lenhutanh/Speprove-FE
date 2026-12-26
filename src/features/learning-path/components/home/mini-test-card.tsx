@@ -1,6 +1,5 @@
 'use client'
 
-import { ConfirmDialog } from '@/components/shared/confirm-dialog'
 import { Credit } from '@/components/shared/credit'
 import { Button } from '@/components/ui/button'
 import LevelTestAction from '@/features/learning-path/components/level-test-action'
@@ -8,7 +7,6 @@ import {
   TEST_STATE,
   type TestState,
 } from '@/features/learning-path/learning-path.constants'
-import { useFinishSessionMutation } from '@/features/learning-path/learning-path.query'
 import type { PathSession } from '@/features/learning-path/learning-path.type'
 import {
   LEVEL_TEST_MINUTES,
@@ -16,8 +14,6 @@ import {
 } from '@/features/practice/mock-test.constants'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
-import { useState } from 'react'
-import { toast } from 'sonner'
 import SessionFrame from './session-frame'
 
 const LEADS: Record<TestState, string> = {
@@ -38,24 +34,15 @@ interface MiniTestCardProps {
   reward: number
 }
 
-/** The last session of a stage: the Mini test, or a full mock test shortly before the exam. It can be skipped. */
+/** The last session of a stage: the Mini test, or a full mock test shortly before the exam. */
 export default function MiniTestCard({
   title,
-  session: { id, test },
+  session: { test },
   reward,
 }: MiniTestCardProps) {
-  const finish = useFinishSessionMutation()
-  const [isSkipping, setIsSkipping] = useState(false)
   const state = test?.state ?? TEST_STATE.AVAILABLE
   const isOpen = state === TEST_STATE.AVAILABLE || state === TEST_STATE.SILENT
   const mock = isOpen ? test?.mock : null
-
-  const skip = () =>
-    id &&
-    finish.mutate(id, {
-      onSettled: () => setIsSkipping(false),
-      onError: () => toast.error('Chưa lưu được, bạn thử lại sau một lát nhé.'),
-    })
 
   return (
     <SessionFrame
@@ -82,15 +69,6 @@ export default function MiniTestCard({
             size='xl'
             variant={mock ? 'outline' : 'default'}
           />
-          {state !== TEST_STATE.SCORING && (
-            <Button
-              size='touch'
-              variant='ghost'
-              onClick={() => setIsSkipping(true)}
-            >
-              Bỏ qua, sang chặng sau
-            </Button>
-          )}
         </div>
       }
     >
@@ -109,27 +87,6 @@ export default function MiniTestCard({
           </p>
         )}
       </div>
-      <ConfirmDialog
-        open={isSkipping}
-        onOpenChange={setIsSkipping}
-        title='Bỏ qua bài cuối chặng?'
-        description={
-          <>
-            Bạn sẽ không có báo cáo của chặng này
-            {reward > 0 && (
-              <>
-                {' '}
-                và <Credit amount={reward} /> của bài
-              </>
-            )}
-            . Chặng sau được xếp theo điểm luyện của bạn.
-          </>
-        }
-        confirmLabel='Bỏ qua'
-        cancelLabel='Ở lại'
-        isLoading={finish.isPending}
-        onConfirm={skip}
-      />
     </SessionFrame>
   )
 }

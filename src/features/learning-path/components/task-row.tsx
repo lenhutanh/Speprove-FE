@@ -37,7 +37,7 @@ interface TaskRowProps {
   task: PathTask
   number: number
   name: string
-  detail: string
+  detail?: string
   /** Opens the answer behind the result */
   action?: ReactNode
 }
@@ -67,9 +67,11 @@ export default function TaskRow({
       </span>
       <span className='min-w-0 flex-1'>
         <span className='block text-[15px] font-semibold'>{name}</span>
-        <span className='text-muted-foreground line-clamp-2 text-sm'>
-          {detail}
-        </span>
+        {detail && (
+          <span className='text-muted-foreground line-clamp-2 text-sm'>
+            {detail}
+          </span>
+        )}
       </span>
       <span className='flex shrink-0 flex-col items-end gap-x-3.5 gap-y-1.5 text-sm sm:flex-row sm:items-center'>
         <TaskValue task={task} />

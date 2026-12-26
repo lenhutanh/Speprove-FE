@@ -39,12 +39,6 @@ const learningPathApiRequest = {
       '/v1/learning-path/test',
       body,
     ),
-  swapTask: (id: string) =>
-    apiClient.put<ApiResponse<LearningPath>>(
-      '/v1/learning-path/task/:id/swap',
-      undefined,
-      { pathParams: { id } },
-    ),
   getReport: (testId: string) =>
     apiClient.get<ApiResponse<StageReport>>(
       '/v1/learning-path/report/:testId',

@@ -1,5 +1,6 @@
 'use client'
 
+import { Credit } from '@/components/shared/credit'
 import { ErrorState } from '@/components/shared/error-state'
 import { ResultMessage } from '@/components/shared/result-message'
 import { WorkspaceBar } from '@/components/shared/workspace-bar'
@@ -7,7 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { practiceHref } from '@/features/forecast/forecast.util'
 import PathNextStep from '@/features/learning-path/components/practice/path-next-step'
+import RepeatHint from '@/features/learning-path/components/practice/repeat-hint'
 import SessionSteps from '@/features/learning-path/components/practice/session-steps'
+import { repeatHintOf } from '@/features/learning-path/learning-path.util'
 import { usePathTask } from '@/features/learning-path/use-path-task'
 import { ATTEMPT_STATUS } from '@/features/practice/attempt.constants'
 import { useAttemptQuery } from '@/features/practice/attempt.query'
@@ -75,6 +78,7 @@ function Answer({
   questionHref: string
 }) {
   const { answers = [] } = useQuestionAnswers(detail.questionId)
+  const { path, task } = usePathTask()
 
   if (detail.status !== ATTEMPT_STATUS.DONE) {
     const isFailed = detail.status === ATTEMPT_STATUS.FAILED
@@ -100,6 +104,7 @@ function Answer({
   }
 
   const previous = previousAnswer(answers, detail)?.summary
+  const hint = path && task ? repeatHintOf(detail, path) : null
 
   return (
     <div className='space-y-8'>
@@ -109,10 +114,19 @@ function Answer({
         previous={previous}
       />
       <AnswerReview detail={detail} previous={previous} />
+      {hint && <RepeatHint hint={hint} />}
       <div className='flex flex-wrap gap-3'>
         <PathNextStep size='xl' />
         <Button asChild size='xl' variant='outline'>
-          <Link href={questionHref}>Nói lại lần nữa</Link>
+          <Link href={questionHref}>
+            {task && hint && !hint.isReached ? (
+              <>
+                Nói lại <Credit amount={task.points} />
+              </>
+            ) : (
+              'Nói lại lần nữa'
+            )}
+          </Link>
         </Button>
       </div>
     </div>

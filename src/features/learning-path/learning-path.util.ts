@@ -1,6 +1,7 @@
 import { practiceHref } from '@/features/forecast/forecast.util'
 import {
   BAND_STEP,
+  CRITERIA,
   CRITERION_NAMES,
   CRITERION_TIPS,
   FOUNDATION_BELOW,
@@ -23,6 +24,7 @@ import type {
   ReviewItem,
   StageFocus,
 } from '@/features/learning-path/learning-path.type'
+import type { AttemptDetail } from '@/features/practice/attempt.type'
 import { parseIsoDate, toIsoDate } from '@/utils'
 import { addDays, format, isSameDay, startOfDay } from 'date-fns'
 
@@ -176,17 +178,45 @@ export function improveText({ improve }: ReviewItem): string | null {
   return improve && (improve.text ?? CRITERION_TIPS[improve.criterion])
 }
 
-/** The practice page of a question, with the way back to the path. */
+export type RepeatHint =
+  { isReached: true; band: number } | { isReached: false; improve: string }
+
+/**
+ * What a scored answer of a session tells (AC16). Below the learning band it is one thing to improve: the comment of the
+ * examiner on the weak criterion of the stage, else on the lowest one that has a comment, else a general tip.
+ */
+export function repeatHintOf(
+  { summary, evaluation }: AttemptDetail,
+  { level, step }: LearningPath,
+): RepeatHint | null {
+  if (!level || summary?.overall == null) return null
+  if (summary.overall >= level.overall)
+    return { isReached: true, band: level.overall }
+
+  const lowestFirst = CRITERIA.filter((key) => summary[key] != null).toSorted(
+    (a, b) => summary[a]! - summary[b]!,
+  )
+  const weak = step?.focus.criterion
+  const comments = [...(weak ? [weak] : []), ...lowestFirst].flatMap(
+    (key) => evaluation?.[key]?.limitations?.slice(0, 1) ?? [],
+  )
+  const improve = comments.at(0) ?? CRITERION_TIPS[lowestFirst[0]]
+  return improve ? { isReached: false, improve } : null
+}
+
+/** The practice page of a question, or one answer to it, with the way back to the path. */
 export function questionHref(
   { forecastSlug, forecastQuestionId }: PathQuestion,
   taskId?: string,
+  attemptId?: string,
 ): string | null {
   if (!forecastSlug || !forecastQuestionId) return null
   const query = new URLSearchParams({
     from: FROM_PATH,
     ...(taskId && { task: taskId }),
   })
-  return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
+  const answer = attemptId ? `/answer/${attemptId}` : ''
+  return `${practiceHref(forecastSlug, forecastQuestionId)}${answer}?${query}`
 }
 
 export function describeTask(
@@ -228,6 +258,21 @@ export function describeTask(
         detail: 'Trả lời liền một phần như trong phòng thi',
       }
   }
+}
+
+export type TaskGroup = { title: string | null; tasks: PathTask[] }
+
+/** Questions of the same topic or cue card that follow each other. */
+export function groupByUnit(tasks: PathTask[]): TaskGroup[] {
+  const groups: TaskGroup[] = []
+  for (const task of tasks) {
+    const isNamed = task.type === TASK_TYPE.ANSWER && task.unitName !== null
+    const title = isNamed ? `Part ${task.part} · ${task.unitName}` : null
+    const last = groups.at(-1)
+    if (last?.title === title) last.tasks.push(task)
+    else groups.push({ title, tasks: [task] })
+  }
+  return groups
 }
 
 /** The first question that can still be answered. */

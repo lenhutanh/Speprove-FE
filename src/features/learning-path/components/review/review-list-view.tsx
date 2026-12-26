@@ -14,7 +14,7 @@ import route from '@/routes'
 import { ArrowLeft, Check } from 'lucide-react'
 import { useState } from 'react'
 
-/** Every learned question whose newest score is below the learning band. */
+/** Every question of the stage that is below the learning band and due to be repeated. */
 export default function ReviewListView() {
   const [page, setPage] = useState(1)
   const { data, isError, refetch } = useReviewListQuery({
@@ -36,8 +36,8 @@ export default function ReviewListView() {
           Nên ôn
         </h1>
         <p className='text-muted-foreground'>
-          Những câu bạn đã học mà điểm gần nhất còn thấp hơn band đang học. Nói
-          lại câu nào đạt band thì câu đó tự rời danh sách.
+          Những câu của chặng này còn thấp hơn band đang học và đã tới lúc nói
+          lại. Câu nào đạt band thì tự rời danh sách.
         </p>
       </div>
       {isError && !items ? (

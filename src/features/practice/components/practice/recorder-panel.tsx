@@ -8,11 +8,17 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { WELCOME_CREDITS } from '@/features/billing/pricing.constants'
+import RepeatHint from '@/features/learning-path/components/practice/repeat-hint'
+import { repeatHintOf } from '@/features/learning-path/learning-path.util'
+import { usePathTask } from '@/features/learning-path/use-path-task'
 import {
   ATTEMPT_STATUS,
   MIN_RECORDING_SECONDS,
 } from '@/features/practice/attempt.constants'
-import { useAttemptStages } from '@/features/practice/attempt.query'
+import {
+  useAttemptQuery,
+  useAttemptStages,
+} from '@/features/practice/attempt.query'
 import type { AttemptListItem } from '@/features/practice/attempt.type'
 import { StageSteps } from '@/features/practice/components/practice/stage-steps'
 import {
@@ -38,7 +44,9 @@ interface RecorderPanelProps {
   cost?: number
   answers?: AttemptListItem[]
   answerHref: (attemptId: string) => string
-  onSent: () => void
+  /** The answer that was just sent. Null once the learner speaks again */
+  sentId: string | null
+  onSentChange: (attemptId: string | null) => void
   onShortOfCredit: () => void
 }
 
@@ -48,11 +56,11 @@ export function RecorderPanel({
   cost,
   answers,
   answerHref,
-  onSent,
+  sentId,
+  onSentChange,
   onShortOfCredit,
 }: RecorderPanelProps) {
   const { user, isAuthenticated, isLoading } = useAuth()
-  const [sentId, setSentId] = useState<string | null>(null)
   const [isPreparing, setIsPreparing] = useState(false)
   const [note, setNote] = useCardNote(question.questionId)
   const sent = answers?.find(({ id }) => id === sentId)
@@ -63,10 +71,7 @@ export function RecorderPanel({
       forecastId: question.forecast.id,
     },
     part: question.part,
-    onSent: (attemptId) => {
-      setSentId(attemptId)
-      onSent()
-    },
+    onSent: onSentChange,
     onShortOfCredit,
   })
   const start = () => {
@@ -75,7 +80,7 @@ export function RecorderPanel({
       return
     }
     setIsPreparing(false)
-    setSentId(null)
+    onSentChange(null)
     void recording.start()
   }
 
@@ -90,6 +95,7 @@ export function RecorderPanel({
         <ScoredAnswer
           answer={sent}
           href={answerHref(sent.id)}
+          cost={cost}
           onAgain={start}
         />
       )
@@ -284,22 +290,29 @@ function ScoringProgress({ attemptId }: { attemptId: string }) {
 function ScoredAnswer({
   answer,
   href,
+  cost,
   onAgain,
 }: {
   answer: AttemptListItem
   href: string
+  cost?: number
   onAgain: () => void
 }) {
+  const { path, task } = usePathTask()
+  const detail = useAttemptQuery(answer.id).data?.data
+  const hint = path && task && detail ? repeatHintOf(detail, path) : null
+
   return (
-    <div className='flex flex-col items-center gap-4'>
+    <div className='flex w-full max-w-130 flex-col items-center gap-4'>
       <p className='flex items-center gap-3 text-lg font-semibold'>
         Chấm xong rồi
         <BandScore value={answer.summary?.overall} className='text-3xl' />
       </p>
+      {hint && <RepeatHint hint={hint} />}
       <div className='flex flex-wrap justify-center gap-3'>
         <Button size='xl' variant='outline' onClick={onAgain}>
           <RotateCcw />
-          Nói lại
+          Nói lại {cost !== undefined && <Credit amount={cost} />}
         </Button>
         <Button asChild size='xl'>
           <Link href={href}>Xem kết quả</Link>

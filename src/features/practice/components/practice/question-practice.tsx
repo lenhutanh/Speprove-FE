@@ -107,7 +107,8 @@ function Practice({ questionId }: PracticeProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { voiceId } = useAppPreference()
-  const { isFromPath } = usePathTask()
+  const { isFromPath, task } = usePathTask()
+  const [sentId, setSentId] = useState<string | null>(null)
   const [tab, setTab] = useState<PracticeTab>('question')
   const [isFirstLook, setIsFirstLook] = useState(true)
   const [isShortOfCredit, setIsShortOfCredit] = useState(false)
@@ -179,6 +180,7 @@ function Practice({ questionId }: PracticeProps) {
             <BeforeSpeaking
               questionId={question.questionId}
               answers={answers}
+              shownBelowId={task ? sentId : null}
               answerHref={answerHref}
               onOpenWords={() => setTab('vocabulary')}
             />
@@ -205,11 +207,14 @@ function Practice({ questionId }: PracticeProps) {
         cost={cost}
         answers={answers}
         answerHref={answerHref}
-        onSent={() =>
+        sentId={sentId}
+        onSentChange={(attemptId) => {
+          setSentId(attemptId)
+          if (!attemptId) return
           void queryClient.invalidateQueries({
             queryKey: learningPathKeys.mine(),
           })
-        }
+        }}
         onShortOfCredit={() => setIsShortOfCredit(true)}
       />
 

@@ -47,6 +47,8 @@ export type PathTask = {
   scoring: boolean
   wordCount: number
   question: PathQuestion | null
+  /** The topic of Part 1 or the cue card of Part 3. Null for a cue card itself, and in the diary */
+  unitName: string | null
   mockType: MockTestType | null
   attemptId: string | null
   mockTestId: string | null
@@ -101,6 +103,8 @@ export type PathLevel = {
   measured: number | null
   /** The practice average with one decimal */
   practice: number | null
+  /** The score of the newest finished stage with one decimal: it opens the milestone test */
+  stageScore: number | null
 }
 
 export type LevelTest = {
@@ -205,8 +209,6 @@ export type LearningPath = {
   step: PathStep | null
   /** "Nên ôn": the first questions of the list */
   review: ReviewItem[]
-  /** One question of the last session of today that is worth repeating */
-  repeat: ReviewItem | null
   encouragement: Encouragement | null
   journey: { milestones: PathMilestone[] } | null
   tight: { reachableBand: number | null } | null

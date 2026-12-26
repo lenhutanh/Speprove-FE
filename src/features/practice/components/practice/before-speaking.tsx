@@ -59,6 +59,8 @@ function LastAnswer({
 interface BeforeSpeakingProps {
   questionId: string
   answers?: AttemptListItem[]
+  /** An answer whose result stands under the question already */
+  shownBelowId: string | null
   answerHref: (attemptId: string) => string
   onOpenWords: () => void
 }
@@ -67,16 +69,18 @@ interface BeforeSpeakingProps {
 export function BeforeSpeaking({
   questionId,
   answers,
+  shownBelowId,
   answerHref,
   onOpenWords,
 }: BeforeSpeakingProps) {
   const words =
     useGetVocabularyQuery(questionId, undefined, SUGGESTED_WORDS).data?.data ??
     []
-  const last = answers?.find(
+  const latest = answers?.find(
     ({ status, summary }) =>
       status === ATTEMPT_STATUS.DONE && summary?.overall != null,
   )
+  const last = latest?.id === shownBelowId ? undefined : latest
   if (!last && words.length === 0) return null
 
   return (

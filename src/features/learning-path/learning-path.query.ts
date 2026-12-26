@@ -134,12 +134,9 @@ const usePathMutation = <T>(
   })
 }
 
-/** Closes a review session, or skips the Mini test. */
+/** Closes a review session. */
 export const useFinishSessionMutation = () =>
   usePathMutation(learningPathApiRequest.finishSession)
-
-export const useSwapTaskMutation = () =>
-  usePathMutation(learningPathApiRequest.swapTask)
 
 export const useSaveReminderMutation = () =>
   usePathMutation(learningPathApiRequest.saveReminder)

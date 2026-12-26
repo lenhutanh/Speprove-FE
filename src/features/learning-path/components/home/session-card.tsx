@@ -1,13 +1,15 @@
 import { Credit } from '@/components/shared/credit'
 import { Button } from '@/components/ui/button'
-import { TASK_TYPE } from '@/features/learning-path/learning-path.constants'
+import { LONGEST_SESSION_MINUTES } from '@/features/learning-path/learning-path.constants'
 import type {
   PathSession,
   PathTask,
 } from '@/features/learning-path/learning-path.type'
 import {
   describeTask,
+  groupByUnit,
   nextTask,
+  questionHref,
   sessionName,
   taskHref,
 } from '@/features/learning-path/learning-path.util'
@@ -15,14 +17,43 @@ import { Link } from '@/i18n/navigation'
 import type { ReactNode } from 'react'
 import TaskRow from '../task-row'
 import SessionFrame from './session-frame'
-import SwapButton from './swap-button'
 
-const canSwap = ({ type, done, scoring }: PathTask) =>
-  type === TASK_TYPE.ANSWER && !done && !scoring
+function AnsweredAction({
+  task: { id, question, attemptId, result, points },
+  band,
+}: {
+  task: PathTask
+  band: number | undefined
+}) {
+  if (!question || !attemptId || !result) return null
+  const isBelow = band !== undefined && result.overall < band
+  const href = questionHref(question, id, isBelow ? undefined : attemptId)
+  if (!href) return null
+  return (
+    <Button
+      asChild
+      variant={isBelow ? 'outline' : 'link'}
+      size='touch'
+      className={isBelow ? undefined : 'px-0'}
+    >
+      <Link href={href}>
+        {isBelow ? (
+          <>
+            Nói lại <Credit amount={points} />
+          </>
+        ) : (
+          'Xem lại'
+        )}
+      </Link>
+    </Button>
+  )
+}
 
 interface SessionCardProps {
   title: string
   session: PathSession
+  /** The learning band: a question below it is worth repeating */
+  band: number | undefined
   /** Below the questions, in place of the start button */
   action?: ReactNode
 }
@@ -31,6 +62,7 @@ interface SessionCardProps {
 export default function SessionCard({
   title,
   session,
+  band,
   action,
 }: SessionCardProps) {
   const { tasks, minutes, points } = session
@@ -44,7 +76,9 @@ export default function SessionCard({
       summary={
         tasks.length > 0 && (
           <>
-            {tasks.length} câu, {minutes} phút, <Credit amount={points} />
+            {tasks.length} câu,{' '}
+            {minutes >= LONGEST_SESSION_MINUTES && 'tối đa '}
+            {minutes} phút, <Credit amount={points} />
           </>
         )
       }
@@ -67,20 +101,26 @@ export default function SessionCard({
       }
     >
       {tasks.length > 0 ? (
-        <ol>
-          {tasks.map((task, index) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              number={index + 1}
-              {...describeTask(task, session, undefined)}
-              // A session that is only looked at has its own action
-              action={
-                !action && canSwap(task) && <SwapButton taskId={task.id} />
-              }
-            />
+        <div className='grid gap-3'>
+          {groupByUnit(tasks).map(({ title: unit, tasks: ofUnit }) => (
+            <div key={ofUnit[0].id}>
+              {unit && <h3 className='pb-2 text-[15px] font-bold'>{unit}</h3>}
+              <ol aria-label={unit ?? undefined}>
+                {ofUnit.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    number={tasks.indexOf(task) + 1}
+                    action={<AnsweredAction task={task} band={band} />}
+                    {...(unit
+                      ? { name: task.question?.content ?? '' }
+                      : describeTask(task, session, undefined))}
+                  />
+                ))}
+              </ol>
+            </div>
           ))}
-        </ol>
+        </div>
       ) : (
         <p className='text-[15px]'>Buổi này không có câu nào cần làm.</p>
       )}

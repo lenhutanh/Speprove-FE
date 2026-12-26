@@ -136,6 +136,9 @@ export const CRITERION_TIPS: Record<Criterion, string> = {
 /** Below this band a stage builds the base with Part 1. */
 export const FOUNDATION_BELOW = 5
 
+/** A session of this pace often ends sooner: its questions rarely fill the time. */
+export const LONGEST_SESSION_MINUTES = 45
+
 export const REVIEW_PAGE_SIZE = 10
 
 /** Numbered as the API numbers them: 1 is Monday. */

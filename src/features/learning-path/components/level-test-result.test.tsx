@@ -271,6 +271,9 @@ describe('LevelTestResult', () => {
       '/learning-path',
     )
     expect(screen.getByRole('button', { name: /Thi lại ngay/ })).toBeEnabled()
+    expect(
+      screen.getByText(/Chặng nào đạt 5\.5 thì bạn có một bài mới miễn phí/),
+    ).toBeInTheDocument()
   })
 
   it('[learning-path-v2 AC29] names no part when all have the same score', async () => {

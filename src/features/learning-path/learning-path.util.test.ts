@@ -1,3 +1,4 @@
+import { buildSummary, mockAnswerDetail } from '@/testing/fixtures/attempt'
 import {
   buildReviewItem,
   buildTask,
@@ -13,6 +14,7 @@ import {
   givenName,
   improveText,
   nextTask,
+  repeatHintOf,
   sessionName,
   stageFocus,
   studyTime,
@@ -103,6 +105,53 @@ describe('learning path texts', () => {
       ),
     ).toBe('Chia thì.')
     expect(improveText(buildReviewItem('q', { improve: null }))).toBeNull()
+  })
+})
+
+describe('[learning-path-v2 AC16] repeatHintOf', () => {
+  const at = (
+    band: number,
+    criterion: 'fluency' | 'lexical' | 'grammar' | null = null,
+    detail = mockAnswerDetail,
+  ) =>
+    repeatHintOf(detail, {
+      ...mockActivePath,
+      level: { ...mockActivePath.level!, overall: band },
+      step: { ...mockActivePath.step!, focus: { part: null, criterion } },
+    })
+
+  it('names one thing to improve below the learning band', () => {
+    expect(at(6, 'fluency')).toEqual({
+      isReached: false,
+      improve: 'Dừng 1.2 giây sau "and".',
+    })
+  })
+
+  it('takes the lowest criterion with a comment when the weak one of the stage has none', () => {
+    const improve = 'Chú ý động từ ở ngôi thứ ba.'
+    expect(at(6, 'lexical')).toEqual({ isReached: false, improve })
+    expect(at(6)).toEqual({ isReached: false, improve })
+  })
+
+  it('has a general tip for an answer without any comment', () => {
+    const detail = { ...mockAnswerDetail, evaluation: undefined }
+    expect(at(6, 'fluency', detail)).toEqual({
+      isReached: false,
+      improve: 'Chú ý đúng ngữ pháp hơn.',
+    })
+  })
+
+  it('has nothing to improve at the learning band or above it', () => {
+    expect(at(5.5, 'fluency')).toEqual({ isReached: true, band: 5.5 })
+    expect(at(5, 'fluency')).toEqual({ isReached: true, band: 5 })
+  })
+
+  it('is silent without a score or without a level', () => {
+    const summary = buildSummary(5, { overall: undefined })
+    expect(at(6, null, { ...mockAnswerDetail, summary })).toBeNull()
+    expect(
+      repeatHintOf(mockAnswerDetail, { ...mockActivePath, level: null }),
+    ).toBeNull()
   })
 })
 

@@ -219,6 +219,35 @@ describe('QuestionPractice', () => {
     )
   })
 
+  it.each([
+    [4, 'Try to pause less.', 'Nói lại 5 credit'],
+    [5, 'Câu này đạt band 5.0 rồi, bạn nói tốt lắm!', 'Nói lại 5 credit'],
+  ])(
+    '[learning-path-v2 AC16] tells under a score of %s in a session: %s',
+    async (overall, text, again) => {
+      openPage({ url: '/?from=learning-path&task=task-1' })
+      const summary = buildSummary(overall)
+      server.use(
+        http.get('*/v1/attempt/answer-new', () =>
+          ok({
+            ...buildAnswer('answer-new', { summary }),
+            evaluation: { fluency: { limitations: ['Try to pause less.'] } },
+          }),
+        ),
+      )
+      await speak(12)
+      answers = [buildAnswer('answer-new', { summary })]
+      await send()
+
+      const panel = await screen.findByRole('region', {
+        name: 'Ghi âm câu trả lời',
+      })
+      expect(await within(panel).findByText(text)).toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: again })).toBeEnabled()
+      expect(screen.queryByText(/Lần gần nhất/)).not.toBeInTheDocument()
+    },
+  )
+
   it('[learning-path-v2 Q3] gives a minute and a note before a cue card, which can be skipped', async () => {
     sessionStorage.clear()
     openPage({ shown: cueCard })
