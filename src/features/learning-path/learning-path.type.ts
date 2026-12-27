@@ -178,6 +178,7 @@ export type PathMilestone = {
   state: MilestoneState
   /** 0 when this band was already rewarded */
   reward: number
+  passedAt?: string | null
 }
 
 export type PassedMilestone = {

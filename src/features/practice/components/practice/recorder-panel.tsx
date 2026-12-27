@@ -298,9 +298,9 @@ function ScoredAnswer({
   cost?: number
   onAgain: () => void
 }) {
-  const { path, task } = usePathTask()
+  const { isFromPath, path } = usePathTask()
   const detail = useAttemptQuery(answer.id).data?.data
-  const hint = path && task && detail ? repeatHintOf(detail, path) : null
+  const hint = isFromPath && path && detail ? repeatHintOf(detail, path) : null
 
   return (
     <div className='flex w-full max-w-130 flex-col items-center gap-4'>

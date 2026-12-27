@@ -71,8 +71,8 @@ export default function LevelTestAction({
             description={
               <>
                 Bài này tốn <Credit amount={points} />, làm xong bạn còn{' '}
-                <Credit amount={balance - points} />. Bạn có 24 giờ để làm.
-                Chặng nào đạt điểm của mốc thì có bài mới miễn phí.
+                <Credit amount={balance - points} />. Bạn có 24 giờ để làm. Xong
+                thêm một chặng nữa là có bài mới miễn phí.
               </>
             }
             confirmLabel='Thi lại'

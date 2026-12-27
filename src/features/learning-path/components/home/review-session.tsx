@@ -12,7 +12,7 @@ import SessionFrame from './session-frame'
 /** Nothing to repeat, questions that are due, or only the ones not spoken for longest. */
 function reviewLead({ tasks }: PathSession, band: number | undefined): string {
   if (tasks.length === 0) {
-    return 'Chưa có câu nào cần ôn. Hôm nay bạn nghỉ một buổi cũng được.'
+    return 'Chưa có câu nào tới lúc ôn. Câu bạn mới nói hôm nay (nếu cần ôn) sẽ hiện từ ngày mai; hôm nay bạn nghỉ một buổi cũng được.'
   }
   const isLow = tasks.some(
     ({ first }) => band !== undefined && first && first.result.overall < band,

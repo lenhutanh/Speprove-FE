@@ -107,7 +107,7 @@ function Practice({ questionId }: PracticeProps) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { voiceId } = useAppPreference()
-  const { isFromPath, task } = usePathTask()
+  const { isFromPath } = usePathTask()
   const [sentId, setSentId] = useState<string | null>(null)
   const [tab, setTab] = useState<PracticeTab>('question')
   const [isFirstLook, setIsFirstLook] = useState(true)
@@ -180,7 +180,7 @@ function Practice({ questionId }: PracticeProps) {
             <BeforeSpeaking
               questionId={question.questionId}
               answers={answers}
-              shownBelowId={task ? sentId : null}
+              shownBelowId={isFromPath ? sentId : null}
               answerHref={answerHref}
               onOpenWords={() => setTab('vocabulary')}
             />

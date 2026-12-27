@@ -249,9 +249,9 @@ export const mockActivePath: LearningPath = {
   encouragement: null,
   journey: {
     milestones: [
-      { band: 5.5, weeks: 10, state: 'CURRENT', reward: 50 },
-      { band: 6, weeks: 12, state: 'LATER', reward: 50 },
-      { band: 6.5, weeks: 12, state: 'LATER', reward: 50 },
+      { band: 5.5, weeks: 10, state: 'CURRENT', reward: 50, passedAt: null },
+      { band: 6, weeks: 12, state: 'LATER', reward: 50, passedAt: null },
+      { band: 6.5, weeks: 12, state: 'LATER', reward: 50, passedAt: null },
     ],
   },
   tight: null,

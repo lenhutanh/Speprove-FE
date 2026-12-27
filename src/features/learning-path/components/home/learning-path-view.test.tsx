@@ -623,10 +623,20 @@ describe('LearningPathView', () => {
       5.2,
       null,
       'Điểm chặng vừa rồi5.2',
-      /đạt 5\.5 .* miễn phí, còn thiếu 0\.3\./,
+      /đạt 5\.5 .* miễn phí, còn thiếu 0\.3, hoặc học hết tiến độ của mốc\./,
     ],
-    [5.5, null, 'Điểm chặng vừa rồi5.5', /Thêm một chặng đạt 5\.5 .* miễn phí/],
-    [null, 5.3, 'Điểm luyện trung bình5.3', /đạt 5\.5 .* miễn phí\./],
+    [
+      5.5,
+      null,
+      'Điểm chặng vừa rồi5.5',
+      /Xong thêm một chặng nữa là có bài kiểm tra lên mốc miễn phí\./,
+    ],
+    [
+      null,
+      5.3,
+      'Điểm luyện trung bình5.3',
+      /đạt 5\.5 .* miễn phí, hoặc học hết tiến độ của mốc\./,
+    ],
   ])(
     '[learning-path-v2 AC36] stage score %s, practice %s: shows one of them and what opens the test',
     async (stageScore, practice, figure, line) => {

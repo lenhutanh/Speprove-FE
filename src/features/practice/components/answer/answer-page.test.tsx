@@ -176,6 +176,24 @@ describe('AnswerPage', () => {
     ).toBeInTheDocument()
   })
 
+  it('[learning-path-v2 AC16] also shows the repeat hint when opened from the review list (without a task id)', async () => {
+    server.use(
+      http.get('*/v1/learning-path/me', () =>
+        ok({
+          ...mockActivePath,
+          level: { ...mockActivePath.level!, overall: 6 },
+        }),
+      ),
+    )
+    openPage([], undefined, '/?from=learning-path')
+
+    expect(
+      await screen.findByText('Dừng 1.2 giây sau "and".', {
+        selector: '[data-slot=repeat-hint] *',
+      }),
+    ).toBeInTheDocument()
+  })
+
   it('[learning-path-v2 AC16] suggests nothing outside the path', async () => {
     openPage()
 

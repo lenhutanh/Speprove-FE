@@ -272,7 +272,9 @@ describe('LevelTestResult', () => {
     )
     expect(screen.getByRole('button', { name: /Thi lại ngay/ })).toBeEnabled()
     expect(
-      screen.getByText(/Chặng nào đạt 5\.5 thì bạn có một bài mới miễn phí/),
+      screen.getByText(
+        /Xong thêm một chặng nữa là bạn có một bài kiểm tra lên mốc miễn phí/,
+      ),
     ).toBeInTheDocument()
   })
 
@@ -309,6 +311,66 @@ describe('LevelTestResult', () => {
     expect(
       await screen.findByRole('heading', { name: 'Bạn đang ở khoảng 5.0–5.5' }),
     ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC54] marks a Mini test as silent when any part has no spoken words', async () => {
+    const part2Silent = [
+      { id: 'a1', part: 1, summary: { transcriptPreview: 'I do' } },
+      { id: 'a2', part: 1, summary: { transcriptPreview: 'Yes' } },
+      { id: 'a3', part: 1, summary: { transcriptPreview: 'Home' } },
+      { id: 'a4', part: 2, summary: { transcriptPreview: '' } },
+      { id: 'a5', part: 3, summary: { transcriptPreview: 'Well' } },
+      { id: 'a6', part: 3, summary: { transcriptPreview: 'People' } },
+    ] as MockTestResponseDto['attempts']
+    const test = { state: 'SILENT' as const, mockTestId: 'm1', mock: null }
+    openResult(
+      { type: 'mini', attempts: part2Silent },
+      { session: { ...mockActivePath.session!, kind: 'MINI_TEST', test } },
+      'mini',
+    )
+
+    expect(
+      screen.getByRole('heading', {
+        name: 'Mình chưa nghe được tiếng của bạn',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it('[learning-path-v2 AC29] recognizes an old passed milestone from journey.milestones even when news was truncated', async () => {
+    openResult(
+      {
+        type: 'milestone',
+        startedAt: '2026-08-01T00:00:00.000Z',
+        result: { ...session.result!, overall: 5.5, average: 5.5 },
+      },
+      {
+        journey: {
+          milestones: [
+            {
+              band: 5.5,
+              weeks: 10,
+              state: 'PASSED',
+              reward: 0,
+              passedAt: '2026-08-01T01:00:00.000Z',
+            },
+            {
+              band: 7,
+              weeks: 12,
+              state: 'CURRENT',
+              reward: 50,
+              passedAt: null,
+            },
+          ],
+        },
+        news: [],
+      },
+      'milestone',
+    )
+
+    expect(
+      await screen.findByRole('heading', { name: /Bạn đang ở khoảng/ }),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/mốc là/)).toBeNull()
   })
 
   it('[learning-path-v2 AC29] does not measure an old test against the milestone of now', async () => {

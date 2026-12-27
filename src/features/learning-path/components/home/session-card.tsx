@@ -30,12 +30,7 @@ function AnsweredAction({
   const href = questionHref(question, id, isBelow ? undefined : attemptId)
   if (!href) return null
   return (
-    <Button
-      asChild
-      variant={isBelow ? 'outline' : 'link'}
-      size='touch'
-      className={isBelow ? undefined : 'px-0'}
-    >
+    <Button asChild variant='link' size='touch' className='px-0 text-sm'>
       <Link href={href}>
         {isBelow ? (
           <>

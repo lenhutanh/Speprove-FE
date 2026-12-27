@@ -44,15 +44,15 @@ function bandFigures(
   ]
 }
 
-/** What opens a free milestone test: only the score of a stage. One that was used does not count again. */
+/** What opens a free milestone test: a stage reaching the milestone (early), or finishing the milestone schedule. */
 function whatOpensTest(stageScore: number | null, band: number): string {
   const target = band.toFixed(1)
   if (stageScore !== null && stageScore >= band) {
-    return `Thêm một chặng đạt ${target} là có bài kiểm tra lên mốc miễn phí nữa.`
+    return 'Xong thêm một chặng nữa là có bài kiểm tra lên mốc miễn phí.'
   }
   const rest =
     stageScore === null ? '' : `, còn thiếu ${(band - stageScore).toFixed(1)}`
-  return `Chặng nào đạt ${target} thì có bài kiểm tra lên mốc miễn phí${rest}.`
+  return `Chặng nào đạt ${target} thì mở sớm bài kiểm tra lên mốc miễn phí${rest}, hoặc học hết tiến độ của mốc.`
 }
 
 export default function GoalCard({

@@ -69,7 +69,7 @@ export default function MilestoneMissed({
         )}
       </div>
       <p className='text-muted-foreground text-sm'>
-        Chặng nào đạt {target.toFixed(1)} thì bạn có một bài mới miễn phí. Đây
+        Xong thêm một chặng nữa là bạn có một bài kiểm tra lên mốc miễn phí. Đây
         là ước lượng của AI, không phải điểm IELTS chính thức.
       </p>
     </div>

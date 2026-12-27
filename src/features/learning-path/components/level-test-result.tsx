@@ -33,12 +33,21 @@ import route from '@/routes'
 import { AlertCircle, MicOff, Play, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** The server does not count a test when at least half of its answers have no words. */
-function isSilent({ attempts = [] }: MockTestResponseDto): boolean {
+/** The server does not count a test when at least half of its answers (or an entire part of a Mini test) have no words. */
+function isSilent({ type, attempts = [] }: MockTestResponseDto): boolean {
   const silent = attempts.filter(
     ({ summary }) => summary?.transcriptPreview === '',
   )
-  return attempts.length > 0 && silent.length * 2 >= attempts.length
+  if (attempts.length > 0 && silent.length * 2 >= attempts.length) return true
+  if (type !== LEVEL_TEST_TYPE.MINI) return false
+  const parts = new Set(
+    attempts.map(({ part }) => part).filter((part) => part != null),
+  )
+  return [...parts].some((part) =>
+    attempts
+      .filter((item) => item.part === part)
+      .every(({ summary }) => summary?.transcriptPreview === ''),
+  )
 }
 
 /** The Mini test belongs to the session, the other two to the path. */
@@ -148,9 +157,14 @@ function LevelResult({
     const target = currentMilestone(path)?.band
     const overall = result.overall ?? SPEAKING_BAND.MIN
     // This test passed its milestone, or a later one did: then the milestone of the path is another one
-    const isBehind = path?.news.some(
-      ({ type, at }) => type === NEWS_TYPE.MILESTONE_PASSED && at >= startedAt,
-    )
+    const isBehind =
+      path?.journey?.milestones.some(
+        ({ passedAt }) => passedAt != null && passedAt >= startedAt,
+      ) ||
+      path?.news.some(
+        ({ type, at }) =>
+          type === NEWS_TYPE.MILESTONE_PASSED && at >= startedAt,
+      )
     if (path && !isBehind && target !== undefined && overall < target) {
       return (
         <MilestoneMissed

@@ -78,7 +78,7 @@ function Answer({
   questionHref: string
 }) {
   const { answers = [] } = useQuestionAnswers(detail.questionId)
-  const { path, task } = usePathTask()
+  const { isFromPath, path, task } = usePathTask()
 
   if (detail.status !== ATTEMPT_STATUS.DONE) {
     const isFailed = detail.status === ATTEMPT_STATUS.FAILED
@@ -104,7 +104,7 @@ function Answer({
   }
 
   const previous = previousAnswer(answers, detail)?.summary
-  const hint = path && task ? repeatHintOf(detail, path) : null
+  const hint = isFromPath && path ? repeatHintOf(detail, path) : null
 
   return (
     <div className='space-y-8'>
