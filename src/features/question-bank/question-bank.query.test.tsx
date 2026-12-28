@@ -1,4 +1,5 @@
 import { CONTENT_STATUS, PART_KIND } from '@/constants'
+import { mockThemeOverview } from '@/testing/fixtures/question-bank'
 import { server } from '@/testing/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
@@ -13,7 +14,9 @@ import {
   useQuestionListQuery,
   useQuestionQuery,
   useSetQuestionStatusMutation,
+  useSetThemeOrderMutation,
   useSetTopicStatusMutation,
+  useThemeOverviewQuery,
   useTopicListQuery,
   useTopicQuery,
   useUpdateQuestionMutation,
@@ -71,6 +74,36 @@ describe('bankKeys', () => {
       'questions',
       { part: 1 },
     ])
+  })
+})
+
+describe('themes', () => {
+  it('reads the overview, and refreshes the whole bank after a new order', async () => {
+    const sent = vi.fn()
+    server.use(
+      http.get('*/v1/theme', () =>
+        HttpResponse.json({ success: true, data: mockThemeOverview }),
+      ),
+      http.put('*/v1/theme/order', async ({ request }) => {
+        sent(await request.json())
+        return HttpResponse.json({ success: true })
+      }),
+    )
+    const { Wrapper, invalidateSpy } = createWrapper()
+    const overview = renderHook(() => useThemeOverviewQuery(), {
+      wrapper: Wrapper,
+    })
+    const order = renderHook(() => useSetThemeOrderMutation(), {
+      wrapper: Wrapper,
+    })
+
+    await waitFor(() =>
+      expect(overview.result.current.data?.data).toEqual(mockThemeOverview),
+    )
+    await act(() => order.result.current.mutateAsync(['b', 'a']))
+
+    expect(sent).toHaveBeenCalledWith({ ids: ['b', 'a'] })
+    expect(invalidatedKeys(invalidateSpy)).toEqual([bankKeys.all])
   })
 })
 

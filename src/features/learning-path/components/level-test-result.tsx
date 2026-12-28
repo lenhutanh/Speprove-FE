@@ -1,25 +1,26 @@
 'use client'
 
-import { BandScore } from '@/components/shared/band-score'
 import { ResultMessage } from '@/components/shared/result-message'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
-import JourneyRoad from '@/features/learning-path/components/home/journey-road'
 import LevelTestAction from '@/features/learning-path/components/level-test-action'
+import MeasuredLevel from '@/features/learning-path/components/test-result/measured-level'
+import MilestoneMissed from '@/features/learning-path/components/test-result/milestone-missed'
+import StageReport from '@/features/learning-path/components/test-result/stage-report'
 import {
-  BAND_STEP,
-  CRITERIA,
-  CRITERION_LABELS,
+  NEWS_TYPE,
   SPEAKING_BAND,
-  type Criterion,
 } from '@/features/learning-path/learning-path.constants'
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
-import {
-  distanceToGoal,
-  focusReason,
-} from '@/features/learning-path/learning-path.util'
+import type {
+  LearningPath,
+  LevelTest,
+} from '@/features/learning-path/learning-path.type'
+import { currentMilestone } from '@/features/learning-path/learning-path.util'
+import { ATTEMPT_STATUS } from '@/features/practice/attempt.constants'
 import {
   LEVEL_TEST_NAMES,
+  LEVEL_TEST_TYPE,
   MOCK_TEST_STATUS,
   type LevelTestType,
 } from '@/features/practice/mock-test.constants'
@@ -29,119 +30,49 @@ import type {
 } from '@/features/practice/mock-test.type'
 import { Link } from '@/i18n/navigation'
 import route from '@/routes'
-import { AlertCircle, MicOff, Play } from 'lucide-react'
+import { AlertCircle, MicOff, Play, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 
-/** The half band that holds the average before rounding, "5.0–5.5". */
-function rangeText(average: number): string {
-  const highest = SPEAKING_BAND.MAX - BAND_STEP
-  const from = Math.min(highest, Math.floor(average / BAND_STEP) * BAND_STEP)
-  return `${from.toFixed(1)}–${(from + BAND_STEP).toFixed(1)}`
-}
-
-/** The server does not count a test when at least half of its answers have no words. */
-function isSilent({ attempts = [] }: MockTestResponseDto): boolean {
+/** The server does not count a test when at least half of its answers (or an entire part of a Mini test) have no words. */
+function isSilent({ type, attempts = [] }: MockTestResponseDto): boolean {
   const silent = attempts.filter(
     ({ summary }) => summary?.transcriptPreview === '',
   )
-  return attempts.length > 0 && silent.length * 2 >= attempts.length
-}
-
-function markOf(
-  criterion: Criterion,
-  result: MockTestResult,
-): string | undefined {
-  const scores = CRITERIA.map((item) => result[item] ?? 0)
-  const [lowest, highest] = [Math.min(...scores), Math.max(...scores)]
-  if (lowest === highest) return undefined
-  if (result[criterion] === lowest) return 'Cần luyện trước'
-  if (result[criterion] === highest) return 'Điểm mạnh'
-}
-
-function MeasuredLevel({
-  result,
-  questionCount,
-}: {
-  result: MockTestResult
-  questionCount: number
-}) {
-  // The path may have been read before this test was scored
-  const { data } = useLearningPathQuery({ refetchOnMount: 'always' })
-  const path = data?.data
-  const overall = result.overall ?? SPEAKING_BAND.MIN
-  const focus = path?.week?.focus?.criterion
-
-  return (
-    <div className='flex flex-col gap-5 py-2 lg:py-6'>
-      <section className='bg-mint overflow-hidden rounded-2xl'>
-        <div className='space-y-2 px-5 pt-6 lg:px-8 lg:pt-8'>
-          <h1 className='text-2xl font-bold tracking-tight text-balance lg:text-4xl'>
-            Bạn đang ở khoảng {rangeText(result.average ?? overall)}
-          </h1>
-          {path?.goal && (
-            <p className='text-leaf'>
-              {distanceToGoal(overall, path.goal.targetBand)}.
-            </p>
-          )}
-        </div>
-        {path?.goal && path.journey && path.journey.milestones.length > 0 ? (
-          <JourneyRoad
-            milestones={path.journey.milestones}
-            targetBand={path.goal.targetBand}
-            isCompact
-          />
-        ) : (
-          <div className='h-6 lg:h-8' />
-        )}
-      </section>
-
-      <h2 className='text-xl font-bold'>Bốn tiêu chí của bạn</h2>
-      <ul className='grid grid-cols-2 gap-3 sm:grid-cols-4'>
-        {CRITERIA.map((criterion) => (
-          <li
-            key={criterion}
-            className='bg-card flex flex-col items-start gap-1.5 rounded-xl border px-4.5 py-4'
-          >
-            <span className='text-[15px]'>{CRITERION_LABELS[criterion]}</span>
-            <BandScore
-              value={result[criterion]}
-              className='mt-auto text-[22px]'
-            />
-            <span className='text-muted-foreground min-h-5 text-sm font-semibold'>
-              {markOf(criterion, result)}
-            </span>
-          </li>
-        ))}
-      </ul>
-
-      {focus && (
-        <p>
-          {focusReason(focus)} Bạn trả lời một câu, xem kết quả, rồi nói lại
-          chính câu đó cho tốt hơn.
-        </p>
-      )}
-      <Button asChild size='xl'>
-        <Link href={route.learningPath}>Xem lộ trình của mình</Link>
-      </Button>
-      <p className='text-muted-foreground text-sm'>
-        Đây là ước lượng của AI từ {questionCount} câu trả lời, không phải điểm
-        IELTS chính thức.
-      </p>
-    </div>
+  if (attempts.length > 0 && silent.length * 2 >= attempts.length) return true
+  if (type !== LEVEL_TEST_TYPE.MINI) return false
+  const parts = new Set(
+    attempts.map(({ part }) => part).filter((part) => part != null),
   )
+  return [...parts].some((part) =>
+    attempts
+      .filter((item) => item.part === part)
+      .every(({ summary }) => summary?.transcriptPreview === ''),
+  )
+}
+
+/** The Mini test belongs to the session, the other two to the path. */
+function testToRepeat(
+  path: LearningPath | undefined,
+  kind: LevelTestType,
+): LevelTest | null | undefined {
+  if (kind !== LEVEL_TEST_TYPE.MINI) return path?.test
+  const test = path?.session?.test
+  return test && { ...test, kind, points: 0 }
 }
 
 function NotCounted({
   icon,
   title,
   description,
+  kind,
 }: {
   icon: ReactNode
   title: string
   description: string
+  kind: LevelTestType
 }) {
   const { data } = useLearningPathQuery({ refetchOnMount: 'always' })
-  const test = data?.data?.test
+  const test = testToRepeat(data?.data, kind)
 
   return (
     <ResultMessage
@@ -167,6 +98,89 @@ function NotCounted({
   )
 }
 
+function RetryNeeded({
+  session: { id, attempts = [] },
+}: {
+  session: MockTestResponseDto
+}) {
+  const failed = attempts.filter(
+    ({ status }) => status === ATTEMPT_STATUS.FAILED,
+  )
+  return (
+    <ResultMessage
+      icon={<RotateCcw />}
+      tone='warning'
+      title={`Còn ${failed.length || 'vài'} câu cần thu lại`}
+      description='Hệ thống chưa chấm được mấy câu này. Bạn chỉ thu lại đúng các câu đó, miễn phí, những câu khác giữ nguyên.'
+      actions={
+        <>
+          <Button asChild variant='outline' size='touch'>
+            <Link href={route.learningPath}>Về lộ trình</Link>
+          </Button>
+          <Button asChild size='touch'>
+            <Link href={`${route.mockTest}/${id}`}>
+              Thu lại {failed.length || 'các'} câu
+            </Link>
+          </Button>
+        </>
+      }
+    />
+  )
+}
+
+function LevelResult({
+  session: { totalQuestions, startedAt },
+  result,
+  kind,
+}: {
+  session: MockTestResponseDto
+  result: MockTestResult
+  kind: LevelTestType
+}) {
+  // The path may have been read before this test was scored
+  const { data, isFetchedAfterMount } = useLearningPathQuery({
+    refetchOnMount: 'always',
+  })
+  const path = data?.data
+
+  if (kind === LEVEL_TEST_TYPE.MILESTONE) {
+    if (!isFetchedAfterMount) {
+      return (
+        <ResultMessage
+          icon={<Spinner />}
+          tone='success'
+          title='Đang mở kết quả'
+          description='Chờ mình một chút nhé.'
+        />
+      )
+    }
+    const target = currentMilestone(path)?.band
+    const overall = result.overall ?? SPEAKING_BAND.MIN
+    // This test passed its milestone, or a later one did: then the milestone of the path is another one
+    const isBehind =
+      path?.journey?.milestones.some(
+        ({ passedAt }) => passedAt != null && passedAt >= startedAt,
+      ) ||
+      path?.news.some(
+        ({ type, at }) =>
+          type === NEWS_TYPE.MILESTONE_PASSED && at >= startedAt,
+      )
+    if (path && !isBehind && target !== undefined && overall < target) {
+      return (
+        <MilestoneMissed
+          result={result}
+          overall={overall}
+          target={target}
+          test={path.test}
+        />
+      )
+    }
+  }
+  return (
+    <MeasuredLevel result={result} questionCount={totalQuestions} path={path} />
+  )
+}
+
 interface LevelTestResultProps {
   session: MockTestResponseDto
   kind: LevelTestType
@@ -185,19 +199,30 @@ export default function LevelTestResult({
         icon={<AlertCircle />}
         title={`${name} gặp lỗi khi chấm`}
         description='Lỗi từ hệ thống nên lần này không tính. Bạn làm lại miễn phí nhé.'
+        kind={kind}
       />
     )
   }
 
+  if (status === MOCK_TEST_STATUS.RETRY) {
+    return <RetryNeeded session={session} />
+  }
+
   if (status === MOCK_TEST_STATUS.COMPLETED && result) {
-    return isSilent(session) ? (
-      <NotCounted
-        icon={<MicOff />}
-        title='Mình chưa nghe được tiếng của bạn'
-        description='Nhiều câu trả lời không có tiếng nói nên bài này không tính. Bạn kiểm tra micro rồi thử lại nhé.'
-      />
+    if (isSilent(session)) {
+      return (
+        <NotCounted
+          icon={<MicOff />}
+          title='Mình chưa nghe được tiếng của bạn'
+          description='Nhiều câu trả lời không có tiếng nói nên bài này không tính. Bạn kiểm tra micro rồi thử lại nhé.'
+          kind={kind}
+        />
+      )
+    }
+    return kind === LEVEL_TEST_TYPE.MINI ? (
+      <StageReport testId={session.id} />
     ) : (
-      <MeasuredLevel result={result} questionCount={session.totalQuestions} />
+      <LevelResult session={session} result={result} kind={kind} />
     )
   }
 

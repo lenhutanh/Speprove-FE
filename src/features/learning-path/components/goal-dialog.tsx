@@ -1,6 +1,5 @@
 'use client'
 
-import { Credit } from '@/components/shared/credit'
 import { CHOSEN_TILE_CLASS, TILE_CLASS } from '@/components/shared/tile'
 import { Button } from '@/components/ui/button'
 import {
@@ -16,6 +15,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import BandSelect from '@/features/learning-path/components/fields/band-select'
 import DayPicker from '@/features/learning-path/components/fields/day-picker'
 import ExamDatePicker from '@/features/learning-path/components/fields/exam-date-picker'
+import ScheduleNotes from '@/features/learning-path/components/fields/schedule-notes'
 import {
   BAND_STEP,
   PACE,
@@ -29,16 +29,21 @@ import {
   usePaceOptionsQuery,
   useSaveGoalMutation,
 } from '@/features/learning-path/learning-path.query'
-import type { PathGoal } from '@/features/learning-path/learning-path.type'
+import type {
+  GoalDraft,
+  PathGoal,
+  PathLevel,
+} from '@/features/learning-path/learning-path.type'
+import { comingExam } from '@/features/learning-path/learning-path.util'
 import { cn } from 'cn'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 interface GoalFormProps {
   goal: PathGoal
-  /** The band now, or a suggested one */
-  band: number | null
-  levelBand: number | null
+  level: PathLevel | null
+  /** Values that were suggested on the page, to be checked and saved here */
+  offer?: Partial<GoalDraft>
   onClose: () => void
 }
 
@@ -61,9 +66,16 @@ function GoalField({
   )
 }
 
-function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
-  const [draft, setDraft] = useState({ ...goal, speakingBand: band })
-  const change = (changes: Partial<typeof draft>) =>
+function GoalForm({ goal, level, offer, onClose }: GoalFormProps) {
+  const levelBand = level?.overall ?? null
+  // The highest band of a test: the learner cannot choose a lower one
+  const measuredBand = level?.measured ?? null
+  const [draft, setDraft] = useState<GoalDraft>({
+    ...goal,
+    speakingBand: levelBand,
+    ...offer,
+  })
+  const change = (changes: Partial<GoalDraft>) =>
     setDraft((current) => ({ ...current, ...changes }))
   const { speakingBand, targetBand, examDate, studyDays, pace } = draft
 
@@ -71,6 +83,7 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
   const { data } = usePaceOptionsQuery({
     from: speakingBand ?? undefined,
     target: targetBand,
+    examDate: comingExam(examDate),
   })
   const options = data?.data ?? []
   const estimate = options.find((option) => option.pace === pace)?.byDays[
@@ -109,10 +122,15 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
             id='goal-band'
             value={speakingBand}
             onChange={(value) => change({ speakingBand: value })}
-            min={SPEAKING_BAND.MIN}
+            min={measuredBand ?? SPEAKING_BAND.MIN}
             max={SPEAKING_BAND.MAX}
             className='w-full'
           />
+          {measuredBand !== null && measuredBand > SPEAKING_BAND.MIN && (
+            <p className='text-muted-foreground text-sm'>
+              Thấp nhất {measuredBand.toFixed(1)}, là band bài kiểm tra đã đo.
+            </p>
+          )}
         </GoalField>
         <GoalField label='Band mục tiêu' htmlFor='goal-target'>
           <BandSelect
@@ -172,6 +190,14 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
           })}
         </ToggleGroup>
       </GoalField>
+      <ScheduleNotes
+        options={options}
+        speakingBand={speakingBand}
+        targetBand={targetBand}
+        studyDays={studyDays}
+        pace={pace}
+        onChange={change}
+      />
       <div
         role='status'
         className='bg-mint text-leaf space-y-1.5 rounded-xl px-5 py-4.5 text-[15px]'
@@ -201,9 +227,6 @@ function GoalForm({ goal, band, levelBand, onClose }: GoalFormProps) {
                   </p>
                 </>
               )}
-              <p>
-                Mỗi tuần dùng khoảng <Credit amount={estimate.credits} />.
-              </p>
             </>
           )
         )}

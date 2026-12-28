@@ -8,13 +8,23 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Spinner } from '@/components/ui/spinner'
 import { WELCOME_CREDITS } from '@/features/billing/pricing.constants'
+import RepeatHint from '@/features/learning-path/components/practice/repeat-hint'
+import { repeatHintOf } from '@/features/learning-path/learning-path.util'
+import { usePathTask } from '@/features/learning-path/use-path-task'
 import {
   ATTEMPT_STATUS,
   MIN_RECORDING_SECONDS,
 } from '@/features/practice/attempt.constants'
-import { useAttemptStages } from '@/features/practice/attempt.query'
+import {
+  useAttemptQuery,
+  useAttemptStages,
+} from '@/features/practice/attempt.query'
 import type { AttemptListItem } from '@/features/practice/attempt.type'
 import { StageSteps } from '@/features/practice/components/practice/stage-steps'
+import {
+  NoteTextarea,
+  PreparationTime,
+} from '@/features/practice/components/preparation'
 import { useAnswerRecording } from '@/features/practice/hooks/use-answer-recording'
 import {
   RECORDING_TROUBLES,
@@ -24,15 +34,19 @@ import { useAuth } from '@/hooks'
 import { Link, usePathname } from '@/i18n/navigation'
 import route from '@/routes'
 import type { ForecastQuestionType } from '@/types'
-import { CircleAlert, RotateCcw, Send } from 'lucide-react'
+import { CircleAlert, RotateCcw, Send, Timer } from 'lucide-react'
 import { useState } from 'react'
+
+const CUE_CARD_PART = 2
 
 interface RecorderPanelProps {
   question: ForecastQuestionType
   cost?: number
   answers?: AttemptListItem[]
   answerHref: (attemptId: string) => string
-  onSent: () => void
+  /** The answer that was just sent. Null once the learner speaks again */
+  sentId: string | null
+  onSentChange: (attemptId: string | null) => void
   onShortOfCredit: () => void
 }
 
@@ -42,11 +56,13 @@ export function RecorderPanel({
   cost,
   answers,
   answerHref,
-  onSent,
+  sentId,
+  onSentChange,
   onShortOfCredit,
 }: RecorderPanelProps) {
   const { user, isAuthenticated, isLoading } = useAuth()
-  const [sentId, setSentId] = useState<string | null>(null)
+  const [isPreparing, setIsPreparing] = useState(false)
+  const [note, setNote] = useCardNote(question.questionId)
   const sent = answers?.find(({ id }) => id === sentId)
 
   const recording = useAnswerRecording({
@@ -55,10 +71,7 @@ export function RecorderPanel({
       forecastId: question.forecast.id,
     },
     part: question.part,
-    onSent: (attemptId) => {
-      setSentId(attemptId)
-      onSent()
-    },
+    onSent: onSentChange,
     onShortOfCredit,
   })
   const start = () => {
@@ -66,7 +79,8 @@ export function RecorderPanel({
       onShortOfCredit()
       return
     }
-    setSentId(null)
+    setIsPreparing(false)
+    onSentChange(null)
     void recording.start()
   }
 
@@ -81,6 +95,7 @@ export function RecorderPanel({
         <ScoredAnswer
           answer={sent}
           href={answerHref(sent.id)}
+          cost={cost}
           onAgain={start}
         />
       )
@@ -109,19 +124,47 @@ export function RecorderPanel({
         />
       )
     }
+    if (isPreparing) {
+      return (
+        <Preparation
+          note={note}
+          onNote={setNote}
+          onSpeak={start}
+          onOver={() => setIsPreparing(false)}
+        />
+      )
+    }
+    const canPrepare = question.part === CUE_CARD_PART && !recording.isRecording
     return (
-      <RecordButton
-        isRecording={recording.isRecording}
-        analyser={recording.analyser}
-        secondsLeft={recording.secondsLeft}
-        onStart={start}
-        onStop={() => void recording.finish()}
-        hint={
-          recording.isRecording
-            ? 'Đang nghe bạn nói. Nói xong thì bấm để dừng.'
-            : `Bấm để nói, từ ${MIN_RECORDING_SECONDS} đến ${recording.maxSeconds} giây.`
-        }
-      />
+      <div className='flex w-full max-w-130 flex-col items-center gap-4'>
+        {question.part === CUE_CARD_PART && note && (
+          <p className='bg-muted max-h-24 w-full overflow-y-auto rounded-xl px-4 py-3 whitespace-pre-line'>
+            {note}
+          </p>
+        )}
+        <RecordButton
+          isRecording={recording.isRecording}
+          analyser={recording.analyser}
+          secondsLeft={recording.secondsLeft}
+          onStart={start}
+          onStop={() => void recording.finish()}
+          hint={
+            recording.isRecording
+              ? 'Đang nghe bạn nói. Nói xong thì bấm để dừng.'
+              : `Bấm để nói, từ ${MIN_RECORDING_SECONDS} đến ${recording.maxSeconds} giây.`
+          }
+        />
+        {canPrepare && (
+          <Button
+            variant='outline'
+            size='touch'
+            onClick={() => setIsPreparing(true)}
+          >
+            <Timer />
+            Chuẩn bị 1 phút trước
+          </Button>
+        )}
+      </div>
     )
   }
 
@@ -133,6 +176,44 @@ export function RecorderPanel({
     >
       {content()}
     </section>
+  )
+}
+
+/** Kept for the tab only: it helps to speak and is not part of the answer. */
+function useCardNote(questionId: string) {
+  const key = `practice_note_${questionId}`
+  const [note, setNote] = useState(() => sessionStorage.getItem(key) ?? '')
+  const save = (text: string) => {
+    setNote(text)
+    sessionStorage.setItem(key, text)
+  }
+  return [note, save] as const
+}
+
+/** The recording does not start by itself here: an answer is paid for. */
+function Preparation({
+  note,
+  onNote,
+  onSpeak,
+  onOver,
+}: {
+  note: string
+  onNote: (text: string) => void
+  onSpeak: () => void
+  onOver: () => void
+}) {
+  return (
+    <div className='grid w-full max-w-190 items-center gap-4 sm:grid-cols-[1fr_auto] sm:gap-8'>
+      <NoteTextarea
+        aria-label='Ghi chú của bạn'
+        value={note}
+        onChange={(event) => onNote(event.target.value)}
+        className='min-h-28'
+      />
+      <PreparationTime skipLabel='Nói luôn' onSkip={onSpeak} onOver={onOver}>
+        để chuẩn bị
+      </PreparationTime>
+    </div>
   )
 }
 
@@ -209,22 +290,29 @@ function ScoringProgress({ attemptId }: { attemptId: string }) {
 function ScoredAnswer({
   answer,
   href,
+  cost,
   onAgain,
 }: {
   answer: AttemptListItem
   href: string
+  cost?: number
   onAgain: () => void
 }) {
+  const { isFromPath, path } = usePathTask()
+  const detail = useAttemptQuery(answer.id).data?.data
+  const hint = isFromPath && path && detail ? repeatHintOf(detail, path) : null
+
   return (
-    <div className='flex flex-col items-center gap-4'>
+    <div className='flex w-full max-w-130 flex-col items-center gap-4'>
       <p className='flex items-center gap-3 text-lg font-semibold'>
         Chấm xong rồi
         <BandScore value={answer.summary?.overall} className='text-3xl' />
       </p>
+      {hint && <RepeatHint hint={hint} />}
       <div className='flex flex-wrap justify-center gap-3'>
         <Button size='xl' variant='outline' onClick={onAgain}>
           <RotateCcw />
-          Nói lại
+          Nói lại {cost !== undefined && <Credit amount={cost} />}
         </Button>
         <Button asChild size='xl'>
           <Link href={href}>Xem kết quả</Link>

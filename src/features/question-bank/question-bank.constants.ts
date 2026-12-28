@@ -1,5 +1,18 @@
 import { CONTENT_DIFFICULTY, CONTENT_STATUS, PART_KIND } from '@/constants'
 
+export const THEME_LIMITS = {
+  NAME_MAX: 100,
+  SLUG_MAX: 150,
+} as const
+
+/** The choice for content without a theme, in the filters and the forms */
+export const NO_THEME = 'none'
+
+export const NO_THEME_LABEL = 'Chưa có chủ đề lớn'
+
+export const WRONG_THEME_CODE =
+  'Có mã chủ đề lớn không đúng. Mã đúng nằm trong trang Chủ đề lớn.'
+
 export const TOPIC_LIMITS = {
   NAME_MIN: 1,
   NAME_MAX: 150,

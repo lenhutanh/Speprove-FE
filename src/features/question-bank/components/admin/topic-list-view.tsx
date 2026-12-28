@@ -11,6 +11,7 @@ import { useRouter } from '@/i18n/navigation'
 import route from '@/routes'
 import { Plus, Tag } from 'lucide-react'
 import { useState } from 'react'
+import { useThemeOptions } from '../../hooks/use-theme-options'
 import { useTopicActions } from '../../hooks/use-topic-actions'
 import {
   TOPIC_FILTER_KEYS,
@@ -30,6 +31,7 @@ export function TopicListView() {
   const { data, isLoading, isError, refetch } =
     useTopicListQuery(useTopicFilters())
   const { toggleStatus, remove, confirmProps } = useTopicActions()
+  const { canChoose, filterOptions } = useThemeOptions()
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<TopicType | null>(null)
@@ -74,6 +76,14 @@ export function TopicListView() {
           allLabel='Mọi độ khó'
           options={CONTENT_DIFFICULTY_OPTIONS}
         />
+        {canChoose && (
+          <FilterSelect
+            param='themeId'
+            label='Chủ đề lớn'
+            allLabel='Mọi chủ đề lớn'
+            options={filterOptions}
+          />
+        )}
       </FilterBar>
 
       <DataTable

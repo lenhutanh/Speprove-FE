@@ -70,6 +70,13 @@ const question = buildQuestion('Do you enjoy cooking?', {
   next: { id: 'link-2', content: 'Who cooks in your home?' },
 } as Partial<ForecastQuestionType>)
 
+const cueCard = {
+  ...question,
+  part: 2,
+  content: 'Describe a meal you enjoyed',
+  bulletPoints: ['Where it was'],
+} as unknown as ForecastQuestionType
+
 let answers: AttemptListItem[]
 
 interface PageOptions {
@@ -212,6 +219,75 @@ describe('QuestionPractice', () => {
     )
   })
 
+  it.each([
+    [4, 'Try to pause less.', 'Nói lại 5 credit'],
+    [5, 'Câu này đạt band 5.0 rồi, bạn nói tốt lắm!', 'Nói lại 5 credit'],
+  ])(
+    '[learning-path-v2 AC16] tells under a score of %s in a session: %s',
+    async (overall, text, again) => {
+      openPage({ url: '/?from=learning-path&task=task-1' })
+      const summary = buildSummary(overall)
+      server.use(
+        http.get('*/v1/attempt/answer-new', () =>
+          ok({
+            ...buildAnswer('answer-new', { summary }),
+            evaluation: { fluency: { limitations: ['Try to pause less.'] } },
+          }),
+        ),
+      )
+      await speak(12)
+      answers = [buildAnswer('answer-new', { summary })]
+      await send()
+
+      const panel = await screen.findByRole('region', {
+        name: 'Ghi âm câu trả lời',
+      })
+      expect(await within(panel).findByText(text)).toBeInTheDocument()
+      expect(within(panel).getByRole('button', { name: again })).toBeEnabled()
+      expect(screen.queryByText(/Lần gần nhất/)).not.toBeInTheDocument()
+    },
+  )
+
+  it('[learning-path-v2 Q3] gives a minute and a note before a cue card, which can be skipped', async () => {
+    sessionStorage.clear()
+    openPage({ shown: cueCard })
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Chuẩn bị 1 phút trước' }),
+    )
+    expect(screen.getByRole('timer')).toHaveTextContent('01:00')
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Ghi chú của bạn' }),
+      'my grandma, pho',
+    )
+    expect(mocks.recorder.startRecording).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nói luôn' }))
+    expect(mocks.recorder.startRecording).toHaveBeenCalledTimes(1)
+    expect(await screen.findByText('my grandma, pho')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).toBeNull()
+  })
+
+  it('[learning-path-v2 Q3] does not record by itself when the minute is over', async () => {
+    openPage({ shown: cueCard })
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Chuẩn bị 1 phút trước' }),
+    )
+
+    const now = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 61_000)
+    expect(
+      await screen.findByRole('button', { name: 'Bắt đầu ghi âm' }),
+    ).toBeInTheDocument()
+    now.mockRestore()
+    expect(mocks.recorder.startRecording).not.toHaveBeenCalled()
+  })
+
+  it('offers no preparation for the other parts', async () => {
+    openPage()
+    await screen.findByRole('button', { name: 'Bắt đầu ghi âm' })
+    expect(screen.queryByRole('button', { name: /^Chuẩn bị/ })).toBeNull()
+  })
+
   it('does not send an answer under 10 seconds', async () => {
     openPage()
 
@@ -312,17 +388,51 @@ describe('QuestionPractice', () => {
     expect(screen.queryByRole('button', { name: 'Bắt đầu ghi âm' })).toBeNull()
   })
 
-  it('[AC22] opens a vocabulary task on its words, without the microphone', async () => {
-    openPage({ url: '/?from=learning-path&task=task-2&tab=vocabulary' })
+  it('[learning-path-v2 AC52] shows the last result, what to improve and five words', async () => {
+    answers = [
+      buildAnswer('answer-3', { status: 'SCORING', summary: undefined }),
+      buildAnswer('answer-2', { summary: buildSummary(5.5, { grammar: 5 }) }),
+      buildAnswer('answer-1', { summary: buildSummary(4) }),
+    ]
+    openPage()
+    server.use(
+      http.get('*/v1/attempt/answer-2', () =>
+        ok({
+          ...answers[1],
+          evaluation: { grammar: { limitations: ['Thiếu chia thì quá khứ.'] } },
+        }),
+      ),
+      http.get('*/v1/vocabulary', ({ request }) => {
+        const limit = Number(new URL(request.url).searchParams.get('limit'))
+        return ok(
+          Array.from({ length: Math.min(limit, 8) }, (_, index) => ({
+            id: `word-${index}`,
+            text: `word ${index}`,
+            meaning: `nghĩa ${index}`,
+          })),
+        )
+      }),
+    )
+
+    const help = within(
+      await screen.findByRole('region', { name: 'Trước khi nói' }),
+    )
+    expect(await help.findByText('Thiếu chia thì quá khứ.')).toBeInTheDocument()
+    expect(help.getByRole('img', { name: /^Band 5\.5/ })).toBeInTheDocument()
+    expect(help.getByRole('link', { name: 'Xem bài đó' })).toHaveAttribute(
+      'href',
+      '/practice/link-1/answer/answer-2',
+    )
+    expect(await help.findAllByRole('listitem')).toHaveLength(5)
+  })
+
+  it('shows no help for a new question without words', async () => {
+    openPage()
 
     expect(
-      await screen.findByRole('button', { name: 'Mình đã ôn xong' }),
+      await screen.findByRole('button', { name: 'Bắt đầu ghi âm' }),
     ).toBeInTheDocument()
-    expect(screen.getByRole('tab', { name: 'Từ vựng' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
-    expect(screen.queryByRole('button', { name: 'Bắt đầu ghi âm' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Trước khi nói' })).toBeNull()
   })
 })
 

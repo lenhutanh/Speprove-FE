@@ -3,7 +3,10 @@ import {
   OBJECT_ID_RULE_MESSAGE,
   PART2_CATEGORY,
 } from '@/constants'
-import { difficultySchema } from '@/features/question-bank/question-bank.schema'
+import {
+  difficultySchema,
+  themeCodeSchema,
+} from '@/features/question-bank/question-bank.schema'
 import { z } from 'zod'
 import { FORECAST_LIMITS, latestForecastYear } from './forecast.constants'
 
@@ -103,6 +106,7 @@ export const importForecastSchema = z
               `Tên chủ đề tối đa ${FORECAST_LIMITS.TOPIC_NAME_MAX} ký tự`,
             ),
           difficulty: difficultySchema.optional(),
+          theme: themeCodeSchema.optional(),
           questions: z
             .array(questionContentSchema)
             .min(
@@ -126,6 +130,7 @@ export const importForecastSchema = z
           cueCard: questionContentSchema,
           category: z.nativeEnum(PART2_CATEGORY),
           difficulty: difficultySchema.optional(),
+          theme: themeCodeSchema.optional(),
           bullets: z
             .array(
               z

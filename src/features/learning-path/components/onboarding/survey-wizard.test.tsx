@@ -149,7 +149,7 @@ describe('SurveyWizard', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Đang chọn 3 ngày')
   })
 
-  it('[AC47] shows the minutes, weeks and credits that the server counts', async () => {
+  it('[AC47, learning-path-v2 AC39] shows the minutes and weeks that the server counts, and no credits', async () => {
     mockServer()
     const user = renderWizard()
     for (let i = 0; i < 4; i++) await press(user, 'Tiếp tục')
@@ -159,7 +159,46 @@ describe('SurveyWizard', () => {
         '30 phút mỗi buổi, lên nửa band mất khoảng 10 tuần',
       ),
     ).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: '100 credit' })).toBeInTheDocument()
+    expect(screen.queryByRole('img', { name: /credit/ })).toBeNull()
+  })
+
+  it('[learning-path-v2 AC37] says before saving that the target does not fit, and takes the one that does', async () => {
+    mockServer(mockActivePath)
+    server.use(
+      http.get('*/v1/learning-path/pace-options', ({ request }) => {
+        const query = new URL(request.url).searchParams
+        const isTight =
+          query.get('examDate') === '2099-03-01' && query.get('target') === '7'
+        return HttpResponse.json({
+          success: true,
+          data: mockPaceOptions.map((option) => ({
+            ...option,
+            byDays: {
+              3: {
+                ...option.byDays[3],
+                fits: !isTight,
+                reachableBand: isTight ? 5.5 : null,
+              },
+            },
+          })),
+        })
+      }),
+    )
+    const user = renderWizard({ targetBand: 7, examDate: '2099-03-01' })
+    await user.click(screen.getByRole('radio', { name: 'Mình biết rồi' }))
+    for (let i = 0; i < 4; i++) await press(user, 'Tiếp tục')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Đặt mục tiêu 5.5' }),
+    )
+    await waitFor(() => expect(screen.queryByText(/hơi gấp/)).toBeNull())
+    await press(user, 'Xem lộ trình của mình')
+
+    await waitFor(() =>
+      expect(bodies).toEqual([
+        expect.objectContaining({ targetBand: 5.5, examDate: '2099-03-01' }),
+      ]),
+    )
   })
 
   it('stays on the last question when the answers could not be saved', async () => {

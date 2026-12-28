@@ -2,25 +2,22 @@ import {
   CONTENT_DIFFICULTY,
   CONTENT_STATUS,
   DEFAULT_PAGE_SIZE,
-  OBJECT_ID_RULE,
   PART2_CATEGORY,
   PART_KIND,
   type PartKind,
 } from '@/constants'
 import { useQueryParams } from '@/hooks'
 import type { QuestionListQuery } from '../question-bank.type'
-import { parsePage } from '../question-bank.util'
+import { parseId, parsePage, parseThemeFilter } from '../question-bank.util'
 
 export const QUESTION_FILTER_KEYS = [
   'search',
   'status',
   'category',
   'difficulty',
+  'themeId',
   'topicId',
 ] as const
-
-const validId = (value?: string) =>
-  value && OBJECT_ID_RULE.test(value) ? value : undefined
 
 export const useQuestionFilters = () => {
   const { paramsObj, setQueryParams } = useQueryParams()
@@ -46,7 +43,8 @@ export const useQuestionFilters = () => {
           (item) => item === paramsObj.difficulty,
         )
       : undefined,
-    topicId: part === PART_KIND.ONE ? validId(paramsObj.topicId) : undefined,
+    themeId: isCueCard ? parseThemeFilter(paramsObj.themeId) : undefined,
+    topicId: part === PART_KIND.ONE ? parseId(paramsObj.topicId) : undefined,
     page: parsePage(paramsObj.page),
     limit: DEFAULT_PAGE_SIZE,
   } satisfies QuestionListQuery
@@ -58,6 +56,7 @@ export const useQuestionFilters = () => {
         part: value,
         category: null,
         difficulty: null,
+        themeId: null,
         topicId: null,
       }),
     setTopic: (topicId: string | null) =>

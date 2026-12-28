@@ -1,24 +1,32 @@
 import { practiceHref } from '@/features/forecast/forecast.util'
 import {
   BAND_STEP,
+  CRITERIA,
   CRITERION_NAMES,
+  CRITERION_TIPS,
+  FOUNDATION_BELOW,
   FROM_PATH,
   MILESTONE_STATE,
   TARGET_BAND,
   TASK_TYPE,
   WEEKDAYS,
   type Criterion,
+  type SessionKind,
 } from '@/features/learning-path/learning-path.constants'
 import type {
   LearningPath,
   PaceOption,
   PathMilestone,
+  PathQuestion,
   PathSession,
+  PathStep,
   PathTask,
+  ReviewItem,
+  StageFocus,
 } from '@/features/learning-path/learning-path.type'
-import route from '@/routes'
-import { parseIsoDate } from '@/utils'
-import { format, isSameDay, startOfDay } from 'date-fns'
+import type { AttemptDetail } from '@/features/practice/attempt.type'
+import { parseIsoDate, toIsoDate } from '@/utils'
+import { addDays, format, isSameDay, startOfDay } from 'date-fns'
 
 export function bandRange(from: number, to: number): number[] {
   return Array.from(
@@ -43,6 +51,9 @@ export function weekdayName(iso: string): string {
   return day ? weekdayOf(day) : ''
 }
 
+const inSentence = (label: string) =>
+  label.charAt(0).toLowerCase() + label.slice(1)
+
 /** "Hôm nay", a weekday of this week, "Thứ Hai tới" for next week, else the date. */
 export function dayLabel(iso: string, now = new Date()): string {
   const day = parseIsoDate(iso)
@@ -58,10 +69,23 @@ export function dayLabel(iso: string, now = new Date()): string {
   return format(day, 'dd/MM')
 }
 
+/** The server compares only with an exam that is still to come. */
+export function comingExam(
+  examDate: string | null,
+  now = new Date(),
+): string | undefined {
+  return examDate && examDate >= toIsoDate(now) ? examDate : undefined
+}
+
 /** The same label after other words: "Buổi 3, thứ Sáu". */
 export function dayInSentence(iso: string, now?: Date): string {
-  const label = dayLabel(iso, now)
-  return label.charAt(0).toLowerCase() + label.slice(1)
+  return inSentence(dayLabel(iso, now))
+}
+
+/** "thứ Năm", of a day or of one some days after it. */
+export function weekdayInSentence(iso: string, daysLater = 0): string {
+  const day = parseIsoDate(iso)
+  return day ? inSentence(weekdayOf(addDays(day, daysLater))) : ''
 }
 
 /** The name to greet a person with: the last word of a Vietnamese full name. */
@@ -108,8 +132,91 @@ export function studyTime(
     : `khoảng ${sessions} buổi, mỗi buổi ${minutes} phút`
 }
 
-export function focusReason(criterion: Criterion): string {
-  return `Tuần này tập trung vào ${CRITERION_NAMES[criterion]}, vì đó là tiêu chí đang thấp nhất của bạn.`
+/** What this stage works on, in one sentence (AC25). */
+export function stageFocus(
+  focus: StageFocus,
+  band: number | undefined,
+  stage = 'Chặng này',
+): string {
+  const work =
+    focus.part !== null
+      ? `tập trung Part ${focus.part}`
+      : band !== undefined && band < FOUNDATION_BELOW
+        ? 'xây nền với Part 1'
+        : 'luyện đều cả ba phần'
+  const attention = focus.criterion
+    ? `, chú ý ${CRITERION_NAMES[focus.criterion]}`
+    : ''
+  return `${stage} ${work}${attention}.`
+}
+
+/** "Chặng 2, đang tới mốc 5.5" */
+export function stageTitle(
+  { number }: PathStep,
+  nextBand: number | undefined,
+): string {
+  return nextBand === undefined
+    ? `Chặng ${number}`
+    : `Chặng ${number}, đang tới mốc ${nextBand.toFixed(1)}`
+}
+
+const KIND_NAMES: Partial<Record<SessionKind, string>> = {
+  REVIEW: 'Buổi ôn',
+  MINI_TEST: 'Mini test',
+}
+
+/** "Buổi 3", or the name of a review or Mini test. */
+export function sessionName({
+  kind,
+  number,
+  order,
+}: Pick<PathSession, 'kind' | 'number' | 'order'>): string {
+  return KIND_NAMES[kind] ?? `Buổi ${number ?? order}`
+}
+
+export function improveText({ improve }: ReviewItem): string | null {
+  return improve && (improve.text ?? CRITERION_TIPS[improve.criterion])
+}
+
+export type RepeatHint =
+  { isReached: true; band: number } | { isReached: false; improve: string }
+
+/**
+ * What a scored answer of a session tells (AC16). Below the learning band it is one thing to improve: the comment of the
+ * examiner on the weak criterion of the stage, else on the lowest one that has a comment, else a general tip.
+ */
+export function repeatHintOf(
+  { summary, evaluation }: AttemptDetail,
+  { level, step }: LearningPath,
+): RepeatHint | null {
+  if (!level || summary?.overall == null) return null
+  if (summary.overall >= level.overall)
+    return { isReached: true, band: level.overall }
+
+  const lowestFirst = CRITERIA.filter((key) => summary[key] != null).toSorted(
+    (a, b) => summary[a]! - summary[b]!,
+  )
+  const weak = step?.focus.criterion
+  const comments = [...(weak ? [weak] : []), ...lowestFirst].flatMap(
+    (key) => evaluation?.[key]?.limitations?.slice(0, 1) ?? [],
+  )
+  const improve = comments.at(0) ?? CRITERION_TIPS[lowestFirst[0]]
+  return improve ? { isReached: false, improve } : null
+}
+
+/** The practice page of a question, or one answer to it, with the way back to the path. */
+export function questionHref(
+  { forecastSlug, forecastQuestionId }: PathQuestion,
+  taskId?: string,
+  attemptId?: string,
+): string | null {
+  if (!forecastSlug || !forecastQuestionId) return null
+  const query = new URLSearchParams({
+    from: FROM_PATH,
+    ...(taskId && { task: taskId }),
+  })
+  const answer = attemptId ? `/answer/${attemptId}` : ''
+  return `${practiceHref(forecastSlug, forecastQuestionId)}${answer}?${query}`
 }
 
 export function describeTask(
@@ -126,6 +233,8 @@ export function describeTask(
         name: isCueCard ? 'Trả lời cue card' : 'Trả lời câu hỏi',
         detail: question,
       }
+    case TASK_TYPE.REVIEW:
+      return { name: 'Luyện lại', detail: question }
     case TASK_TYPE.REDO: {
       const first = session.tasks.findIndex(
         (item) =>
@@ -151,25 +260,29 @@ export function describeTask(
   }
 }
 
-/** The first task that can be started; a repeat waits for the score of the first answer. */
+export type TaskGroup = { title: string | null; tasks: PathTask[] }
+
+/** Questions of the same topic or cue card that follow each other. */
+export function groupByUnit(tasks: PathTask[]): TaskGroup[] {
+  const groups: TaskGroup[] = []
+  for (const task of tasks) {
+    const isNamed = task.type === TASK_TYPE.ANSWER && task.unitName !== null
+    const title = isNamed ? `Part ${task.part} · ${task.unitName}` : null
+    const last = groups.at(-1)
+    if (last?.title === title) last.tasks.push(task)
+    else groups.push({ title, tasks: [task] })
+  }
+  return groups
+}
+
+/** The first question that can still be answered. */
 export function nextTask({ tasks }: PathSession): PathTask | undefined {
-  const isFirstAnswerOpen = (redo: PathTask) =>
-    tasks.some(
-      (task) =>
-        task.type === TASK_TYPE.ANSWER &&
-        !task.done &&
-        task.question?.id === redo.question?.id,
-    )
   return tasks.find(
-    (task) =>
-      !task.done &&
-      !task.scoring &&
-      taskHref(task) !== null &&
-      !(task.type === TASK_TYPE.REDO && isFirstAnswerOpen(task)),
+    (task) => !task.done && !task.scoring && taskHref(task) !== null,
   )
 }
 
-/** Looks in the open session, then in the finished ones of the step. */
+/** Looks in the open session, then in the finished ones of the stage. */
 export function findSession(
   path: LearningPath | undefined,
   taskId: string | null,
@@ -187,16 +300,8 @@ export function findSession(
 }
 
 /** Null when the question has left the forecast. */
-export function taskHref(task: PathTask): string | null {
-  if (task.type === TASK_TYPE.MOCK) {
-    return `${route.mockTest}?type=${task.mockType}`
-  }
-  const { forecastSlug, forecastQuestionId } = task.question ?? {}
-  if (!forecastSlug || !forecastQuestionId) return null
-
-  const query = new URLSearchParams({ from: FROM_PATH, task: task.id })
-  if (task.type === TASK_TYPE.VOCAB) query.set('tab', 'vocabulary')
-  return `${practiceHref(forecastSlug, forecastQuestionId)}?${query}`
+export function taskHref({ id, question }: PathTask): string | null {
+  return question && questionHref(question, id)
 }
 
 export function distanceToGoal(band: number, target: number): string {

@@ -14,11 +14,10 @@ import { PRICING_TYPE } from '@/features/billing/pricing.constants'
 import { usePricingQuery } from '@/features/billing/pricing.query'
 import { findPoints } from '@/features/billing/pricing.util'
 import { forecastHref } from '@/features/forecast/forecast.util'
-import FinishWordsButton from '@/features/learning-path/components/practice/finish-words-button'
 import PathTaskBar from '@/features/learning-path/components/practice/path-task-bar'
-import { TASK_TYPE } from '@/features/learning-path/learning-path.constants'
 import { learningPathKeys } from '@/features/learning-path/learning-path.query'
 import { usePathTask } from '@/features/learning-path/use-path-task'
+import { BeforeSpeaking } from '@/features/practice/components/practice/before-speaking'
 import { LeaderboardTab } from '@/features/practice/components/practice/leaderboard-tab'
 import { MyAnswers } from '@/features/practice/components/practice/my-answers'
 import { QuestionSteps } from '@/features/practice/components/practice/question-steps'
@@ -55,9 +54,6 @@ export default function QuestionPractice() {
       // Two tasks of a session can have the same question
       key={`${questionId}-${searchParams.get('task')}`}
       questionId={questionId}
-      initialTab={
-        searchParams.get('tab') === 'vocabulary' ? 'vocabulary' : 'question'
-      }
     />
   )
 }
@@ -104,16 +100,16 @@ function MissingQuestion({ isFromPath }: { isFromPath: boolean }) {
 
 interface PracticeProps {
   questionId: string
-  initialTab: PracticeTab
 }
 
-function Practice({ questionId, initialTab }: PracticeProps) {
+function Practice({ questionId }: PracticeProps) {
   const queryClient = useQueryClient()
   const pathname = usePathname()
   const searchParams = useSearchParams()
   const { voiceId } = useAppPreference()
-  const { isFromPath, task } = usePathTask()
-  const [tab, setTab] = useState<PracticeTab>(initialTab)
+  const { isFromPath } = usePathTask()
+  const [sentId, setSentId] = useState<string | null>(null)
+  const [tab, setTab] = useState<PracticeTab>('question')
   const [isFirstLook, setIsFirstLook] = useState(true)
   const [isShortOfCredit, setIsShortOfCredit] = useState(false)
 
@@ -181,6 +177,13 @@ function Practice({ questionId, initialTab }: PracticeProps) {
               isAudioLoading={audio.isLoading}
               autoPlay={isFirstLook}
             />
+            <BeforeSpeaking
+              questionId={question.questionId}
+              answers={answers}
+              shownBelowId={isFromPath ? sentId : null}
+              answerHref={answerHref}
+              onOpenWords={() => setTab('vocabulary')}
+            />
           </TabsContent>
           <TabsContent value='vocabulary'>
             <VocabularyTab questionId={question.questionId} />
@@ -199,24 +202,21 @@ function Practice({ questionId, initialTab }: PracticeProps) {
         </Tabs>
       </main>
 
-      {task?.type === TASK_TYPE.VOCAB ? (
-        <footer className='bg-card grid shrink-0 place-items-center border-t p-4'>
-          <FinishWordsButton />
-        </footer>
-      ) : (
-        <RecorderPanel
-          question={question}
-          cost={cost}
-          answers={answers}
-          answerHref={answerHref}
-          onSent={() =>
-            void queryClient.invalidateQueries({
-              queryKey: learningPathKeys.mine(),
-            })
-          }
-          onShortOfCredit={() => setIsShortOfCredit(true)}
-        />
-      )}
+      <RecorderPanel
+        question={question}
+        cost={cost}
+        answers={answers}
+        answerHref={answerHref}
+        sentId={sentId}
+        onSentChange={(attemptId) => {
+          setSentId(attemptId)
+          if (!attemptId) return
+          void queryClient.invalidateQueries({
+            queryKey: learningPathKeys.mine(),
+          })
+        }}
+        onShortOfCredit={() => setIsShortOfCredit(true)}
+      />
 
       <InsufficientBalanceDialog
         open={isShortOfCredit}

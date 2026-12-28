@@ -24,8 +24,21 @@ export const LEVEL_SOURCE = {
 } as const
 export type LevelSource = (typeof LEVEL_SOURCE)[keyof typeof LEVEL_SOURCE]
 
+export const SESSION_KIND = {
+  PART_1: 'PART_1',
+  PART_2: 'PART_2',
+  PART_3: 'PART_3',
+  REVIEW: 'REVIEW',
+  MINI_TEST: 'MINI_TEST',
+  /** Sessions of the starter week, and those planned before stages had themes */
+  MIXED: 'MIXED',
+} as const
+export type SessionKind = (typeof SESSION_KIND)[keyof typeof SESSION_KIND]
+
+/** `REDO`, `VOCAB` and `MOCK` are only in old weeks. */
 export const TASK_TYPE = {
   ANSWER: 'ANSWER',
+  REVIEW: 'REVIEW',
   REDO: 'REDO',
   VOCAB: 'VOCAB',
   MOCK: 'MOCK',
@@ -58,14 +71,23 @@ export const TEST_STATE = {
   AVAILABLE: 'AVAILABLE',
   IN_PROGRESS: 'IN_PROGRESS',
   SCORING: 'SCORING',
-  FAILED: 'FAILED',
+  /** Some answers could not be scored and are recorded again */
+  RETRY: 'RETRY',
   SILENT: 'SILENT',
 } as const
 export type TestState = (typeof TEST_STATE)[keyof typeof TEST_STATE]
 
+export const ENCOURAGEMENT = {
+  NEAR_MILESTONE: 'NEAR_MILESTONE',
+  LAST_SESSION: 'LAST_SESSION',
+} as const
+export type Encouragement = (typeof ENCOURAGEMENT)[keyof typeof ENCOURAGEMENT]
+
 export const NEWS_TYPE = {
   STEP_DONE: 'STEP_DONE',
   MILESTONE_PASSED: 'MILESTONE_PASSED',
+  /** Many sessions of a stage were missed */
+  MANY_MISSED: 'MANY_MISSED',
 } as const
 export type NewsType = (typeof NEWS_TYPE)[keyof typeof NEWS_TYPE]
 
@@ -103,6 +125,22 @@ export const CRITERION_NAMES: Record<Criterion, string> = {
   pronunciation: 'phát âm',
 }
 
+/** What to do better, when the examiner wrote nothing for this answer. */
+export const CRITERION_TIPS: Record<Criterion, string> = {
+  fluency: 'Nói liền mạch hơn, bớt ngắt quãng.',
+  lexical: 'Dùng từ phong phú và đúng chủ đề hơn.',
+  grammar: 'Chú ý đúng ngữ pháp hơn.',
+  pronunciation: 'Phát âm rõ từng từ hơn.',
+}
+
+/** Below this band a stage builds the base with Part 1. */
+export const FOUNDATION_BELOW = 5
+
+/** A session of this pace often ends sooner: its questions rarely fill the time. */
+export const LONGEST_SESSION_MINUTES = 45
+
+export const REVIEW_PAGE_SIZE = 10
+
 /** Numbered as the API numbers them: 1 is Monday. */
 export const WEEKDAYS = [
   { value: 1, label: 'Thứ Hai', shortLabel: 'T2' },
@@ -117,6 +155,14 @@ export const WEEKDAYS = [
 export const HISTORY_PAGE_SIZE = 8
 
 export const STUDY_DAYS_MIN = 3
+/** With the longest sessions, this many days leave little time to rest. */
+/** Full hours that a reminder can come at. */
+export const REMINDER_HOURS = Array.from(
+  { length: 17 },
+  (_, index) => index + 6,
+)
+
+export const DENSE_STUDY_DAYS = 6
 export const DEFAULT_STUDY_DAYS = [1, 3, 5]
 
 export const BAND_STEP = 0.5

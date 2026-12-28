@@ -2,9 +2,14 @@ import {
   DAY_STATE,
   type DayState,
 } from '@/features/learning-path/learning-path.constants'
-import type { PathWeek } from '@/features/learning-path/learning-path.type'
+import type {
+  PathStop,
+  PathWeek,
+} from '@/features/learning-path/learning-path.type'
 import {
   dayInSentence,
+  sessionName,
+  weekdayInSentence,
   weekdayName,
 } from '@/features/learning-path/learning-path.util'
 import { toIsoDate } from '@/utils'
@@ -22,24 +27,32 @@ function dayNote(date: string, state: DayState, today: string): string {
   return date < today ? 'Đang chờ' : 'Sắp tới'
 }
 
-function weekNote(week: PathWeek, order: number | undefined, today: string) {
+function weekNote(week: PathWeek, name: string, today: string) {
   const next = week.days.find((day) => day.state === DAY_STATE.NEXT)
-  if (!next) return 'Bạn đã học đủ tuần này. Tuần mới bắt đầu vào thứ Hai.'
-  const waits = `Buổi ${order} vẫn chờ bạn tới hết Chủ nhật.`
-  if (next.date > today) {
-    return `Buổi ${order} hẹn bạn ${dayInSentence(next.date)}. Rảnh sớm hơn thì học trước cũng được.`
+  // A week begins on the weekday the path began, which can be any day
+  if (!next) {
+    return `Bạn đã học đủ tuần này. Tuần mới bắt đầu vào ${weekdayInSentence(week.endDate, 1)}.`
   }
-  return next.date === today ? `Hôm nay bận thì để cuối tuần. ${waits}` : waits
+  const waits = `${name} vẫn chờ bạn tới hết ${weekdayInSentence(week.endDate)}.`
+  if (next.date > today) {
+    return `${name} hẹn bạn ${dayInSentence(next.date)}. Rảnh sớm hơn thì học trước cũng được.`
+  }
+  return next.date === today && today < week.endDate
+    ? `Hôm nay bận thì để hôm khác. ${waits}`
+    : waits
 }
 
 interface WeekCardProps {
   week: PathWeek
-  /** The number of the next session */
-  order: number | undefined
+  /** The next session */
+  next: PathStop | undefined
 }
 
-export default function WeekCard({ week, order }: WeekCardProps) {
+export default function WeekCard({ week, next }: WeekCardProps) {
   const today = toIsoDate(new Date())
+  const name = next
+    ? sessionName({ ...next, order: next.number })
+    : 'Buổi tiếp theo'
 
   return (
     <section className='bg-card space-y-4 rounded-xl border px-6 py-5.5'>
@@ -64,7 +77,7 @@ export default function WeekCard({ week, order }: WeekCardProps) {
         ))}
       </ul>
       <p className='text-muted-foreground text-sm'>
-        {weekNote(week, order, today)}
+        {weekNote(week, name, today)}
       </p>
     </section>
   )

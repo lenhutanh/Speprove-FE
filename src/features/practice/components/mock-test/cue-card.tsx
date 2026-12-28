@@ -2,9 +2,8 @@
 
 import { Badge } from '@/components/ui/badge'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import { NoteTextarea } from '@/features/practice/components/preparation'
 import type { CueCardNote } from '@/features/practice/hooks/use-cue-card-note'
-import { NOTE_MAX_LENGTH } from '@/features/practice/mock-test.constants'
 import type { CurrentQuestion } from '@/features/practice/mock-test.type'
 import { Check } from 'lucide-react'
 
@@ -60,14 +59,12 @@ export function CueCard({ question, note, isSpeaking }: CueCardProps) {
             </span>
           )}
         </div>
-        <Textarea
+        <NoteTextarea
           id='cue-card-note'
           value={note.text}
           onChange={(event) => note.setText(event.target.value)}
-          maxLength={NOTE_MAX_LENGTH}
           readOnly={isSpeaking}
-          placeholder='Vài từ khóa là đủ, đừng viết cả câu.'
-          className='min-h-44 flex-1 resize-none rounded-xl p-3.5 text-base leading-7 md:text-base'
+          className='min-h-44 flex-1'
         />
         <p className='text-muted-foreground text-sm'>
           Thi xong bạn vẫn xem lại được ghi chú này.

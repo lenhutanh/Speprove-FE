@@ -90,7 +90,15 @@ describe('QuestionListView', () => {
     [
       2,
       mockCueCard,
-      ['Cue card', 'Loại', 'Độ khó', 'Từ vựng', 'Trạng thái', 'Thao tác'],
+      [
+        'Cue card',
+        'Chủ đề lớn',
+        'Loại',
+        'Độ khó',
+        'Từ vựng',
+        'Trạng thái',
+        'Thao tác',
+      ],
     ],
     [
       3,
@@ -159,6 +167,7 @@ describe('QuestionListView', () => {
         status: 'ACTIVE',
         category: 'PLACE',
         difficulty: 'HARD',
+        themeId: 'none',
         page: '2',
       },
       {
@@ -167,11 +176,13 @@ describe('QuestionListView', () => {
         status: 'ACTIVE',
         category: 'PLACE',
         difficulty: 'HARD',
+        themeId: 'none',
         page: '2',
       },
     ],
     ['the topic on Part 1', { topicId }, { part: '1', topicId }],
     ['no topic on Part 3', { part: '3', topicId }, { part: '3' }],
+    ['no theme on Part 1', { themeId: 'none' }, { part: '1' }],
     ['no category on Part 1', { category: 'PLACE' }, { part: '1' }],
     [
       'nothing it does not know',
@@ -197,6 +208,7 @@ describe('QuestionListView', () => {
       part: 3,
       category: null,
       difficulty: null,
+      themeId: null,
       topicId: null,
     })
   })

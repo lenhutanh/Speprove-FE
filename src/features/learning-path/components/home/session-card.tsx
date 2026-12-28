@@ -1,88 +1,89 @@
-'use client'
-
 import { Credit } from '@/components/shared/credit'
 import { Button } from '@/components/ui/button'
-import type { Criterion } from '@/features/learning-path/learning-path.constants'
-import type { PathSession } from '@/features/learning-path/learning-path.type'
+import { LONGEST_SESSION_MINUTES } from '@/features/learning-path/learning-path.constants'
+import type {
+  PathSession,
+  PathTask,
+} from '@/features/learning-path/learning-path.type'
 import {
   describeTask,
+  groupByUnit,
   nextTask,
+  questionHref,
+  sessionName,
   taskHref,
 } from '@/features/learning-path/learning-path.util'
 import { Link } from '@/i18n/navigation'
-import { cn } from 'cn'
-import { ChevronDown } from 'lucide-react'
-import { useId, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import TaskRow from '../task-row'
+import SessionFrame from './session-frame'
+
+function AnsweredAction({
+  task: { id, question, attemptId, result, points },
+  band,
+}: {
+  task: PathTask
+  band: number | undefined
+}) {
+  if (!question || !attemptId || !result) return null
+  const isBelow = band !== undefined && result.overall < band
+  const href = questionHref(question, id, isBelow ? undefined : attemptId)
+  if (!href) return null
+  return (
+    <Button asChild variant='link' size='touch' className='px-0 text-sm'>
+      <Link href={href}>
+        {isBelow ? (
+          <>
+            Nói lại <Credit amount={points} />
+          </>
+        ) : (
+          'Xem lại'
+        )}
+      </Link>
+    </Button>
+  )
+}
 
 interface SessionCardProps {
   title: string
-  /** Why these tasks, in one sentence */
-  reason?: string
   session: PathSession
-  focus: Criterion | undefined
-  /** Below the tasks, in place of the start button */
+  /** The learning band: a question below it is worth repeating */
+  band: number | undefined
+  /** Below the questions, in place of the start button */
   action?: ReactNode
 }
 
+/** A session with its questions: the one to do now, or a finished one with its results. */
 export default function SessionCard({
   title,
-  reason,
   session,
-  focus,
+  band,
   action,
 }: SessionCardProps) {
-  const [isOpen, setIsOpen] = useState(false)
-  const contentId = useId()
-  const { tasks, minutes, points, order } = session
+  const { tasks, minutes, points } = session
   const next = nextTask(session)
   const hasStarted = tasks.some((task) => task.done || task.scoring)
+  const name = sessionName(session)
 
   return (
-    <section className='bg-card flex flex-col gap-3.5 rounded-2xl border p-4 lg:rounded-xl lg:px-6 lg:py-5.5'>
-      <div className='flex items-center justify-between gap-2'>
-        <div className='lg:flex lg:flex-1 lg:items-baseline lg:justify-between'>
-          <h2 className='text-lg font-bold lg:text-xl'>{title}</h2>
-          <p className='text-muted-foreground text-sm'>
-            {tasks.length} việc, {minutes} phút, <Credit amount={points} />
-          </p>
-        </div>
-        <Button
-          variant='ghost'
-          size='touch'
-          aria-expanded={isOpen}
-          aria-controls={contentId}
-          onClick={() => setIsOpen(!isOpen)}
-          className='text-primary px-2 text-sm lg:hidden'
-        >
-          {isOpen ? 'Thu gọn' : 'Xem các việc'}
-          <ChevronDown className={cn(isOpen && 'rotate-180')} />
-        </Button>
-      </div>
-      <div
-        id={contentId}
-        className={cn(
-          'max-h-[45svh] overflow-y-auto lg:block lg:max-h-none',
-          !isOpen && 'hidden',
-        )}
-      >
-        {reason && <p className='pb-3.5 text-[15px]'>{reason}</p>}
-        <ol>
-          {tasks.map((task, index) => (
-            <TaskRow
-              key={task.id}
-              task={task}
-              number={index + 1}
-              {...describeTask(task, session, focus)}
-            />
-          ))}
-        </ol>
-      </div>
-      {action ??
+    <SessionFrame
+      title={title}
+      summary={
+        tasks.length > 0 && (
+          <>
+            {tasks.length} câu,{' '}
+            {minutes >= LONGEST_SESSION_MINUTES && 'tối đa '}
+            {minutes} phút, <Credit amount={points} />
+          </>
+        )
+      }
+      toggleLabel='Xem các câu'
+      action={
+        action ??
         (next ? (
           <Button asChild size='xl'>
             <Link href={taskHref(next)!}>
-              {hasStarted ? 'Làm tiếp' : 'Bắt đầu'} buổi {order}
+              {hasStarted ? 'Làm tiếp' : 'Bắt đầu'} {name.toLowerCase()}
             </Link>
           </Button>
         ) : (
@@ -91,7 +92,33 @@ export default function SessionCard({
               Đang chấm câu vừa rồi
             </Button>
           )
-        ))}
-    </section>
+        ))
+      }
+    >
+      {tasks.length > 0 ? (
+        <div className='grid gap-3'>
+          {groupByUnit(tasks).map(({ title: unit, tasks: ofUnit }) => (
+            <div key={ofUnit[0].id}>
+              {unit && <h3 className='pb-2 text-[15px] font-bold'>{unit}</h3>}
+              <ol aria-label={unit ?? undefined}>
+                {ofUnit.map((task) => (
+                  <TaskRow
+                    key={task.id}
+                    task={task}
+                    number={tasks.indexOf(task) + 1}
+                    action={<AnsweredAction task={task} band={band} />}
+                    {...(unit
+                      ? { name: task.question?.content ?? '' }
+                      : describeTask(task, session, undefined))}
+                  />
+                ))}
+              </ol>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p className='text-[15px]'>Buổi này không có câu nào cần làm.</p>
+      )}
+    </SessionFrame>
   )
 }

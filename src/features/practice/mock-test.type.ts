@@ -58,6 +58,8 @@ export type MockTestResponseDto = {
   startedAt: string
   finishedAt?: string
   refundedAt?: string
+  /** Only for an open milestone test */
+  expiresAt?: string
   attempts?: AttemptListItem[]
 }
 

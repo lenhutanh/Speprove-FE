@@ -42,7 +42,9 @@ function WeekTitle({ week }: { week: HistoryWeek }) {
       {name}, {shortDate(startDate)} đến {shortDate(endDate)}{' '}
       <span className='text-muted-foreground text-[15px] font-normal'>
         ({done.length} trên {sessions.length} buổi
-        {focus && `, tập trung vào ${CRITERION_NAMES[focus.criterion]}`})
+        {focus?.criterion &&
+          `, tập trung vào ${CRITERION_NAMES[focus.criterion]}`}
+        )
       </span>
     </span>
   )
@@ -104,7 +106,7 @@ export default function PathDiary() {
                   <DiarySession
                     key={session.order}
                     session={session}
-                    focus={week.focus?.criterion}
+                    focus={week.focus?.criterion ?? undefined}
                     onOpenAnswer={setAnswer}
                   />
                 ))}

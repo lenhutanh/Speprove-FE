@@ -105,4 +105,27 @@ describe('forecast.schema', () => {
     ])
     expect(importForecastSchema.safeParse(file('NOPE')).success).toBe(false)
   })
+
+  it('[learning-path-v2 AC2] keeps the optional theme of a topic and a cue card', () => {
+    const read = importForecastSchema.parse({
+      quarter: 1,
+      year: 2026,
+      part1: [
+        { topicName: 'Music', theme: 'arts', questions: ['Can you sing?'] },
+      ],
+      part23: [
+        {
+          cueCard: 'Describe a place',
+          category: 'PLACE',
+          theme: 'travel',
+          part3Questions: ['Why do people travel?'],
+        },
+      ],
+    })
+
+    expect([read.part1[0].theme, read.part23[0].theme]).toEqual([
+      'arts',
+      'travel',
+    ])
+  })
 })

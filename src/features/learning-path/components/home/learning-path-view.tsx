@@ -8,22 +8,27 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import GoalDialog from '@/features/learning-path/components/goal-dialog'
 import {
-  LEVEL_SOURCE,
+  DAY_STATE,
+  SESSION_KIND,
   STOP_STATE,
   TEST_STATE,
 } from '@/features/learning-path/learning-path.constants'
 import { useLearningPathQuery } from '@/features/learning-path/learning-path.query'
 import type {
+  GoalDraft,
   LearningPath,
-  PathStep,
+  PathSession,
+  PathStop,
+  PathWeek,
 } from '@/features/learning-path/learning-path.type'
 import {
   currentMilestone,
   dayInSentence,
-  focusReason,
   givenName,
+  sessionName,
+  stageFocus,
+  stageTitle,
 } from '@/features/learning-path/learning-path.util'
-import { useOpenLevelTest } from '@/features/learning-path/use-open-level-test'
 import { LEVEL_TEST_TYPE } from '@/features/practice/mock-test.constants'
 import { useRequiredUser } from '@/hooks'
 import { Link } from '@/i18n/navigation'
@@ -34,8 +39,12 @@ import { Route, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import GoalCard from './goal-card'
 import JourneyRoad from './journey-road'
+import MiniTestCard from './mini-test-card'
+import PathEncouragement from './path-encouragement'
 import PathNews from './path-news'
 import PathNotices from './path-notices'
+import ReviewCard from './review-card'
+import ReviewSession from './review-session'
 import SessionCard from './session-card'
 import StarterView from './starter-view'
 import StepRoad from './step-road'
@@ -44,8 +53,28 @@ import WeekCard from './week-card'
 const VIEW = { STEP: 'step', JOURNEY: 'journey' } as const
 type View = (typeof VIEW)[keyof typeof VIEW]
 
-function stepLead({ sessionsDone, sessionsPlanned }: PathStep): string {
-  return `Còn ${sessionsPlanned - sessionsDone} buổi nữa là tới hộp quà cuối chặng.`
+/** The session of today, by its kind. */
+function OpenSession({
+  title,
+  session,
+  band,
+  testReward,
+}: {
+  title: string
+  session: PathSession
+  band: number | undefined
+  testReward: number
+}) {
+  switch (session.kind) {
+    case SESSION_KIND.REVIEW:
+      return <ReviewSession title={title} session={session} band={band} />
+    case SESSION_KIND.MINI_TEST:
+      return (
+        <MiniTestCard title={title} session={session} reward={testReward} />
+      )
+    default:
+      return <SessionCard title={title} session={session} band={band} />
+  }
 }
 
 function PathSkeleton() {
@@ -63,26 +92,37 @@ function PathSkeleton() {
 interface ActivePathProps {
   path: LearningPath
   name: string
-  onAdjust: (band?: number) => void
+  onAdjust: (offer?: Partial<GoalDraft>) => void
+}
+
+/** Why a session shows no questions. */
+function closedNote({ state }: PathStop, week: PathWeek | null): string {
+  if (state === STOP_STATE.DONE) return 'Bạn đã học xong buổi này.'
+  if (state !== STOP_STATE.NEXT) {
+    return 'Câu của buổi này hiện ra khi bạn học xong các buổi trước.'
+  }
+  const isWeekDone = !week?.days.some((day) => day.state === DAY_STATE.NEXT)
+  return isWeekDone
+    ? 'Câu của buổi này hiện ra khi tuần mới bắt đầu.'
+    : 'Bộ đề chưa có câu hợp với buổi này. Bạn quay lại sau nhé.'
 }
 
 function ActivePath({ path, name, onAdjust }: ActivePathProps) {
-  const { step, session, week, journey, goal, level, test } = path
+  const { step, session, week, journey, goal, level, test, review } = path
   const nextStop = step?.stops.find((stop) => stop.state === STOP_STATE.NEXT)
   const [view, setView] = useState<View>(VIEW.STEP)
   const [picked, setPicked] = useState<number | null>(null)
-  const { openLevelTest } = useOpenLevelTest()
 
   const selected =
     step?.stops.find((stop) => stop.number === picked) ?? nextStop
   const isOther = selected !== nextStop
-  const focus = week?.focus?.criterion
+  const nextBand = currentMilestone(path)?.band
   const isToday = session ? session.date <= toIsoDate(new Date()) : false
   const milestones = journey?.milestones ?? []
-  const canCheckBand =
-    level?.source === LEVEL_SOURCE.ENTERED &&
-    test?.kind === LEVEL_TEST_TYPE.PLACEMENT &&
-    test.state === TEST_STATE.AVAILABLE
+  // Tests that the page does not push: they wait on the card of the goal
+  const isQuietTest =
+    test?.state === TEST_STATE.AVAILABLE &&
+    (test.kind === LEVEL_TEST_TYPE.PLACEMENT || test.points > 0)
 
   const backButton = (
     <Button variant='outline' size='xl' onClick={() => setPicked(null)}>
@@ -102,18 +142,42 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
               Chào {name},{' '}
               {session && isToday && (
                 <span className='hidden lg:inline'>
-                  hôm nay mình đi tiếp buổi {session.order} nhé
+                  hôm nay mình đi tiếp {sessionName(session).toLowerCase()} nhé
                 </span>
               )}
               <span className={cn(session && isToday && 'lg:hidden')}>
                 mình đi tiếp nhé
               </span>
             </h1>
-            <p className='text-leaf hidden lg:block'>
-              {view === VIEW.STEP
-                ? step && stepLead(step)
-                : 'Mỗi mốc là nửa band, số tuần là ước tính. Tới mốc nào, bạn làm một bài kiểm tra miễn phí ở đó.'}
-            </p>
+            {view === VIEW.JOURNEY ? (
+              <p className='text-leaf hidden lg:block'>
+                Mỗi mốc là nửa band, số tuần là ước tính. Tới mốc nào, bạn làm
+                một bài kiểm tra miễn phí ở đó.
+              </p>
+            ) : (
+              step && (
+                <div className='text-leaf'>
+                  <p className='font-semibold'>
+                    {stageTitle(step, nextBand)}
+                    {step.themes.length > 0 &&
+                      `. Chủ đề: ${step.themes.map(({ name }) => name).join(', ')}`}
+                  </p>
+                  <p className='hidden lg:block'>
+                    {stageFocus(step.focus, level?.overall)}
+                  </p>
+                  <PathEncouragement path={path} />
+                  {step.lastTestId && (
+                    <Button asChild variant='link' className='h-11 px-0'>
+                      <Link
+                        href={`${route.learningPathReport}/${step.lastTestId}`}
+                      >
+                        Xem báo cáo chặng {step.number - 1}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
+              )
+            )}
           </div>
           <div className='flex w-full items-center gap-2 lg:w-auto'>
             <Tabs
@@ -147,7 +211,7 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
         {view === VIEW.STEP && step && selected && (
           <StepRoad
             step={step}
-            nextBand={currentMilestone(path)?.band}
+            nextBand={nextBand}
             selected={selected.number}
             onSelect={setPicked}
           />
@@ -167,51 +231,47 @@ function ActivePath({ path, name, onAdjust }: ActivePathProps) {
             {isOther && selected?.session ? (
               <SessionCard
                 key={selected.number}
-                title={`Buổi ${selected.number}, ${dayInSentence(selected.session.date)}`}
+                title={`${sessionName({ ...selected, order: selected.number })}, ${dayInSentence(selected.session.date)}`}
                 session={selected.session}
-                focus={undefined}
+                band={level?.overall}
                 action={backButton}
               />
             ) : !isOther && session ? (
-              <SessionCard
+              <OpenSession
+                key={session.id}
                 title={
                   isToday
                     ? 'Buổi hôm nay'
-                    : `Buổi ${session.order}, ${dayInSentence(session.date)}`
-                }
-                reason={
-                  focus
-                    ? focusReason(focus)
-                    : 'Tuần này luyện đều cả ba phần, để biết bạn nên tập trung vào đâu.'
+                    : `${sessionName(session)}, ${dayInSentence(session.date)}`
                 }
                 session={session}
-                focus={focus}
+                band={level?.overall}
+                testReward={step?.rewards.test ?? 0}
               />
             ) : (
               selected && (
                 <section className='bg-card grid gap-3.5 rounded-xl border px-6 py-5.5'>
                   <h2 className='text-xl font-bold'>
-                    Buổi {selected.number}
+                    {sessionName({ ...selected, order: selected.number })}
                     {selected.date && `, ${dayInSentence(selected.date)}`}
                   </h2>
-                  <p className='text-[15px]'>
-                    {selected.state === STOP_STATE.DONE
-                      ? 'Bạn đã học xong buổi này.'
-                      : 'Bài của buổi này được chọn theo điểm của các buổi trước, nên sẽ hiện ra khi tới lượt.'}
-                  </p>
+                  <p className='text-[15px]'>{closedNote(selected, week)}</p>
                   {isOther && backButton}
                 </section>
               )
             )}
           </div>
           <div className='mx-4 mt-4 grid gap-4 lg:m-0 lg:gap-6'>
-            {week && <WeekCard week={week} order={nextStop?.number} />}
+            {week && <WeekCard week={week} next={nextStop} />}
+            <ReviewCard items={review} />
             {goal && (
               <GoalCard
                 goal={goal}
                 level={level}
                 onAdjust={() => onAdjust()}
-                onCheckBand={canCheckBand ? openLevelTest : undefined}
+                nextBand={nextBand}
+                test={test}
+                isQuietTest={isQuietTest}
               />
             )}
           </div>
@@ -227,11 +287,11 @@ export default function LearningPathView() {
     enabled: Boolean(user),
   })
   const [isAdjusting, setIsAdjusting] = useState(false)
-  const [offeredBand, setOfferedBand] = useState<number | null>(null)
+  const [offer, setOffer] = useState<Partial<GoalDraft>>()
   const path = data?.data
 
-  const adjust = (band?: number) => {
-    setOfferedBand(band ?? null)
+  const adjust = (changes?: Partial<GoalDraft>) => {
+    setOffer(changes)
     setIsAdjusting(true)
   }
 
@@ -265,7 +325,8 @@ export default function LearningPathView() {
             news={path.news}
             name={givenName(user.fullName)}
             nextBand={currentMilestone(path)?.band ?? null}
-            onNewGoal={() => adjust()}
+            studyDays={path.goal.studyDays}
+            onAdjust={adjust}
           />
           {path.starter ? (
             <StarterView
@@ -284,8 +345,8 @@ export default function LearningPathView() {
             isOpen={isAdjusting}
             onClose={() => setIsAdjusting(false)}
             goal={path.goal}
-            band={offeredBand ?? path.level?.overall ?? null}
-            levelBand={path.level?.overall ?? null}
+            level={path.level}
+            offer={offer}
           />
         </>
       )}

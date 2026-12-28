@@ -3,7 +3,10 @@
 import { Credit } from '@/components/shared/credit'
 import { STOP_STATE } from '@/features/learning-path/learning-path.constants'
 import type { PathStep } from '@/features/learning-path/learning-path.type'
-import { dayLabel } from '@/features/learning-path/learning-path.util'
+import {
+  dayLabel,
+  sessionName,
+} from '@/features/learning-path/learning-path.util'
 import { Gift } from 'lucide-react'
 import Road from './road'
 import StopIcon from './stop-icon'
@@ -55,14 +58,16 @@ export default function StepRoad({
       label={`Các buổi của chặng ${step.number}`}
       end={{
         icon: <Gift className='size-6' aria-hidden />,
-        label: <Credit amount={step.reward} signed />,
+        label: (
+          <Credit amount={step.rewards.sessions + step.rewards.test} signed />
+        ),
       }}
       horizon={nextBand !== undefined && <MilestoneFlag band={nextBand} />}
-      marks={step.stops.map(({ number, state, date }) => ({
+      marks={step.stops.map(({ number, kind, state, date }) => ({
         key: String(number),
         state,
-        mark: <StopIcon state={state} number={number} />,
-        title: `Buổi ${number}`,
+        mark: <StopIcon state={state} number={number} kind={kind} />,
+        title: sessionName({ kind, number, order: number }),
         caption: state === STOP_STATE.DONE ? 'Đã xong' : date && dayLabel(date),
         isSelected: number === selected,
         onSelect: () => onSelect(number),

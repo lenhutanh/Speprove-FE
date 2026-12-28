@@ -17,10 +17,12 @@ export const MOCK_TEST_NAMES: Record<MockTestType, string> = {
   full_test: 'Cả bài thi',
 }
 
-/** Free tests of the learning path. They use the same room and are not in the test history. */
+/** Tests of the learning path. They use the same room and are not in the test history. */
 export const LEVEL_TEST_TYPE = {
   PLACEMENT: 'placement',
   MILESTONE: 'milestone',
+  /** At the end of a stage */
+  MINI: 'mini',
 } as const
 
 export type LevelTestType =
@@ -29,9 +31,14 @@ export type LevelTestType =
 export const LEVEL_TEST_NAMES: Record<LevelTestType, string> = {
   placement: 'Bài đo trình độ',
   milestone: 'Bài kiểm tra mốc',
+  mini: 'Mini test',
 }
 
-export const LEVEL_TEST_MINUTES = 7
+export const LEVEL_TEST_MINUTES: Record<LevelTestType, number> = {
+  placement: 7,
+  milestone: 14,
+  mini: 7,
+}
 
 export const MOCK_TEST_PRICING_KEY: Record<
   MockTestType,
@@ -47,6 +54,8 @@ export const MOCK_TEST_STATUS = {
   NOT_STARTED: 'NOT_STARTED',
   IN_PROGRESS: 'IN_PROGRESS',
   PROCESSING: 'PROCESSING',
+  /** Only for a test of the path: some answers are recorded again */
+  RETRY: 'RETRY',
   COMPLETED: 'COMPLETED',
   FAILED: 'FAILED',
 } as const
@@ -57,6 +66,12 @@ export type MockTestStatus =
 export const OPEN_MOCK_TEST_STATUSES: readonly MockTestStatus[] = [
   MOCK_TEST_STATUS.NOT_STARTED,
   MOCK_TEST_STATUS.IN_PROGRESS,
+]
+
+/** The statuses in which the room takes an answer. */
+export const ANSWERABLE_MOCK_TEST_STATUSES: readonly MockTestStatus[] = [
+  ...OPEN_MOCK_TEST_STATUSES,
+  MOCK_TEST_STATUS.RETRY,
 ]
 
 /** The backend refuses a longer note */

@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { notificationPageSchema } from '@/features/account/account.schema'
+import PathReminderSetting from '@/features/learning-path/components/path-reminder-setting'
 import NotificationItemContent from '@/features/notification/components/notification-item'
 import { PushSetting } from '@/features/notification/components/push-setting'
 import { useOpenNotification } from '@/features/notification/hooks/use-open-notification'
+import { usePush } from '@/features/notification/hooks/use-push'
 import { NOTIFICATION_PAGE_SIZE } from '@/features/notification/notification.constants'
 import {
   useMarkAllAsReadMutation,
@@ -34,6 +36,7 @@ export default function NotificationTab() {
   const { data: unread } = useUnreadCountQuery(true)
   const { mutate: markAllAsRead, isPending } = useMarkAllAsReadMutation()
   const open = useOpenNotification()
+  const push = usePush()
 
   const items = data?.data ?? []
   const totalPages = data?.meta?.totalPages
@@ -106,7 +109,8 @@ export default function NotificationTab() {
           <AppPagination meta={data?.meta} />
         </div>
       )}
-      <PushSetting />
+      <PathReminderSetting isPushOn={push.isOn} />
+      <PushSetting {...push} />
     </div>
   )
 }

@@ -77,12 +77,14 @@ export interface ImportForecastPayload {
   part1: {
     topicName: string
     difficulty?: ContentDifficulty
+    theme?: string
     questions: string[]
   }[]
   part23: {
     cueCard: string
     category: Part2Category
     difficulty?: ContentDifficulty
+    theme?: string
     bullets: string[]
     part3Questions: string[]
   }[]

@@ -29,6 +29,13 @@ export const getTopicColumns = (
     ),
   },
   {
+    id: 'theme',
+    header: 'Chủ đề lớn',
+    wideOnly: true,
+    cell: ({ theme }) =>
+      theme?.name ?? <span className='text-muted-foreground'>Chưa có</span>,
+  },
+  {
     id: 'questions',
     header: 'Câu hỏi',
     wideOnly: true,

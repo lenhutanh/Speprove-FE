@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import {
   learningPathKeys,
-  useCompleteTaskMutation,
+  useFinishSessionMutation,
   useLearningPathQuery,
   usePaceOptionsQuery,
   useSaveGoalMutation,
@@ -105,29 +105,53 @@ describe('learning path queries', () => {
     const { result } = renderHook(() => useStartLevelTestMutation(), {
       wrapper: Wrapper,
     })
-    await act(() => result.current.mutateAsync().catch(() => undefined))
+    await act(() =>
+      result.current
+        .mutateAsync({ kind: 'placement', acceptedPoints: 0 })
+        .catch(() => undefined),
+    )
 
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: learningPathKeys.mine(),
     })
   })
 
-  it('[AC22] marks the vocabulary task and keeps the path that comes back', async () => {
+  it('[learning-path-v2 AC53] closes a session and keeps the path that comes back', async () => {
     let id: unknown
     server.use(
-      http.put('*/v1/learning-path/task/:id/complete', ({ params }) => {
+      http.put('*/v1/learning-path/session/:id/finish', ({ params }) => {
         id = params.id
         return ok({ stage: 'ACTIVE' })
       }),
     )
     const { Wrapper, queryClient } = createWrapper()
 
-    const { result } = renderHook(() => useCompleteTaskMutation(), {
+    const { result } = renderHook(() => useFinishSessionMutation(), {
       wrapper: Wrapper,
     })
-    await act(() => result.current.mutateAsync('task-1'))
+    await act(() => result.current.mutateAsync('session-1'))
 
-    expect(id).toBe('task-1')
+    expect(id).toBe('session-1')
     expect(queryClient.getQueryData(learningPathKeys.mine())).toBeTruthy()
+  })
+
+  it('[learning-path-v2 AC53] reads the path again when the session was closed elsewhere', async () => {
+    server.use(
+      http.put('*/v1/learning-path/session/:id/finish', () =>
+        HttpResponse.json({ success: false }, { status: 409 }),
+      ),
+    )
+    const { Wrapper, invalidateSpy } = createWrapper()
+
+    const { result } = renderHook(() => useFinishSessionMutation(), {
+      wrapper: Wrapper,
+    })
+    await act(() =>
+      result.current.mutateAsync('session-1').catch(() => undefined),
+    )
+
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: learningPathKeys.mine(),
+    })
   })
 })

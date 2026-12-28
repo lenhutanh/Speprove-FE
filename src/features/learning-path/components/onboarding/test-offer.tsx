@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button'
 import { useOpenLevelTest } from '@/features/learning-path/use-open-level-test'
+import { LEVEL_TEST_TYPE } from '@/features/practice/mock-test.constants'
 import { Link } from '@/i18n/navigation'
 import { SurveyQuestion } from './survey-screen'
 
@@ -15,7 +16,13 @@ export default function TestOffer({ laterHref }: { laterHref: string }) {
       description='Bạn nói 6 câu ngắn, khoảng 7 phút, miễn phí. Có kết quả là có lộ trình ngay.'
     >
       <div className='grid gap-3'>
-        <Button size='xl' disabled={isOpening} onClick={openLevelTest}>
+        <Button
+          size='xl'
+          disabled={isOpening}
+          onClick={() =>
+            openLevelTest({ kind: LEVEL_TEST_TYPE.PLACEMENT, points: 0 })
+          }
+        >
           Đo trình độ ngay
         </Button>
         <Button asChild size='xl' variant='outline'>

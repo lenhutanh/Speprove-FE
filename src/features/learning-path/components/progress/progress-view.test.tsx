@@ -130,10 +130,10 @@ describe('diary', () => {
       }),
     ).toHaveAttribute('aria-expanded', 'true')
     expect(
-      screen.getByRole('button', { name: /Thứ Hai\s*Xong\s*2 việc, tốt nhất/ }),
+      screen.getByRole('button', { name: /Thứ Hai\s*Xong\s*2 câu, tốt nhất/ }),
     ).toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: /Thứ Tư\s*Dở dang\s*1 trên 2 việc/ }),
+      screen.getByRole('button', { name: /Thứ Tư\s*Dở dang\s*1 trên 2 câu/ }),
     ).toBeInTheDocument()
     expect(screen.getByText('Không sao, tuần sau đi tiếp')).toBeInTheDocument()
 

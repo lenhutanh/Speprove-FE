@@ -70,6 +70,13 @@ export const getQuestionColumns = (
         cell: (question) => question.topicName ?? question.parentContent ?? '',
       },
     isCueCard && {
+      id: 'theme',
+      header: 'Chủ đề lớn',
+      wideOnly: true,
+      cell: ({ theme }) =>
+        theme?.name ?? <span className='text-muted-foreground'>Chưa có</span>,
+    },
+    isCueCard && {
       id: 'category',
       header: 'Loại',
       wideOnly: true,

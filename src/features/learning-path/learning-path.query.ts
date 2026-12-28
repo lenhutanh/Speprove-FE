@@ -1,9 +1,10 @@
 import learningPathApiRequest from '@/features/learning-path/learning-path.api'
 import type {
-  HistoryParams,
   LearningPath,
   PaceOptionsParams,
+  PageParams,
   SaveGoalBody,
+  StartTestBody,
 } from '@/features/learning-path/learning-path.type'
 import { accountKeys } from '@/queries'
 import type { ApiResponse } from '@/types'
@@ -18,7 +19,9 @@ export const learningPathKeys = {
   all: ['learning-path'] as const,
   mine: () => ['learning-path', 'me'] as const,
   progress: () => ['learning-path', 'progress'] as const,
-  weeks: (params: HistoryParams) => ['learning-path', 'week', params] as const,
+  weeks: (params: PageParams) => ['learning-path', 'week', params] as const,
+  review: (params: PageParams) => ['learning-path', 'review', params] as const,
+  report: (testId: string) => ['learning-path', 'report', testId] as const,
   paceOptions: (params: PaceOptionsParams) =>
     ['learning-path', 'pace-options', params] as const,
 }
@@ -54,12 +57,30 @@ export const useProgressQuery = () => {
   })
 }
 
-export const usePathWeeksQuery = (params: HistoryParams) => {
+export const usePathWeeksQuery = (params: PageParams) => {
   return useQuery({
     queryKey: learningPathKeys.weeks(params),
     queryFn: () => learningPathApiRequest.getWeeks(params),
     placeholderData: keepPreviousData,
     refetchOnMount: 'always',
+  })
+}
+
+export const useReviewListQuery = (params: PageParams) => {
+  return useQuery({
+    queryKey: learningPathKeys.review(params),
+    queryFn: () => learningPathApiRequest.getReview(params),
+    placeholderData: keepPreviousData,
+    refetchOnMount: 'always',
+  })
+}
+
+/** A report never changes. A test that closed no stage has none: the API answers 404. */
+export const useStageReportQuery = (testId: string) => {
+  return useQuery({
+    queryKey: learningPathKeys.report(testId),
+    queryFn: () => learningPathApiRequest.getReport(testId),
+    staleTime: Infinity,
   })
 }
 
@@ -82,21 +103,40 @@ export const useStartLevelTestMutation = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: () => learningPathApiRequest.startTest(),
-    onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() }),
+    mutationFn: (body: StartTestBody) => learningPathApiRequest.startTest(body),
+    onSettled: (_data, _error, { acceptedPoints }) => {
+      if (acceptedPoints > 0) {
+        void queryClient.invalidateQueries({ queryKey: accountKeys.profile() })
+      }
+      return queryClient.invalidateQueries({
+        queryKey: learningPathKeys.mine(),
+      })
+    },
   })
 }
 
-export const useCompleteTaskMutation = () => {
+/** A small change of the path. The answer of the server is the whole path. */
+const usePathMutation = <T>(
+  change: (input: T) => Promise<ApiResponse<LearningPath>>,
+) => {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: (taskId: string) => learningPathApiRequest.completeTask(taskId),
+    mutationFn: change,
     onSuccess: (path) =>
       queryClient.setQueryData<ApiResponse<LearningPath>>(
         learningPathKeys.mine(),
         path,
       ),
+    // Another tab may have changed the path already
+    onError: () =>
+      queryClient.invalidateQueries({ queryKey: learningPathKeys.mine() }),
   })
 }
+
+/** Closes a review session. */
+export const useFinishSessionMutation = () =>
+  usePathMutation(learningPathApiRequest.finishSession)
+
+export const useSaveReminderMutation = () =>
+  usePathMutation(learningPathApiRequest.saveReminder)

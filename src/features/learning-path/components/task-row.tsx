@@ -24,14 +24,20 @@ function TaskValue({ task }: { task: PathTask }) {
   }
   if (task.done) return 'Đã xong'
   if (task.scoring) return 'Đang chấm'
-  return task.points > 0 ? <Credit amount={task.points} /> : 'Miễn phí'
+  const price = task.points > 0 ? <Credit amount={task.points} /> : 'Miễn phí'
+  if (!task.first) return price
+  return (
+    <span>
+      Lần trước {task.first.result.overall.toFixed(1)}, {price}
+    </span>
+  )
 }
 
 interface TaskRowProps {
   task: PathTask
   number: number
   name: string
-  detail: string
+  detail?: string
   /** Opens the answer behind the result */
   action?: ReactNode
 }
@@ -61,9 +67,11 @@ export default function TaskRow({
       </span>
       <span className='min-w-0 flex-1'>
         <span className='block text-[15px] font-semibold'>{name}</span>
-        <span className='text-muted-foreground line-clamp-2 text-sm'>
-          {detail}
-        </span>
+        {detail && (
+          <span className='text-muted-foreground line-clamp-2 text-sm'>
+            {detail}
+          </span>
+        )}
       </span>
       <span className='flex shrink-0 flex-col items-end gap-x-3.5 gap-y-1.5 text-sm sm:flex-row sm:items-center'>
         <TaskValue task={task} />

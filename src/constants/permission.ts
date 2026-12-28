@@ -31,6 +31,11 @@ export const PERMISSION = {
     UPDATE: 'FORECAST:UPDATE',
     DELETE: 'FORECAST:DELETE',
   },
+  THEME: {
+    LIST: 'THEME:LIST',
+    CREATE: 'THEME:CREATE',
+    UPDATE: 'THEME:UPDATE',
+  },
   TOPIC: {
     LIST: 'TOPIC:LIST',
     VIEW: 'TOPIC:VIEW',

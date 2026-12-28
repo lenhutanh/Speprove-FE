@@ -15,6 +15,7 @@ import {
   QUESTION_FILTER_KEYS,
   useQuestionFilters,
 } from '../../hooks/use-question-filters'
+import { useThemeOptions } from '../../hooks/use-theme-options'
 import {
   BANK_PICKER_LIMIT,
   CONTENT_DIFFICULTY_OPTIONS,
@@ -28,6 +29,7 @@ import { QuestionTable } from './question-table'
 export function QuestionListView() {
   const { query, setPart, setTopic } = useQuestionFilters()
   const { can } = usePermission()
+  const { canChoose, filterOptions } = useThemeOptions()
   const [formOpen, setFormOpen] = useState(false)
 
   return (
@@ -76,6 +78,14 @@ export function QuestionListView() {
               allLabel='Mọi độ khó'
               options={CONTENT_DIFFICULTY_OPTIONS}
             />
+            {canChoose && (
+              <FilterSelect
+                param='themeId'
+                label='Chủ đề lớn'
+                allLabel='Mọi chủ đề lớn'
+                options={filterOptions}
+              />
+            )}
           </>
         )}
         <FilterSelect
