@@ -23,7 +23,8 @@ export function FinishSection() {
         <Tree x={1010} y={210} size={18} tone={1} />
         <RoadLine
           d='M680 -20 V0 C 680 90 900 60 940 140 S 800 260 920 300 S 1100 290 1130 236'
-          width={36}
+          className='stroke-36'
+          nonScaling
         />
         <RoadFlag x={1130} y={236} height={150} />
       </svg>

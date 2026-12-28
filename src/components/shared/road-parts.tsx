@@ -1,23 +1,36 @@
+import { cn } from 'cn'
+
 interface RoadLineProps {
   d: string
-  width: number
+  width?: number
+  className?: string
+  nonScaling?: boolean
 }
 
 /** A road with its dashed middle line, inside an svg. */
-export function RoadLine({ d, width }: RoadLineProps) {
+export function RoadLine({
+  d,
+  width,
+  className,
+  nonScaling = false,
+}: RoadLineProps) {
+  const vectorEffect = nonScaling ? 'non-scaling-stroke' : undefined
+
   return (
     <g fill='none'>
       <path
         d={d}
-        className='stroke-road'
+        className={cn('stroke-road', className)}
         strokeWidth={width}
         strokeLinecap='round'
+        vectorEffect={vectorEffect}
       />
       <path
         d={d}
         className='stroke-road-dash'
         strokeWidth='3'
         strokeDasharray='12 12'
+        vectorEffect={vectorEffect}
       />
     </g>
   )

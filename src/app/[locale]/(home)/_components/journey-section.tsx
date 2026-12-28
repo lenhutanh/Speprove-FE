@@ -118,18 +118,27 @@ export function JourneySection() {
 /** On phones the road goes from the middle of the picture above to the left edge. */
 function RoadTurn() {
   return (
-    <svg
-      aria-hidden
-      viewBox='0 0 100 100'
-      preserveAspectRatio='none'
-      className='stroke-road block h-22.5 w-full stroke-24 lg:hidden'
-      fill='none'
-    >
-      <path
-        d='M50 0 C 50 60 9.7 40 9.7 100'
-        vectorEffect='non-scaling-stroke'
-      />
-    </svg>
+    <Container className='py-0 lg:hidden'>
+      <div aria-hidden className='relative h-22.5 w-full'>
+        <svg
+          viewBox='0 0 100 100'
+          preserveAspectRatio='none'
+          className='absolute top-0 left-[22px] h-[calc(100%+1px)] w-[calc(50%-22px)] overflow-visible'
+          fill='none'
+        >
+          <path
+            d='M100 0 C 100 55 0 45 0 100'
+            vectorEffect='non-scaling-stroke'
+            className='stroke-road stroke-24'
+          />
+          <path
+            d='M100 0 C 100 55 0 45 0 100'
+            vectorEffect='non-scaling-stroke'
+            className='stroke-road-dash stroke-3 [stroke-dasharray:12_12]'
+          />
+        </svg>
+      </div>
+    </Container>
   )
 }
 
