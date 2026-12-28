@@ -1,3 +1,4 @@
+import envConfig from '@/config/env'
 import { renderScreen } from '@/testing/render-screen'
 import { server } from '@/testing/server'
 import { screen, within } from '@testing-library/react'
@@ -90,5 +91,20 @@ describe('[AC26] LandingPage', () => {
 
     expect(await screen.findByText('Chưa tải được bảng giá')).toBeVisible()
     expect(await screen.findByText('Nạp credit')).toBeVisible()
+  })
+
+  it('shows the Android APK link on hero when configured', () => {
+    const previous = envConfig.NEXT_PUBLIC_ANDROID_APK_URL
+    envConfig.NEXT_PUBLIC_ANDROID_APK_URL = 'https://example.com/Speprove.apk'
+    try {
+      answerProfile(null)
+      renderScreen(<LandingPage />)
+
+      expect(
+        screen.getByRole('link', { name: 'Tải bản Android (APK)' }),
+      ).toHaveAttribute('href', 'https://example.com/Speprove.apk')
+    } finally {
+      envConfig.NEXT_PUBLIC_ANDROID_APK_URL = previous
+    }
   })
 })

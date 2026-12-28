@@ -10,6 +10,7 @@ const LINK_CLASS =
 
 export default function Footer() {
   const supportUrl = envConfig.NEXT_PUBLIC_SUPPORT_URL
+  const androidApkUrl = envConfig.NEXT_PUBLIC_ANDROID_APK_URL
 
   return (
     <footer className='bg-card border-t'>
@@ -41,6 +42,15 @@ export default function Footer() {
           <Link href={PRICING_NAV.href} className={LINK_CLASS}>
             {PRICING_NAV.label}
           </Link>
+          {androidApkUrl && (
+            <a
+              href={androidApkUrl}
+              rel='noopener noreferrer'
+              className={LINK_CLASS}
+            >
+              Tải bản Android (APK)
+            </a>
+          )}
           {supportUrl && (
             <a href={supportUrl} className={LINK_CLASS}>
               Liên hệ

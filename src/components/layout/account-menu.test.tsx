@@ -1,3 +1,4 @@
+import envConfig from '@/config/env'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactNode } from 'react'
@@ -46,6 +47,37 @@ describe('AccountMenu', () => {
       'href',
       '/account',
     )
+  })
+
+  it('shows the Android APK download item when configured', async () => {
+    const previous = envConfig.NEXT_PUBLIC_ANDROID_APK_URL
+    envConfig.NEXT_PUBLIC_ANDROID_APK_URL = 'https://example.com/Speprove.apk'
+    try {
+      await openMenu()
+      expect(
+        screen.getByRole('menuitem', { name: 'Tải bản Android (APK)' }),
+      ).toHaveAttribute('href', 'https://example.com/Speprove.apk')
+    } finally {
+      envConfig.NEXT_PUBLIC_ANDROID_APK_URL = previous
+    }
+  })
+
+  it('hides the Android APK download item when showAndroidApp is false', async () => {
+    const previous = envConfig.NEXT_PUBLIC_ANDROID_APK_URL
+    envConfig.NEXT_PUBLIC_ANDROID_APK_URL = 'https://example.com/Speprove.apk'
+    try {
+      render(
+        <AccountMenu showAndroidApp={false}>
+          <button type='button'>Admin</button>
+        </AccountMenu>,
+      )
+      await userEvent.click(screen.getByRole('button', { name: 'Admin' }))
+      expect(
+        screen.queryByRole('menuitem', { name: 'Tải bản Android (APK)' }),
+      ).not.toBeInTheDocument()
+    } finally {
+      envConfig.NEXT_PUBLIC_ANDROID_APK_URL = previous
+    }
   })
 
   it('switches the theme without closing, and signs out', async () => {
